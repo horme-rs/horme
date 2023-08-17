@@ -149,7 +149,7 @@ fn field_column_ty(
     compile_errors: &mut Vec<syn::Error>,
 ) -> Result<TokenStream> {
     if let Some(ref select_expression) = field.select_expression {
-        use dsl_auto_type::auto_type::expression_type_inference as type_inference;
+        use horme_dsl_auto_type::auto_type::expression_type_inference as type_inference;
         let expr = &select_expression.item;
         let (inferred_type, errors) = type_inference::infer_expression_type(
             expr,

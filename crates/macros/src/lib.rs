@@ -1718,10 +1718,10 @@ pub fn auto_type(
     attr: proc_macro::TokenStream,
     input: proc_macro::TokenStream,
 ) -> proc_macro::TokenStream {
-    dsl_auto_type::auto_type_proc_macro_attribute(
+    horme_dsl_auto_type::auto_type_proc_macro_attribute(
         proc_macro2::TokenStream::from(attr),
         proc_macro2::TokenStream::from(input),
-        dsl_auto_type::DeriveSettings::builder()
+        horme_dsl_auto_type::DeriveSettings::builder()
             .default_dsl_path(parse_quote!(horme::dsl))
             .default_generate_type_alias(true)
             .default_method_type_case(AUTO_TYPE_DEFAULT_METHOD_TYPE_CASE)
@@ -1731,5 +1731,5 @@ pub fn auto_type(
     .into()
 }
 
-const AUTO_TYPE_DEFAULT_METHOD_TYPE_CASE: dsl_auto_type::Case = dsl_auto_type::Case::UpperCamel;
-const AUTO_TYPE_DEFAULT_FUNCTION_TYPE_CASE: dsl_auto_type::Case = dsl_auto_type::Case::DoNotChange;
+const AUTO_TYPE_DEFAULT_METHOD_TYPE_CASE: horme_dsl_auto_type::Case = horme_dsl_auto_type::Case::UpperCamel;
+const AUTO_TYPE_DEFAULT_FUNCTION_TYPE_CASE: horme_dsl_auto_type::Case = horme_dsl_auto_type::Case::DoNotChange;
