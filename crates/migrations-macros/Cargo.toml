@@ -1,6 +1,6 @@
 [package]
 name = "migrations_macros"
-version = "2.1.0"
+version = "0.1.0"
 license = "MIT OR Apache-2.0"
 description = "Codegeneration macros for hormes embedded migrations"
 homepage = "https://horme.sonc.ai"
@@ -12,7 +12,7 @@ quote = "1"
 proc-macro2 = "1"
 
 [dependencies.migrations_internals]
-version = "~2.1.0"
+version = "~0.1.0"
 path = "../migrations_internals"
 
 [dev-dependencies]
@@ -21,12 +21,12 @@ dotenvy = "0.15"
 cfg-if = "1.0.0"
 
 [dev-dependencies.horme]
-version = "~2.1.0"
+version = "~0.1.0"
 path = "../../horme"
 default-features = false
 
 [dev-dependencies.horme_migrations]
-version = "~2.1.0"
+version = "~0.1.0"
 path = "../"
 default-features = false
 

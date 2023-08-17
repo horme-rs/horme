@@ -99,13 +99,13 @@ dependencies = [
 
 [[package]]
 name = "horme"
-version = "2.1.0"
+version = "0.1.0"
 dependencies = [
  "bigdecimal",
  "bitflags 2.2.1",
  "byteorder",
  "chrono",
- "horme-derives",
+ "horme-macros",
  "ipnetwork",
  "itoa 1.0.1",
  "libc",
@@ -132,8 +132,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "horme-derives"
-version = "2.1.0"
+name = "horme-macros"
+version = "0.1.0"
 dependencies = [
  "horme_table_macro_syntax",
  "dsl_auto_type",
@@ -373,7 +373,7 @@ dependencies = [
 
 [[package]]
 name = "percent-encoding"
-version = "2.1.0"
+version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d4fd5641d01c8f18a23da7b6fe29298ff4b55afcccdf78973b24cf3175fee32e"
 

@@ -3,7 +3,7 @@ members = ["crates/*"]
 resolver = "2"
 
 [workspace.package]
-version = "2.1.0"
+version = "0.1.0"
 license = "MIT OR Apache-2.0"
 description = "A safe, extensible ORM and Query Builder for PostgreSQL, SQLite, and MySQL"
 readme = "README.md"
@@ -13,6 +13,43 @@ keywords = ["orm", "database", "sql"]
 categories = ["database"]
 edition = "2021"
 rust-version = "1.67.0"
+
+[workspace.dependencies]
+byteorder = { version = "1.0" }
+chrono = { version = "0.4.20", default-features = false, features = ["clock", "std"] }
+dotenvy = "0.15"
+libc = { version = "0.2.0" }
+libsqlite3-sys = { version = ">=0.17.2, <0.27.0", features = ["bundled_bindings"] }
+mysqlclient-sys = { version = "0.2.5" }
+pq-sys = { version = "0.4.0" }
+quickcheck = { version = "1.0.3" }
+serde_json = { version = ">=0.8.0, <2.0" }
+url = { version = "0.1.0" }
+percent-encoding = { version = "0.1.0" }
+uuid = { version = ">=0.7.0, <2.0.0" }
+ipnetwork = { version = ">=0.12.2, <0.21.0" }
+ipnet = { version = "2.5.0" }
+num-bigint = { version = ">=0.2.0, <0.5.0" }
+num-traits = { version = "0.2.0" }
+num-integer = { version = "0.1.39" }
+bigdecimal = { version = ">=0.0.13, < 0.5.0" }
+bitflags = { version = "2.0.0" }
+r2d2 = { version = ">= 0.8.2, < 0.9.0" }
+itoa = { version = "1.0.0" }
+time = { version = "0.3.9", features = ["macros"] }
+darling = "0.20"
+either = "1"
+heck = "0.4"
+proc-macro2 = "1"
+quote = "1"
+syn = { version = "2" }
+quote = "1.0.9"
+proc-macro2 = "1.0.27"
+
+horme_table_macro_syntax = {version = "0.1", path = "../horme_table_macro_syntax"}
+dsl_auto_type = { version = "0.1", path = "../dsl_auto_type" }
+horme = {version = "0.1.0", default-features = false}
+
 
 [profile.dev.package.insta]
 opt-level = 3

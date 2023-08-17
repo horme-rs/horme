@@ -252,7 +252,7 @@
 #![deny(unsafe_code)]
 #![cfg_attr(test, allow(clippy::map_unwrap_or, clippy::unwrap_used))]
 
-extern crate horme-derives;
+extern crate horme-macros;
 
 #[macro_use]
 #[doc(hidden)]

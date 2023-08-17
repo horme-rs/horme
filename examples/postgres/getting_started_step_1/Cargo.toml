@@ -5,7 +5,7 @@ edition = "2018"
 publish = false
 
 [dependencies]
-horme = { version = "2.1.0", path = "../../../horme", features = ["postgres"] }
+horme = { version = "0.1.0", path = "../../../horme", features = ["postgres"] }
 dotenvy = "0.15"
 
 [[bin]]

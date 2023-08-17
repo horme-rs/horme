@@ -131,7 +131,7 @@ macro_rules! tuple_impls {
     )+}
 }
 
-horme-derives::__horme_for_each_tuple!(tuple_impls);
+horme-macros::__horme_for_each_tuple!(tuple_impls);
 
 #[derive(Debug, Clone, Copy, QueryId, ValidGrouping)]
 pub struct PgTuple<T>(T);

@@ -12,13 +12,11 @@ categories = { workspace = true }
 include = ["src/**/*", "LICENSE-*", "README.md"]
 rust-version = { workspace = true }
 
-[dependencies.horme]
-version = "~2.1.0"
-path = "../horme/"
-default-features = false
+[dependencies]
+horme = { workspace = true }
 
 [dev-dependencies]
-dotenvy = "0.15"
+dotenvy = { workspace = true }
 
 [[example]]
 name = "querying_basic_schemas"

@@ -1,6 +1,6 @@
 [package]
 name = "migrations_internals"
-version = "2.1.0"
+version = "0.1.0"
 license = "MIT OR Apache-2.0"
 description = "Internal implementation of hormes migration mechanism"
 homepage = "https://horme.sonc.ai"

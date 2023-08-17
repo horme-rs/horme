@@ -528,4 +528,4 @@ macro_rules! impl_sql_type {
     }
 }
 
-horme-derives::__horme_for_each_tuple!(tuple_impls);
+horme-macros::__horme_for_each_tuple!(tuple_impls);

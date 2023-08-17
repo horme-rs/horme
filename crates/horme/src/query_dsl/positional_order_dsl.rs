@@ -128,4 +128,4 @@ macro_rules! impl_order_for_all_tuples {
     };
 }
 
-horme-derives::__horme_for_each_tuple!(impl_order_for_all_tuples);
+horme-macros::__horme_for_each_tuple!(impl_order_for_all_tuples);

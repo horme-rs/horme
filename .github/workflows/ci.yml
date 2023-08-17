@@ -448,8 +448,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get -y install libsqlite3-dev libpq-dev libmysqlclient-dev
-      - name: Check horme-derives
-        run: cargo +1.65.0 minimal-versions check -p horme-derives --features "postgres sqlite mysql 32-column-tables 64-column-tables 128-column-tables without-deprecated with-deprecated r2d2"
+      - name: Check horme-macros
+        run: cargo +1.65.0 minimal-versions check -p horme-macros --features "postgres sqlite mysql 32-column-tables 64-column-tables 128-column-tables without-deprecated with-deprecated r2d2"
       - name: Check horme
         run: cargo +1.65.0 minimal-versions check -p horme --features "postgres mysql sqlite extras"
       - name: Check horme-dynamic-schema

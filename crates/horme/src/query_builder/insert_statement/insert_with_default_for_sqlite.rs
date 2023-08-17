@@ -408,4 +408,4 @@ macro_rules! impl_contains_defaultable_value {
     }
 }
 
-horme-derives::__horme_for_each_tuple!(tuple_impls);
+horme-macros::__horme_for_each_tuple!(tuple_impls);

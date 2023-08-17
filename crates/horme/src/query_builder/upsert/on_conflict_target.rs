@@ -119,4 +119,4 @@ macro_rules! on_conflict_tuples {
     }
 }
 
-horme-derives::__horme_for_each_tuple!(on_conflict_tuples);
+horme-macros::__horme_for_each_tuple!(on_conflict_tuples);
