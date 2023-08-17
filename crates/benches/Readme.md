@@ -38,7 +38,6 @@ To enable other crates add the following features:
 * `Postgres`: `rust_postgres $backend`
 * `Rusqlite`: `rusqlite $backend`
 * `Mysql`: `rust-mysql $backend`
-* `horme-async`: `horme-async horme-async/$backend $backend tokio`
 
 ## Benchmarks
 
@@ -47,6 +46,7 @@ To enable other crates add the following features:
 #### Table definitions
 
 The following schema definition was used. (For Mysql/Sqlite postgres specific types where replaced by their equivalent type).
+
 ```sql
 CREATE TABLE users (
   id SERIAL PRIMARY KEY,

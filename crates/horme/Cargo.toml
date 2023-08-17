@@ -30,19 +30,19 @@ num-traits = { workspace = true,  optional = true }
 num-integer = { workspace = true,  optional = true }
 bigdecimal = { workspace = true,  optional = true }
 bitflags = { workspace = true,  optional = true }
-r2d2 = { workspace = true, , optional = true }
+r2d2 = { workspace = true, optional = true }
 itoa = { workspace = true,  optional = true }
 time = { workspace = true,  optional = true, features = ["macros"] }
 
-[dependencies.horme-macros]
-version = "~0.1.0"
-path = "../horme-macros"
+horme = {workspace = true}
+horme-migrations = {workspace = true}
+horme-macros = {workspace = true}
 
 [dev-dependencies]
-cfg-if = "1"
-dotenvy = "0.15"
-ipnetwork = ">=0.12.2, <0.21.0"
-quickcheck = "1.0.3"
+cfg-if = {workspace = true}
+dotenvy = {workspace = true}
+ipnetwork = {workspace = true}
+quickcheck = {workspace = true}
 
 [features]
 default = ["with-deprecated", "32-column-tables"]

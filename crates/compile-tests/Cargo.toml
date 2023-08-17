@@ -1,9 +1,8 @@
 [package]
 name = "compile-tests"
 version = { workspace = true }
+publish = false
 
 [dependencies]
-horme = { version = "2.0.0", default-features = false, features = ["extras", "sqlite", "postgres", "mysql", "with-deprecated", "nightly-error-messages"], path = "../horme" }
-trybuild = "1.0.75"
-
-[workspace]
+horme = { workspace = true, default-features = false, features = ["extras", "sqlite", "postgres", "mysql", "with-deprecated", "nightly-error-messages"], path = "../horme" }
+trybuild = { workspace = true }

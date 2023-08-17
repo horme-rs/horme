@@ -1,5 +1,5 @@
 [package]
-name = "dsl-auto-type"
+name = "horme-dsl-auto-type"
 version = { workspace = true }
 license = "MIT OR Apache-2.0"
 description = "Automatically expand query fragment types for factoring as functions"

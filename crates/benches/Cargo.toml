@@ -4,12 +4,10 @@ version = { workspace = true }
 edition = { workspace = true }
 build = "build.rs"
 autobenches = false
-
-[workspace]
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+publish = false
 
 [dependencies]
-dotenvy = "0.15"
+dotenvy = { workspace = true}
 criterion = {version = "0.5", default-features = false, features = ["csv_output", "cargo_bench_support"]}
 sqlx = {version = "0.7", features = ["runtime-tokio-rustls"], optional = true}
 tokio = {version = "1", optional = true}
@@ -22,19 +20,15 @@ quaint = {version = "=0.2.0-alpha.13", optional = true, features = ["uuid"]}
 serde = {version = "1", optional = true, features = ["derive"]}
 sea-orm = {  git = "https://github.com/SeaQL/sea-orm/", branch = "master", optional = true, features = ["runtime-tokio-rustls"]}
 futures = {version = "0.3", optional = true}
-horme-async = {version = "0.2", optional = true, default-features = false}
 criterion-perf-events = { version = "0.2", optional = true}
 perfcnt = {version = "0.8", optional = true}
 
-[dependencies.horme]
-path = "../horme"
-default-features = false
-features = []
+horme = { workspace = true}
 
 [build-dependencies]
-horme = { path = "../horme", default-features = false }
-horme-migrations = { path = "../migrations" }
-dotenvy = "0.15"
+dotenvy = { workspace = true}
+horme = { workspace = true}
+horme-migrations = { workspace = true}
 
 
 [[bench]]
@@ -55,4 +49,3 @@ fast_run = []
 
 [patch.crates-io]
 quaint = {git = "https://github.com/prisma/prisma-engines", rev = "8f088bb"}
-horme = { path = "../horme"}

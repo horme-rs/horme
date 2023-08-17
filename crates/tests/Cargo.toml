@@ -9,19 +9,19 @@ edition = "2021"
 publish = false
 
 [dependencies]
-assert_matches = "1.0.1"
-chrono = { version = "0.4.20", default-features = false, features = ["clock", "std"] }
-horme = { path = "../horme", default-features = false, features = ["quickcheck", "chrono", "uuid", "serde_json", "ipnet-address", "network-address", "numeric", "with-deprecated"] }
-horme-migrations = { path = "../horme_migrations" }
-dotenvy = "0.15"
-quickcheck = "1.0.3"
-uuid = { version = "1.0.0" }
-serde_json = { version=">=0.9, <2.0" }
-ipnet = { version = "2.5.0" }
-ipnetwork = ">=0.12.2, <0.21.0"
-bigdecimal = ">= 0.0.13, < 0.5.0"
-rand = "0.8.4"
-libsqlite3-sys = { version = "0.26", optional = true }
+assert_matches = { workspace = true }
+chrono = { workspace = true, default-features = false, features = ["clock", "std"] }
+horme = { workspace = true, default-features = false, features = ["quickcheck", "chrono", "uuid", "serde_json", "ipnet-address", "network-address", "numeric", "with-deprecated"] }
+horme-migrations = { workspace = true }
+dotenvy = { workspace = true }
+quickcheck = { workspace = true }
+uuid = { workspace = true }
+serde_json = { workspace = true }
+ipnet = { workspace = true }
+ipnetwork = { workspace = true }
+bigdecimal = { workspace = true }
+rand = { workspace = true }
+libsqlite3-sys = { workspace = true, optional = true }
 
 [features]
 default = []

@@ -15,41 +15,55 @@ edition = "2021"
 rust-version = "1.67.0"
 
 [workspace.dependencies]
+assert_matches = "1.0.1"
+bigdecimal = { version = ">=0.0.13, < 0.5.0" }
+bitflags = { version = "2.0.0" }
 byteorder = { version = "1.0" }
 chrono = { version = "0.4.20", default-features = false, features = ["clock", "std"] }
+cfg-if = "1.0.0"
+clap = { version = "4.0.2", features = ["cargo", "string"] }
+clap_complete = "4"
+darling = "0.20"
 dotenvy = "0.15"
+diffy = "0.3.0"
+either = "1"
+heck = "0.4"
+insta = "1.21"
+ipnetwork = { version = ">=0.12.2, <0.21.0" }
+ipnet = { version = "2.5.0" }
+itoa = { version = "1.0.0" }
 libc = { version = "0.2.0" }
 libsqlite3-sys = { version = ">=0.17.2, <0.27.0", features = ["bundled_bindings"] }
 mysqlclient-sys = { version = "0.2.5" }
-pq-sys = { version = "0.4.0" }
-quickcheck = { version = "1.0.3" }
-serde_json = { version = ">=0.8.0, <2.0" }
-url = { version = "0.1.0" }
-percent-encoding = { version = "0.1.0" }
-uuid = { version = ">=0.7.0, <2.0.0" }
-ipnetwork = { version = ">=0.12.2, <0.21.0" }
-ipnet = { version = "2.5.0" }
 num-bigint = { version = ">=0.2.0, <0.5.0" }
 num-traits = { version = "0.2.0" }
 num-integer = { version = "0.1.39" }
-bigdecimal = { version = ">=0.0.13, < 0.5.0" }
-bitflags = { version = "2.0.0" }
-r2d2 = { version = ">= 0.8.2, < 0.9.0" }
-itoa = { version = "1.0.0" }
-time = { version = "0.3.9", features = ["macros"] }
-darling = "0.20"
-either = "1"
-heck = "0.4"
+percent-encoding = { version = "2.3.0" }
+pq-sys = { version = "0.4.0" }
 proc-macro2 = "1"
+quickcheck = { version = "1.0.3" }
 quote = "1"
+r2d2 = { version = ">= 0.8.2, < 0.9.0" }
+rand = "0.8.4"
+regex = "1.0.6"
+serde = { version = "1.0.0", features = ["derive"] }
+serde_json = { version = ">=0.8.0, <2.0" }
+serde_regex = "1.1"
 syn = { version = "2" }
-quote = "1.0.9"
-proc-macro2 = "1.0.27"
+tempfile = "3.1.0"
+time = { version = "0.3.9", features = ["macros"] }
+toml = "0.7"
+trybuild = "1.0.75"
+url = { version = "2.4.0" }
+uuid = { version = ">=0.7.0, <2.0.0" }
 
-horme_table_macro_syntax = {version = "0.1", path = "../horme_table_macro_syntax"}
-dsl_auto_type = { version = "0.1", path = "../dsl_auto_type" }
+horme-table-macro-syntax = {version = "0.1.0", path = "crates/table-macro-syntax"}
+horme-dsl-auto-type = { version = "0.1.0", path = "crates/dsl-auto-type" }
 horme = {version = "0.1.0", default-features = false}
-
+horme-migrations = {version = "0.1.0", path = "crates/migrations" }
+horme-migrations-internals = {version = "0.1.0", path = "crates/migrations-internals" }
+horme-migrations-macros = {version = "0.1.0", path = "crates/migrations-macros" }
+horme-macros = {version = "0.1.0", path = "crates/macros" }
 
 [profile.dev.package.insta]
 opt-level = 3
