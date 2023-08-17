@@ -21,7 +21,6 @@ ipnet = { workspace = true }
 ipnetwork = { workspace = true }
 bigdecimal = { workspace = true }
 rand = { workspace = true }
-# libsqlite3-sys = { workspace = true, optional = true }
 
 [features]
 default = []

@@ -1,5 +1,3 @@
-extern crate libsqlite3_sys as ffi;
-
 mod bind_collector;
 mod functions;
 mod raw;

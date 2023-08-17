@@ -126,8 +126,6 @@ impl std::fmt::Display for InternalSqliteBindValue<'_> {
 impl InternalSqliteBindValue<'_> {
     #[allow(unsafe_code)] // ffi function calls
     pub(in crate::sqlite) fn result_of(self, ctx: &mut libsqlite3_sys::sqlite3_context) {
-        use libsqlite3_sys as ffi;
-        use std::os::raw as libc;
         // This unsafe block assumes the following invariants:
         //
         // - `ctx` points to valid memory

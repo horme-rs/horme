@@ -1,5 +1,3 @@
-extern crate libsqlite3_sys as ffi;
-
 use super::raw::RawConnection;
 use super::row::PrivateSqliteRow;
 use super::{Sqlite, SqliteAggregateFunction, SqliteBindValue};

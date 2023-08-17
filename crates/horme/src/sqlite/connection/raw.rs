@@ -1,7 +1,3 @@
-#![allow(unsafe_code)] // ffi calls
-extern crate libsqlite3_sys as ffi;
-
-use std::ffi::{CString, NulError};
 use std::io::{stderr, Write};
 use std::os::raw as libc;
 use std::ptr::NonNull;
