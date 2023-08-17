@@ -1,0 +1,5 @@
+error: expected `,`
+ --> $DIR/bad_aggregate.rs:6:20
+  |
+6 | #[horme(aggregate = true)]
+  |                    ^

@@ -1,0 +1,37 @@
+error[E0277]: the trait bound `horme::expression::is_aggregate::Yes: MixedAggregates<horme::expression::is_aggregate::No>` is not satisfied
+  --> tests/fail/custom_returning_requires_nonaggregate.rs:22:78
+   |
+22 |     let stmt = update(users.filter(id.eq(1))).set(name.eq("Bill")).returning(count(id));
+   |                                                                    --------- ^^^^^^^^^ the trait `MixedAggregates<horme::expression::is_aggregate::No>` is not implemented for `horme::expression::is_aggregate::Yes`
+   |                                                                    |
+   |                                                                    required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `MixedAggregates<Other>`:
+             <horme::expression::is_aggregate::Yes as MixedAggregates<horme::expression::is_aggregate::Never>>
+             <horme::expression::is_aggregate::Yes as MixedAggregates<horme::expression::is_aggregate::Yes>>
+   = note: required for `UpdateStatement<table, WhereClause<Grouped<Eq<id, Bound<Integer, i32>>>>, Assign<..., ...>, ...>` to implement `Query`
+note: required by a bound in `UpdateStatement::<T, U, V>::returning`
+  --> $HORME/src/query_builder/update_statement/mod.rs
+   |
+   |         UpdateStatement<T, U, V, ReturningClause<E>>: Query,
+   |                                                       ^^^^^ required by this bound in `UpdateStatement::<T, U, V>::returning`
+
+error[E0277]: the trait bound `horme::expression::is_aggregate::No: MixedAggregates<horme::expression::is_aggregate::Yes>` is not satisfied
+  --> tests/fail/custom_returning_requires_nonaggregate.rs:27:63
+   |
+27 |     let stmt = insert_into(users).values(&new_user).returning((name, count(name)));
+   |                                                     --------- ^^^^^^^^^^^^^^^^^^^ the trait `MixedAggregates<horme::expression::is_aggregate::Yes>` is not implemented for `horme::expression::is_aggregate::No`
+   |                                                     |
+   |                                                     required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `MixedAggregates<Other>`:
+             <horme::expression::is_aggregate::No as MixedAggregates<horme::expression::is_aggregate::Never>>
+             <horme::expression::is_aggregate::No as MixedAggregates<horme::expression::is_aggregate::No>>
+   = note: required for `(columns::name, horme::expression::count::count::count<horme::sql_types::Text, columns::name>)` to implement `ValidGrouping<()>`
+   = note: required for `(columns::name, horme::expression::count::count::count<horme::sql_types::Text, columns::name>)` to implement `NonAggregate`
+   = note: required for `InsertStatement<table, ValuesClause<(DefaultableColumnInsertValue<...>,), ...>, ..., ...>` to implement `Query`
+note: required by a bound in `InsertStatement::<T, U, Op>::returning`
+  --> $HORME/src/query_builder/insert_statement/mod.rs
+   |
+   |         InsertStatement<T, U, Op, ReturningClause<E>>: Query,
+   |                                                        ^^^^^ required by this bound in `InsertStatement::<T, U, Op>::returning`

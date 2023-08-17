@@ -1,0 +1,55 @@
+error[E0277]: the trait bound `SelectStatement<FromClause<users::table>, horme::query_builder::select_clause::SelectClause<users::columns::name>>: HavingDsl<_>` is not satisfied
+  --> tests/fail/having_cant_be_used_without_group_by.rs:26:38
+   |
+26 |     users::table.select(users::name).having(users::id.gt(1)).load(&mut conn);
+   |                                      ^^^^^^ the trait `HavingDsl<_>` is not implemented for `SelectStatement<FromClause<users::table>, horme::query_builder::select_clause::SelectClause<users::columns::name>>`
+   |
+   = help: the trait `HavingDsl<Predicate>` is implemented for `SelectStatement<F, S, D, W, O, LOf, horme::query_builder::group_by_clause::GroupByClause<G>, H>`
+
+error[E0277]: the trait bound `(): horme::Expression` is not satisfied
+  --> tests/fail/having_cant_be_used_without_group_by.rs:28:31
+   |
+28 |     users::table.into_boxed().having(users::id.gt(1)).load(&mut conn);
+   |                               ^^^^^^ the trait `horme::Expression` is not implemented for `()`
+   |
+   = help: the following other types implement trait `horme::Expression`:
+             (T0, T1)
+             (T0, T1, T2)
+             (T0, T1, T2, T3)
+             (T0, T1, T2, T3, T4)
+             (T0, T1, T2, T3, T4, T5)
+             (T0, T1, T2, T3, T4, T5, T6)
+             (T0, T1, T2, T3, T4, T5, T6, T7)
+             (T0, T1, T2, T3, T4, T5, T6, T7, T8)
+           and $N others
+   = note: required for `BoxedSelectStatement<'_, (horme::sql_types::Integer, horme::sql_types::Text), FromClause<users::table>, _>` to implement `HavingDsl<_>`
+
+error[E0271]: type mismatch resolving `<FromClause<table> as AppearsInFromClause<table>>::Count == Once`
+  --> tests/fail/having_cant_be_used_without_group_by.rs:30:58
+   |
+30 |     users::table.select(users::name).group_by(users::id).having(posts::id.eq(42)).load(&mut conn);
+   |                                                          ^^^^^^ expected struct `Never`, found struct `Once`
+   |
+note: required for `posts::columns::id` to implement `AppearsOnTable<FromClause<users::table>>`
+  --> tests/fail/having_cant_be_used_without_group_by.rs:14:9
+   |
+14 |         id -> Integer,
+   |         ^^
+   = note: 2 redundant requirements hidden
+   = note: required for `Grouped<Eq<id, Bound<Integer, i32>>>` to implement `AppearsOnTable<FromClause<users::table>>`
+   = note: required for `SelectStatement<FromClause<table>, SelectClause<name>, NoDistinctClause, NoWhereClause, ..., ..., ...>` to implement `HavingDsl<horme::expression::grouped::Grouped<horme::expression::operators::Eq<posts::columns::id, horme::expression::bound::Bound<horme::sql_types::Integer, i32>>>>`
+
+error[E0271]: type mismatch resolving `<FromClause<table> as AppearsInFromClause<table>>::Count == Once`
+  --> tests/fail/having_cant_be_used_without_group_by.rs:32:71
+   |
+32 |     users::table.select(users::name).group_by(users::id).into_boxed().having(posts::id.eq(42)).load(&mut conn);
+   |                                                                       ^^^^^^ expected struct `Never`, found struct `Once`
+   |
+note: required for `posts::columns::id` to implement `AppearsOnTable<FromClause<users::table>>`
+  --> tests/fail/having_cant_be_used_without_group_by.rs:14:9
+   |
+14 |         id -> Integer,
+   |         ^^
+   = note: 2 redundant requirements hidden
+   = note: required for `Grouped<Eq<id, Bound<Integer, i32>>>` to implement `AppearsOnTable<FromClause<users::table>>`
+   = note: required for `BoxedSelectStatement<'_, horme::sql_types::Text, FromClause<users::table>, _, users::columns::id>` to implement `HavingDsl<horme::expression::grouped::Grouped<horme::expression::operators::Eq<posts::columns::id, horme::expression::bound::Bound<horme::sql_types::Integer, i32>>>>`

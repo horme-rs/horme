@@ -1,0 +1,19 @@
+[package]
+name = "dsl-auto-type"
+version = { workspace = true }
+license = "MIT OR Apache-2.0"
+description = "Automatically expand query fragment types for factoring as functions"
+homepage = { workspace = true }
+edition = { workspace = true }
+rust-version = { workspace = true }
+
+[dependencies]
+darling = "0.20"
+either = "1"
+heck = "0.4"
+proc-macro2 = "1"
+quote = "1"
+syn = { version = "2", features = ["extra-traits", "full", "derive", "parsing"] }
+
+[dev-dependencies]
+horme = { path = "../horme" }

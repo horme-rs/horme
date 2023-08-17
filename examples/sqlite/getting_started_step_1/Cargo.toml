@@ -1,0 +1,18 @@
+[package]
+name = "horme_demo_step_1_sqlite"
+version = "0.1.0"
+license = "MIT OR Apache-2.0"
+authors = ["Taryn Hill <taryn@phrohdoh.com>"]
+edition = "2018"
+publish = false
+
+[dependencies]
+horme = { version = "2.1.0", path = "../../../horme", features = ["sqlite"] }
+dotenvy = "0.15"
+
+[[bin]]
+name = "show_posts"
+doc = false
+
+[lib]
+doc = false

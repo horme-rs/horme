@@ -1,0 +1,11 @@
+[package]
+name = "all_about_updates"
+version = "0.1.0"
+edition = "2018"
+publish = false
+
+[dependencies]
+horme = { version = "2.1.0", path = "../../../horme", features = ["postgres"] }
+
+[lib]
+doc = false

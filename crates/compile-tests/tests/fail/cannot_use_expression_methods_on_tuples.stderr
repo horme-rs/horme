@@ -1,0 +1,27 @@
+error[E0599]: the method `is_not_null` exists for tuple `(id, name)`, but its trait bounds were not satisfied
+  --> tests/fail/cannot_use_expression_methods_on_tuples.rs:18:29
+   |
+18 |     users.filter((id, name).is_not_null());
+   |                             ^^^^^^^^^^^ method cannot be called on `(id, name)` due to unsatisfied trait bounds
+   |
+   = note: the following trait bounds were not satisfied:
+           `(horme::sql_types::Integer, horme::sql_types::Text): SingleValue`
+           which is required by `(columns::id, columns::name): horme::ExpressionMethods`
+           `(horme::sql_types::Integer, horme::sql_types::Text): SingleValue`
+           which is required by `&(columns::id, columns::name): horme::ExpressionMethods`
+           `&mut (columns::id, columns::name): horme::Expression`
+           which is required by `&mut (columns::id, columns::name): horme::ExpressionMethods`
+
+error[E0599]: the method `eq_any` exists for tuple `(id, name)`, but its trait bounds were not satisfied
+  --> tests/fail/cannot_use_expression_methods_on_tuples.rs:19:29
+   |
+19 |     users.filter((id, name).eq_any(users.find(1)));
+   |                             ^^^^^^ method cannot be called on `(id, name)` due to unsatisfied trait bounds
+   |
+   = note: the following trait bounds were not satisfied:
+           `(horme::sql_types::Integer, horme::sql_types::Text): SingleValue`
+           which is required by `(columns::id, columns::name): horme::ExpressionMethods`
+           `(horme::sql_types::Integer, horme::sql_types::Text): SingleValue`
+           which is required by `&(columns::id, columns::name): horme::ExpressionMethods`
+           `&mut (columns::id, columns::name): horme::Expression`
+           which is required by `&mut (columns::id, columns::name): horme::ExpressionMethods`
