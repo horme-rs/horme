@@ -419,11 +419,11 @@ where
 }
 
 #[doc(inline)]
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "postgres")]
 pub use crate::pg::sql_types::*;
 
 #[doc(inline)]
-#[cfg(feature = "mysql_backend")]
+#[cfg(feature = "mysql")]
 pub use crate::mysql::sql_types::{Datetime, Unsigned};
 
 #[doc(inline)]

@@ -5,8 +5,8 @@ use crate::sql_types::{self, HasSqlType, TypeMetadata};
 
 #[cfg_attr(
     not(any(
-        feature = "postgres_backend",
-        feature = "mysql_backend",
+        feature = "postgres",
+        feature = "mysql",
         feature = "sqlite",
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )),

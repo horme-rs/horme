@@ -40,6 +40,6 @@ harness = true
 
 [features]
 default = []
-postgres = ["horme/postgres_backend"]
+postgres = ["horme/postgres"]
 sqlite = ["horme/sqlite"]
-mysql = ["horme/mysql_backend"]
+mysql = ["horme/mysql"]

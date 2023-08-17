@@ -117,7 +117,7 @@ pub(crate) use self::select_statement::SelectStatement;
 
 pub(crate) use self::insert_statement::ColumnList;
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "postgres")]
 pub use crate::pg::query_builder::only::Only;
 
 use crate::backend::Backend;

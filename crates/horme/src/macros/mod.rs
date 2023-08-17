@@ -223,7 +223,7 @@ macro_rules! allow_tables_to_appear_in_same_query {
 }
 #[doc(hidden)]
 #[macro_export]
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "postgres")]
 macro_rules! __horme_internal_backend_specific_allow_tables_to_appear_in_same_query {
     ($left:ident, $right:ident) => {
         impl $crate::query_source::TableNotEqual<$left::table>
@@ -246,7 +246,7 @@ macro_rules! __horme_internal_backend_specific_allow_tables_to_appear_in_same_qu
 }
 #[doc(hidden)]
 #[macro_export]
-#[cfg(not(feature = "postgres_backend"))]
+#[cfg(not(feature = "postgres"))]
 macro_rules! __horme_internal_backend_specific_allow_tables_to_appear_in_same_query {
     ($left:ident, $right:ident) => {};
 }

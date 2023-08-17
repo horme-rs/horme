@@ -32,5 +32,5 @@ impl<O> ValidOrderingForDistinct<DistinctClause> for O {}
 
 // This is rexported from another location
 #[allow(unreachable_pub)]
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "postgres")]
 pub use crate::pg::DistinctOnClause;

@@ -8,21 +8,21 @@ use crate::sql_types::{Date, Datetime, Time, Timestamp};
 
 use super::{MysqlTime, MysqlTimestampType};
 
-#[cfg(all(feature = "chrono", feature = "mysql_backend"))]
+#[cfg(all(feature = "chrono", feature = "mysql"))]
 impl ToSql<Datetime, Mysql> for NaiveDateTime {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Mysql>) -> serialize::Result {
         <NaiveDateTime as ToSql<Timestamp, Mysql>>::to_sql(self, out)
     }
 }
 
-#[cfg(all(feature = "chrono", feature = "mysql_backend"))]
+#[cfg(all(feature = "chrono", feature = "mysql"))]
 impl FromSql<Datetime, Mysql> for NaiveDateTime {
     fn from_sql(bytes: MysqlValue<'_>) -> deserialize::Result<Self> {
         <NaiveDateTime as FromSql<Timestamp, Mysql>>::from_sql(bytes)
     }
 }
 
-#[cfg(all(feature = "chrono", feature = "mysql_backend"))]
+#[cfg(all(feature = "chrono", feature = "mysql"))]
 impl ToSql<Timestamp, Mysql> for NaiveDateTime {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Mysql>) -> serialize::Result {
         let mysql_time = MysqlTime {
@@ -42,7 +42,7 @@ impl ToSql<Timestamp, Mysql> for NaiveDateTime {
     }
 }
 
-#[cfg(all(feature = "chrono", feature = "mysql_backend"))]
+#[cfg(all(feature = "chrono", feature = "mysql"))]
 impl FromSql<Timestamp, Mysql> for NaiveDateTime {
     fn from_sql(bytes: MysqlValue<'_>) -> deserialize::Result<Self> {
         let mysql_time = <MysqlTime as FromSql<Timestamp, Mysql>>::from_sql(bytes)?;
@@ -60,7 +60,7 @@ impl FromSql<Timestamp, Mysql> for NaiveDateTime {
     }
 }
 
-#[cfg(all(feature = "chrono", feature = "mysql_backend"))]
+#[cfg(all(feature = "chrono", feature = "mysql"))]
 impl ToSql<Time, Mysql> for NaiveTime {
     fn to_sql<'b>(&'b self, out: &mut serialize::Output<'b, '_, Mysql>) -> serialize::Result {
         let mysql_time = MysqlTime {
@@ -80,7 +80,7 @@ impl ToSql<Time, Mysql> for NaiveTime {
     }
 }
 
-#[cfg(all(feature = "chrono", feature = "mysql_backend"))]
+#[cfg(all(feature = "chrono", feature = "mysql"))]
 impl FromSql<Time, Mysql> for NaiveTime {
     fn from_sql(bytes: MysqlValue<'_>) -> deserialize::Result<Self> {
         let mysql_time = <MysqlTime as FromSql<Time, Mysql>>::from_sql(bytes)?;
@@ -89,7 +89,7 @@ impl FromSql<Time, Mysql> for NaiveTime {
     }
 }
 
-#[cfg(all(feature = "chrono", feature = "mysql_backend"))]
+#[cfg(all(feature = "chrono", feature = "mysql"))]
 impl ToSql<Date, Mysql> for NaiveDate {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Mysql>) -> serialize::Result {
         let mysql_time = MysqlTime {
@@ -109,7 +109,7 @@ impl ToSql<Date, Mysql> for NaiveDate {
     }
 }
 
-#[cfg(all(feature = "chrono", feature = "mysql_backend"))]
+#[cfg(all(feature = "chrono", feature = "mysql"))]
 impl FromSql<Date, Mysql> for NaiveDate {
     fn from_sql(bytes: MysqlValue<'_>) -> deserialize::Result<Self> {
         let mysql_time = <MysqlTime as FromSql<Date, Mysql>>::from_sql(bytes)?;

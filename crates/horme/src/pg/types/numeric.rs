@@ -37,7 +37,7 @@ mod bigdecimal {
         }
     }
 
-    #[cfg(all(feature = "postgres_backend", feature = "bigdecimal"))]
+    #[cfg(all(feature = "postgres", feature = "bigdecimal"))]
     impl<'a> TryFrom<&'a PgNumeric> for BigDecimal {
         type Error = Box<dyn Error + Send + Sync>;
 
@@ -72,7 +72,7 @@ mod bigdecimal {
         }
     }
 
-    #[cfg(all(feature = "postgres_backend", feature = "bigdecimal"))]
+    #[cfg(all(feature = "postgres", feature = "bigdecimal"))]
     impl TryFrom<PgNumeric> for BigDecimal {
         type Error = Box<dyn Error + Send + Sync>;
 
@@ -81,7 +81,7 @@ mod bigdecimal {
         }
     }
 
-    #[cfg(all(feature = "postgres_backend", feature = "bigdecimal"))]
+    #[cfg(all(feature = "postgres", feature = "bigdecimal"))]
     impl<'a> From<&'a BigDecimal> for PgNumeric {
         // NOTE(clippy): No `std::ops::MulAssign` impl for `BigInt`
         // NOTE(clippy): Clippy suggests to replace the `.take_while(|i| i.is_zero())`
@@ -140,14 +140,14 @@ mod bigdecimal {
         }
     }
 
-    #[cfg(all(feature = "postgres_backend", feature = "bigdecimal"))]
+    #[cfg(all(feature = "postgres", feature = "bigdecimal"))]
     impl From<BigDecimal> for PgNumeric {
         fn from(bigdecimal: BigDecimal) -> Self {
             (&bigdecimal).into()
         }
     }
 
-    #[cfg(all(feature = "postgres_backend", feature = "bigdecimal"))]
+    #[cfg(all(feature = "postgres", feature = "bigdecimal"))]
     impl ToSql<Numeric, Pg> for BigDecimal {
         fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Pg>) -> serialize::Result {
             let numeric = PgNumeric::from(self);
@@ -155,7 +155,7 @@ mod bigdecimal {
         }
     }
 
-    #[cfg(all(feature = "postgres_backend", feature = "bigdecimal"))]
+    #[cfg(all(feature = "postgres", feature = "bigdecimal"))]
     impl FromSql<Numeric, Pg> for BigDecimal {
         fn from_sql(numeric: PgValue<'_>) -> deserialize::Result<Self> {
             PgNumeric::from_sql(numeric)?.try_into()

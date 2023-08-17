@@ -66,7 +66,7 @@ pub(crate) mod dsl {
     #[doc(inline)]
     pub use super::sql_literal::sql;
 
-    #[cfg(feature = "postgres_backend")]
+    #[cfg(feature = "postgres")]
     pub use crate::pg::expression::dsl::*;
 
     /// The return type of [`count(expr)`](crate::dsl::count())
@@ -81,7 +81,7 @@ pub(crate) mod dsl {
     /// The return type of [`date(expr)`](crate::dsl::date())
     pub type date<Expr> = super::functions::date_and_time::date::HelperType<Expr>;
 
-    #[cfg(feature = "mysql_backend")]
+    #[cfg(feature = "mysql")]
     pub use crate::mysql::query_builder::DuplicatedKeys;
 }
 

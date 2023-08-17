@@ -46,7 +46,7 @@ pub struct ArrayLiteral<T, ST> {
 /// #     Ok(())
 /// # }
 /// ```
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "postgres")]
 pub fn array<ST, T>(elements: T) -> ArrayLiteral<T::Expression, ST>
 where
     T: AsExpressionList<ST>,

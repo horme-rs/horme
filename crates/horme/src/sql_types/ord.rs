@@ -20,11 +20,11 @@ impl SqlOrd for sql_types::Timestamptz {}
 #[cfg(feature = "postgres")]
 impl<T: SqlOrd> SqlOrd for sql_types::Array<T> {}
 
-#[cfg(feature = "mysql_backend")]
+#[cfg(feature = "mysql")]
 impl SqlOrd for sql_types::Datetime {}
-#[cfg(feature = "mysql_backend")]
+#[cfg(feature = "mysql")]
 impl SqlOrd for sql_types::Unsigned<sql_types::SmallInt> {}
-#[cfg(feature = "mysql_backend")]
+#[cfg(feature = "mysql")]
 impl SqlOrd for sql_types::Unsigned<sql_types::Integer> {}
-#[cfg(feature = "mysql_backend")]
+#[cfg(feature = "mysql")]
 impl SqlOrd for sql_types::Unsigned<sql_types::BigInt> {}

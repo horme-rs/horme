@@ -113,7 +113,7 @@ impl MysqlTimestampType {
 
 macro_rules! mysql_time_impls {
     ($ty:ty) => {
-        #[cfg(feature = "mysql_backend")]
+        #[cfg(feature = "mysql")]
         impl ToSql<$ty, Mysql> for MysqlTime {
             #[allow(unsafe_code)] // pointer cast
             fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Mysql>) -> serialize::Result {
@@ -126,7 +126,7 @@ macro_rules! mysql_time_impls {
             }
         }
 
-        #[cfg(feature = "mysql_backend")]
+        #[cfg(feature = "mysql")]
         impl FromSql<$ty, Mysql> for MysqlTime {
             fn from_sql(value: MysqlValue<'_>) -> deserialize::Result<Self> {
                 value.time_value()

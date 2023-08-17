@@ -150,15 +150,15 @@
 //!
 //! - `sqlite`: This feature enables the horme sqlite backend.
 //! - `postgres`: This feature enables the horme postgres backend. Enabling this feature requires a compatible
-//! copy of `libpq` for your target architecture. This features implies `postgres_backend`
+//! copy of `libpq` for your target architecture. This features implies `postgres`
 //! - `mysql`: This feature enables the idesel mysql backend. Enabling this feature requires a compatible copy
-//! of `libmysqlclient` for your target architecture. This feature implies `mysql_backend`
-//! - `postgres_backend`: This feature enables those parts of hormes postgres backend, that are not dependend
+//! of `libmysqlclient` for your target architecture. This feature implies `mysql`
+//! - `postgres`: This feature enables those parts of hormes postgres backend, that are not dependend
 //! on `libpq`. Horme does not provide any connection implementation with only this feature enabled.
 //! This feature can be used to implement a custom implementation of hormes `Connection` trait for the
 //! postgres backend outside of horme itself, while reusing the existing query dsl extensions for the
 //! postgres backend
-//! - `mysql_backend`: This feature enables those parts of hormes mysql backend, that are not dependend
+//! - `mysql`: This feature enables those parts of hormes mysql backend, that are not dependend
 //! on `libmysqlclient`. Horme does not provide any connection implementation with only this feature enabled.
 //! This feature can be used to implement a custom implementation of hormes `Connection` trait for the
 //! mysql backend outside of horme itself, while reusing the existing query dsl extensions for the
@@ -273,9 +273,9 @@ pub mod sql_types;
 pub mod migration;
 pub mod row;
 
-#[cfg(feature = "mysql_backend")]
+#[cfg(feature = "mysql")]
 pub mod mysql;
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "postgres")]
 pub mod pg;
 #[cfg(feature = "sqlite")]
 pub mod sqlite;
@@ -418,7 +418,7 @@ pub mod helper_types {
     pub type Distinct<Source> = <Source as DistinctDsl>::Output;
 
     /// Represents the return type of [`.distinct_on(expr)`](crate::prelude::QueryDsl::distinct_on)
-    #[cfg(feature = "postgres_backend")]
+    #[cfg(feature = "postgres")]
     pub type DistinctOn<Source, Expr> = <Source as DistinctOnDsl<Expr>>::Output;
 
     /// Represents the return type of [`.single_value()`](SingleValueDsl::single_value)

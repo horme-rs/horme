@@ -60,7 +60,7 @@ fn to_primitive_datetime(dt: OffsetDateTime) -> PrimitiveDateTime {
 }
 
 // Mysql datetime column has a wider range than timestamp column, so let's implement the fundamental operations in terms of datetime.
-#[cfg(all(feature = "time", feature = "mysql_backend"))]
+#[cfg(all(feature = "time", feature = "mysql"))]
 impl ToSql<Datetime, Mysql> for PrimitiveDateTime {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Mysql>) -> serialize::Result {
         let mysql_time = MysqlTime {
@@ -80,7 +80,7 @@ impl ToSql<Datetime, Mysql> for PrimitiveDateTime {
     }
 }
 
-#[cfg(all(feature = "time", feature = "mysql_backend"))]
+#[cfg(all(feature = "time", feature = "mysql"))]
 impl FromSql<Datetime, Mysql> for PrimitiveDateTime {
     fn from_sql(bytes: MysqlValue<'_>) -> deserialize::Result<Self> {
         let mysql_time = <MysqlTime as FromSql<Timestamp, Mysql>>::from_sql(bytes)?;
@@ -92,14 +92,14 @@ impl FromSql<Datetime, Mysql> for PrimitiveDateTime {
 }
 
 // We can implement timestamps in terms of datetimes
-#[cfg(all(feature = "time", feature = "mysql_backend"))]
+#[cfg(all(feature = "time", feature = "mysql"))]
 impl ToSql<Timestamp, Mysql> for PrimitiveDateTime {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Mysql>) -> serialize::Result {
         <PrimitiveDateTime as ToSql<Datetime, Mysql>>::to_sql(self, out)
     }
 }
 
-#[cfg(all(feature = "time", feature = "mysql_backend"))]
+#[cfg(all(feature = "time", feature = "mysql"))]
 impl FromSql<Timestamp, Mysql> for PrimitiveDateTime {
     fn from_sql(bytes: MysqlValue<'_>) -> deserialize::Result<Self> {
         <PrimitiveDateTime as FromSql<Datetime, Mysql>>::from_sql(bytes)
@@ -107,7 +107,7 @@ impl FromSql<Timestamp, Mysql> for PrimitiveDateTime {
 }
 
 // Delegate offset datetimes in terms of UTC primitive datetimes; this stores everything in the DB as UTC
-#[cfg(all(feature = "time", feature = "mysql_backend"))]
+#[cfg(all(feature = "time", feature = "mysql"))]
 impl ToSql<Datetime, Mysql> for OffsetDateTime {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Mysql>) -> serialize::Result {
         let prim = to_primitive_datetime(*self);
@@ -115,7 +115,7 @@ impl ToSql<Datetime, Mysql> for OffsetDateTime {
     }
 }
 
-#[cfg(all(feature = "time", feature = "mysql_backend"))]
+#[cfg(all(feature = "time", feature = "mysql"))]
 impl FromSql<Datetime, Mysql> for OffsetDateTime {
     fn from_sql(bytes: MysqlValue<'_>) -> deserialize::Result<Self> {
         let prim = <PrimitiveDateTime as FromSql<Datetime, Mysql>>::from_sql(bytes)?;
@@ -124,21 +124,21 @@ impl FromSql<Datetime, Mysql> for OffsetDateTime {
 }
 
 // delegate timestamp column to datetime colum for offset datetimes
-#[cfg(all(feature = "time", feature = "mysql_backend"))]
+#[cfg(all(feature = "time", feature = "mysql"))]
 impl ToSql<Timestamp, Mysql> for OffsetDateTime {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Mysql>) -> serialize::Result {
         <OffsetDateTime as ToSql<Datetime, Mysql>>::to_sql(self, out)
     }
 }
 
-#[cfg(all(feature = "time", feature = "mysql_backend"))]
+#[cfg(all(feature = "time", feature = "mysql"))]
 impl FromSql<Timestamp, Mysql> for OffsetDateTime {
     fn from_sql(bytes: MysqlValue<'_>) -> deserialize::Result<Self> {
         <OffsetDateTime as FromSql<Datetime, Mysql>>::from_sql(bytes)
     }
 }
 
-#[cfg(all(feature = "time", feature = "mysql_backend"))]
+#[cfg(all(feature = "time", feature = "mysql"))]
 impl ToSql<Time, Mysql> for NaiveTime {
     fn to_sql<'b>(&'b self, out: &mut serialize::Output<'b, '_, Mysql>) -> serialize::Result {
         let mysql_time = MysqlTime {
@@ -158,7 +158,7 @@ impl ToSql<Time, Mysql> for NaiveTime {
     }
 }
 
-#[cfg(all(feature = "time", feature = "mysql_backend"))]
+#[cfg(all(feature = "time", feature = "mysql"))]
 impl FromSql<Time, Mysql> for NaiveTime {
     fn from_sql(bytes: MysqlValue<'_>) -> deserialize::Result<Self> {
         let mysql_time = <MysqlTime as FromSql<Time, Mysql>>::from_sql(bytes)?;
@@ -168,7 +168,7 @@ impl FromSql<Time, Mysql> for NaiveTime {
     }
 }
 
-#[cfg(all(feature = "time", feature = "mysql_backend"))]
+#[cfg(all(feature = "time", feature = "mysql"))]
 impl ToSql<Date, Mysql> for NaiveDate {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Mysql>) -> serialize::Result {
         let mysql_time = MysqlTime {
@@ -188,7 +188,7 @@ impl ToSql<Date, Mysql> for NaiveDate {
     }
 }
 
-#[cfg(all(feature = "time", feature = "mysql_backend"))]
+#[cfg(all(feature = "time", feature = "mysql"))]
 impl FromSql<Date, Mysql> for NaiveDate {
     fn from_sql(bytes: MysqlValue<'_>) -> deserialize::Result<Self> {
         let mysql_time = <MysqlTime as FromSql<Date, Mysql>>::from_sql(bytes)?;
