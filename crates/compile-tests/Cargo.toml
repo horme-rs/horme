@@ -1,5 +1,5 @@
 [package]
-name = "compile-tests"
+name = "horme-compile-tests"
 version = { workspace = true }
 publish = false
 

@@ -1,11 +1,11 @@
 [package]
-name = "migrations_macros"
-version = "0.1.0"
-license = "MIT OR Apache-2.0"
+name = "horme-migrations-macros"
+version = {workspace = true}
+license = {workspace = true}
 description = "Codegeneration macros for hormes embedded migrations"
-homepage = "https://horme.sonc.ai"
-edition = "2021"
-rust-version = "1.67.0"
+homepage = {workspace = true}
+edition ={workspace = true}
+rust-version ={workspace = true}
 
 [dependencies]
 quote = {workspace = true}

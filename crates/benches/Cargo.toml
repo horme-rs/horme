@@ -1,5 +1,5 @@
 [package]
-name = "horme-bench"
+name = "horme-benches"
 version = { workspace = true }
 edition = { workspace = true }
 build = "build.rs"

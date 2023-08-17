@@ -57,13 +57,13 @@ trybuild = "1.0.75"
 url = { version = "2.4.0" }
 uuid = { version = ">=0.7.0, <2.0.0" }
 
-horme-table-macro-syntax = {version = "0.1.0", path = "crates/table-macro-syntax"}
+horme = {version = "0.1.0", path = "crates/horme", default-features = false }
 horme-dsl-auto-type = { version = "0.1.0", path = "crates/dsl-auto-type" }
-horme = {version = "0.1.0", default-features = false}
 horme-migrations = {version = "0.1.0", path = "crates/migrations" }
 horme-migrations-internals = {version = "0.1.0", path = "crates/migrations-internals" }
 horme-migrations-macros = {version = "0.1.0", path = "crates/migrations-macros" }
 horme-macros = {version = "0.1.0", path = "crates/macros" }
+horme-table-macro-syntax = {version = "0.1.0", path = "crates/table-macro-syntax"}
 
 [profile.dev.package.insta]
 opt-level = 3
