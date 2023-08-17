@@ -1,11 +1,3 @@
-warning: use of deprecated function `horme::dsl::any`: Use `ExpressionMethods::eq_any` instead
-  --> tests/fail/pg_specific_expressions_cant_be_used_in_a_sqlite_query.rs:26:37
-   |
-26 |     users.select(id).filter(name.eq(any(Vec::<String>::new())))
-   |                                     ^^^
-   |
-   = note: `#[warn(deprecated)]` on by default
-
 error[E0277]: the trait bound `horme::pg::expression::array_comparison::Any<horme::expression::bound::Bound<Array<horme::sql_types::Text>, Vec<std::string::String>>>: QueryFragment<Sqlite>` is not satisfied
   --> tests/fail/pg_specific_expressions_cant_be_used_in_a_sqlite_query.rs:27:22
    |

@@ -45,12 +45,6 @@ pub trait SimpleConnection {
     fn batch_execute(&mut self, query: &str) -> QueryResult<()>;
 }
 
-#[doc(hidden)]
-#[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
-#[deprecated(note = "Directly use `LoadConnection::Cursor` instead")]
-pub type LoadRowIter<'conn, 'query, C, DB, B = DefaultLoadingMode> =
-    <C as self::private::ConnectionHelperType<DB, B>>::Cursor<'conn, 'query>;
-
 /// A connection to a database
 ///
 /// This trait represents a database connection. It can be used to query the database through
@@ -543,21 +537,5 @@ pub(crate) mod private {
         fn from_any(
             lookup: &mut dyn std::any::Any,
         ) -> Option<&mut <Self::Backend as crate::sql_types::TypeMetadata>::MetadataLookup>;
-    }
-
-    // These impls are only there for backward compatibility reasons
-    // Remove them on the next breaking release
-    #[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
-    pub trait ConnectionHelperType<DB, B>: super::LoadConnection<B, Backend = DB> {
-        type Cursor<'conn, 'query>
-        where
-            Self: 'conn;
-    }
-    #[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
-    impl<T, B> ConnectionHelperType<T::Backend, B> for T
-    where
-        T: super::LoadConnection<B>,
-    {
-        type Cursor<'conn, 'query> = <T as super::LoadConnection<B>>::Cursor<'conn, 'query> where T: 'conn;
     }
 }

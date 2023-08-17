@@ -26,7 +26,6 @@ use proc_macro::TokenStream;
 use syn::{parse_macro_input, parse_quote};
 
 mod attrs;
-mod deprecated;
 mod field;
 mod model;
 mod parsers;
@@ -104,17 +103,7 @@ mod valid_grouping;
 ///    the actual field type.
 /// * `#[horme(treat_none_as_null = true/false)]`, overrides the container-level
 ///   `treat_none_as_null` attribute for the current field.
-#[cfg_attr(
-    all(not(feature = "without-deprecated"), feature = "with-deprecated"),
-    proc_macro_derive(
-        AsChangeset,
-        attributes(horme, table_name, column_name, primary_key, changeset_options)
-    )
-)]
-#[cfg_attr(
-    any(feature = "without-deprecated", not(feature = "with-deprecated")),
-    proc_macro_derive(AsChangeset, attributes(horme))
-)]
+#[proc_macro_derive(AsChangeset, attributes(horme))]
 pub fn derive_as_changeset(input: TokenStream) -> TokenStream {
     as_changeset::derive(parse_macro_input!(input))
         .unwrap_or_else(syn::Error::into_compile_error)
@@ -148,14 +137,7 @@ pub fn derive_as_changeset(input: TokenStream) -> TokenStream {
 ///
 /// * `#[horme(not_sized)]`, to skip generating impls that require
 ///    that the type is `Sized`
-#[cfg_attr(
-    all(not(feature = "without-deprecated"), feature = "with-deprecated"),
-    proc_macro_derive(AsExpression, attributes(horme, sql_type))
-)]
-#[cfg_attr(
-    any(feature = "without-deprecated", not(feature = "with-deprecated")),
-    proc_macro_derive(AsExpression, attributes(horme))
-)]
+#[proc_macro_derive(AsExpression, attributes(horme))]
 pub fn derive_as_expression(input: TokenStream) -> TokenStream {
     as_expression::derive(parse_macro_input!(input))
         .unwrap_or_else(syn::Error::into_compile_error)
@@ -196,14 +178,7 @@ pub fn derive_as_expression(input: TokenStream) -> TokenStream {
 /// * `#[horme(column_name = some_column_name)]`, overrides the column the current
 ///    field maps to `some_column_name`. By default, the field name is used
 ///    as a column name.
-#[cfg_attr(
-    all(not(feature = "without-deprecated"), feature = "with-deprecated"),
-    proc_macro_derive(Associations, attributes(horme, belongs_to, column_name, table_name))
-)]
-#[cfg_attr(
-    any(feature = "without-deprecated", not(feature = "with-deprecated")),
-    proc_macro_derive(Associations, attributes(horme, belongs_to, column_name, table_name))
-)]
+#[proc_macro_derive(Associations, attributes(horme, belongs_to, column_name, table_name))]
 pub fn derive_associations(input: TokenStream) -> TokenStream {
     associations::derive(parse_macro_input!(input))
         .unwrap_or_else(syn::Error::into_compile_error)
@@ -265,14 +240,7 @@ pub fn derive_from_sql_row(input: TokenStream) -> TokenStream {
 /// * `#[horme(column_name = some_column_name)]`, overrides the column the current
 ///    field maps to `some_column_name`. By default, the field name is used
 ///    as a column name.
-#[cfg_attr(
-    all(not(feature = "without-deprecated"), feature = "with-deprecated"),
-    proc_macro_derive(Identifiable, attributes(horme, table_name, column_name, primary_key))
-)]
-#[cfg_attr(
-    any(feature = "without-deprecated", not(feature = "with-deprecated")),
-    proc_macro_derive(Identifiable, attributes(horme))
-)]
+#[proc_macro_derive(Identifiable, attributes(horme))]
 pub fn derive_identifiable(input: TokenStream) -> TokenStream {
     identifiable::derive(parse_macro_input!(input))
         .unwrap_or_else(syn::Error::into_compile_error)
@@ -402,14 +370,7 @@ pub fn derive_identifiable(input: TokenStream) -> TokenStream {
 /// # Ok(())
 /// # }
 /// ```
-#[cfg_attr(
-    all(not(feature = "without-deprecated"), feature = "with-deprecated"),
-    proc_macro_derive(Insertable, attributes(horme, table_name, column_name))
-)]
-#[cfg_attr(
-    any(feature = "without-deprecated", not(feature = "with-deprecated")),
-    proc_macro_derive(Insertable, attributes(horme))
-)]
+#[proc_macro_derive(Insertable, attributes(horme))]
 pub fn derive_insertable(input: TokenStream) -> TokenStream {
     insertable::derive(parse_macro_input!(input))
         .unwrap_or_else(syn::Error::into_compile_error)
@@ -616,14 +577,7 @@ pub fn derive_query_id(input: TokenStream) -> TokenStream {
 /// #     Ok(())
 /// # }
 /// ```
-#[cfg_attr(
-    all(not(feature = "without-deprecated"), feature = "with-deprecated"),
-    proc_macro_derive(Queryable, attributes(horme, column_name))
-)]
-#[cfg_attr(
-    any(feature = "without-deprecated", not(feature = "with-deprecated")),
-    proc_macro_derive(Queryable, attributes(horme))
-)]
+#[proc_macro_derive(Queryable, attributes(horme))]
 pub fn derive_queryable(input: TokenStream) -> TokenStream {
     queryable::derive(parse_macro_input!(input))
         .unwrap_or_else(syn::Error::into_compile_error)
@@ -818,14 +772,7 @@ pub fn derive_queryable(input: TokenStream) -> TokenStream {
 /// #     Ok(())
 /// # }
 /// ```
-#[cfg_attr(
-    all(not(feature = "without-deprecated"), feature = "with-deprecated"),
-    proc_macro_derive(QueryableByName, attributes(horme, table_name, column_name, sql_type))
-)]
-#[cfg_attr(
-    any(feature = "without-deprecated", not(feature = "with-deprecated")),
-    proc_macro_derive(QueryableByName, attributes(horme))
-)]
+#[proc_macro_derive(QueryableByName, attributes(horme))]
 pub fn derive_queryable_by_name(input: TokenStream) -> TokenStream {
     queryable_by_name::derive(parse_macro_input!(input))
         .unwrap_or_else(syn::Error::into_compile_error)
@@ -936,14 +883,7 @@ pub fn derive_selectable(input: TokenStream) -> TokenStream {
 /// * `#[horme(mysql_type(name = "TypeName"))]`, specifies support for a mysql type
 ///    with the given name. `TypeName` needs to be one of the possible values
 ///    in `MysqlType`
-#[cfg_attr(
-    all(not(feature = "without-deprecated"), feature = "with-deprecated"),
-    proc_macro_derive(SqlType, attributes(horme, postgres, sqlite_type, mysql_type))
-)]
-#[cfg_attr(
-    any(feature = "without-deprecated", not(feature = "with-deprecated")),
-    proc_macro_derive(SqlType, attributes(horme))
-)]
+#[proc_macro_derive(SqlType, attributes(horme))]
 pub fn derive_sql_type(input: TokenStream) -> TokenStream {
     sql_type::derive(parse_macro_input!(input))
         .unwrap_or_else(syn::Error::into_compile_error)

@@ -1,7 +1,6 @@
 pub(crate) mod prelude {
     #[cfg_attr(
         any(feature = "huge-tables", feature = "large-tables"),
-        allow(deprecated)
     )]
     // This is a false positive, we reexport it later
     #[allow(unreachable_pub)]

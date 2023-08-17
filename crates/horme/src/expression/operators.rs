@@ -375,16 +375,6 @@ macro_rules! __horme_infix_operator {
     };
 }
 
-#[macro_export]
-#[deprecated(since = "2.0.0", note = "use `horme::infix_operator!` instead")]
-#[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
-#[doc(hidden)]
-macro_rules! horme_infix_operator {
-    ($($args:tt)*) => {
-        $crate::infix_operator!($($args)*);
-    }
-}
-
 /// Useful for libraries adding support for new SQL types. Apps should never
 /// need to call this.
 ///
@@ -427,16 +417,6 @@ macro_rules! postfix_operator {
             backend_ty = $backend,
         );
     };
-}
-
-#[macro_export]
-#[deprecated(since = "2.0.0", note = "use `horme::postfix_operator!` instead")]
-#[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
-#[doc(hidden)]
-macro_rules! horme_postfix_operator {
-    ($($args:tt)*) => {
-        $crate::postfix_operator!($($args)*);
-    }
 }
 
 /// Useful for libraries adding support for new SQL types. Apps should never
@@ -511,16 +491,6 @@ macro_rules! prefix_operator {
             ),
         );
     };
-}
-
-#[macro_export]
-#[deprecated(since = "2.0.0", note = "use `horme::prefix_operator!` instead")]
-#[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
-#[doc(hidden)]
-macro_rules! horme_prefix_operator {
-    ($($args:tt)*) => {
-        $crate::prefix_operator!($($args)*);
-    }
 }
 
 infix_operator!(And, " AND ");

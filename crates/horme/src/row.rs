@@ -27,11 +27,6 @@ pub trait RowIndex<I> {
     fn idx(&self, idx: I) -> Option<usize>;
 }
 
-#[doc(hidden)]
-#[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
-#[deprecated(note = "Use `Row::Field` directly instead")]
-pub type FieldRet<'a, R, DB> = <R as self::private::RowLifetimeHelper<DB>>::Field<'a>;
-
 /// Represents a single database row.
 ///
 /// This trait is used as an argument to [`FromSqlRow`].
@@ -260,26 +255,5 @@ pub(crate) mod private {
                 None
             }
         }
-    }
-
-    // These impls are only there for backward compatibility reasons
-    // Remove them on the next breaking release
-    #[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
-    pub trait RowLifetimeHelper<DB>: for<'a> super::Row<'a, DB>
-    where
-        DB: Backend,
-    {
-        type Field<'f>
-        where
-            Self: 'f;
-    }
-
-    #[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
-    impl<R, DB> RowLifetimeHelper<DB> for R
-    where
-        DB: Backend,
-        for<'a> R: super::Row<'a, DB>,
-    {
-        type Field<'f> = <R as super::Row<'f, DB>>::Field<'f> where R: 'f;
     }
 }

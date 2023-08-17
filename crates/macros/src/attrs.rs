@@ -9,7 +9,6 @@ use syn::spanned::Spanned;
 use syn::token::Comma;
 use syn::{Attribute, Expr, Ident, LitBool, LitStr, Path, Type, TypePath};
 
-use crate::deprecated::ParseDeprecated;
 use crate::parsers::{BelongsTo, MysqlType, PostgresType, SqliteType};
 use crate::util::{
     parse_eq, parse_paren, unknown_attribute, BELONGS_TO_NOTE, COLUMN_NAME_NOTE,
@@ -297,7 +296,7 @@ impl MySpanned for StructAttr {
 
 pub fn parse_attributes<T>(attrs: &[Attribute]) -> Result<Vec<AttributeSpanWrapper<T>>>
 where
-    T: Parse + ParseDeprecated + MySpanned,
+    T: Parse + MySpanned,
 {
     let mut out = Vec::new();
     for attr in attrs {
@@ -311,29 +310,6 @@ where
                     attribute_span: attr.meta.span(),
                 });
             out.extend(map);
-        } else if cfg!(all(
-            not(feature = "without-deprecated"),
-            feature = "with-deprecated"
-        )) {
-            let path = attr.meta.path();
-            let ident = path.get_ident().map(|f| f.to_string());
-
-            if let "sql_type" | "column_name" | "table_name" | "changeset_options" | "primary_key"
-            | "belongs_to" | "sqlite_type" | "mysql_type" | "postgres" =
-                ident.as_deref().unwrap_or_default()
-            {
-                let m = &attr.meta;
-                let ts = quote::quote!(#m).into();
-                let value = syn::parse::Parser::parse(T::parse_deprecated, ts)?;
-
-                if let Some(value) = value {
-                    out.push(AttributeSpanWrapper {
-                        ident_span: value.span(),
-                        item: value,
-                        attribute_span: attr.meta.span(),
-                    });
-                }
-            }
         }
     }
     Ok(out)

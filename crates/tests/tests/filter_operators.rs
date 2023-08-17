@@ -206,7 +206,6 @@ fn filter_by_ilike() {
 }
 
 #[test]
-#[allow(deprecated)]
 #[cfg(feature = "postgres")]
 fn filter_by_any() {
     use crate::schema::users::dsl::*;

@@ -21,7 +21,6 @@ table! {
 #[horme(table_name = users)]
 pub struct NewUser(#[horme(column_name = name)] &'static str);
 
-#[allow(deprecated)]
 fn main() {
     use self::users::dsl::*;
     let mut connection = PgConnection::establish("postgres://localhost").unwrap();
