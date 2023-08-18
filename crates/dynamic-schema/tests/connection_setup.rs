@@ -1,5 +1,5 @@
 #[cfg(feature = "postgres")]
-pub fn create_user_table(conn: &mut horme::PgConnection) {
+pub fn create_user_table(conn: &mut horme::PostgresConnection) {
     use horme::*;
 
     horme::sql_query("CREATE TABLE IF NOT EXISTS users (id Serial PRIMARY KEY, name TEXT NOT NULL DEFAULT '', hair_color TEXT)")
@@ -36,10 +36,10 @@ pub fn establish_connection() -> horme::SqliteConnection {
 }
 
 #[cfg(feature = "postgres")]
-pub fn establish_connection() -> horme::PgConnection {
+pub fn establish_connection() -> horme::PostgresConnection {
     use horme::*;
 
-    let mut conn = PgConnection::establish(
+    let mut conn = PostgresConnection::establish(
         &dotenvy::var("DATABASE_URL")
             .or_else(|_| dotenvy::var("PG_DATABASE_URL"))
             .expect("Set either `DATABASE_URL` or `PG_DATABASE_URL`"),

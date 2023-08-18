@@ -489,11 +489,11 @@ mod tests {
     #[test]
     #[cfg(feature = "postgres")]
     fn table_with_custom_schema() {
-        use crate::pg::Pg;
+        use crate::postgres::Postgres;
         let expected_sql = r#"SELECT "foo"."bars"."baz" FROM "foo"."bars" -- binds: []"#;
         assert_eq!(
             expected_sql,
-            &crate::debug_query::<Pg, _>(&bars::table.select(bars::baz)).to_string()
+            &crate::debug_query::<Postgres, _>(&bars::table.select(bars::baz)).to_string()
         );
     }
 
@@ -530,11 +530,11 @@ mod tests {
     #[test]
     #[cfg(feature = "postgres")]
     fn table_with_column_renaming_postgres() {
-        use crate::pg::Pg;
+        use crate::postgres::Postgres;
         let expected_sql = r#"SELECT "foo"."id", "foo"."type", "foo"."bleh" FROM "foo" WHERE ("foo"."type" = $1) -- binds: [1]"#;
         assert_eq!(
             expected_sql,
-            crate::debug_query::<Pg, _>(&foo::table.filter(foo::mytype.eq(1))).to_string()
+            crate::debug_query::<Postgres, _>(&foo::table.filter(foo::mytype.eq(1))).to_string()
         );
     }
 
@@ -574,11 +574,11 @@ mod tests {
     #[test]
     #[cfg(feature = "postgres")]
     fn table_renaming_postgres() {
-        use crate::pg::Pg;
+        use crate::postgres::Postgres;
         let expected_sql = r#"SELECT "mod"."id" FROM "mod" -- binds: []"#;
         assert_eq!(
             expected_sql,
-            crate::debug_query::<Pg, _>(&bar::table.select(bar::id)).to_string()
+            crate::debug_query::<Postgres, _>(&bar::table.select(bar::id)).to_string()
         );
     }
 

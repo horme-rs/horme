@@ -100,27 +100,27 @@ fn pg_tokens(item: &DeriveInput, model: &Model) -> Option<TokenStream> {
 
         let metadata_fn = match ty {
             PostgresType::Fixed(oid, array_oid) => quote!(
-                fn metadata(_: &mut Self::MetadataLookup) -> PgTypeMetadata {
-                    PgTypeMetadata::new(#oid, #array_oid)
+                fn metadata(_: &mut Self::MetadataLookup) -> PostgresTypeMetadata {
+                    PostgresTypeMetadata::new(#oid, #array_oid)
                 }
             ),
             PostgresType::Lookup(type_name, Some(type_schema)) => quote!(
-                fn metadata(lookup: &mut Self::MetadataLookup) -> PgTypeMetadata {
+                fn metadata(lookup: &mut Self::MetadataLookup) -> PostgresTypeMetadata {
                     lookup.lookup_type(#type_name, Some(#type_schema))
                 }
             ),
             PostgresType::Lookup(type_name, None) => quote!(
-                fn metadata(lookup: &mut Self::MetadataLookup) -> PgTypeMetadata {
+                fn metadata(lookup: &mut Self::MetadataLookup) -> PostgresTypeMetadata {
                     lookup.lookup_type(#type_name, None)
                 }
             ),
         };
 
         Some(quote! {
-            use horme::pg::{PgMetadataLookup, PgTypeMetadata};
+            use horme::postgres::{PostgresMetadataLookup, PostgresTypeMetadata};
 
             impl #impl_generics horme::sql_types::HasSqlType<#struct_name #ty_generics>
-                for horme::pg::Pg
+                for horme::postgres::Postgres
             #where_clause
             {
                 #metadata_fn

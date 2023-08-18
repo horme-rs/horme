@@ -64,7 +64,7 @@ type Connection = sqlx::SqliteConnection;
 type Connection = sqlx::MySqlConnection;
 
 #[cfg(feature = "postgres")]
-type Connection = sqlx::PgConnection;
+type Connection = sqlx::PostgresConnection;
 
 #[cfg(feature = "postgres")]
 fn connection() -> (Runtime, Connection) {
@@ -81,7 +81,7 @@ fn connection() -> (Runtime, Connection) {
         .expect("DATABASE_URL must be set in order to run tests");
 
     let conn = runtime.block_on(async {
-        let mut conn = sqlx::PgConnection::connect(&connection_url).await.unwrap();
+        let mut conn = sqlx::PostgresConnection::connect(&connection_url).await.unwrap();
         sqlx::query("TRUNCATE TABLE comments CASCADE;")
             .execute(&mut conn)
             .await

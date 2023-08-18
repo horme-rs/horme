@@ -19,7 +19,7 @@ table! {
 allow_columns_to_appear_in_same_group_by_clause!(users::id, posts::id);
 
 fn main() {
-    let conn = &mut PgConnection::establish("..").unwrap();
+    let conn = &mut PostgresConnection::establish("..").unwrap();
 
     // this fails because `posts` is not part of the from clause
     users::table

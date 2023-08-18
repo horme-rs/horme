@@ -14,7 +14,7 @@ cfg_if! {
             String::from(":memory:")
         }
     } else if #[cfg(feature = "postgres")] {
-        pub type TestConnection = PgConnection;
+        pub type TestConnection = PostgresConnection;
 
         pub fn connection() -> TestConnection {
             pg_connection()
@@ -52,15 +52,15 @@ cfg_if! {
 }
 
 #[cfg(feature = "postgres")]
-pub fn pg_connection() -> PgConnection {
+pub fn pg_connection() -> PostgresConnection {
     let mut conn = pg_connection_no_transaction();
     conn.begin_test_transaction().unwrap();
     conn
 }
 
 #[cfg(feature = "postgres")]
-pub fn pg_connection_no_transaction() -> PgConnection {
-    PgConnection::establish(&pg_database_url()).unwrap()
+pub fn pg_connection_no_transaction() -> PostgresConnection {
+    PostgresConnection::establish(&pg_database_url()).unwrap()
 }
 
 #[cfg(feature = "postgres")]

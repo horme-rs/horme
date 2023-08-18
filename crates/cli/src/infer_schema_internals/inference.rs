@@ -117,7 +117,7 @@ pub fn load_table_names(
         #[cfg(feature = "sqlite")]
         InferConnection::Sqlite(ref mut c) => super::sqlite::load_table_names(c, schema_name),
         #[cfg(feature = "postgres")]
-        InferConnection::Pg(ref mut c) => {
+        InferConnection::Postgres(ref mut c) => {
             super::information_schema::load_table_names(c, schema_name)
         }
         #[cfg(feature = "mysql")]
@@ -142,7 +142,7 @@ fn get_table_comment(
         #[cfg(feature = "sqlite")]
         InferConnection::Sqlite(_) => Ok(None),
         #[cfg(feature = "postgres")]
-        InferConnection::Pg(ref mut c) => super::pg::get_table_comment(c, table),
+        InferConnection::Postgres(ref mut c) => super::postgres::get_table_comment(c, table),
         #[cfg(feature = "mysql")]
         InferConnection::Mysql(ref mut c) => super::mysql::get_table_comment(c, table),
     };
@@ -164,7 +164,7 @@ fn get_column_information(
             super::sqlite::get_table_data(c, table, column_sorting)
         }
         #[cfg(feature = "postgres")]
-        InferConnection::Pg(ref mut c) => super::pg::get_table_data(c, table, column_sorting),
+        InferConnection::Postgres(ref mut c) => super::postgres::get_table_data(c, table, column_sorting),
         #[cfg(feature = "mysql")]
         InferConnection::Mysql(ref mut c) => super::mysql::get_table_data(c, table, column_sorting),
     };
@@ -183,10 +183,10 @@ fn determine_column_type(
         #[cfg(feature = "sqlite")]
         InferConnection::Sqlite(_) => super::sqlite::determine_column_type(attr),
         #[cfg(feature = "postgres")]
-        InferConnection::Pg(ref mut conn) => {
+        InferConnection::Postgres(ref mut conn) => {
             use crate::infer_schema_internals::information_schema::DefaultSchema;
 
-            super::pg::determine_column_type(attr, horme::pg::Pg::default_schema(conn)?)
+            super::postgres::determine_column_type(attr, horme::postgres::Postgres::default_schema(conn)?)
         }
         #[cfg(feature = "mysql")]
         InferConnection::Mysql(_) => super::mysql::determine_column_type(attr),
@@ -201,7 +201,7 @@ pub(crate) fn get_primary_keys(
         #[cfg(feature = "sqlite")]
         InferConnection::Sqlite(ref mut c) => super::sqlite::get_primary_keys(c, table),
         #[cfg(feature = "postgres")]
-        InferConnection::Pg(ref mut c) => super::information_schema::get_primary_keys(c, table),
+        InferConnection::Postgres(ref mut c) => super::information_schema::get_primary_keys(c, table),
         #[cfg(feature = "mysql")]
         InferConnection::Mysql(ref mut c) => super::information_schema::get_primary_keys(c, table),
     }?;
@@ -226,8 +226,8 @@ pub fn load_foreign_key_constraints(
             super::sqlite::load_foreign_key_constraints(c, schema_name)
         }
         #[cfg(feature = "postgres")]
-        InferConnection::Pg(ref mut c) => {
-            super::pg::load_foreign_key_constraints(c, schema_name).map_err(Into::into)
+        InferConnection::Postgres(ref mut c) => {
+            super::postgres::load_foreign_key_constraints(c, schema_name).map_err(Into::into)
         }
         #[cfg(feature = "mysql")]
         InferConnection::Mysql(ref mut c) => {

@@ -293,13 +293,13 @@ pub struct Date;
 ///
 /// ### [`ToSql`](crate::serialize::ToSql) impls
 ///
-/// - [`PgInterval`] which can be constructed using [`IntervalDsl`]
+/// - [`PostgresInterval`] which can be constructed using [`IntervalDsl`]
 ///
 /// ### [`FromSql`](crate::deserialize::FromSql) impls
 ///
-/// - [`PgInterval`] which can be constructed using [`IntervalDsl`]
+/// - [`PostgresInterval`] which can be constructed using [`IntervalDsl`]
 ///
-/// [`PgInterval`]: ../pg/data_types/struct.PgInterval.html
+/// [`PostgresInterval`]: ../pg/data_types/struct.PostgresInterval.html
 /// [`IntervalDsl`]: ../pg/expression/extensions/trait.IntervalDsl.html
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
 #[horme(postgres_type(oid = 1186, array_oid = 1187))]
@@ -420,7 +420,7 @@ where
 
 #[doc(inline)]
 #[cfg(feature = "postgres")]
-pub use crate::pg::sql_types::*;
+pub use crate::postgres::sql_types::*;
 
 #[doc(inline)]
 #[cfg(feature = "mysql")]

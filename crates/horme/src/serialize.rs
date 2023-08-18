@@ -11,7 +11,7 @@ use crate::query_builder::BindCollector;
 
 #[doc(inline)]
 #[cfg(feature = "postgres")]
-pub use crate::pg::serialize::WriteTuple;
+pub use crate::postgres::serialize::WriteTuple;
 
 /// A specialized result type representing the result of serializing
 /// a value for the database.
@@ -211,7 +211,7 @@ where
 /// work.
 ///
 /// Backends using [`RawBytesBindCollector`] as [`BindCollector`] copy the serialized values as part
-/// of `Write` implementation. This includes the `Mysql` and the `Pg` backend provided by horme.
+/// of `Write` implementation. This includes the `Mysql` and the `Postgres` backend provided by horme.
 /// This means existing `ToSql` implementations can be used even with
 /// temporary values. For these it is required to call
 /// [`Output::reborrow`] to shorten the lifetime of the `Output` type correspondingly.
@@ -232,13 +232,13 @@ where
 /// }
 ///
 /// # #[cfg(feature = "postgres")]
-/// impl ToSql<Integer, horme::pg::Pg> for MyEnum
+/// impl ToSql<Integer, horme::postgres::Postgres> for MyEnum
 /// where
-///     i32: ToSql<Integer, horme::pg::Pg>,
+///     i32: ToSql<Integer, horme::postgres::Postgres>,
 /// {
-///     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, horme::pg::Pg>) -> serialize::Result {
+///     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, horme::postgres::Postgres>) -> serialize::Result {
 ///         let v = *self as i32;
-///         <i32 as ToSql<Integer, horme::pg::Pg>>::to_sql(&v, &mut out.reborrow())
+///         <i32 as ToSql<Integer, horme::postgres::Postgres>>::to_sql(&v, &mut out.reborrow())
 ///     }
 /// }
 /// ````

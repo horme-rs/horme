@@ -69,7 +69,7 @@ struct User {
 }
 
 fn main() {
-    let mut conn = &mut PgConnection::establish("connection-url").unwrap();
+    let mut conn = &mut PostgresConnection::establish("connection-url").unwrap();
 
     users_with_posts_with_id_greater_than(2).load::<String>(conn)?;
 }

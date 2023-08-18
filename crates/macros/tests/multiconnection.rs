@@ -5,7 +5,7 @@ use horme::sql_types::{Binary, Float, Integer, Nullable, Text};
 #[derive(horme::MultiConnection)]
 pub enum InferConnection {
     #[cfg(feature = "postgres")]
-    Pg(PgConnection),
+    Postgres(PostgresConnection),
     #[cfg(feature = "sqlite")]
     Sqlite(SqliteConnection),
     #[cfg(feature = "mysql")]

@@ -137,19 +137,19 @@ note: required by a bound in `horme::RunQueryDsl::execute`
    |         Self: methods::ExecuteDsl<Conn>,
    |               ^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `RunQueryDsl::execute`
 
-error[E0277]: the trait bound `horme::query_builder::upsert::on_conflict_target::ConflictTarget<DuplicatedKeys>: QueryFragment<Pg>` is not satisfied
+error[E0277]: the trait bound `horme::query_builder::upsert::on_conflict_target::ConflictTarget<DuplicatedKeys>: QueryFragment<Postgres>` is not satisfied
   --> tests/fail/mysql_on_conflict_tests.rs:79:18
    |
 79 |         .execute(&mut connection);
-   |          ------- ^^^^^^^^^^^^^^^ the trait `QueryFragment<Pg>` is not implemented for `horme::query_builder::upsert::on_conflict_target::ConflictTarget<DuplicatedKeys>`
+   |          ------- ^^^^^^^^^^^^^^^ the trait `QueryFragment<Postgres>` is not implemented for `horme::query_builder::upsert::on_conflict_target::ConflictTarget<DuplicatedKeys>`
    |          |
    |          required by a bound introduced by this call
    |
    = help: the trait `QueryFragment<Mysql, mysql::backend::MysqlOnConflictClause>` is implemented for `horme::query_builder::upsert::on_conflict_target::ConflictTarget<DuplicatedKeys>`
-   = note: required for `OnConflictValues<ValuesClause<(ColumnInsertValue<id, Bound<Integer, i32>>, ...), ...>, ..., ...>` to implement `QueryFragment<Pg, pg::backend::PgOnConflictClause>`
+   = note: required for `OnConflictValues<ValuesClause<(ColumnInsertValue<id, Bound<Integer, i32>>, ...), ...>, ..., ...>` to implement `QueryFragment<Postgres, postgres::backend::PostgresOnConflictClause>`
    = note: 2 redundant requirements hidden
-   = note: required for `InsertStatement<table, OnConflictValues<ValuesClause<(ColumnInsertValue<id, ...>, ...), ...>, ..., ...>>` to implement `QueryFragment<Pg>`
-   = note: required for `InsertStatement<table, OnConflictValues<ValuesClause<(ColumnInsertValue<id, ...>, ...), ...>, ..., ...>>` to implement `ExecuteDsl<horme::PgConnection, Pg>`
+   = note: required for `InsertStatement<table, OnConflictValues<ValuesClause<(ColumnInsertValue<id, ...>, ...), ...>, ..., ...>>` to implement `QueryFragment<Postgres>`
+   = note: required for `InsertStatement<table, OnConflictValues<ValuesClause<(ColumnInsertValue<id, ...>, ...), ...>, ..., ...>>` to implement `ExecuteDsl<horme::PostgresConnection, Postgres>`
 note: required by a bound in `horme::RunQueryDsl::execute`
   --> $HORME/src/query_dsl/mod.rs
    |
@@ -180,11 +180,11 @@ note: required by a bound in `horme::upsert::on_conflict_extension::<impl Insert
    |         ConflictTarget<Target>: OnConflictTarget<T>,
    |                                 ^^^^^^^^^^^^^^^^^^^ required by this bound in `horme::upsert::on_conflict_extension::<impl InsertStatement<T, U, Op, Ret>>::on_conflict`
 
-error[E0277]: the trait bound `horme::query_builder::upsert::on_conflict_target::ConflictTarget<(columns::name, DuplicatedKeys)>: QueryFragment<Pg>` is not satisfied
+error[E0277]: the trait bound `horme::query_builder::upsert::on_conflict_target::ConflictTarget<(columns::name, DuplicatedKeys)>: QueryFragment<Postgres>` is not satisfied
   --> tests/fail/mysql_on_conflict_tests.rs:85:18
    |
 85 |         .execute(&mut connection);
-   |          ------- ^^^^^^^^^^^^^^^ the trait `QueryFragment<Pg>` is not implemented for `horme::query_builder::upsert::on_conflict_target::ConflictTarget<(columns::name, DuplicatedKeys)>`
+   |          ------- ^^^^^^^^^^^^^^^ the trait `QueryFragment<Postgres>` is not implemented for `horme::query_builder::upsert::on_conflict_target::ConflictTarget<(columns::name, DuplicatedKeys)>`
    |          |
    |          required by a bound introduced by this call
    |
@@ -198,10 +198,10 @@ error[E0277]: the trait bound `horme::query_builder::upsert::on_conflict_target:
              <horme::query_builder::upsert::on_conflict_target::ConflictTarget<(_T, T0, T1, T2, T3, T4, T5)> as QueryFragment<_DB, _SP>>
              <horme::query_builder::upsert::on_conflict_target::ConflictTarget<(_T, T0, T1, T2, T3, T4, T5, T6)> as QueryFragment<_DB, _SP>>
            and $N others
-   = note: required for `OnConflictValues<ValuesClause<(ColumnInsertValue<id, Bound<Integer, i32>>, ...), ...>, ..., ...>` to implement `QueryFragment<Pg, pg::backend::PgOnConflictClause>`
+   = note: required for `OnConflictValues<ValuesClause<(ColumnInsertValue<id, Bound<Integer, i32>>, ...), ...>, ..., ...>` to implement `QueryFragment<Postgres, postgres::backend::PostgresOnConflictClause>`
    = note: 2 redundant requirements hidden
-   = note: required for `InsertStatement<table, OnConflictValues<ValuesClause<(ColumnInsertValue<id, ...>, ...), ...>, ..., ...>>` to implement `QueryFragment<Pg>`
-   = note: required for `InsertStatement<table, OnConflictValues<ValuesClause<(ColumnInsertValue<id, ...>, ...), ...>, ..., ...>>` to implement `ExecuteDsl<horme::PgConnection, Pg>`
+   = note: required for `InsertStatement<table, OnConflictValues<ValuesClause<(ColumnInsertValue<id, ...>, ...), ...>, ..., ...>>` to implement `QueryFragment<Postgres>`
+   = note: required for `InsertStatement<table, OnConflictValues<ValuesClause<(ColumnInsertValue<id, ...>, ...), ...>, ..., ...>>` to implement `ExecuteDsl<horme::PostgresConnection, Postgres>`
 note: required by a bound in `horme::RunQueryDsl::execute`
   --> $HORME/src/query_dsl/mod.rs
    |
@@ -232,11 +232,11 @@ note: required by a bound in `horme::upsert::on_conflict_extension::<impl Insert
    |         ConflictTarget<Target>: OnConflictTarget<T>,
    |                                 ^^^^^^^^^^^^^^^^^^^ required by this bound in `horme::upsert::on_conflict_extension::<impl InsertStatement<T, U, Op, Ret>>::on_conflict`
 
-error[E0277]: the trait bound `horme::query_builder::upsert::on_conflict_target::ConflictTarget<(DuplicatedKeys, columns::name)>: QueryFragment<Pg>` is not satisfied
+error[E0277]: the trait bound `horme::query_builder::upsert::on_conflict_target::ConflictTarget<(DuplicatedKeys, columns::name)>: QueryFragment<Postgres>` is not satisfied
   --> tests/fail/mysql_on_conflict_tests.rs:91:18
    |
 91 |         .execute(&mut connection);
-   |          ------- ^^^^^^^^^^^^^^^ the trait `QueryFragment<Pg>` is not implemented for `horme::query_builder::upsert::on_conflict_target::ConflictTarget<(DuplicatedKeys, columns::name)>`
+   |          ------- ^^^^^^^^^^^^^^^ the trait `QueryFragment<Postgres>` is not implemented for `horme::query_builder::upsert::on_conflict_target::ConflictTarget<(DuplicatedKeys, columns::name)>`
    |          |
    |          required by a bound introduced by this call
    |
@@ -250,10 +250,10 @@ error[E0277]: the trait bound `horme::query_builder::upsert::on_conflict_target:
              <horme::query_builder::upsert::on_conflict_target::ConflictTarget<(_T, T0, T1, T2, T3, T4, T5)> as QueryFragment<_DB, _SP>>
              <horme::query_builder::upsert::on_conflict_target::ConflictTarget<(_T, T0, T1, T2, T3, T4, T5, T6)> as QueryFragment<_DB, _SP>>
            and $N others
-   = note: required for `OnConflictValues<ValuesClause<(ColumnInsertValue<id, Bound<Integer, i32>>, ...), ...>, ..., ...>` to implement `QueryFragment<Pg, pg::backend::PgOnConflictClause>`
+   = note: required for `OnConflictValues<ValuesClause<(ColumnInsertValue<id, Bound<Integer, i32>>, ...), ...>, ..., ...>` to implement `QueryFragment<Postgres, postgres::backend::PostgresOnConflictClause>`
    = note: 2 redundant requirements hidden
-   = note: required for `InsertStatement<table, OnConflictValues<ValuesClause<(ColumnInsertValue<id, ...>, ...), ...>, ..., ...>>` to implement `QueryFragment<Pg>`
-   = note: required for `InsertStatement<table, OnConflictValues<ValuesClause<(ColumnInsertValue<id, ...>, ...), ...>, ..., ...>>` to implement `ExecuteDsl<horme::PgConnection, Pg>`
+   = note: required for `InsertStatement<table, OnConflictValues<ValuesClause<(ColumnInsertValue<id, ...>, ...), ...>, ..., ...>>` to implement `QueryFragment<Postgres>`
+   = note: required for `InsertStatement<table, OnConflictValues<ValuesClause<(ColumnInsertValue<id, ...>, ...), ...>, ..., ...>>` to implement `ExecuteDsl<horme::PostgresConnection, Postgres>`
 note: required by a bound in `horme::RunQueryDsl::execute`
   --> $HORME/src/query_dsl/mod.rs
    |

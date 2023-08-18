@@ -7,7 +7,7 @@ extern crate chrono;
 use crate::schema::*;
 use horme::deserialize::FromSqlRow;
 #[cfg(feature = "postgres")]
-use horme::pg::Pg;
+use horme::postgres::Postgres;
 use horme::query_dsl::LoadQuery;
 use horme::sql_types::*;
 use horme::*;
@@ -792,41 +792,41 @@ fn pg_array_containing_null() {
 #[test]
 #[cfg(feature = "postgres")]
 fn timestamp_from_sql() {
-    use horme::data_types::PgTimestamp;
+    use horme::data_types::PostgresTimestamp;
 
     let query = "'2015-11-13 13:26:48.041057-07'::timestamp";
-    let expected_value = PgTimestamp(500_736_408_041_057);
+    let expected_value = PostgresTimestamp(500_736_408_041_057);
     assert_eq!(
         expected_value,
-        query_single_value::<Timestamp, PgTimestamp>(query)
+        query_single_value::<Timestamp, PostgresTimestamp>(query)
     );
     let query = "'2015-11-13 13:26:49.041057-07'::timestamp";
-    let expected_value = PgTimestamp(500_736_409_041_057);
+    let expected_value = PostgresTimestamp(500_736_409_041_057);
     assert_eq!(
         expected_value,
-        query_single_value::<Timestamp, PgTimestamp>(query)
+        query_single_value::<Timestamp, PostgresTimestamp>(query)
     );
 }
 
 #[test]
 #[cfg(feature = "postgres")]
 fn pg_timestamp_to_sql_timestamp() {
-    use horme::data_types::PgTimestamp;
+    use horme::data_types::PostgresTimestamp;
 
     let expected_value = "'2015-11-13 13:26:48.041057-07'::timestamp";
-    let value = PgTimestamp(500_736_408_041_057);
-    assert!(query_to_sql_equality::<Timestamp, PgTimestamp>(
+    let value = PostgresTimestamp(500_736_408_041_057);
+    assert!(query_to_sql_equality::<Timestamp, PostgresTimestamp>(
         expected_value,
         value
     ));
     let expected_value = "'2015-11-13 13:26:49.041057-07'::timestamp";
-    let value = PgTimestamp(500_736_409_041_057);
-    assert!(query_to_sql_equality::<Timestamp, PgTimestamp>(
+    let value = PostgresTimestamp(500_736_409_041_057);
+    assert!(query_to_sql_equality::<Timestamp, PostgresTimestamp>(
         expected_value,
         value
     ));
     let expected_non_equal_value = "'2015-11-13 13:26:48.041057-07'::timestamp";
-    assert!(!query_to_sql_equality::<Timestamp, PgTimestamp>(
+    assert!(!query_to_sql_equality::<Timestamp, PostgresTimestamp>(
         expected_non_equal_value,
         value
     ));
@@ -835,33 +835,33 @@ fn pg_timestamp_to_sql_timestamp() {
 #[test]
 #[cfg(feature = "postgres")]
 fn pg_numeric_from_sql() {
-    use horme::data_types::PgNumeric;
+    use horme::data_types::PostgresNumeric;
 
     let query = "1.0::numeric";
-    let expected_value = PgNumeric::Positive {
+    let expected_value = PostgresNumeric::Positive {
         digits: vec![1],
         weight: 0,
         scale: 1,
     };
     assert_eq!(
         expected_value,
-        query_single_value::<Numeric, PgNumeric>(query)
+        query_single_value::<Numeric, PostgresNumeric>(query)
     );
     let query = "-31.0::numeric";
-    let expected_value = PgNumeric::Negative {
+    let expected_value = PostgresNumeric::Negative {
         digits: vec![31],
         weight: 0,
         scale: 1,
     };
     assert_eq!(
         expected_value,
-        query_single_value::<Numeric, PgNumeric>(query)
+        query_single_value::<Numeric, PostgresNumeric>(query)
     );
     let query = "'NaN'::numeric";
-    let expected_value = PgNumeric::NaN;
+    let expected_value = PostgresNumeric::NaN;
     assert_eq!(
         expected_value,
-        query_single_value::<Numeric, PgNumeric>(query)
+        query_single_value::<Numeric, PostgresNumeric>(query)
     );
 }
 
@@ -1316,20 +1316,20 @@ fn text_array_can_be_assigned_to_varchar_array_column() {
 #[cfg(feature = "postgres")]
 fn third_party_crates_can_add_new_types() {
     use horme::deserialize::FromSql;
-    use horme::pg::PgValue;
+    use horme::postgres::PostgresValue;
 
     #[derive(Debug, Clone, Copy, QueryId, SqlType)]
     struct MyInt;
 
-    impl HasSqlType<MyInt> for Pg {
+    impl HasSqlType<MyInt> for Postgres {
         fn metadata(lookup: &mut Self::MetadataLookup) -> Self::TypeMetadata {
-            <Pg as HasSqlType<Integer>>::metadata(lookup)
+            <Postgres as HasSqlType<Integer>>::metadata(lookup)
         }
     }
 
-    impl FromSql<MyInt, Pg> for i32 {
-        fn from_sql(bytes: PgValue<'_>) -> deserialize::Result<Self> {
-            FromSql::<Integer, Pg>::from_sql(bytes)
+    impl FromSql<MyInt, Postgres> for i32 {
+        fn from_sql(bytes: PostgresValue<'_>) -> deserialize::Result<Self> {
+            FromSql::<Integer, Postgres>::from_sql(bytes)
         }
     }
 

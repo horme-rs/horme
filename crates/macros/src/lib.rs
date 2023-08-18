@@ -619,7 +619,7 @@ pub fn derive_queryable(input: TokenStream) -> TokenStream {
 ///    columns for the specified table. The path is relative to the current module.
 ///    If no field attributes are specified the derive will use the sql type of
 ///    the corresponding column.
-/// * `#[horme(check_for_backend(horme::pg::Pg, horme::mysql::Mysql))]`, instructs
+/// * `#[horme(check_for_backend(horme::postgres::Postgres, horme::mysql::Mysql))]`, instructs
 ///    the derive to generate additional code to identify potential type mismatches.
 ///    It accepts a list of backend types to check the types against. Using this option
 ///    will result in much better error messages in cases where some types in your `QueryableByName`
@@ -811,7 +811,7 @@ pub fn derive_queryable_by_name(input: TokenStream) -> TokenStream {
 ///
 /// ## Optional Type attributes
 ///
-/// * `#[horme(check_for_backend(horme::pg::Pg, horme::mysql::Mysql))]`, instructs
+/// * `#[horme(check_for_backend(horme::postgres::Postgres, horme::mysql::Mysql))]`, instructs
 ///    the derive to generate additional code to identify potential type mismatches.
 ///    It accepts a list of backend types to check the types against. Using this option
 ///    will result in much better error messages in cases where some types in your `Queryable`
@@ -977,7 +977,7 @@ pub fn derive_valid_grouping(input: TokenStream) -> TokenStream {
 ///     use horme::sql_types::*;
 ///
 ///     sql_function! {
-///         /// Represents the Pg `LENGTH` function used with `tsvector`s.
+///         /// Represents the Postgres `LENGTH` function used with `tsvector`s.
 ///         fn length(x: TsVector) -> Integer;
 ///     }
 /// }
@@ -1512,7 +1512,7 @@ pub fn table_proc(input: TokenStream) -> TokenStream {
 /// #[derive(horme::MultiConnection)]
 /// pub enum AnyConnection {
 /// #   #[cfg(feature = "postgres")]
-///     Postgresql(horme::PgConnection),
+///     Postgresql(horme::PostgresConnection),
 /// #   #[cfg(feature = "mysql")]
 ///     Mysql(horme::MysqlConnection),
 /// #   #[cfg(feature = "sqlite")]

@@ -11,7 +11,7 @@ table! {
 }
 
 fn main() {
-    let conn = &mut PgConnection::establish("…").unwrap();
+    let conn = &mut PostgresConnection::establish("…").unwrap();
     let user_alias = alias!(users as user1);
 
     // allowed as this groups by the same field

@@ -99,7 +99,7 @@
 //!
 //! The following error messages are common:
 //!
-//! * `the trait bound (horme::sql_types::Integer, …, horme::sql_types::Text): load_dsl::private::CompatibleType<YourModel, Pg> is not satisfied`
+//! * `the trait bound (horme::sql_types::Integer, …, horme::sql_types::Text): load_dsl::private::CompatibleType<YourModel, Postgres> is not satisfied`
 //!    while trying to execute a query:
 //!    This error indicates a mismatch between what your query returns and what your model struct
 //!    expects the query to return. The fields need to match in terms of field order, field type
@@ -107,7 +107,7 @@
 //!    features (for support for types from other crates) and double check (via `cargo tree`)
 //!    that there is only one version of such a shared crate in your dependency tree.
 //!    Consider using [`#[derive(Selectable)]`](derive@crate::prelude::Selectable) +
-//!    `#[horme(check_for_backend(horme::pg::Pg))]`
+//!    `#[horme(check_for_backend(horme::postgres::Postgres))]`
 //!    to improve the generated error message.
 //! * `the trait bound i32: horme::Expression is not satisfied` in the context of `Insertable`
 //!    model structs:
@@ -634,7 +634,7 @@ pub mod prelude {
     pub use crate::mysql::MysqlConnection;
     #[cfg(feature = "postgres")]
     #[doc(inline)]
-    pub use crate::pg::PgConnection;
+    pub use crate::postgres::PostgresConnection;
     #[cfg(feature = "sqlite")]
     #[doc(inline)]
     pub use crate::sqlite::SqliteConnection;

@@ -16,7 +16,7 @@ pub struct NewUser(#[horme(column_name = name)] String);
 fn main() {
     use self::users::dsl::*;
 
-    let mut connection = PgConnection::establish("").unwrap();
+    let mut connection = PostgresConnection::establish("").unwrap();
 
     let query = delete(users.filter(name.eq("Bill"))).returning(id);
     query.returning(name);

@@ -15,7 +15,7 @@ struct User {
 }
 
 fn main() {
-    let mut connection = PgConnection::establish("").unwrap();
+    let mut connection = PostgresConnection::establish("").unwrap();
     replace_into(users::table)
         .values(&User { id: 1 })
         .execute(&mut connection);

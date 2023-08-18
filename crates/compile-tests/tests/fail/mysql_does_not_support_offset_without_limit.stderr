@@ -7,7 +7,7 @@ error[E0277]: the trait bound `LimitOffsetClause<NoLimitClause, OffsetClause<hor
    |                             required by a bound introduced by this call
    |
    = help: the following other types implement trait `QueryFragment<DB, SP>`:
-             <LimitOffsetClause<L, O> as QueryFragment<Pg>>
+             <LimitOffsetClause<L, O> as QueryFragment<Postgres>>
              <LimitOffsetClause<LimitClause<L>, NoOffsetClause> as QueryFragment<Mysql>>
              <LimitOffsetClause<LimitClause<L>, NoOffsetClause> as QueryFragment<Sqlite>>
              <LimitOffsetClause<LimitClause<L>, OffsetClause<O>> as QueryFragment<Mysql>>
@@ -32,7 +32,7 @@ error[E0277]: the trait bound `LimitOffsetClause<NoLimitClause, OffsetClause<hor
    |                             ^^^^^^^^^^ the trait `IntoBoxedClause<'_, Mysql>` is not implemented for `LimitOffsetClause<NoLimitClause, OffsetClause<horme::expression::bound::Bound<BigInt, i64>>>`
    |
    = help: the following other types implement trait `IntoBoxedClause<'a, DB>`:
-             <LimitOffsetClause<L, O> as IntoBoxedClause<'a, Pg>>
+             <LimitOffsetClause<L, O> as IntoBoxedClause<'a, Postgres>>
              <LimitOffsetClause<LimitClause<L>, NoOffsetClause> as IntoBoxedClause<'a, Mysql>>
              <LimitOffsetClause<LimitClause<L>, NoOffsetClause> as IntoBoxedClause<'a, Sqlite>>
              <LimitOffsetClause<LimitClause<L>, OffsetClause<O>> as IntoBoxedClause<'a, Mysql>>
@@ -49,7 +49,7 @@ error[E0277]: the trait bound `LimitOffsetClause<NoLimitClause, OffsetClause<hor
    |                             ^^^^^^^^^^ the trait `IntoBoxedClause<'_, Mysql>` is not implemented for `LimitOffsetClause<NoLimitClause, OffsetClause<horme::expression::bound::Bound<BigInt, i64>>>`
    |
    = help: the following other types implement trait `IntoBoxedClause<'a, DB>`:
-             <LimitOffsetClause<L, O> as IntoBoxedClause<'a, Pg>>
+             <LimitOffsetClause<L, O> as IntoBoxedClause<'a, Postgres>>
              <LimitOffsetClause<LimitClause<L>, NoOffsetClause> as IntoBoxedClause<'a, Mysql>>
              <LimitOffsetClause<LimitClause<L>, NoOffsetClause> as IntoBoxedClause<'a, Sqlite>>
              <LimitOffsetClause<LimitClause<L>, OffsetClause<O>> as IntoBoxedClause<'a, Mysql>>

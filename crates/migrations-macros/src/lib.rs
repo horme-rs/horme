@@ -47,9 +47,9 @@ use proc_macro::TokenStream;
 /// # include!("../../../horme/src/doctest_setup.rs");
 /// #
 /// # #[cfg(feature = "postgres")]
-/// # fn migration_connection() -> horme::PgConnection {
+/// # fn migration_connection() -> horme::PostgresConnection {
 /// #    let connection_url = database_url_from_env("PG_DATABASE_URL");
-/// #    let mut conn = horme::PgConnection::establish(&connection_url).unwrap();
+/// #    let mut conn = horme::PostgresConnection::establish(&connection_url).unwrap();
 /// #    conn.begin_test_transaction().unwrap();
 /// #    conn
 /// # }

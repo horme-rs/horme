@@ -6,7 +6,7 @@ use horme::connection::DefaultLoadingMode;
 use horme::deserialize::{self, FromStaticSqlRow, Queryable};
 use horme::dsl::AsExprOf;
 use horme::expression::AsExpression;
-use horme::pg::Pg;
+use horme::postgres::Postgres;
 use horme::prelude::*;
 use horme::sql_types::{self, Array, Text};
 use heck::ToUpperCamelCase;
@@ -58,7 +58,7 @@ pub fn determine_column_type(
     })
 }
 
-horme::postfix_operator!(Regclass, "::regclass", sql_types::Oid, backend: Pg);
+horme::postfix_operator!(Regclass, "::regclass", sql_types::Oid, backend: Postgres);
 
 fn regclass(table: &TableName) -> Regclass<AsExprOf<String, sql_types::Text>> {
     let table_name = match table.schema {
@@ -74,7 +74,7 @@ fn regclass(table: &TableName) -> Regclass<AsExprOf<String, sql_types::Text>> {
 horme::sql_function!(fn col_description(table: sql_types::Oid, column_number: sql_types::BigInt) -> sql_types::Nullable<sql_types::Text>);
 
 pub fn get_table_data(
-    conn: &mut PgConnection,
+    conn: &mut PostgresConnection,
     table: &TableName,
     column_sorting: &ColumnSorting,
 ) -> QueryResult<Vec<ColumnInformation>> {
@@ -82,7 +82,7 @@ pub fn get_table_data(
 
     let schema_name = match table.schema {
         Some(ref name) => Cow::Borrowed(name),
-        None => Cow::Owned(Pg::default_schema(conn)?),
+        None => Cow::Owned(Postgres::default_schema(conn)?),
     };
 
     let query = columns
@@ -102,7 +102,7 @@ pub fn get_table_data(
     }
 }
 
-impl<ST> Queryable<ST, Pg> for ColumnInformation
+impl<ST> Queryable<ST, Postgres> for ColumnInformation
 where
     (
         String,
@@ -111,7 +111,7 @@ where
         String,
         Option<i32>,
         Option<String>,
-    ): FromStaticSqlRow<ST, Pg>,
+    ): FromStaticSqlRow<ST, Postgres>,
 {
     type Row = (
         String,
@@ -143,7 +143,7 @@ where
 sql_function!(fn obj_description(oid: sql_types::Oid, catalog: sql_types::Text) -> Nullable<Text>);
 
 pub fn get_table_comment(
-    conn: &mut PgConnection,
+    conn: &mut PostgresConnection,
     table: &TableName,
 ) -> QueryResult<Option<String>> {
     horme::select(obj_description(regclass(table), "pg_class")).get_result(conn)
@@ -174,7 +174,7 @@ sql_function! {
 
 #[allow(clippy::similar_names)]
 pub fn load_foreign_key_constraints(
-    connection: &mut PgConnection,
+    connection: &mut PostgresConnection,
     schema_name: Option<&str>,
 ) -> QueryResult<Vec<ForeignKeyConstraint>> {
     #[derive(QueryableByName)]
@@ -193,7 +193,7 @@ pub fn load_foreign_key_constraints(
         foreign_columns: Vec<String>,
     }
 
-    let default_schema = Pg::default_schema(connection)?;
+    let default_schema = Postgres::default_schema(connection)?;
     let schema_name = schema_name.unwrap_or(&default_schema);
 
     horme::sql_query(include_str!("load_foreign_keys.sql"))
@@ -230,13 +230,13 @@ mod test {
     use super::*;
     use std::env;
 
-    fn connection() -> PgConnection {
+    fn connection() -> PostgresConnection {
         dotenv().ok();
 
         let connection_url = env::var("PG_DATABASE_URL")
             .or_else(|_| env::var("DATABASE_URL"))
             .expect("DATABASE_URL must be set in order to run tests");
-        let mut connection = PgConnection::establish(&connection_url).unwrap();
+        let mut connection = PostgresConnection::establish(&connection_url).unwrap();
         connection.begin_test_transaction().unwrap();
         connection
     }

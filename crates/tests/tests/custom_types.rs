@@ -1,7 +1,7 @@
 use crate::schema::*;
 use horme::connection::SimpleConnection;
 use horme::deserialize::{self, FromSql};
-use horme::pg::{Pg, PgValue};
+use horme::postgres::{Postgres, PostgresValue};
 use horme::serialize::{self, IsNull, Output, ToSql};
 use horme::*;
 use std::io::Write;
@@ -26,8 +26,8 @@ pub enum MyEnum {
     Bar,
 }
 
-impl ToSql<MyType, Pg> for MyEnum {
-    fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Pg>) -> serialize::Result {
+impl ToSql<MyType, Postgres> for MyEnum {
+    fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Postgres>) -> serialize::Result {
         match *self {
             MyEnum::Foo => out.write_all(b"foo")?,
             MyEnum::Bar => out.write_all(b"bar")?,
@@ -36,8 +36,8 @@ impl ToSql<MyType, Pg> for MyEnum {
     }
 }
 
-impl FromSql<MyType, Pg> for MyEnum {
-    fn from_sql(bytes: PgValue<'_>) -> deserialize::Result<Self> {
+impl FromSql<MyType, Postgres> for MyEnum {
+    fn from_sql(bytes: PostgresValue<'_>) -> deserialize::Result<Self> {
         match bytes.as_bytes() {
             b"foo" => Ok(MyEnum::Foo),
             b"bar" => Ok(MyEnum::Bar),
@@ -105,8 +105,8 @@ pub enum MyEnumInCustomSchema {
     Bar,
 }
 
-impl ToSql<MyTypeInCustomSchema, Pg> for MyEnumInCustomSchema {
-    fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Pg>) -> serialize::Result {
+impl ToSql<MyTypeInCustomSchema, Postgres> for MyEnumInCustomSchema {
+    fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Postgres>) -> serialize::Result {
         match *self {
             MyEnumInCustomSchema::Foo => out.write_all(b"foo")?,
             MyEnumInCustomSchema::Bar => out.write_all(b"bar")?,
@@ -115,8 +115,8 @@ impl ToSql<MyTypeInCustomSchema, Pg> for MyEnumInCustomSchema {
     }
 }
 
-impl FromSql<MyTypeInCustomSchema, Pg> for MyEnumInCustomSchema {
-    fn from_sql(bytes: PgValue<'_>) -> deserialize::Result<Self> {
+impl FromSql<MyTypeInCustomSchema, Postgres> for MyEnumInCustomSchema {
+    fn from_sql(bytes: PostgresValue<'_>) -> deserialize::Result<Self> {
         match bytes.as_bytes() {
             b"foo" => Ok(MyEnumInCustomSchema::Foo),
             b"bar" => Ok(MyEnumInCustomSchema::Bar),
@@ -200,9 +200,9 @@ fn custom_type_schema_inference() {
     )
     .unwrap();
 
-    let other_ty = <Pg as HasSqlType<OtherTy>>::metadata(conn);
-    let public_ty = <Pg as HasSqlType<PublicTy>>::metadata(conn);
-    let infered_ty = <Pg as HasSqlType<InferedTy>>::metadata(conn);
+    let other_ty = <Postgres as HasSqlType<OtherTy>>::metadata(conn);
+    let public_ty = <Postgres as HasSqlType<PublicTy>>::metadata(conn);
+    let infered_ty = <Postgres as HasSqlType<InferedTy>>::metadata(conn);
     let _ = dbg!(other_ty.oid());
     let _ = dbg!(public_ty.oid());
     let _ = dbg!(infered_ty.oid());

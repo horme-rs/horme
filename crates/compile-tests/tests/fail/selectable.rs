@@ -68,7 +68,7 @@ struct UserWithPostCount {
     post_count: i64,
 }
 
-impl Selectable<horme::pg::Pg> for UserWithPostCount {
+impl Selectable<horme::postgres::Postgres> for UserWithPostCount {
     type SelectExpression = (users::id, users::name, horme::dsl::count<posts::id>);
 
     fn construct_selection() -> Self::SelectExpression {
@@ -84,7 +84,7 @@ struct UserWithoutSelectable {
 
 
 fn main() {
-    let mut conn = PgConnection::establish("").unwrap();
+    let mut conn = PostgresConnection::establish("").unwrap();
 
     // supported queries
     //

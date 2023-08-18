@@ -14,7 +14,7 @@ pub struct Translation {
 
 fn main() {
     let database_url = std::env::var("DATABASE_URL").expect("DATABASE_URL must be set");
-    let conn = &mut PgConnection::establish(&database_url)
+    let conn = &mut PostgresConnection::establish(&database_url)
         .unwrap_or_else(|e| panic!("Error connecting to {}: {}", database_url, e));
 
     let _ = horme::insert_into(translations::table)

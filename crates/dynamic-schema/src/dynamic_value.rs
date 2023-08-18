@@ -20,9 +20,9 @@
 //! # }
 //! #
 //! # #[cfg(feature = "postgres")]
-//! # impl FromSql<Any, horme::pg::Pg> for MyDynamicValue {
-//! #     fn from_sql(value: horme::pg::PgValue) -> deserialize::Result<Self> {
-//! #         use horme::pg::Pg;
+//! # impl FromSql<Any, horme::postgres::Postgres> for MyDynamicValue {
+//! #     fn from_sql(value: horme::postgres::PostgresValue) -> deserialize::Result<Self> {
+//! #         use horme::postgres::Postgres;
 //! #         use std::num::NonZeroU32;
 //! #
 //! #         const VARCHAR_OID: NonZeroU32 = unsafe { NonZeroU32::new_unchecked(1043) };
@@ -31,10 +31,10 @@
 //! #
 //! #         match value.get_oid() {
 //! #             VARCHAR_OID | TEXT_OID => {
-//! #                 <String as FromSql<horme::sql_types::Text, Pg>>::from_sql(value)
+//! #                 <String as FromSql<horme::sql_types::Text, Postgres>>::from_sql(value)
 //! #                     .map(MyDynamicValue::String)
 //! #             }
-//! #             INTEGER_OID => <i32 as FromSql<horme::sql_types::Integer, Pg>>::from_sql(value)
+//! #             INTEGER_OID => <i32 as FromSql<horme::sql_types::Integer, Postgres>>::from_sql(value)
 //! #                 .map(MyDynamicValue::Integer),
 //! #             e => Err(format!("Unknown type: {}", e).into()),
 //! #         }
@@ -127,9 +127,9 @@
 //! }
 //!
 //! # #[cfg(feature = "postgres")]
-//! impl FromSql<Any, horme::pg::Pg> for MyDynamicValue {
-//!    fn from_sql(value: horme::pg::PgValue) -> deserialize::Result<Self> {
-//!        use horme::pg::Pg;
+//! impl FromSql<Any, horme::postgres::Postgres> for MyDynamicValue {
+//!    fn from_sql(value: horme::postgres::PostgresValue) -> deserialize::Result<Self> {
+//!        use horme::postgres::Postgres;
 //!        use std::num::NonZeroU32;
 //!
 //!        const VARCHAR_OID: NonZeroU32 = unsafe { NonZeroU32::new_unchecked(1043) };
@@ -138,10 +138,10 @@
 //!
 //!        match value.get_oid() {
 //!            VARCHAR_OID | TEXT_OID => {
-//!                <String as FromSql<horme::sql_types::Text, Pg>>::from_sql(value)
+//!                <String as FromSql<horme::sql_types::Text, Postgres>>::from_sql(value)
 //!                    .map(MyDynamicValue::String)
 //!            }
-//!            INTEGER_OID => <i32 as FromSql<horme::sql_types::Integer, Pg>>::from_sql(value)
+//!            INTEGER_OID => <i32 as FromSql<horme::sql_types::Integer, Postgres>>::from_sql(value)
 //!                .map(MyDynamicValue::Integer),
 //!            e => Err(format!("Unknown type: {}", e).into()),
 //!        }
@@ -166,7 +166,7 @@ pub struct Any;
 impl TypedExpressionType for Any {}
 
 #[cfg(feature = "postgres")]
-impl horme::expression::QueryMetadata<Any> for horme::pg::Pg {
+impl horme::expression::QueryMetadata<Any> for horme::postgres::Postgres {
     fn row_metadata(_lookup: &mut Self::MetadataLookup, out: &mut Vec<Option<Self::TypeMetadata>>) {
         out.push(None)
     }
@@ -303,11 +303,11 @@ impl<I> DynamicRow<NamedField<Option<I>>> {
 }
 
 #[cfg(feature = "postgres")]
-impl<I> QueryableByName<horme::pg::Pg> for DynamicRow<I>
+impl<I> QueryableByName<horme::postgres::Postgres> for DynamicRow<I>
 where
-    I: FromSql<Any, horme::pg::Pg>,
+    I: FromSql<Any, horme::postgres::Postgres>,
 {
-    fn build<'a>(row: &impl NamedRow<'a, horme::pg::Pg>) -> deserialize::Result<Self> {
+    fn build<'a>(row: &impl NamedRow<'a, horme::postgres::Postgres>) -> deserialize::Result<Self> {
         Self::from_row(row)
     }
 }
@@ -380,11 +380,11 @@ where
 }
 
 #[cfg(feature = "postgres")]
-impl<I> QueryableByName<horme::pg::Pg> for DynamicRow<NamedField<Option<I>>>
+impl<I> QueryableByName<horme::postgres::Postgres> for DynamicRow<NamedField<Option<I>>>
 where
-    I: FromSql<Any, horme::pg::Pg>,
+    I: FromSql<Any, horme::postgres::Postgres>,
 {
-    fn build<'a>(row: &impl NamedRow<'a, horme::pg::Pg>) -> deserialize::Result<Self> {
+    fn build<'a>(row: &impl NamedRow<'a, horme::postgres::Postgres>) -> deserialize::Result<Self> {
         Self::from_nullable_row(row)
     }
 }

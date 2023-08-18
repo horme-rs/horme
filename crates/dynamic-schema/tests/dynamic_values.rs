@@ -12,9 +12,9 @@ enum MyDynamicValue {
 }
 
 #[cfg(feature = "postgres")]
-impl FromSql<Any, horme::pg::Pg> for MyDynamicValue {
-    fn from_sql(value: horme::pg::PgValue) -> Result<Self> {
-        use horme::pg::Pg;
+impl FromSql<Any, horme::postgres::Postgres> for MyDynamicValue {
+    fn from_sql(value: horme::postgres::PostgresValue) -> Result<Self> {
+        use horme::postgres::Postgres;
         use std::num::NonZeroU32;
 
         const VARCHAR_OID: NonZeroU32 = unsafe { NonZeroU32::new_unchecked(1043) };
@@ -23,10 +23,10 @@ impl FromSql<Any, horme::pg::Pg> for MyDynamicValue {
 
         match value.get_oid() {
             VARCHAR_OID | TEXT_OID => {
-                <String as FromSql<horme::sql_types::Text, Pg>>::from_sql(value)
+                <String as FromSql<horme::sql_types::Text, Postgres>>::from_sql(value)
                     .map(MyDynamicValue::String)
             }
-            INTEGER_OID => <i32 as FromSql<horme::sql_types::Integer, Pg>>::from_sql(value)
+            INTEGER_OID => <i32 as FromSql<horme::sql_types::Integer, Postgres>>::from_sql(value)
                 .map(MyDynamicValue::Integer),
             e => Err(format!("Unknown type: {e}").into()),
         }

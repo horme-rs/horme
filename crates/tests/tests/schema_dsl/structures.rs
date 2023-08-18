@@ -75,7 +75,7 @@ use horme::backend::*;
 #[cfg(feature = "mysql")]
 use horme::mysql::Mysql;
 #[cfg(feature = "postgres")]
-use horme::pg::Pg;
+use horme::postgres::Postgres;
 use horme::query_builder::*;
 use horme::result::QueryResult;
 #[cfg(feature = "sqlite")]
@@ -174,8 +174,8 @@ impl<Col> QueryId for AutoIncrement<Col> {
 }
 
 #[cfg(feature = "postgres")]
-impl<'a> QueryFragment<Pg> for AutoIncrement<PrimaryKey<Column<'a, horme::sql_types::Integer>>> {
-    fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, Pg>) -> QueryResult<()> {
+impl<'a> QueryFragment<Postgres> for AutoIncrement<PrimaryKey<Column<'a, horme::sql_types::Integer>>> {
+    fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, Postgres>) -> QueryResult<()> {
         out.unsafe_to_cache_prepared();
         out.push_identifier((self.0).0.name)?;
         out.push_sql(" SERIAL PRIMARY KEY");

@@ -1,7 +1,7 @@
 extern crate horme;
 
 use horme::*;
-use horme::pg::Pg;
+use horme::postgres::Postgres;
 
 table! {
     users {
@@ -18,5 +18,5 @@ table! {
 }
 
 fn main() {
-    users::table.into_boxed::<Pg>().filter(posts::title.eq("Hello"));
+    users::table.into_boxed::<Postgres>().filter(posts::title.eq("Hello"));
 }

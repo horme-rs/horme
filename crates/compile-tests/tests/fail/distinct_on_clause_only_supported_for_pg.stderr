@@ -6,7 +6,7 @@ error[E0277]: the trait bound `DistinctOnClause<columns::name>: QueryFragment<Sq
    |                             |
    |                             required by a bound introduced by this call
    |
-   = help: the trait `QueryFragment<Pg>` is implemented for `DistinctOnClause<T>`
+   = help: the trait `QueryFragment<Postgres>` is implemented for `DistinctOnClause<T>`
    = note: required for `SelectStatement<FromClause<table>, DefaultSelectClause<FromClause<table>>, DistinctOnClause<name>>` to implement `QueryFragment<Sqlite, AnsiSqlSelectStatement>`
    = note: 1 redundant requirement hidden
    = note: required for `SelectStatement<FromClause<table>, DefaultSelectClause<FromClause<table>>, DistinctOnClause<name>>` to implement `QueryFragment<Sqlite>`
@@ -25,7 +25,7 @@ error[E0277]: the trait bound `DistinctOnClause<columns::name>: QueryFragment<My
    |                             |
    |                             required by a bound introduced by this call
    |
-   = help: the trait `QueryFragment<Pg>` is implemented for `DistinctOnClause<T>`
+   = help: the trait `QueryFragment<Postgres>` is implemented for `DistinctOnClause<T>`
    = note: required for `SelectStatement<FromClause<table>, DefaultSelectClause<FromClause<table>>, DistinctOnClause<name>>` to implement `QueryFragment<Mysql, AnsiSqlSelectStatement>`
    = note: 1 redundant requirement hidden
    = note: required for `SelectStatement<FromClause<table>, DefaultSelectClause<FromClause<table>>, DistinctOnClause<name>>` to implement `QueryFragment<Mysql>`

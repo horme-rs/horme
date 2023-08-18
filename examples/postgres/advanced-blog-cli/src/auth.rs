@@ -39,20 +39,20 @@ pub struct UserWithPassword {
     password: String,
 }
 
-pub fn current_user_from_env(conn: &mut PgConnection) -> Result<Option<User>, AuthenticationError> {
+pub fn current_user_from_env(conn: &mut PostgresConnection) -> Result<Option<User>, AuthenticationError> {
     let username = get_username()?;
     let password = get_password()?;
     find_user(conn, &username, &password)
 }
 
-pub fn register_user_from_env(conn: &mut PgConnection) -> Result<User, AuthenticationError> {
+pub fn register_user_from_env(conn: &mut PostgresConnection) -> Result<User, AuthenticationError> {
     let username = get_username()?;
     let password = get_password()?;
     register_user(conn, &username, &password)
 }
 
 fn find_user(
-    conn: &mut PgConnection,
+    conn: &mut PostgresConnection,
     username: &str,
     password: &str,
 ) -> Result<Option<User>, AuthenticationError> {
@@ -78,7 +78,7 @@ fn find_user(
 }
 
 fn register_user(
-    conn: &mut PgConnection,
+    conn: &mut PostgresConnection,
     username: &str,
     password: &str,
 ) -> Result<User, AuthenticationError> {

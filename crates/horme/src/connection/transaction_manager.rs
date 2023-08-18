@@ -568,12 +568,12 @@ mod test {
         use crate::connection::transaction_manager::AnsiTransactionManager;
         use crate::connection::transaction_manager::TransactionManager;
         use crate::result::Error;
-        use crate::PgConnection;
+        use crate::PostgresConnection;
 
         let conn = &mut crate::test_helpers::pg_connection_no_transaction();
         assert_eq!(
             None,
-            <AnsiTransactionManager as TransactionManager<PgConnection>>::transaction_manager_status_mut(
+            <AnsiTransactionManager as TransactionManager<PostgresConnection>>::transaction_manager_status_mut(
                 conn
             ).transaction_depth().expect("Transaction depth")
         );
@@ -587,12 +587,12 @@ mod test {
         use crate::connection::transaction_manager::AnsiTransactionManager;
         use crate::connection::transaction_manager::TransactionManager;
         use crate::result::Error;
-        use crate::PgConnection;
+        use crate::PostgresConnection;
 
         let conn = &mut crate::test_helpers::pg_connection_no_transaction();
         assert_eq!(
             None,
-            <AnsiTransactionManager as TransactionManager<PgConnection>>::transaction_manager_status_mut(
+            <AnsiTransactionManager as TransactionManager<PostgresConnection>>::transaction_manager_status_mut(
                 conn
             ).transaction_depth().expect("Transaction depth")
         );
@@ -1048,7 +1048,7 @@ mod test {
         let conn = &mut crate::test_helpers::pg_connection_no_transaction();
         assert_eq!(
             None,
-            <AnsiTransactionManager as TransactionManager<PgConnection>>::transaction_manager_status_mut(
+            <AnsiTransactionManager as TransactionManager<PostgresConnection>>::transaction_manager_status_mut(
                 conn
             ).transaction_depth().expect("Transaction depth")
         );
@@ -1074,7 +1074,7 @@ mod test {
 
         assert_eq!(
             None,
-            <AnsiTransactionManager as TransactionManager<PgConnection>>::transaction_manager_status_mut(
+            <AnsiTransactionManager as TransactionManager<PostgresConnection>>::transaction_manager_status_mut(
                 conn
             ).transaction_depth().expect("Transaction depth")
         );
@@ -1113,14 +1113,14 @@ mod test {
             let conn = &mut crate::test_helpers::pg_connection_no_transaction();
             assert_eq!(
                 None,
-                <AnsiTransactionManager as TransactionManager<PgConnection>>::transaction_manager_status_mut(
+                <AnsiTransactionManager as TransactionManager<PostgresConnection>>::transaction_manager_status_mut(
                     conn
                 ).transaction_depth().expect("Transaction depth")
             );
             let r = conn.build_transaction().serializable().run::<_, crate::result::Error, _>(|conn| {
                 assert_eq!(
                     NonZeroU32::new(1),
-                    <AnsiTransactionManager as TransactionManager<PgConnection>>::transaction_manager_status_mut(
+                    <AnsiTransactionManager as TransactionManager<PostgresConnection>>::transaction_manager_status_mut(
                         conn
                     ).transaction_depth().expect("Transaction depth")
                 );
@@ -1131,7 +1131,7 @@ mod test {
                 let r = conn.transaction(|conn| {
                     assert_eq!(
                         NonZeroU32::new(2),
-                        <AnsiTransactionManager as TransactionManager<PgConnection>>::transaction_manager_status_mut(
+                        <AnsiTransactionManager as TransactionManager<PostgresConnection>>::transaction_manager_status_mut(
                             conn
                         ).transaction_depth().expect("Transaction depth")
                     );
@@ -1143,7 +1143,7 @@ mod test {
                 });
                 assert_eq!(
                     NonZeroU32::new(1),
-                    <AnsiTransactionManager as TransactionManager<PgConnection>>::transaction_manager_status_mut(
+                    <AnsiTransactionManager as TransactionManager<PostgresConnection>>::transaction_manager_status_mut(
                         conn
                     ).transaction_depth().expect("Transaction depth")
                 );
@@ -1162,7 +1162,7 @@ mod test {
             assert!(r.is_err());
             assert_eq!(
                 None,
-                <AnsiTransactionManager as TransactionManager<PgConnection>>::transaction_manager_status_mut(
+                <AnsiTransactionManager as TransactionManager<PostgresConnection>>::transaction_manager_status_mut(
                     conn
                 ).transaction_depth().expect("Transaction depth")
             );
@@ -1173,14 +1173,14 @@ mod test {
             let conn = &mut crate::test_helpers::pg_connection_no_transaction();
             assert_eq!(
                 None,
-                <AnsiTransactionManager as TransactionManager<PgConnection>>::transaction_manager_status_mut(
+                <AnsiTransactionManager as TransactionManager<PostgresConnection>>::transaction_manager_status_mut(
                     conn
                 ).transaction_depth().expect("Transaction depth")
             );
             let r = conn.build_transaction().serializable().run::<_, crate::result::Error, _>(|conn| {
                 assert_eq!(
                     NonZeroU32::new(1),
-                    <AnsiTransactionManager as TransactionManager<PgConnection>>::transaction_manager_status_mut(
+                    <AnsiTransactionManager as TransactionManager<PostgresConnection>>::transaction_manager_status_mut(
                         conn
                     ).transaction_depth().expect("Transaction depth")
                 );
@@ -1194,7 +1194,7 @@ mod test {
             assert!(r.is_ok(), "{:?}", r.unwrap_err());
             assert_eq!(
                 None,
-                <AnsiTransactionManager as TransactionManager<PgConnection>>::transaction_manager_status_mut(
+                <AnsiTransactionManager as TransactionManager<PostgresConnection>>::transaction_manager_status_mut(
                     conn
                 ).transaction_depth().expect("Transaction depth")
             );

@@ -1,7 +1,7 @@
 extern crate horme;
 
 use horme::*;
-use horme::pg::PgConnection;
+use horme::postgres::PostgresConnection;
 
 table! {
     users {
@@ -16,7 +16,7 @@ table! {
 }
 
 fn main() {
-    let mut conn = PgConnection::establish("").unwrap();
+    let mut conn = PostgresConnection::establish("").unwrap();
 
     insert_into(users::table)
         .values(&posts::id.eq(1));

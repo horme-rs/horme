@@ -7,7 +7,7 @@ error[E0277]: the trait bound `ReturningClause<(columns::id, columns::name)>: Qu
    |          required by a bound introduced by this call
    |
    = help: the following other types implement trait `QueryFragment<DB, SP>`:
-             <ReturningClause<Expr> as QueryFragment<DB, PgLikeReturningClause>>
+             <ReturningClause<Expr> as QueryFragment<DB, PostgresLikeReturningClause>>
              <ReturningClause<Expr> as QueryFragment<DB, sqlite::backend::SqliteReturningClause>>
              <ReturningClause<Expr> as QueryFragment<DB>>
    = note: required for `ReturningClause<(columns::id, columns::name)>` to implement `QueryFragment<Sqlite>`
@@ -29,7 +29,7 @@ error[E0277]: the trait bound `ReturningClause<columns::name>: QueryFragment<Sql
    |          required by a bound introduced by this call
    |
    = help: the following other types implement trait `QueryFragment<DB, SP>`:
-             <ReturningClause<Expr> as QueryFragment<DB, PgLikeReturningClause>>
+             <ReturningClause<Expr> as QueryFragment<DB, PostgresLikeReturningClause>>
              <ReturningClause<Expr> as QueryFragment<DB, sqlite::backend::SqliteReturningClause>>
              <ReturningClause<Expr> as QueryFragment<DB>>
    = note: required for `ReturningClause<columns::name>` to implement `QueryFragment<Sqlite>`

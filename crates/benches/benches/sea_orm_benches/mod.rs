@@ -13,7 +13,7 @@ use self::posts::Entity as Post;
 use self::users::Entity as User;
 
 #[cfg(feature = "postgres")]
-fn connection() -> (sqlx::PgPool, DatabaseConnection, Runtime) {
+fn connection() -> (sqlx::PostgresPool, DatabaseConnection, Runtime) {
     use sea_orm::SqlxPostgresConnector;
 
     let rt = tokio::runtime::Builder::new_current_thread()
@@ -27,7 +27,7 @@ fn connection() -> (sqlx::PgPool, DatabaseConnection, Runtime) {
         .expect("DATABASE_URL must be set in order to run tests");
     let (pool, db) = rt.block_on(async {
         use sqlx::Executor;
-        let pool = sqlx::PgPool::connect(&connection_url).await.unwrap();
+        let pool = sqlx::PostgresPool::connect(&connection_url).await.unwrap();
         pool.execute("TRUNCATE TABLE comments CASCADE;")
             .await
             .unwrap();

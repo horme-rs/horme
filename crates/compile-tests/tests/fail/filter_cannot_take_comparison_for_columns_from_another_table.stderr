@@ -35,13 +35,13 @@ note: required for `posts::columns::id` to implement `AppearsOnTable<users::tabl
    |         ^^
    = note: 2 redundant requirements hidden
    = note: required for `Grouped<Eq<id, Bound<Integer, i32>>>` to implement `AppearsOnTable<users::table>`
-   = note: required for `BoxedSelectStatement<'_, (horme::sql_types::Integer, horme::sql_types::Text), FromClause<users::table>, Pg>` to implement `FilterDsl<horme::expression::grouped::Grouped<horme::expression::operators::Eq<posts::columns::id, horme::expression::bound::Bound<horme::sql_types::Integer, i32>>>>`
+   = note: required for `BoxedSelectStatement<'_, (horme::sql_types::Integer, horme::sql_types::Text), FromClause<users::table>, Postgres>` to implement `FilterDsl<horme::expression::grouped::Grouped<horme::expression::operators::Eq<posts::columns::id, horme::expression::bound::Bound<horme::sql_types::Integer, i32>>>>`
 
-error[E0277]: the trait bound `SelectStatement<FromClause<users::table>, horme::query_builder::select_clause::DefaultSelectClause<FromClause<users::table>>, horme::query_builder::distinct_clause::NoDistinctClause, horme::query_builder::where_clause::WhereClause<horme::expression::grouped::Grouped<horme::expression::operators::Eq<posts::columns::id, horme::expression::bound::Bound<horme::sql_types::Integer, i32>>>>>: BoxedDsl<'_, Pg>` is not satisfied
+error[E0277]: the trait bound `SelectStatement<FromClause<users::table>, horme::query_builder::select_clause::DefaultSelectClause<FromClause<users::table>>, horme::query_builder::distinct_clause::NoDistinctClause, horme::query_builder::where_clause::WhereClause<horme::expression::grouped::Grouped<horme::expression::operators::Eq<posts::columns::id, horme::expression::bound::Bound<horme::sql_types::Integer, i32>>>>>: BoxedDsl<'_, Postgres>` is not satisfied
   --> tests/fail/filter_cannot_take_comparison_for_columns_from_another_table.rs:39:10
    |
-39 |         .into_boxed::<Pg>();
-   |          ^^^^^^^^^^ the trait `BoxedDsl<'_, Pg>` is not implemented for `SelectStatement<FromClause<users::table>, horme::query_builder::select_clause::DefaultSelectClause<FromClause<users::table>>, horme::query_builder::distinct_clause::NoDistinctClause, horme::query_builder::where_clause::WhereClause<horme::expression::grouped::Grouped<horme::expression::operators::Eq<posts::columns::id, horme::expression::bound::Bound<horme::sql_types::Integer, i32>>>>>`
+39 |         .into_boxed::<Postgres>();
+   |          ^^^^^^^^^^ the trait `BoxedDsl<'_, Postgres>` is not implemented for `SelectStatement<FromClause<users::table>, horme::query_builder::select_clause::DefaultSelectClause<FromClause<users::table>>, horme::query_builder::distinct_clause::NoDistinctClause, horme::query_builder::where_clause::WhereClause<horme::expression::grouped::Grouped<horme::expression::operators::Eq<posts::columns::id, horme::expression::bound::Bound<horme::sql_types::Integer, i32>>>>>`
    |
    = help: the following other types implement trait `BoxedDsl<'a, DB>`:
              SelectStatement<FromClause<F>, S, D, W, O, LOf, G, H>
@@ -84,13 +84,13 @@ note: required for `posts::columns::title` to implement `AppearsOnTable<users::t
    |         ^^^^^
    = note: 2 redundant requirements hidden
    = note: required for `horme::expression::grouped::Grouped<horme::expression::operators::Eq<users::columns::name, posts::columns::title>>` to implement `AppearsOnTable<users::table>`
-   = note: required for `BoxedSelectStatement<'_, (horme::sql_types::Integer, horme::sql_types::Text), FromClause<users::table>, Pg>` to implement `FilterDsl<horme::expression::grouped::Grouped<horme::expression::operators::Eq<users::columns::name, posts::columns::title>>>`
+   = note: required for `BoxedSelectStatement<'_, (horme::sql_types::Integer, horme::sql_types::Text), FromClause<users::table>, Postgres>` to implement `FilterDsl<horme::expression::grouped::Grouped<horme::expression::operators::Eq<users::columns::name, posts::columns::title>>>`
 
-error[E0277]: the trait bound `SelectStatement<FromClause<users::table>, horme::query_builder::select_clause::DefaultSelectClause<FromClause<users::table>>, horme::query_builder::distinct_clause::NoDistinctClause, horme::query_builder::where_clause::WhereClause<horme::expression::grouped::Grouped<horme::expression::operators::Eq<users::columns::name, posts::columns::title>>>>: BoxedDsl<'_, Pg>` is not satisfied
+error[E0277]: the trait bound `SelectStatement<FromClause<users::table>, horme::query_builder::select_clause::DefaultSelectClause<FromClause<users::table>>, horme::query_builder::distinct_clause::NoDistinctClause, horme::query_builder::where_clause::WhereClause<horme::expression::grouped::Grouped<horme::expression::operators::Eq<users::columns::name, posts::columns::title>>>>: BoxedDsl<'_, Postgres>` is not satisfied
   --> tests/fail/filter_cannot_take_comparison_for_columns_from_another_table.rs:51:10
    |
-51 |         .into_boxed::<Pg>();
-   |          ^^^^^^^^^^ the trait `BoxedDsl<'_, Pg>` is not implemented for `SelectStatement<FromClause<users::table>, horme::query_builder::select_clause::DefaultSelectClause<FromClause<users::table>>, horme::query_builder::distinct_clause::NoDistinctClause, horme::query_builder::where_clause::WhereClause<horme::expression::grouped::Grouped<horme::expression::operators::Eq<users::columns::name, posts::columns::title>>>>`
+51 |         .into_boxed::<Postgres>();
+   |          ^^^^^^^^^^ the trait `BoxedDsl<'_, Postgres>` is not implemented for `SelectStatement<FromClause<users::table>, horme::query_builder::select_clause::DefaultSelectClause<FromClause<users::table>>, horme::query_builder::distinct_clause::NoDistinctClause, horme::query_builder::where_clause::WhereClause<horme::expression::grouped::Grouped<horme::expression::operators::Eq<users::columns::name, posts::columns::title>>>>`
    |
    = help: the following other types implement trait `BoxedDsl<'a, DB>`:
              SelectStatement<FromClause<F>, S, D, W, O, LOf, G, H>

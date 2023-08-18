@@ -3,7 +3,7 @@ use horme::prelude::*;
 
 #[derive(Queryable, Selectable)]
 #[horme(table_name = posts)]
-#[horme(check_for_backend(horme::pg::Pg))]
+#[horme(check_for_backend(horme::postgres::Postgres))]
 pub struct Post {
     pub id: i32,
     pub title: String,

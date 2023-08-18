@@ -27,13 +27,13 @@ cfg_if! {
     } else if #[cfg(feature = "postgres")] {
         extern crate dotenvy;
 
-        pub type TestConnection = PgConnection;
+        pub type TestConnection = PostgresConnection;
 
         pub fn connection() -> TestConnection {
             let database_url = dotenvy::var("PG_DATABASE_URL")
                 .or_else(|_| dotenvy::var("DATABASE_URL"))
                 .expect("DATABASE_URL must be set in order to run tests");
-            let mut conn = PgConnection::establish(&database_url).unwrap();
+            let mut conn = PostgresConnection::establish(&database_url).unwrap();
             conn.begin_test_transaction().unwrap();
             sql_query("DROP TABLE IF EXISTS users CASCADE").execute(&mut conn).unwrap();
             sql_query("DROP TABLE IF EXISTS users_ CASCADE").execute(&mut conn).unwrap();

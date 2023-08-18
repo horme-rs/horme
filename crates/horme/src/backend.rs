@@ -33,7 +33,7 @@ pub(crate) use self::private::{HormeReserveSpecialization, TrustedBackend};
 ///
 /// Implementations of this trait should not assume details about how the
 /// connection is implemented.
-/// For example, the `Pg` backend does not assume that `libpq` is being used.
+/// For example, the `Postgres` backend does not assume that `libpq` is being used.
 /// Implementations of this trait can and should care about details of the wire
 /// protocol used to communicate with the database.
 ///
@@ -351,7 +351,7 @@ pub(crate) mod sql_dialect {
 
         /// A marker trait indicating whether the on conflict clause implementation
         /// is mostly like postgresql
-        pub trait PgLikeOnConflictClause: SupportsOnConflictClause {}
+        pub trait PostgresLikeOnConflictClause: SupportsOnConflictClause {}
 
         /// This marker type indicates that `ON CONFLICT` clauses are not supported for this backend
         #[derive(Debug, Copy, Clone)]
@@ -373,13 +373,13 @@ pub(crate) mod sql_dialect {
         /// Indicates that a backend provides support for `RETURNING` clauses
         /// using the postgresql `RETURNING` syntax
         #[derive(Debug, Copy, Clone)]
-        pub struct PgLikeReturningClause;
+        pub struct PostgresLikeReturningClause;
 
         /// Indicates that a backend does not support `RETURNING` clauses
         #[derive(Debug, Copy, Clone)]
         pub struct DoesNotSupportReturningClause;
 
-        impl SupportsReturningClause for PgLikeReturningClause {}
+        impl SupportsReturningClause for PostgresLikeReturningClause {}
     }
 
     /// This module contains all reusable options to configure

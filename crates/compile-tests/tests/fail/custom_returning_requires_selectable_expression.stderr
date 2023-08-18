@@ -77,12 +77,12 @@ error[E0277]: the trait bound `users::table: TableNotEqual<bad::table>` is not s
    |                                                     required by a bound introduced by this call
    |
    = help: the following other types implement trait `TableNotEqual<T>`:
-             <Only<pg::metadata_lookup::pg_namespace::table> as TableNotEqual<pg::metadata_lookup::pg_type::table>>
-             <Only<pg::metadata_lookup::pg_type::table> as TableNotEqual<pg::metadata_lookup::pg_namespace::table>>
-             <pg::metadata_lookup::pg_namespace::table as TableNotEqual<Only<pg::metadata_lookup::pg_type::table>>>
-             <pg::metadata_lookup::pg_namespace::table as TableNotEqual<pg::metadata_lookup::pg_type::table>>
-             <pg::metadata_lookup::pg_type::table as TableNotEqual<Only<pg::metadata_lookup::pg_namespace::table>>>
-             <pg::metadata_lookup::pg_type::table as TableNotEqual<pg::metadata_lookup::pg_namespace::table>>
+             <Only<postgres::metadata_lookup::pg_namespace::table> as TableNotEqual<postgres::metadata_lookup::pg_type::table>>
+             <Only<postgres::metadata_lookup::pg_type::table> as TableNotEqual<postgres::metadata_lookup::pg_namespace::table>>
+             <postgres::metadata_lookup::pg_namespace::table as TableNotEqual<Only<postgres::metadata_lookup::pg_type::table>>>
+             <postgres::metadata_lookup::pg_namespace::table as TableNotEqual<postgres::metadata_lookup::pg_type::table>>
+             <postgres::metadata_lookup::pg_type::table as TableNotEqual<Only<postgres::metadata_lookup::pg_namespace::table>>>
+             <postgres::metadata_lookup::pg_type::table as TableNotEqual<postgres::metadata_lookup::pg_namespace::table>>
    = note: required for `users::table` to implement `AppearsInFromClause<bad::table>`
 note: required for `bad::columns::age` to implement `AppearsOnTable<users::table>`
   --> tests/fail/custom_returning_requires_selectable_expression.rs:15:7

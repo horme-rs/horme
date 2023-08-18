@@ -22,7 +22,7 @@ fn main() {
 
     // Everything else is allowed
     {
-        let mut connection = PgConnection::establish("").unwrap();
+        let mut connection = PostgresConnection::establish("").unwrap();
 
         let buf: Vec<u8> = vec![0, 1, 2];
 

@@ -3,9 +3,9 @@ use horme_migrations::{FileBasedMigrations, MigrationHarness};
 use lazy_static::lazy_static;
 use std::sync::{Mutex, MutexGuard};
 
-pub fn connection() -> PgConnection {
+pub fn connection() -> PostgresConnection {
     let url = dotenvy::var("DATABASE_URL").expect("DATABASE_URL must be set");
-    let mut conn = PgConnection::establish(&url).unwrap();
+    let mut conn = PostgresConnection::establish(&url).unwrap();
     let migrations = FileBasedMigrations::find_migrations_directory().unwrap();
     conn.run_pending_migrations(migrations).unwrap();
     conn.begin_test_transaction().unwrap();

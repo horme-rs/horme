@@ -1,6 +1,6 @@
 use crate::schema::connection;
 use horme::dsl::*;
-use horme::pg::expression::dsl::OnlyDsl;
+use horme::postgres::expression::dsl::OnlyDsl;
 use horme::prelude::*;
 
 // The reason we declare tables specifically for these tests, is that we test inheritance and thus
@@ -45,7 +45,7 @@ table! {
 joinable!(posts -> users (user_id));
 allow_tables_to_appear_in_same_query!(users, users_archived, posts, posts_archived);
 
-fn setup_tables(connection: &mut PgConnection) {
+fn setup_tables(connection: &mut PostgresConnection) {
     // NOTE: In these tests, we don't use foreign key constraints for maximum flexibility.
     // The reason is that a real FK cannot reference an entry in an inherited table (e.g.
     // posts_archived), while we want to do so in these tests.
@@ -86,7 +86,7 @@ fn setup_tables(connection: &mut PgConnection) {
         .unwrap();
 }
 
-fn test_scenario(connection: &mut PgConnection) {
+fn test_scenario(connection: &mut PostgresConnection) {
     // Two users - one is archived.
     // Each user has two posts - one archived each.
     let uid: i32 = horme::insert_into(users::table)

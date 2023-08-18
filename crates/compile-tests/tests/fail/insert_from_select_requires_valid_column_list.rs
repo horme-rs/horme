@@ -1,7 +1,7 @@
 extern crate horme;
 
 use horme::*;
-use horme::pg::PgConnection;
+use horme::postgres::PostgresConnection;
 
 table! {
     users {
@@ -29,7 +29,7 @@ table! {
 fn main() {
     use self::users::dsl::*;
     use self::posts::dsl::*;
-    let mut conn = PgConnection::establish("").unwrap();
+    let mut conn = PostgresConnection::establish("").unwrap();
 
     // Sanity check, valid query with no column list
     users

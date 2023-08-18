@@ -14,9 +14,9 @@ compile_error!(
 );
 
 #[cfg(feature = "postgres")]
-fn connection() -> PgConnection {
+fn connection() -> PostgresConnection {
     let database_url = database_url_from_env("PG_DATABASE_URL");
-    PgConnection::establish(&database_url).unwrap()
+    PostgresConnection::establish(&database_url).unwrap()
 }
 
 #[cfg(feature = "sqlite")]

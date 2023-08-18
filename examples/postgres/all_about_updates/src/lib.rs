@@ -3,7 +3,7 @@ use std::time::SystemTime;
 #[cfg(test)]
 use horme::debug_query;
 #[cfg(test)]
-use horme::pg::Pg;
+use horme::postgres::Postgres;
 use horme::prelude::*;
 
 table! {
@@ -27,7 +27,7 @@ pub struct Post {
     pub visit_count: i32,
 }
 
-pub fn publish_all_posts(conn: &mut PgConnection) -> QueryResult<usize> {
+pub fn publish_all_posts(conn: &mut PostgresConnection) -> QueryResult<usize> {
     use crate::posts::dsl::*;
 
     horme::update(posts).set(draft.eq(false)).execute(conn)
@@ -43,7 +43,7 @@ fn examine_sql_from_publish_all_posts() {
     );
 }
 
-pub fn publish_pending_posts(conn: &mut PgConnection) -> QueryResult<usize> {
+pub fn publish_pending_posts(conn: &mut PostgresConnection) -> QueryResult<usize> {
     use crate::posts::dsl::*;
     use horme::dsl::now;
 
@@ -69,7 +69,7 @@ fn examine_sql_from_publish_pending_posts() {
     );
 }
 
-pub fn publish_post(post: &Post, conn: &mut PgConnection) -> QueryResult<usize> {
+pub fn publish_post(post: &Post, conn: &mut PostgresConnection) -> QueryResult<usize> {
     horme::update(post)
         .set(posts::draft.eq(false))
         .execute(conn)
@@ -92,7 +92,7 @@ fn examine_sql_from_publish_post() {
     );
 }
 
-pub fn increment_visit_counts(conn: &mut PgConnection) -> QueryResult<usize> {
+pub fn increment_visit_counts(conn: &mut PostgresConnection) -> QueryResult<usize> {
     use crate::posts::dsl::*;
 
     horme::update(posts)
@@ -107,12 +107,12 @@ fn examine_sql_from_increment_visit_counts() {
     assert_eq!(
         "UPDATE \"posts\" SET \"visit_count\" = (\"posts\".\"visit_count\" + $1) \
          -- binds: [1]",
-        debug_query::<Pg, _>(&horme::update(posts).set(visit_count.eq(visit_count + 1)))
+        debug_query::<Postgres, _>(&horme::update(posts).set(visit_count.eq(visit_count + 1)))
             .to_string()
     );
 }
 
-pub fn hide_everything(conn: &mut PgConnection) -> QueryResult<usize> {
+pub fn hide_everything(conn: &mut PostgresConnection) -> QueryResult<usize> {
     use crate::posts::dsl::*;
 
     horme::update(posts)
@@ -134,11 +134,11 @@ fn examine_sql_from_hide_everything() {
     assert_eq!(
         "UPDATE \"posts\" SET \"title\" = $1, \"body\" = $2 \
          -- binds: [\"[REDACTED]\", \"This post has been classified\"]",
-        debug_query::<Pg, _>(&query).to_string()
+        debug_query::<Postgres, _>(&query).to_string()
     );
 }
 
-pub fn update_from_post_fields(post: &Post, conn: &mut PgConnection) -> QueryResult<usize> {
+pub fn update_from_post_fields(post: &Post, conn: &mut PostgresConnection) -> QueryResult<usize> {
     horme::update(posts::table).set(post).execute(conn)
 }
 
@@ -174,7 +174,7 @@ fn examine_sql_from_update_post_fields() {
     );
 }
 
-pub fn update_with_option(conn: &mut PgConnection) -> QueryResult<usize> {
+pub fn update_with_option(conn: &mut PostgresConnection) -> QueryResult<usize> {
     #[derive(AsChangeset)]
     #[horme(table_name = posts)]
     struct PostForm<'a> {
@@ -207,6 +207,6 @@ fn examine_sql_from_update_with_option() {
     assert_eq!(
         "UPDATE \"posts\" SET \"body\" = $1 \
          -- binds: [\"My new post\"]",
-        debug_query::<Pg, _>(&query).to_string()
+        debug_query::<Postgres, _>(&query).to_string()
     );
 }

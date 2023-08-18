@@ -23,7 +23,7 @@ pub struct NewUser(#[horme(column_name = name)] &'static str);
 
 fn main() {
     use self::users::dsl::*;
-    let mut connection = PgConnection::establish("postgres://localhost").unwrap();
+    let mut connection = PostgresConnection::establish("postgres://localhost").unwrap();
 
     // Valid update as sanity check
     insert_into(users)

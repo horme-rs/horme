@@ -1,7 +1,7 @@
 extern crate horme;
 
 use horme::expression::{is_aggregate, MixedAggregates, ValidGrouping};
-use horme::pg::Pg;
+use horme::postgres::Postgres;
 use horme::prelude::*;
 use horme::sql_types::{Integer, Nullable};
 
@@ -14,7 +14,7 @@ table! {
 
 fn some_ungrouped_expression(
     something: bool,
-) -> Box<dyn BoxableExpression<users::table, Pg, SqlType = Integer>> {
+) -> Box<dyn BoxableExpression<users::table, Postgres, SqlType = Integer>> {
     if something {
         Box::new(5.into_sql::<Integer>())
     } else {
@@ -27,7 +27,7 @@ fn maybe_grouped<GB>(
 ) -> Box<
     dyn BoxableExpression<
         users::table,
-        Pg,
+        Postgres,
         GB,
         <users::id as ValidGrouping<GB>>::IsAggregate,
         SqlType = Integer,
@@ -36,7 +36,7 @@ fn maybe_grouped<GB>(
 where
     users::id: BoxableExpression<
             users::table,
-            Pg,
+            Postgres,
             GB,
             <users::id as ValidGrouping<GB>>::IsAggregate,
             SqlType = Integer,
@@ -50,15 +50,15 @@ where
 }
 
 fn something_that_is_aggregate<GB>(
-) -> Box<dyn BoxableExpression<users::table, Pg, GB, is_aggregate::Yes, SqlType = Nullable<Integer>>>
+) -> Box<dyn BoxableExpression<users::table, Postgres, GB, is_aggregate::Yes, SqlType = Nullable<Integer>>>
 where
-    horme::dsl::count<users::id>: BoxableExpression<users::table, Pg, GB, is_aggregate::Yes>,
+    horme::dsl::count<users::id>: BoxableExpression<users::table, Postgres, GB, is_aggregate::Yes>,
 {
     Box::new(horme::dsl::max(users::id))
 }
 
 fn main() {
-    let mut conn = PgConnection::establish("connection_string").unwrap();
+    let mut conn = PostgresConnection::establish("connection_string").unwrap();
 
     // it's fine to pass this to some query without group clause
     users::table

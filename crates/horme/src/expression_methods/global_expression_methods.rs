@@ -24,7 +24,7 @@ pub trait ExpressionMethods: Expression + Sized {
     #[cfg_attr(all(feature = "sqlite", feature = "postgres"), doc = "or the")]
     #[cfg_attr(
         feature = "postgres",
-        doc = "postgres-specific [`is_not_distinct_from`](crate::PgExpressionMethods::is_not_distinct_from())"
+        doc = "postgres-specific [`is_not_distinct_from`](crate::PostgresExpressionMethods::is_not_distinct_from())"
     )]
     #[cfg_attr(any(feature = "sqlite", feature = "postgres"), doc = ".")]
     ///

@@ -18,7 +18,7 @@ pub struct User {
 }
 
 fn main() {
-    let mut connection = PgConnection::establish("").unwrap();
+    let mut connection = PostgresConnection::establish("").unwrap();
     let mut user = User {
         name: "Sean".to_string(),
         hair_color: "black".to_string(),

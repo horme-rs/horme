@@ -1,4 +1,4 @@
-use horme::pg::PgConnection;
+use horme::postgres::PostgresConnection;
 use horme::prelude::*;
 use dotenvy::dotenv;
 use std::env;
@@ -10,15 +10,15 @@ pub mod schema;
 use crate::model::*;
 use crate::schema::*;
 
-fn establish_connection() -> PgConnection {
+fn establish_connection() -> PostgresConnection {
     dotenv().ok();
 
     let database_url = env::var("DATABASE_URL").expect("DATABASE_URL must be set");
-    PgConnection::establish(&database_url)
+    PostgresConnection::establish(&database_url)
         .unwrap_or_else(|_| panic!("Error connecting to {database_url}"))
 }
 
-fn new_author(conn: &mut PgConnection, name: &str) -> Result<Author, Box<dyn Error + Send + Sync>> {
+fn new_author(conn: &mut PostgresConnection, name: &str) -> Result<Author, Box<dyn Error + Send + Sync>> {
     let author = horme::insert_into(authors::table)
         .values(authors::name.eq(name))
         .returning(Author::as_returning())
@@ -26,7 +26,7 @@ fn new_author(conn: &mut PgConnection, name: &str) -> Result<Author, Box<dyn Err
     Ok(author)
 }
 
-fn new_book(conn: &mut PgConnection, title: &str) -> Result<Book, Box<dyn Error + Send + Sync>> {
+fn new_book(conn: &mut PostgresConnection, title: &str) -> Result<Book, Box<dyn Error + Send + Sync>> {
     let book = horme::insert_into(books::table)
         .values(books::title.eq(title))
         .returning(Book::as_returning())
@@ -35,7 +35,7 @@ fn new_book(conn: &mut PgConnection, title: &str) -> Result<Book, Box<dyn Error 
 }
 
 fn new_books_author(
-    conn: &mut PgConnection,
+    conn: &mut PostgresConnection,
     book_id: i32,
     author_id: i32,
 ) -> Result<BookAuthor, Box<dyn Error + Send + Sync>> {
@@ -50,7 +50,7 @@ fn new_books_author(
 }
 
 fn new_page(
-    conn: &mut PgConnection,
+    conn: &mut PostgresConnection,
     page_number: i32,
     content: &str,
     book_id: i32,
@@ -66,7 +66,7 @@ fn new_page(
     Ok(page)
 }
 
-fn joins(conn: &mut PgConnection) -> Result<(), Box<dyn Error + Send + Sync>> {
+fn joins(conn: &mut PostgresConnection) -> Result<(), Box<dyn Error + Send + Sync>> {
     let page_with_book = pages::table
         .inner_join(books::table)
         .filter(books::title.eq("Momo"))
@@ -84,7 +84,7 @@ fn joins(conn: &mut PgConnection) -> Result<(), Box<dyn Error + Send + Sync>> {
     Ok(())
 }
 
-fn one_to_n_relations(conn: &mut PgConnection) -> Result<(), Box<dyn Error + Send + Sync>> {
+fn one_to_n_relations(conn: &mut PostgresConnection) -> Result<(), Box<dyn Error + Send + Sync>> {
     let momo = books::table
         .filter(books::title.eq("Momo"))
         .select(Book::as_select())
@@ -117,7 +117,7 @@ fn one_to_n_relations(conn: &mut PgConnection) -> Result<(), Box<dyn Error + Sen
     Ok(())
 }
 
-fn m_to_n_relations(conn: &mut PgConnection) -> Result<(), Box<dyn Error + Send + Sync>> {
+fn m_to_n_relations(conn: &mut PostgresConnection) -> Result<(), Box<dyn Error + Send + Sync>> {
     let astrid_lindgren = authors::table
         .filter(authors::name.eq("Astrid Lindgren"))
         .select(Author::as_select())
@@ -172,7 +172,7 @@ fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
     Ok(())
 }
 
-fn setup_data(conn: &mut PgConnection) -> Result<(), Box<dyn Error + Send + Sync>> {
+fn setup_data(conn: &mut PostgresConnection) -> Result<(), Box<dyn Error + Send + Sync>> {
     // create a book
     let momo = new_book(conn, "Momo")?;
 

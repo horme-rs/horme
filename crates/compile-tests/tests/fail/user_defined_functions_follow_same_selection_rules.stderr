@@ -39,12 +39,12 @@ error[E0277]: the trait bound `users::table: TableNotEqual<posts::table>` is not
    |          required by a bound introduced by this call
    |
    = help: the following other types implement trait `TableNotEqual<T>`:
-             <Only<pg::metadata_lookup::pg_namespace::table> as TableNotEqual<pg::metadata_lookup::pg_type::table>>
-             <Only<pg::metadata_lookup::pg_type::table> as TableNotEqual<pg::metadata_lookup::pg_namespace::table>>
-             <pg::metadata_lookup::pg_namespace::table as TableNotEqual<Only<pg::metadata_lookup::pg_type::table>>>
-             <pg::metadata_lookup::pg_namespace::table as TableNotEqual<pg::metadata_lookup::pg_type::table>>
-             <pg::metadata_lookup::pg_type::table as TableNotEqual<Only<pg::metadata_lookup::pg_namespace::table>>>
-             <pg::metadata_lookup::pg_type::table as TableNotEqual<pg::metadata_lookup::pg_namespace::table>>
+             <Only<postgres::metadata_lookup::pg_namespace::table> as TableNotEqual<postgres::metadata_lookup::pg_type::table>>
+             <Only<postgres::metadata_lookup::pg_type::table> as TableNotEqual<postgres::metadata_lookup::pg_namespace::table>>
+             <postgres::metadata_lookup::pg_namespace::table as TableNotEqual<Only<postgres::metadata_lookup::pg_type::table>>>
+             <postgres::metadata_lookup::pg_namespace::table as TableNotEqual<postgres::metadata_lookup::pg_type::table>>
+             <postgres::metadata_lookup::pg_type::table as TableNotEqual<Only<postgres::metadata_lookup::pg_namespace::table>>>
+             <postgres::metadata_lookup::pg_type::table as TableNotEqual<postgres::metadata_lookup::pg_namespace::table>>
    = note: required for `users::table` to implement `AppearsInFromClause<posts::table>`
 note: required for `posts::columns::title` to implement `AppearsOnTable<users::table>`
   --> tests/fail/user_defined_functions_follow_same_selection_rules.rs:16:9

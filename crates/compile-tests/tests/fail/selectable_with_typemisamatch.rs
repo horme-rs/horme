@@ -11,7 +11,7 @@ table! {
 
 #[derive(Selectable, Queryable)]
 #[horme(table_name = users)]
-#[horme(check_for_backend(horme::pg::Pg))]
+#[horme(check_for_backend(horme::postgres::Postgres))]
 struct User {
     id: String,
     name: i32,
@@ -19,14 +19,14 @@ struct User {
 
 #[derive(Selectable, Queryable)]
 #[horme(table_name = users)]
-#[horme(check_for_backend(horme::pg::Pg))]
+#[horme(check_for_backend(horme::postgres::Postgres))]
 struct UserCorrect {
     id: i32,
     name: String,
 }
 
 fn main() {
-    let mut conn = PgConnection::establish("...").unwrap();
+    let mut conn = PostgresConnection::establish("...").unwrap();
 
     users::table
         .select(User::as_select())

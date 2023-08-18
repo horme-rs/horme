@@ -4,25 +4,25 @@ use dotenvy::dotenv;
 cfg_if::cfg_if! {
     if #[cfg(feature = "postgres")] {
         #[allow(dead_code)]
-        type DB = horme::pg::Pg;
-        type DbConnection = PgConnection;
+        type DB = horme::postgres::Postgres;
+        type DbConnection = PostgresConnection;
 
         fn database_url_for_env() -> String {
             database_url_from_env("PG_DATABASE_URL")
         }
 
-        fn connection_no_transaction() -> PgConnection {
+        fn connection_no_transaction() -> PostgresConnection {
             let connection_url = database_url_for_env();
-            PgConnection::establish(&connection_url).unwrap()
+            PostgresConnection::establish(&connection_url).unwrap()
         }
 
-        fn setup_database(connection: &mut PgConnection) {
+        fn setup_database(connection: &mut PostgresConnection) {
             connection.begin_test_transaction().unwrap();
             clean_tables(connection);
             create_tables_with_data(connection);
         }
 
-        fn clean_tables(connection: &mut PgConnection) {
+        fn clean_tables(connection: &mut PostgresConnection) {
             horme::sql_query("DROP TABLE IF EXISTS users CASCADE").execute(connection).unwrap();
             horme::sql_query("DROP TABLE IF EXISTS animals CASCADE").execute(connection).unwrap();
             horme::sql_query("DROP TABLE IF EXISTS posts CASCADE").execute(connection).unwrap();
@@ -30,14 +30,14 @@ cfg_if::cfg_if! {
             horme::sql_query("DROP TABLE IF EXISTS brands CASCADE").execute(connection).unwrap();
         }
 
-        fn connection_no_data() -> PgConnection {
+        fn connection_no_data() -> PostgresConnection {
             let mut connection = connection_no_transaction();
             connection.begin_test_transaction().unwrap();
             clean_tables(&mut connection);
             connection
         }
 
-        fn create_tables_with_data(connection: &mut PgConnection) {
+        fn create_tables_with_data(connection: &mut PostgresConnection) {
             horme::sql_query("CREATE TABLE users (
                 id SERIAL PRIMARY KEY,
                 name VARCHAR NOT NULL
@@ -89,7 +89,7 @@ cfg_if::cfg_if! {
         }
 
         #[allow(dead_code)]
-        fn establish_connection() -> PgConnection {
+        fn establish_connection() -> PostgresConnection {
             let mut connection = connection_no_data();
             create_tables_with_data(&mut connection);
             connection

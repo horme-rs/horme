@@ -319,9 +319,9 @@ fn time_is_deserialized_properly() {
     )
     .execute(connection)
     .unwrap();
-    let one_second = PgTime(1_000_000);
-    let two_minutes = PgTime(120_000_000);
-    let three_hours = PgTime(10_800_000_000);
+    let one_second = PostgresTime(1_000_000);
+    let two_minutes = PostgresTime(120_000_000);
+    let three_hours = PostgresTime(10_800_000_000);
     let expected_data = vec![one_second, two_minutes, three_hours];
 
     let actual_data = has_time.select(time).load(connection);
@@ -371,10 +371,10 @@ fn adding_interval_to_timestamp() {
     let expected_data = select(sql::<sql_types::Timestamp>(
         "'2015-11-16 06:07:41'::timestamp",
     ))
-    .get_result::<PgTimestamp>(connection);
+    .get_result::<PostgresTimestamp>(connection);
     let actual_data = has_timestamps
         .select(created_at + 1.day())
-        .first::<PgTimestamp>(connection);
+        .first::<PostgresTimestamp>(connection);
     assert_eq!(expected_data, actual_data);
 }
 
@@ -396,10 +396,10 @@ fn adding_interval_to_timestamptz() {
     let expected_data = select(sql::<sql_types::Timestamptz>(
         "'2015-11-16 06:07:41+0100'::timestamptz",
     ))
-    .get_result::<PgTimestamp>(connection);
+    .get_result::<PostgresTimestamp>(connection);
     let actual_data = has_timestamptzs
         .select(created_at + 1.day())
-        .first::<PgTimestamp>(connection);
+        .first::<PostgresTimestamp>(connection);
     assert_eq!(expected_data, actual_data);
 }
 
@@ -420,35 +420,35 @@ fn adding_interval_to_nullable_things() {
     let expected_data = select(sql::<Nullable<sql_types::Timestamp>>(
         "'2017-08-21 18:13:37'::timestamp",
     ))
-    .get_result::<Option<PgTimestamp>>(connection);
+    .get_result::<Option<PostgresTimestamp>>(connection);
     let actual_data = nullable_date_and_time
         .select(timestamp + 1.day())
-        .first::<Option<PgTimestamp>>(connection);
+        .first::<Option<PostgresTimestamp>>(connection);
     assert_eq!(expected_data, actual_data);
 
     let expected_data = select(sql::<Nullable<sql_types::Timestamptz>>(
         "'2017-08-21 18:13:37+0100'::timestamptz",
     ))
-    .get_result::<Option<PgTimestamp>>(connection);
+    .get_result::<Option<PostgresTimestamp>>(connection);
     let actual_data = nullable_date_and_time
         .select(timestamptz + 1.day())
-        .first::<Option<PgTimestamp>>(connection);
+        .first::<Option<PostgresTimestamp>>(connection);
     assert_eq!(expected_data, actual_data);
 
     let expected_data = select(sql::<Nullable<sql_types::Timestamp>>(
         "'2017-08-21'::timestamp",
     ))
-    .get_result::<Option<PgTimestamp>>(connection);
+    .get_result::<Option<PostgresTimestamp>>(connection);
     let actual_data = nullable_date_and_time
         .select(date + 1.day())
-        .first::<Option<PgTimestamp>>(connection);
+        .first::<Option<PostgresTimestamp>>(connection);
     assert_eq!(expected_data, actual_data);
 
     let expected_data = select(sql::<Nullable<sql_types::Time>>("'19:13:37'::time"))
-        .get_result::<Option<PgTime>>(connection);
+        .get_result::<Option<PostgresTime>>(connection);
     let actual_data = nullable_date_and_time
         .select(time + 1.hour())
-        .first::<Option<PgTime>>(connection);
+        .first::<Option<PostgresTime>>(connection);
     assert_eq!(expected_data, actual_data);
 }
 

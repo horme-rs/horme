@@ -18,7 +18,7 @@ table! {
 }
 
 fn main() {
-    let mut connection = PgConnection::establish("postgres://foo").unwrap();
+    let mut connection = PostgresConnection::establish("postgres://foo").unwrap();
 
     users::table.distinct_on(posts::id).get_results(&mut connection);
 

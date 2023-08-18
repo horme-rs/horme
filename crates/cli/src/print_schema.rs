@@ -168,7 +168,7 @@ pub fn output_schema(
     let columns_custom_types = if config.generate_missing_sql_type_definitions() {
         let horme_provided_types = match backend {
             #[cfg(feature = "postgres")]
-            Backend::Pg => pg_horme_types(),
+            Backend::Postgres => pg_horme_types(),
             #[cfg(feature = "sqlite")]
             Backend::Sqlite => sqlite_horme_types(),
             #[cfg(feature = "mysql")]
@@ -186,7 +186,7 @@ pub fn output_schema(
                                 .filter(|ty| !horme_provided_types.contains(ty.rust_name.as_str()))
                                 .map(|ty| match backend {
                                     #[cfg(feature = "postgres")]
-                                    Backend::Pg => ty.clone(),
+                                    Backend::Postgres => ty.clone(),
                                     #[cfg(feature = "sqlite")]
                                     Backend::Sqlite => ty.clone(),
                                     #[cfg(feature = "mysql")]
@@ -279,7 +279,7 @@ impl Display for CustomTypesForTablesForDisplay<'_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         match self.custom_types.backend {
             #[cfg(feature = "postgres")]
-            Backend::Pg => {
+            Backend::Postgres => {
                 let _ = &self.tables;
                 let mut types_to_generate: Vec<&ColumnType> = self
                     .custom_types

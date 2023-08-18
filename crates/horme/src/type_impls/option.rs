@@ -126,7 +126,7 @@ where
 #[test]
 #[cfg(feature = "postgres")]
 fn option_to_sql() {
-    use crate::pg::Pg;
+    use crate::postgres::Postgres;
     use crate::query_builder::bind_collector::ByteWrapper;
     use crate::sql_types;
 
@@ -135,21 +135,21 @@ fn option_to_sql() {
     let mut buffer = Vec::new();
     let is_null = {
         let mut bytes = Output::test(ByteWrapper(&mut buffer));
-        ToSql::<Type, Pg>::to_sql(&None::<String>, &mut bytes).unwrap()
+        ToSql::<Type, Postgres>::to_sql(&None::<String>, &mut bytes).unwrap()
     };
     assert_eq!(IsNull::Yes, is_null);
     assert!(buffer.is_empty());
 
     let is_null = {
         let mut bytes = Output::test(ByteWrapper(&mut buffer));
-        ToSql::<Type, Pg>::to_sql(&Some(""), &mut bytes).unwrap()
+        ToSql::<Type, Postgres>::to_sql(&Some(""), &mut bytes).unwrap()
     };
     assert_eq!(IsNull::No, is_null);
     assert!(buffer.is_empty());
 
     let is_null = {
         let mut bytes = Output::test(ByteWrapper(&mut buffer));
-        ToSql::<Type, Pg>::to_sql(&Some("Sean"), &mut bytes).unwrap()
+        ToSql::<Type, Postgres>::to_sql(&Some("Sean"), &mut bytes).unwrap()
     };
     let expected_bytes = b"Sean".to_vec();
     assert_eq!(IsNull::No, is_null);

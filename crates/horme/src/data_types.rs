@@ -4,7 +4,7 @@
 //! all backend specific data structures when compiled against that
 //! backend.
 #[cfg(feature = "postgres")]
-pub use crate::pg::data_types::*;
+pub use crate::postgres::data_types::*;
 
 #[cfg(feature = "mysql")]
 pub use crate::mysql::data_types::*;

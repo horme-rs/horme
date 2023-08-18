@@ -31,12 +31,12 @@ error[E0277]: the trait bound `stuff::table: TableNotEqual<more_stuff::table>` i
    |          required by a bound introduced by this call
    |
    = help: the following other types implement trait `TableNotEqual<T>`:
-             <Only<pg::metadata_lookup::pg_namespace::table> as TableNotEqual<pg::metadata_lookup::pg_type::table>>
-             <Only<pg::metadata_lookup::pg_type::table> as TableNotEqual<pg::metadata_lookup::pg_namespace::table>>
-             <pg::metadata_lookup::pg_namespace::table as TableNotEqual<Only<pg::metadata_lookup::pg_type::table>>>
-             <pg::metadata_lookup::pg_namespace::table as TableNotEqual<pg::metadata_lookup::pg_type::table>>
-             <pg::metadata_lookup::pg_type::table as TableNotEqual<Only<pg::metadata_lookup::pg_namespace::table>>>
-             <pg::metadata_lookup::pg_type::table as TableNotEqual<pg::metadata_lookup::pg_namespace::table>>
+             <Only<postgres::metadata_lookup::pg_namespace::table> as TableNotEqual<postgres::metadata_lookup::pg_type::table>>
+             <Only<postgres::metadata_lookup::pg_type::table> as TableNotEqual<postgres::metadata_lookup::pg_namespace::table>>
+             <postgres::metadata_lookup::pg_namespace::table as TableNotEqual<Only<postgres::metadata_lookup::pg_type::table>>>
+             <postgres::metadata_lookup::pg_namespace::table as TableNotEqual<postgres::metadata_lookup::pg_type::table>>
+             <postgres::metadata_lookup::pg_type::table as TableNotEqual<Only<postgres::metadata_lookup::pg_namespace::table>>>
+             <postgres::metadata_lookup::pg_type::table as TableNotEqual<postgres::metadata_lookup::pg_namespace::table>>
    = note: required for `stuff::table` to implement `AppearsInFromClause<more_stuff::table>`
 note: required for `more_stuff::columns::names` to implement `AppearsOnTable<stuff::table>`
   --> tests/fail/any_is_only_selectable_if_inner_expr_is_selectable.rs:15:9

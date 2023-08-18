@@ -22,7 +22,7 @@ pub const SELECT_EXPRESSION_NOTE: &str =
     "select_expression = schema::table_name::column_name.is_not_null()";
 pub const SELECT_EXPRESSION_TYPE_NOTE: &str =
     "select_expression_type = dsl::IsNotNull<schema::table_name::column_name>";
-pub const CHECK_FOR_BACKEND_NOTE: &str = "horme::pg::Pg";
+pub const CHECK_FOR_BACKEND_NOTE: &str = "horme::postgres::Postgres";
 
 pub fn unknown_attribute(name: &Ident, valid: &[&str]) -> syn::Error {
     let prefix = if valid.len() == 1 { "" } else { " one of" };

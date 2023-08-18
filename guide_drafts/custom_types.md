@@ -119,14 +119,14 @@ impl<Db: Backend> ToSql<LanguageType, Db> for Language {
 }
 ```
 
-That's a little bit verbose, though pretty straightforward. We just write down bytes to trait provided output, that's it. Here may be anything that the underlying database can support. So if you want to write some complicated type instead of an enum, the one should consider using a concrete backend (e.g. `horme::pg::Pg`). And here's the implementation of `FromSql`.
+That's a little bit verbose, though pretty straightforward. We just write down bytes to trait provided output, that's it. Here may be anything that the underlying database can support. So if you want to write some complicated type instead of an enum, the one should consider using a concrete backend (e.g. `horme::postgres::Postgres`). And here's the implementation of `FromSql`.
 
 ```rust
 use horme::deserialize::{self, FromSql};
-use horme::pg::Pg;
+use horme::postgres::Postgres;
 
-impl FromSql<LanguageType, Pg> for Language {
-    fn from_sql(bytes: Option<&<Pg as Backend>::RawValue>) -> deserialize::Result<Self> {
+impl FromSql<LanguageType, Postgres> for Language {
+    fn from_sql(bytes: Option<&<Postgres as Backend>::RawValue>) -> deserialize::Result<Self> {
         match not_none!(bytes) {
             b"en" => Ok(Language::En),
             b"ru" => Ok(Language::Ru),
@@ -137,7 +137,7 @@ impl FromSql<LanguageType, Pg> for Language {
 }
 ```
 
-Notice here the usage of specific backend type. It is mandatory since you need somehow to handle a generic `Backend::RawValue` (that has no trait bounds), for `Pg` in particular, it is `&[u8]` (at the horme 1.4.4, in current master that is changed to `horme::pg::PgValue` wrapper). Code here should be also self-explanatory though still a bit verbose.
+Notice here the usage of specific backend type. It is mandatory since you need somehow to handle a generic `Backend::RawValue` (that has no trait bounds), for `Postgres` in particular, it is `&[u8]` (at the horme 1.4.4, in current master that is changed to `horme::postgres::PostgresValue` wrapper). Code here should be also self-explanatory though still a bit verbose.
 
 That's it! Or at least almost. That would be quite unfair to ignore a crate that generates all that stuff (though only for enums) that we dig into at this post — [horme-derive-enum](https://crates.io/crates/horme-derive-enum). So all of the described conversions can be generated simply with:
 

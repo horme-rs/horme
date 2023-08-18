@@ -19,7 +19,7 @@ table! {
 joinable!(posts -> users (user_id));
 
 fn main() {
-    let mut conn = PgConnection::establish("connection-url").unwrap();
+    let mut conn = PostgresConnection::establish("connection-url").unwrap();
 
     // a boxed query with group by just works
     users::table

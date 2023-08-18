@@ -142,7 +142,7 @@ pub use super::functions::helper_types::*;
 #[doc(inline)]
 #[cfg(feature = "postgres")]
 #[allow(unreachable_pub)]
-pub use crate::pg::expression::helper_types::*;
+pub use crate::postgres::expression::helper_types::*;
 
 #[doc(inline)]
 #[cfg(feature = "sqlite")]

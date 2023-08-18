@@ -10,7 +10,7 @@ table! {
 }
 
 fn main() {
-    let mut conn = PgConnection::establish("").unwrap();
+    let mut conn = PostgresConnection::establish("").unwrap();
     let _ = users::table
         .group_by(users::name)
         .load::<(i32, String)>(&mut conn);

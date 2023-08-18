@@ -28,7 +28,7 @@ fn main() {
 }
 
 fn run_cli(database_url: &str, cli: Cli) -> Result<(), Box<dyn Error>> {
-    let conn = &mut PgConnection::establish(database_url)?;
+    let conn = &mut PostgresConnection::establish(database_url)?;
 
     match cli.command {
         Command::AllPosts { page, per_page } => {
@@ -154,7 +154,7 @@ fn run_cli(database_url: &str, cli: Cli) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-fn current_user(conn: &mut PgConnection) -> Result<auth::User, Box<dyn Error>> {
+fn current_user(conn: &mut PostgresConnection) -> Result<auth::User, Box<dyn Error>> {
     match auth::current_user_from_env(conn) {
         Ok(Some(user)) => Ok(user),
         Ok(None) => Err("No user found with the given username".into()),
@@ -162,7 +162,7 @@ fn current_user(conn: &mut PgConnection) -> Result<auth::User, Box<dyn Error>> {
     }
 }
 
-fn register_user(conn: &mut PgConnection) -> Result<(), Box<dyn Error>> {
+fn register_user(conn: &mut PostgresConnection) -> Result<(), Box<dyn Error>> {
     use auth::AuthenticationError as Auth;
     use horme::result::DatabaseErrorKind::UniqueViolation;
     use horme::result::Error::DatabaseError;

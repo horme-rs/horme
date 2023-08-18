@@ -156,7 +156,7 @@ fn use_the_same_connection_multiple_times() {
     };
 
     // helper method to simulate database error.
-    fn insert_or_fetch(conn: &mut PgConnection, input: i32) {
+    fn insert_or_fetch(conn: &mut PostgresConnection, input: i32) {
         let result = insert_into(github_issue_3342)
             .values(uid.eq(input))
             .get_result::<(i32, i32)>(conn);

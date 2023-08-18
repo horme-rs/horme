@@ -602,7 +602,7 @@ mod tests {
     #[test]
     fn boxed_is_send() {
         #[cfg(feature = "postgres")]
-        assert_boxed_query_send!(crate::pg::Pg);
+        assert_boxed_query_send!(crate::postgres::Postgres);
 
         #[cfg(feature = "sqlite")]
         assert_boxed_query_send!(crate::sqlite::Sqlite);

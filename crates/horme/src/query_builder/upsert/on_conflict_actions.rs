@@ -30,7 +30,7 @@ where
 impl<DB, T, SD> QueryFragment<DB, SD> for DoNothing<T>
 where
     DB: Backend<OnConflictClause = SD>,
-    SD: on_conflict_clause::PgLikeOnConflictClause,
+    SD: on_conflict_clause::PostgresLikeOnConflictClause,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         out.push_sql(" DO NOTHING");
@@ -68,7 +68,7 @@ impl<DB, T, Tab, SD> QueryFragment<DB, SD> for DoUpdate<T, Tab>
 where
     DB: Backend<OnConflictClause = SD>,
     T: QueryFragment<DB>,
-    SD: on_conflict_clause::PgLikeOnConflictClause,
+    SD: on_conflict_clause::PostgresLikeOnConflictClause,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         out.unsafe_to_cache_prepared();
@@ -106,7 +106,7 @@ impl<DB, T, SD> QueryFragment<DB, SD> for Excluded<T>
 where
     DB: Backend<OnConflictClause = SD>,
     T: Column,
-    SD: on_conflict_clause::PgLikeOnConflictClause,
+    SD: on_conflict_clause::PostgresLikeOnConflictClause,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         out.push_sql("excluded.");

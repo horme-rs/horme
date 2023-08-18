@@ -1,5 +1,5 @@
 use crate::schema::connection;
-use horme::pg::Pg;
+use horme::postgres::Postgres;
 use horme::query_builder::Query;
 use horme::query_builder::{AstPass, QueryFragment, QueryId};
 use horme::sql_types::Text;
@@ -11,8 +11,8 @@ pub struct LiteralSelect<'a> {
     pub(crate) literal: String,
 }
 
-impl<'a> QueryFragment<Pg> for LiteralSelect<'a> {
-    fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, Pg>) -> QueryResult<()> {
+impl<'a> QueryFragment<Postgres> for LiteralSelect<'a> {
+    fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, Postgres>) -> QueryResult<()> {
         out.unsafe_to_cache_prepared();
 
         out.push_sql("select ");

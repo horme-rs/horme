@@ -1559,7 +1559,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// They may provide additional modes. Checkout the documentation of the concrete
     /// connection types for details. For connection implementations that provide
     /// more than one loading mode it is **required** to specify this generic paramater.
-    /// This is currently true for `PgConnection`.
+    /// This is currently true for `PostgresConnection`.
     ///
     /// When this method is called on [`sql_query`],
     /// the return type can only be a struct which implements [`QueryableByName`]

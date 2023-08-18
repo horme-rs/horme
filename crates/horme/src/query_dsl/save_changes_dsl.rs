@@ -33,13 +33,13 @@ pub trait UpdateAndFetchResults<Changes, Output>: Connection {
 }
 
 #[cfg(feature = "postgres")]
-use crate::pg::PgConnection;
+use crate::postgres::PostgresConnection;
 
 #[cfg(feature = "postgres")]
-impl<'b, Changes, Output> UpdateAndFetchResults<Changes, Output> for PgConnection
+impl<'b, Changes, Output> UpdateAndFetchResults<Changes, Output> for PostgresConnection
 where
     Changes: Copy + AsChangeset<Target = <Changes as HasTable>::Table> + IntoUpdateTarget,
-    Update<Changes, Changes>: LoadQuery<'b, PgConnection, Output>,
+    Update<Changes, Changes>: LoadQuery<'b, PostgresConnection, Output>,
     <Changes::Table as Table>::AllColumns: ValidGrouping<()>,
     <<Changes::Table as Table>::AllColumns as ValidGrouping<()>>::IsAggregate:
         MixedAggregates<is_aggregate::No, Output = is_aggregate::No>,

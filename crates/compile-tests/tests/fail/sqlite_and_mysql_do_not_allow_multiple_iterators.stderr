@@ -23,9 +23,9 @@ error[E0499]: cannot borrow `*conn` as mutable more than once at a time
 error[E0499]: cannot borrow `*conn` as mutable more than once at a time
   --> tests/fail/sqlite_and_mysql_do_not_allow_multiple_iterators.rs:36:67
    |
-35 |     let row_iter1 = LoadConnection::<PgRowByRowLoadingMode>::load(conn, sql_query("bar")).unwrap();
+35 |     let row_iter1 = LoadConnection::<PostgresRowByRowLoadingMode>::load(conn, sql_query("bar")).unwrap();
    |                                                                   ---- first mutable borrow occurs here
-36 |     let row_iter2 = LoadConnection::<PgRowByRowLoadingMode>::load(conn, sql_query("bar")).unwrap();
+36 |     let row_iter2 = LoadConnection::<PostgresRowByRowLoadingMode>::load(conn, sql_query("bar")).unwrap();
    |                                                                   ^^^^ second mutable borrow occurs here
 37 |
 38 |     let _ = row_iter1.zip(row_iter2);

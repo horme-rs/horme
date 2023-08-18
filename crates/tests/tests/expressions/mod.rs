@@ -379,7 +379,7 @@ fn test_avg_for_integer() {
     let source = numbers.select(avg(n));
 
     let result = source.first(connection);
-    let expected_result = data_types::PgNumeric::Positive {
+    let expected_result = data_types::PostgresNumeric::Positive {
         digits: vec![3],
         weight: 0,
         scale: 16,
@@ -390,7 +390,7 @@ fn test_avg_for_integer() {
         .execute(connection)
         .unwrap();
     let result = source.first(connection);
-    let expected_result = data_types::PgNumeric::Positive {
+    let expected_result = data_types::PostgresNumeric::Positive {
         digits: vec![3, 5000],
         weight: 0,
         scale: 16,
@@ -420,7 +420,7 @@ fn test_avg_for_numeric() {
     let source = numeric.select(avg(n));
 
     let result = source.first(connection);
-    let expected_result = data_types::PgNumeric::Positive {
+    let expected_result = data_types::PostgresNumeric::Positive {
         digits: vec![3],
         weight: 0,
         scale: 16,

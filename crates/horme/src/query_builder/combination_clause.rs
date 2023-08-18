@@ -237,12 +237,12 @@ pub struct ParenthesisWrapper<T>(T);
 #[cfg(feature = "postgres")]
 mod postgres {
     use super::*;
-    use crate::pg::Pg;
+    use crate::postgres::Postgres;
     use crate::query_builder::{AstPass, QueryFragment};
     use crate::QueryResult;
 
-    impl<T: QueryFragment<Pg>> QueryFragment<Pg> for ParenthesisWrapper<T> {
-        fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, Pg>) -> QueryResult<()> {
+    impl<T: QueryFragment<Postgres>> QueryFragment<Postgres> for ParenthesisWrapper<T> {
+        fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, Postgres>) -> QueryResult<()> {
             out.push_sql("(");
             self.0.walk_ast(out.reborrow())?;
             out.push_sql(")");
@@ -250,12 +250,12 @@ mod postgres {
         }
     }
 
-    impl SupportsCombinationClause<Union, Distinct> for Pg {}
-    impl SupportsCombinationClause<Union, All> for Pg {}
-    impl SupportsCombinationClause<Intersect, Distinct> for Pg {}
-    impl SupportsCombinationClause<Intersect, All> for Pg {}
-    impl SupportsCombinationClause<Except, Distinct> for Pg {}
-    impl SupportsCombinationClause<Except, All> for Pg {}
+    impl SupportsCombinationClause<Union, Distinct> for Postgres {}
+    impl SupportsCombinationClause<Union, All> for Postgres {}
+    impl SupportsCombinationClause<Intersect, Distinct> for Postgres {}
+    impl SupportsCombinationClause<Intersect, All> for Postgres {}
+    impl SupportsCombinationClause<Except, Distinct> for Postgres {}
+    impl SupportsCombinationClause<Except, All> for Postgres {}
 }
 
 #[cfg(feature = "mysql")]

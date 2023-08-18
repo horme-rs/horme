@@ -544,8 +544,8 @@ mod tests {
         #[derive(Debug)]
         struct TestConnectionCustomizer;
 
-        impl<E> CustomizeConnection<PgConnection, E> for TestConnectionCustomizer {
-            fn on_acquire(&self, conn: &mut PgConnection) -> Result<(), E> {
+        impl<E> CustomizeConnection<PostgresConnection, E> for TestConnectionCustomizer {
+            fn on_acquire(&self, conn: &mut PostgresConnection) -> Result<(), E> {
                 conn.begin_test_transaction()
                     .expect("Failed to start test transaction");
 
@@ -553,7 +553,7 @@ mod tests {
             }
         }
 
-        let manager = ConnectionManager::<PgConnection>::new(database_url());
+        let manager = ConnectionManager::<PostgresConnection>::new(database_url());
         let pool = Pool::builder()
             .max_size(1)
             .connection_customizer(Box::new(TestConnectionCustomizer))

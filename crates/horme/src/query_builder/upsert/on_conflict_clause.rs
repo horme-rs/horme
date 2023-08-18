@@ -85,7 +85,7 @@ impl<DB, Values, Target, Action, SD> QueryFragment<DB, SD>
     for OnConflictValues<Values, Target, Action, NoWhereClause>
 where
     DB: Backend<OnConflictClause = SD>,
-    SD: sql_dialect::on_conflict_clause::PgLikeOnConflictClause,
+    SD: sql_dialect::on_conflict_clause::PostgresLikeOnConflictClause,
     Values: QueryFragment<DB>,
     Target: QueryFragment<DB>,
     Action: QueryFragment<DB>,

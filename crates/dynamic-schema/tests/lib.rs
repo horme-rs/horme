@@ -12,7 +12,7 @@ mod connection_setup;
 use connection_setup::{create_user_table, establish_connection};
 
 #[cfg(feature = "postgres")]
-type Backend = horme::pg::Pg;
+type Backend = horme::postgres::Postgres;
 #[cfg(feature = "mysql")]
 type Backend = horme::mysql::Mysql;
 #[cfg(feature = "sqlite")]

@@ -2,7 +2,7 @@ use super::Bencher;
 use horme::*;
 
 #[cfg(feature = "postgres")]
-type TestConnection = PgConnection;
+type TestConnection = PostgresConnection;
 
 #[cfg(feature = "mysql")]
 type TestConnection = MysqlConnection;
@@ -140,7 +140,7 @@ fn connection() -> TestConnection {
     let connection_url = dotenvy::var("PG_DATABASE_URL")
         .or_else(|_| dotenvy::var("DATABASE_URL"))
         .expect("DATABASE_URL must be set in order to run tests");
-    let mut conn = PgConnection::establish(&connection_url).unwrap();
+    let mut conn = PostgresConnection::establish(&connection_url).unwrap();
     horme::sql_query("TRUNCATE TABLE comments CASCADE")
         .execute(&mut conn)
         .unwrap();

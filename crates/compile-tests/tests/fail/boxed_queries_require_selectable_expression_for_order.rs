@@ -1,6 +1,6 @@
 extern crate horme;
 
-use horme::pg::Pg;
+use horme::postgres::Postgres;
 use horme::*;
 
 table! {
@@ -18,5 +18,5 @@ table! {
 }
 
 fn main() {
-    users::table.into_boxed::<Pg>().order(posts::title.desc());
+    users::table.into_boxed::<Postgres>().order(posts::title.desc());
 }

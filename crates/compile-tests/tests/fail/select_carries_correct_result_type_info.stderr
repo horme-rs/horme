@@ -9,7 +9,7 @@ error[E0277]: Cannot deserialize a value of the database type `horme::sql_types:
    = note: Double check your type mappings via the documentation of `horme::sql_types::Text`
    = help: the following other types implement trait `FromSql<A, DB>`:
              <i32 as FromSql<horme::sql_types::Integer, Mysql>>
-             <i32 as FromSql<horme::sql_types::Integer, Pg>>
+             <i32 as FromSql<horme::sql_types::Integer, Postgres>>
              <i32 as FromSql<horme::sql_types::Integer, Sqlite>>
    = note: required for `i32` to implement `Queryable<horme::sql_types::Text, _>`
    = note: required for `i32` to implement `FromSqlRow<horme::sql_types::Text, _>`
@@ -32,7 +32,7 @@ error[E0277]: Cannot deserialize a value of the database type `horme::sql_types:
    = note: Double check your type mappings via the documentation of `horme::sql_types::Integer`
    = help: the following other types implement trait `FromSql<A, DB>`:
              <*const str as FromSql<horme::sql_types::Text, Mysql>>
-             <*const str as FromSql<horme::sql_types::Text, Pg>>
+             <*const str as FromSql<horme::sql_types::Text, Postgres>>
              <*const str as FromSql<horme::sql_types::Text, Sqlite>>
    = note: required for `std::string::String` to implement `FromSql<horme::sql_types::Integer, _>`
    = note: required for `std::string::String` to implement `Queryable<horme::sql_types::Integer, _>`

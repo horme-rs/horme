@@ -67,7 +67,7 @@ pub(crate) mod dsl {
     pub use super::sql_literal::sql;
 
     #[cfg(feature = "postgres")]
-    pub use crate::pg::expression::dsl::*;
+    pub use crate::postgres::expression::dsl::*;
 
     /// The return type of [`count(expr)`](crate::dsl::count())
     pub type count<Expr> = super::count::count::HelperType<SqlTypeOf<Expr>, Expr>;

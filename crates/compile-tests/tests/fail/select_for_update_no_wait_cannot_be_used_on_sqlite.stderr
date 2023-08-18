@@ -8,7 +8,7 @@ error[E0277]: the trait bound `horme::query_builder::locking_clause::ForUpdate: 
    |
    = help: the following other types implement trait `QueryFragment<DB, SP>`:
              <horme::query_builder::locking_clause::ForUpdate as QueryFragment<Mysql>>
-             <horme::query_builder::locking_clause::ForUpdate as QueryFragment<Pg>>
+             <horme::query_builder::locking_clause::ForUpdate as QueryFragment<Postgres>>
    = note: required for `LockingClause<ForUpdate, NoWait>` to implement `QueryFragment<Sqlite>`
    = note: 2 redundant requirements hidden
    = note: required for `SelectStatement<FromClause<table>, DefaultSelectClause<FromClause<table>>, ..., ..., ..., ..., ..., ..., ...>` to implement `QueryFragment<Sqlite>`
@@ -29,7 +29,7 @@ error[E0277]: the trait bound `horme::query_builder::locking_clause::NoWait: Que
    |
    = help: the following other types implement trait `QueryFragment<DB, SP>`:
              <horme::query_builder::locking_clause::NoWait as QueryFragment<Mysql>>
-             <horme::query_builder::locking_clause::NoWait as QueryFragment<Pg>>
+             <horme::query_builder::locking_clause::NoWait as QueryFragment<Postgres>>
    = note: required for `LockingClause<ForUpdate, NoWait>` to implement `QueryFragment<Sqlite>`
    = note: 2 redundant requirements hidden
    = note: required for `SelectStatement<FromClause<table>, DefaultSelectClause<FromClause<table>>, ..., ..., ..., ..., ..., ..., ...>` to implement `QueryFragment<Sqlite>`

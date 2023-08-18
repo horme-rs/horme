@@ -30,7 +30,7 @@ fn main() {
     use self::users::name;
     use self::posts::title;
 
-    let mut conn = PgConnection::establish("").unwrap();
+    let mut conn = PostgresConnection::establish("").unwrap();
 
     let _ = users::table.filter(name.eq(foo(1)));
 

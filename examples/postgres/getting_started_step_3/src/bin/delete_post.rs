@@ -1,5 +1,5 @@
 use horme::prelude::*;
-use horme_demo_step_3_pg::*;
+use horme_demo_step_3_postgres::*;
 use std::env::args;
 
 fn main() {

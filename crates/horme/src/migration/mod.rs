@@ -199,7 +199,7 @@ pub trait MigrationConnection: Connection {
 }
 
 #[cfg(feature = "postgres")]
-impl MigrationConnection for crate::pg::PgConnection {
+impl MigrationConnection for crate::postgres::PostgresConnection {
     fn setup(&mut self) -> QueryResult<usize> {
         use crate::RunQueryDsl;
         crate::sql_query(CREATE_MIGRATIONS_TABLE).execute(self)

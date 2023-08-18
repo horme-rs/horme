@@ -9,7 +9,7 @@ use horme::expression::QueryMetadata;
 #[cfg(feature = "mysql")]
 use horme::mysql::Mysql;
 #[cfg(feature = "postgres")]
-use horme::pg::Pg;
+use horme::postgres::Postgres;
 use horme::query_builder::QueryFragment;
 use horme::*;
 
@@ -25,7 +25,7 @@ pub trait DefaultSchema: Backend {
 }
 
 #[cfg(feature = "postgres")]
-impl DefaultSchema for Pg {
+impl DefaultSchema for Postgres {
     fn default_schema<C>(_conn: &mut C) -> QueryResult<String> {
         Ok("public".into())
     }
@@ -192,13 +192,13 @@ mod tests {
     use super::*;
     use std::env;
 
-    fn connection() -> PgConnection {
+    fn connection() -> PostgresConnection {
         dotenv().ok();
 
         let connection_url = env::var("PG_DATABASE_URL")
             .or_else(|_| env::var("DATABASE_URL"))
             .expect("DATABASE_URL must be set in order to run tests");
-        let mut connection = PgConnection::establish(&connection_url).unwrap();
+        let mut connection = PostgresConnection::establish(&connection_url).unwrap();
         connection.begin_test_transaction().unwrap();
         connection
     }

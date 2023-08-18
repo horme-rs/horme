@@ -27,7 +27,7 @@ table! {
 allow_tables_to_appear_in_same_query!(users, posts);
 joinable!(posts -> users (author));
 
-pub fn check(conn: &mut PgConnection) {
+pub fn check(conn: &mut PostgresConnection) {
     let user_alias = alias!(users as users2);
     let post_alias = alias!(posts as posts2);
 

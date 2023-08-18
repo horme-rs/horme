@@ -166,7 +166,7 @@ macro_rules! __horme_operator_to_sql {
 /// to be `Bool`.
 ///
 /// If the operator is specific to a single backend, you can specify this by
-/// adding `backend: Pg` or similar as the last argument.
+/// adding `backend: Postgres` or similar as the last argument.
 ///
 /// It should be noted that the generated impls will not constrain the SQL
 /// types of the arguments. You should ensure that they are of the right
@@ -186,9 +186,9 @@ macro_rules! __horme_operator_to_sql {
 /// // The SQL type will be boolean. The backend will not be constrained
 /// infix_operator!(Matches, " @@ ");
 ///
-/// // Queries which try to execute `Contains` on a backend other than Pg
+/// // Queries which try to execute `Contains` on a backend other than Postgres
 /// // will fail to compile
-/// infix_operator!(Contains, " @> ", backend: Pg);
+/// infix_operator!(Contains, " @> ", backend: Postgres);
 ///
 /// // The type of `Concat` will be `TsVector` rather than Bool
 /// infix_operator!(Concat, " || ", TsVector);
@@ -199,7 +199,7 @@ macro_rules! __horme_operator_to_sql {
 /// infix_operator!(Or, " || ", TsQuery);
 ///
 /// // Specifying both the return types and the backend
-/// infix_operator!(And, " && ", TsQuery, backend: Pg);
+/// infix_operator!(And, " && ", TsQuery, backend: Postgres);
 /// ```
 ///
 /// ## Example usage

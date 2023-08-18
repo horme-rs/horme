@@ -12,7 +12,7 @@ table! {
 fn main() {
     use self::users::dsl::*;
 
-    let mut connection = PgConnection::establish("").unwrap();
+    let mut connection = PostgresConnection::establish("").unwrap();
     let select_id = users.select(id);
     let select_name = users.select(name);
 

@@ -189,7 +189,7 @@ pub struct Like {
 }
 
 #[cfg(feature = "postgres")]
-pub type TestConnection = PgConnection;
+pub type TestConnection = PostgresConnection;
 #[cfg(feature = "sqlite")]
 pub type TestConnection = SqliteConnection;
 #[cfg(feature = "mysql")]
@@ -255,7 +255,7 @@ pub fn backend_specific_connection() -> TestConnection {
     let connection_url = dotenvy::var("PG_DATABASE_URL")
         .or_else(|_| dotenvy::var("DATABASE_URL"))
         .expect("DATABASE_URL must be set in order to run tests");
-    let mut conn = PgConnection::establish(&connection_url).unwrap();
+    let mut conn = PostgresConnection::establish(&connection_url).unwrap();
 
     // we do match the error messages in some tests and depending on your
     // operating system configuration postgres may return localized error messages

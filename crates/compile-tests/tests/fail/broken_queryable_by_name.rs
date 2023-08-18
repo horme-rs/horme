@@ -11,14 +11,14 @@ table! {
 
 #[derive(QueryableByName)]
 #[horme(table_name = users)]
-#[horme(check_for_backend(horme::pg::Pg))]
+#[horme(check_for_backend(horme::postgres::Postgres))]
 struct User {
     id: String,
     name: i32,
 }
 
 #[derive(QueryableByName)]
-#[horme(check_for_backend(horme::pg::Pg))]
+#[horme(check_for_backend(horme::postgres::Postgres))]
 struct User2 {
     #[horme(sql_type = horme::sql_types::Integer)]
     id: String,
@@ -27,7 +27,7 @@ struct User2 {
 }
 
 fn main() {
-    let conn = &mut PgConnection::establish("…").unwrap();
+    let conn = &mut PostgresConnection::establish("…").unwrap();
 
 
     let s = horme::sql_query("…").load::<User>(conn);

@@ -24,7 +24,7 @@ sql_function!(fn lower(x: horme::sql_types::Text) -> horme::sql_types::Text);
 
 fn main() {
     use self::users::dsl::*;
-    let mut connection = PgConnection::establish("postgres://localhost").unwrap();
+    let mut connection = PostgresConnection::establish("postgres://localhost").unwrap();
 
     let valid_insert = insert_into(users)
         .values(&NewUser("Sean"))

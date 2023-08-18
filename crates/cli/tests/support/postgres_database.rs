@@ -2,7 +2,7 @@
 use horme::connection::SimpleConnection;
 use horme::dsl::sql;
 use horme::sql_types::Bool;
-use horme::{select, Connection, PgConnection, RunQueryDsl};
+use horme::{select, Connection, PostgresConnection, RunQueryDsl};
 
 pub struct Database {
     url: String,
@@ -15,7 +15,7 @@ impl Database {
 
     pub fn create(self) -> Self {
         let (database, postgres_url) = self.split_url();
-        let mut conn = PgConnection::establish(&postgres_url).unwrap();
+        let mut conn = PostgresConnection::establish(&postgres_url).unwrap();
         horme::sql_query(format!(r#"CREATE DATABASE "{}""#, database))
             .execute(&mut conn)
             .unwrap();
@@ -23,7 +23,7 @@ impl Database {
     }
 
     pub fn exists(&self) -> bool {
-        PgConnection::establish(&self.url).is_ok()
+        PostgresConnection::establish(&self.url).is_ok()
     }
 
     pub fn table_exists(&self, table: &str) -> bool {
@@ -38,8 +38,8 @@ impl Database {
         .unwrap()
     }
 
-    pub fn conn(&self) -> PgConnection {
-        PgConnection::establish(&self.url)
+    pub fn conn(&self) -> PostgresConnection {
+        PostgresConnection::establish(&self.url)
             .expect(&format!("Failed to open connection to {}", &self.url))
     }
 
@@ -61,7 +61,7 @@ impl Drop for Database {
     fn drop(&mut self) {
         let (database, postgres_url) = self.split_url();
         let mut conn = try_drop!(
-            PgConnection::establish(&postgres_url),
+            PostgresConnection::establish(&postgres_url),
             "Couldn't connect to database"
         );
         try_drop!(

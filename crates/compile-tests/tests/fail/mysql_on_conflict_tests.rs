@@ -69,7 +69,7 @@ fn main() {
         .set(name.eq(upsert::excluded(name)))
         .execute(&mut connection);
 
-    let mut connection = PgConnection::establish("postgres://localhost").unwrap();
+    let mut connection = PostgresConnection::establish("postgres://localhost").unwrap();
 
     // do not allow `DuplicatedKeys` for other backends:
     insert_into(users)

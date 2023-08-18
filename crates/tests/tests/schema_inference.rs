@@ -194,7 +194,7 @@ mod sqlite {
 mod postgres {
     use crate::schema::*;
     use chrono::*;
-    use horme::data_types::PgNumeric;
+    use horme::data_types::PostgresNumeric;
     use horme::*;
     use std::collections::Bound;
 
@@ -203,7 +203,7 @@ mod postgres {
     struct InferredRanges {
         int4: (Bound<i32>, Bound<i32>),
         int8: (Bound<i64>, Bound<i64>),
-        num: (Bound<PgNumeric>, Bound<PgNumeric>),
+        num: (Bound<PostgresNumeric>, Bound<PostgresNumeric>),
         ts: (Bound<NaiveDateTime>, Bound<NaiveDateTime>),
         tstz: (Bound<DateTime<Utc>>, Bound<DateTime<Utc>>),
         date: (Bound<NaiveDate>, Bound<NaiveDate>),
@@ -212,7 +212,7 @@ mod postgres {
     #[test]
     fn ranges_are_correctly_inferred() {
         let conn = &mut connection();
-        let numeric = PgNumeric::Positive {
+        let numeric = PostgresNumeric::Positive {
             weight: 1,
             scale: 1,
             digits: vec![1],

@@ -197,8 +197,8 @@ pub fn generate_sql_based_on_diff_schema(
     for diff in schema_diff {
         let up = match conn {
             #[cfg(feature = "postgres")]
-            InferConnection::Pg(_) => {
-                let mut qb = horme::pg::PgQueryBuilder::default();
+            InferConnection::Postgres(_) => {
+                let mut qb = horme::postgres::PostgresQueryBuilder::default();
                 diff.generate_up_sql(&mut qb)?;
                 qb.finish()
             }
@@ -218,8 +218,8 @@ pub fn generate_sql_based_on_diff_schema(
 
         let down = match conn {
             #[cfg(feature = "postgres")]
-            InferConnection::Pg(_) => {
-                let mut qb = horme::pg::PgQueryBuilder::default();
+            InferConnection::Postgres(_) => {
+                let mut qb = horme::postgres::PostgresQueryBuilder::default();
                 diff.generate_down_sql(&mut qb)?;
                 qb.finish()
             }

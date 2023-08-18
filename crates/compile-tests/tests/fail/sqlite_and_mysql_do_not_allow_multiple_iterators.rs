@@ -3,7 +3,7 @@ extern crate horme;
 use horme::prelude::*;
 use horme::connection::{LoadConnection, DefaultLoadingMode};
 use horme::sql_query;
-use horme::pg::PgRowByRowLoadingMode;
+use horme::postgres::PostgresRowByRowLoadingMode;
 
 fn main() {
     let conn = &mut SqliteConnection::establish("foo").unwrap();
@@ -23,8 +23,8 @@ fn main() {
 
     let _ = row_iter1.zip(row_iter2);
 
-    let conn = &mut PgConnection::establish("foo").unwrap();
-    // It works for PgConnection as the result is not related to the
+    let conn = &mut PostgresConnection::establish("foo").unwrap();
+    // It works for PostgresConnection as the result is not related to the
     // connection in any way
     let row_iter1 = LoadConnection::<DefaultLoadingMode>::load(conn, sql_query("bar")).unwrap();
     let row_iter2 = LoadConnection::<DefaultLoadingMode>::load(conn, sql_query("bar")).unwrap();
@@ -32,8 +32,8 @@ fn main() {
     let _ = row_iter1.zip(row_iter2);
 
     // It does not work for the libpq row by row mode
-    let row_iter1 = LoadConnection::<PgRowByRowLoadingMode>::load(conn, sql_query("bar")).unwrap();
-    let row_iter2 = LoadConnection::<PgRowByRowLoadingMode>::load(conn, sql_query("bar")).unwrap();
+    let row_iter1 = LoadConnection::<PostgresRowByRowLoadingMode>::load(conn, sql_query("bar")).unwrap();
+    let row_iter2 = LoadConnection::<PostgresRowByRowLoadingMode>::load(conn, sql_query("bar")).unwrap();
 
     let _ = row_iter1.zip(row_iter2);
 }

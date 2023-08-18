@@ -21,7 +21,7 @@ joinable!(posts -> users(user_id));
 allow_tables_to_appear_in_same_query!(users, posts);
 
 fn main() {
-    let mut conn = PgConnection::establish("").unwrap();
+    let mut conn = PostgresConnection::establish("").unwrap();
 
     users::table.select(users::name).having(users::id.gt(1)).load(&mut conn);
 

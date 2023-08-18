@@ -1,6 +1,6 @@
 extern crate horme;
 
-use horme::pg::Pg;
+use horme::postgres::Postgres;
 use horme::*;
 
 table! {
@@ -11,5 +11,5 @@ table! {
 
 fn main() {
     let mut connection = SqliteConnection::establish("").unwrap();
-    users::table.into_boxed::<Pg>().load::<(i32,)>(&mut connection);
+    users::table.into_boxed::<Postgres>().load::<(i32,)>(&mut connection);
 }

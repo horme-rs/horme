@@ -1,7 +1,7 @@
 error[E0271]: type mismatch resolving `<table as AppearsInFromClause<table>>::Count == Once`
   --> tests/fail/boxed_queries_require_selectable_expression_for_filter.rs:21:37
    |
-21 |     users::table.into_boxed::<Pg>().filter(posts::title.eq("Hello"));
+21 |     users::table.into_boxed::<Postgres>().filter(posts::title.eq("Hello"));
    |                                     ^^^^^^ expected struct `Never`, found struct `Once`
    |
 note: required for `posts::columns::title` to implement `AppearsOnTable<users::table>`
@@ -11,21 +11,21 @@ note: required for `posts::columns::title` to implement `AppearsOnTable<users::t
    |         ^^^^^
    = note: 2 redundant requirements hidden
    = note: required for `Grouped<Eq<title, Bound<Text, &str>>>` to implement `AppearsOnTable<users::table>`
-   = note: required for `BoxedSelectStatement<'_, (horme::sql_types::Integer, horme::sql_types::Text), FromClause<users::table>, Pg>` to implement `FilterDsl<horme::expression::grouped::Grouped<horme::expression::operators::Eq<posts::columns::title, horme::expression::bound::Bound<horme::sql_types::Text, &str>>>>`
+   = note: required for `BoxedSelectStatement<'_, (horme::sql_types::Integer, horme::sql_types::Text), FromClause<users::table>, Postgres>` to implement `FilterDsl<horme::expression::grouped::Grouped<horme::expression::operators::Eq<posts::columns::title, horme::expression::bound::Bound<horme::sql_types::Text, &str>>>>`
 
 error[E0277]: the trait bound `users::table: TableNotEqual<posts::table>` is not satisfied
   --> tests/fail/boxed_queries_require_selectable_expression_for_filter.rs:21:37
    |
-21 |     users::table.into_boxed::<Pg>().filter(posts::title.eq("Hello"));
+21 |     users::table.into_boxed::<Postgres>().filter(posts::title.eq("Hello"));
    |                                     ^^^^^^ the trait `TableNotEqual<posts::table>` is not implemented for `users::table`
    |
    = help: the following other types implement trait `TableNotEqual<T>`:
-             <Only<pg::metadata_lookup::pg_namespace::table> as TableNotEqual<pg::metadata_lookup::pg_type::table>>
-             <Only<pg::metadata_lookup::pg_type::table> as TableNotEqual<pg::metadata_lookup::pg_namespace::table>>
-             <pg::metadata_lookup::pg_namespace::table as TableNotEqual<Only<pg::metadata_lookup::pg_type::table>>>
-             <pg::metadata_lookup::pg_namespace::table as TableNotEqual<pg::metadata_lookup::pg_type::table>>
-             <pg::metadata_lookup::pg_type::table as TableNotEqual<Only<pg::metadata_lookup::pg_namespace::table>>>
-             <pg::metadata_lookup::pg_type::table as TableNotEqual<pg::metadata_lookup::pg_namespace::table>>
+             <Only<postgres::metadata_lookup::pg_namespace::table> as TableNotEqual<postgres::metadata_lookup::pg_type::table>>
+             <Only<postgres::metadata_lookup::pg_type::table> as TableNotEqual<postgres::metadata_lookup::pg_namespace::table>>
+             <postgres::metadata_lookup::pg_namespace::table as TableNotEqual<Only<postgres::metadata_lookup::pg_type::table>>>
+             <postgres::metadata_lookup::pg_namespace::table as TableNotEqual<postgres::metadata_lookup::pg_type::table>>
+             <postgres::metadata_lookup::pg_type::table as TableNotEqual<Only<postgres::metadata_lookup::pg_namespace::table>>>
+             <postgres::metadata_lookup::pg_type::table as TableNotEqual<postgres::metadata_lookup::pg_namespace::table>>
    = note: required for `users::table` to implement `AppearsInFromClause<posts::table>`
 note: required for `posts::columns::title` to implement `AppearsOnTable<users::table>`
   --> tests/fail/boxed_queries_require_selectable_expression_for_filter.rs:16:9
@@ -34,4 +34,4 @@ note: required for `posts::columns::title` to implement `AppearsOnTable<users::t
    |         ^^^^^
    = note: 2 redundant requirements hidden
    = note: required for `Grouped<Eq<title, Bound<Text, &str>>>` to implement `AppearsOnTable<users::table>`
-   = note: required for `BoxedSelectStatement<'_, (horme::sql_types::Integer, horme::sql_types::Text), FromClause<users::table>, Pg>` to implement `FilterDsl<horme::expression::grouped::Grouped<horme::expression::operators::Eq<posts::columns::title, horme::expression::bound::Bound<horme::sql_types::Text, &str>>>>`
+   = note: required for `BoxedSelectStatement<'_, (horme::sql_types::Integer, horme::sql_types::Text), FromClause<users::table>, Postgres>` to implement `FilterDsl<horme::expression::grouped::Grouped<horme::expression::operators::Eq<posts::columns::title, horme::expression::bound::Bound<horme::sql_types::Text, &str>>>>`

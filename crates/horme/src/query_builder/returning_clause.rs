@@ -38,11 +38,11 @@ where
 }
 
 impl<Expr, DB>
-    QueryFragment<DB, crate::backend::sql_dialect::returning_clause::PgLikeReturningClause>
+    QueryFragment<DB, crate::backend::sql_dialect::returning_clause::PostgresLikeReturningClause>
     for ReturningClause<Expr>
 where
     DB: Backend<
-        ReturningClause = crate::backend::sql_dialect::returning_clause::PgLikeReturningClause,
+        ReturningClause = crate::backend::sql_dialect::returning_clause::PostgresLikeReturningClause,
     >,
     Expr: QueryFragment<DB>,
 {

@@ -16,8 +16,8 @@ error[E0277]: the trait bound `SelectStatement<FromClause<users::table>, horme::
    |
    = help: the following other types implement trait `Table`:
              Only<S>
-             pg::metadata_lookup::pg_namespace::table
-             pg::metadata_lookup::pg_type::table
+             postgres::metadata_lookup::pg_namespace::table
+             postgres::metadata_lookup::pg_type::table
              users::table
    = note: required for `SelectStatement<FromClause<table>, DefaultSelectClause<FromClause<table>>, ..., ..., ..., ..., ..., ..., ...>` to implement `DistinctDsl`
 
@@ -47,8 +47,8 @@ error[E0277]: the trait bound `SelectStatement<FromClause<users::table>, horme::
    |
    = help: the following other types implement trait `Table`:
              Only<S>
-             pg::metadata_lookup::pg_namespace::table
-             pg::metadata_lookup::pg_type::table
+             postgres::metadata_lookup::pg_namespace::table
+             postgres::metadata_lookup::pg_type::table
              users::table
    = note: required for `SelectStatement<FromClause<table>, DefaultSelectClause<FromClause<table>>, DistinctClause>` to implement `LockingDsl<horme::query_builder::locking_clause::ForUpdate>`
 
@@ -78,8 +78,8 @@ error[E0277]: the trait bound `SelectStatement<FromClause<users::table>, horme::
    |
    = help: the following other types implement trait `Table`:
              Only<S>
-             pg::metadata_lookup::pg_namespace::table
-             pg::metadata_lookup::pg_type::table
+             postgres::metadata_lookup::pg_namespace::table
+             postgres::metadata_lookup::pg_type::table
              users::table
    = note: required for `SelectStatement<FromClause<table>, DefaultSelectClause<FromClause<table>>, ..., ..., ..., ..., ..., ..., ...>` to implement `DistinctOnDsl<_>`
 
@@ -149,8 +149,8 @@ error[E0277]: the trait bound `SelectStatement<FromClause<users::table>, horme::
    |
    = help: the following other types implement trait `Table`:
              Only<S>
-             pg::metadata_lookup::pg_namespace::table
-             pg::metadata_lookup::pg_type::table
+             postgres::metadata_lookup::pg_namespace::table
+             postgres::metadata_lookup::pg_type::table
              users::table
    = note: required for `SelectStatement<FromClause<table>, DefaultSelectClause<FromClause<table>>, DistinctOnClause<id>>` to implement `LockingDsl<horme::query_builder::locking_clause::ForUpdate>`
 
@@ -180,8 +180,8 @@ error[E0277]: the trait bound `SelectStatement<FromClause<users::table>, horme::
    |
    = help: the following other types implement trait `Table`:
              Only<S>
-             pg::metadata_lookup::pg_namespace::table
-             pg::metadata_lookup::pg_type::table
+             postgres::metadata_lookup::pg_namespace::table
+             postgres::metadata_lookup::pg_type::table
              users::table
    = note: required for `SelectStatement<FromClause<table>, DefaultSelectClause<FromClause<table>>, ..., ..., ..., ..., ..., ..., ...>` to implement `GroupByDsl<_>`
 
@@ -211,8 +211,8 @@ error[E0277]: the trait bound `SelectStatement<FromClause<users::table>, horme::
    |
    = help: the following other types implement trait `Table`:
              Only<S>
-             pg::metadata_lookup::pg_namespace::table
-             pg::metadata_lookup::pg_type::table
+             postgres::metadata_lookup::pg_namespace::table
+             postgres::metadata_lookup::pg_type::table
              users::table
    = note: required for `SelectStatement<FromClause<table>, DefaultSelectClause<FromClause<table>>, ..., ..., ..., ..., ...>` to implement `LockingDsl<horme::query_builder::locking_clause::ForUpdate>`
 
@@ -242,8 +242,8 @@ error[E0277]: the trait bound `BoxedSelectStatement<'_, (horme::sql_types::Integ
    |
    = help: the following other types implement trait `Table`:
              Only<S>
-             pg::metadata_lookup::pg_namespace::table
-             pg::metadata_lookup::pg_type::table
+             postgres::metadata_lookup::pg_namespace::table
+             postgres::metadata_lookup::pg_type::table
              users::table
    = note: required for `BoxedSelectStatement<'_, (horme::sql_types::Integer,), FromClause<users::table>, _>` to implement `LockingDsl<horme::query_builder::locking_clause::ForUpdate>`
 
@@ -273,8 +273,8 @@ error[E0277]: the trait bound `SelectStatement<FromClause<users::table>, horme::
    |
    = help: the following other types implement trait `Table`:
              Only<S>
-             pg::metadata_lookup::pg_namespace::table
-             pg::metadata_lookup::pg_type::table
+             postgres::metadata_lookup::pg_namespace::table
+             postgres::metadata_lookup::pg_type::table
              users::table
    = note: required for `SelectStatement<FromClause<table>, DefaultSelectClause<FromClause<table>>, ..., ..., ..., ..., ..., ..., ...>` to implement `BoxedDsl<'_, _>`
 
@@ -323,8 +323,8 @@ error[E0277]: the trait bound `SelectStatement<FromClause<users::table>, horme::
    |
    = help: the following other types implement trait `Table`:
              Only<S>
-             pg::metadata_lookup::pg_namespace::table
-             pg::metadata_lookup::pg_type::table
+             postgres::metadata_lookup::pg_namespace::table
+             postgres::metadata_lookup::pg_type::table
              users::table
    = note: required for `SelectStatement<FromClause<table>, DefaultSelectClause<FromClause<table>>, ..., ..., ..., ..., ..., ..., ...>` to implement `GroupByDsl<_>`
 
@@ -354,8 +354,8 @@ error[E0277]: the trait bound `SelectStatement<FromClause<users::table>, horme::
    |
    = help: the following other types implement trait `Table`:
              Only<S>
-             pg::metadata_lookup::pg_namespace::table
-             pg::metadata_lookup::pg_type::table
+             postgres::metadata_lookup::pg_namespace::table
+             postgres::metadata_lookup::pg_type::table
              users::table
    = note: required for `SelectStatement<FromClause<table>, DefaultSelectClause<FromClause<table>>, ..., ..., ..., ..., ..., ...>` to implement `LockingDsl<horme::query_builder::locking_clause::ForUpdate>`
 

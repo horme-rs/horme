@@ -145,12 +145,12 @@ mod pg_types {
     use super::*;
     use bigdecimal::BigDecimal;
 
-    test_round_trip!(date_roundtrips, Date, PgDate);
-    test_round_trip!(time_roundtrips, Time, PgTime);
-    test_round_trip!(timestamp_roundtrips, Timestamp, PgTimestamp);
-    test_round_trip!(interval_roundtrips, Interval, PgInterval);
-    test_round_trip!(numeric_roundtrips, Numeric, PgNumeric);
-    test_round_trip!(money_roundtrips, Money, PgMoney);
+    test_round_trip!(date_roundtrips, Date, PostgresDate);
+    test_round_trip!(time_roundtrips, Time, PostgresTime);
+    test_round_trip!(timestamp_roundtrips, Timestamp, PostgresTimestamp);
+    test_round_trip!(interval_roundtrips, Interval, PostgresInterval);
+    test_round_trip!(numeric_roundtrips, Numeric, PostgresNumeric);
+    test_round_trip!(money_roundtrips, Money, PostgresMoney);
     test_round_trip!(
         naive_datetime_roundtrips,
         Timestamp,

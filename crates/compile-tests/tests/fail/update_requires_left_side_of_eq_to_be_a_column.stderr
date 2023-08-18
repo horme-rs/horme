@@ -7,11 +7,11 @@ error[E0277]: the trait bound `horme::expression::bound::Bound<horme::sql_types:
    = help: the following other types implement trait `Column`:
              columns::id
              columns::name
-             pg::metadata_lookup::pg_namespace::columns::nspname
-             pg::metadata_lookup::pg_namespace::columns::oid
-             pg::metadata_lookup::pg_type::columns::oid
-             pg::metadata_lookup::pg_type::columns::typarray
-             pg::metadata_lookup::pg_type::columns::typname
-             pg::metadata_lookup::pg_type::columns::typnamespace
+             postgres::metadata_lookup::pg_namespace::columns::nspname
+             postgres::metadata_lookup::pg_namespace::columns::oid
+             postgres::metadata_lookup::pg_type::columns::oid
+             postgres::metadata_lookup::pg_type::columns::typarray
+             postgres::metadata_lookup::pg_type::columns::typname
+             postgres::metadata_lookup::pg_type::columns::typnamespace
    = note: required for `horme::expression::bound::Bound<horme::sql_types::Text, &str>` to implement `horme::query_builder::update_statement::changeset::AssignmentTarget`
    = note: required for `horme::expression::operators::Eq<horme::expression::bound::Bound<horme::sql_types::Text, &str>, columns::name>` to implement `AsChangeset`

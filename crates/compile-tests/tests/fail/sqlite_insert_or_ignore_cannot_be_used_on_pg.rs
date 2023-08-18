@@ -15,7 +15,7 @@ struct User {
 }
 
 fn main() {
-    let mut connection = PgConnection::establish("").unwrap();
+    let mut connection = PostgresConnection::establish("").unwrap();
     insert_or_ignore_into(users::table)
         .values(users::id.eq(1))
         .execute(&mut connection)
