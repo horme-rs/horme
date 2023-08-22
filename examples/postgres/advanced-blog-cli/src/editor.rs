@@ -1,7 +1,6 @@
 use tempfile::NamedTempFile;
 
 use std::error::Error;
-use std::ffi::OsString;
 use std::io::prelude::*;
 use std::process::Command;
 

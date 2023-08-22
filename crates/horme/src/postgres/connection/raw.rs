@@ -1,12 +1,5 @@
 #![allow(clippy::too_many_arguments)]
-#![allow(unsafe_code)] // ffi code
 
-extern crate pq_sys;
-
-use self::pq_sys::*;
-use std::ffi::{CStr, CString};
-use std::os::raw as libc;
-use std::ptr::NonNull;
 use std::{ptr, str};
 
 use crate::result::*;

@@ -111,10 +111,6 @@ pub struct MysqlConnection {
     statement_cache: StatementCache<Mysql, Statement>,
 }
 
-// mysql connection can be shared between threads according to libmysqlclients documentation
-#[allow(unsafe_code)]
-unsafe impl Send for MysqlConnection {}
-
 impl SimpleConnection for MysqlConnection {
     fn batch_execute(&mut self, query: &str) -> QueryResult<()> {
         self.raw_connection
@@ -161,7 +157,6 @@ impl Connection for MysqlConnection {
     where
         T: QueryFragment<Self::Backend> + QueryId,
     {
-        #[allow(unsafe_code)] // call to unsafe function
         update_transaction_manager_status(
             prepared_query(&source, &mut self.statement_cache, &mut self.raw_connection).and_then(
                 |stmt| {

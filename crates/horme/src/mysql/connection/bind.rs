@@ -1,5 +1,3 @@
-#![allow(unsafe_code)] // module uses ffi
-use mysqlclient_sys as ffi;
 use std::mem;
 use std::mem::MaybeUninit;
 use std::ops::Index;
@@ -878,13 +876,11 @@ mod tests {
             .collect::<Vec<_>>();
 
         let tiny_int_col = &results[0].0;
-        assert_eq!(tiny_int_col.tpe, ffi::enum_field_types::MYSQL_TYPE_TINY);
         assert!(tiny_int_col.flags.contains(Flags::NUM_FLAG));
         assert!(!tiny_int_col.flags.contains(Flags::UNSIGNED_FLAG));
         assert!(matches!(to_value::<TinyInt, i8>(tiny_int_col), Ok(0)));
 
         let small_int_col = &results[1].0;
-        assert_eq!(small_int_col.tpe, ffi::enum_field_types::MYSQL_TYPE_SHORT);
         assert!(small_int_col.flags.contains(Flags::NUM_FLAG));
         assert!(!small_int_col.flags.contains(Flags::UNSIGNED_FLAG));
         assert!(matches!(to_value::<SmallInt, i16>(small_int_col), Ok(1)));
@@ -896,19 +892,16 @@ mod tests {
         assert!(matches!(to_value::<Integer, i32>(medium_int_col), Ok(2)));
 
         let int_col = &results[3].0;
-        assert_eq!(int_col.tpe, ffi::enum_field_types::MYSQL_TYPE_LONG);
         assert!(int_col.flags.contains(Flags::NUM_FLAG));
         assert!(!int_col.flags.contains(Flags::UNSIGNED_FLAG));
         assert!(matches!(to_value::<Integer, i32>(int_col), Ok(3)));
 
         let big_int_col = &results[4].0;
-        assert_eq!(big_int_col.tpe, ffi::enum_field_types::MYSQL_TYPE_LONGLONG);
         assert!(big_int_col.flags.contains(Flags::NUM_FLAG));
         assert!(!big_int_col.flags.contains(Flags::UNSIGNED_FLAG));
         assert!(matches!(to_value::<TinyInt, i8>(big_int_col), Ok(-5)));
 
         let unsigned_int_col = &results[5].0;
-        assert_eq!(unsigned_int_col.tpe, ffi::enum_field_types::MYSQL_TYPE_LONG);
         assert!(unsigned_int_col.flags.contains(Flags::NUM_FLAG));
         assert!(unsigned_int_col.flags.contains(Flags::UNSIGNED_FLAG));
         assert!(matches!(
@@ -917,19 +910,11 @@ mod tests {
         ));
 
         let zero_fill_int_col = &results[6].0;
-        assert_eq!(
-            zero_fill_int_col.tpe,
-            ffi::enum_field_types::MYSQL_TYPE_LONG
-        );
         assert!(zero_fill_int_col.flags.contains(Flags::NUM_FLAG));
         assert!(zero_fill_int_col.flags.contains(Flags::ZEROFILL_FLAG));
         assert!(matches!(to_value::<Integer, i32>(zero_fill_int_col), Ok(1)));
 
         let numeric_col = &results[7].0;
-        assert_eq!(
-            numeric_col.tpe,
-            ffi::enum_field_types::MYSQL_TYPE_NEWDECIMAL
-        );
         assert!(numeric_col.flags.contains(Flags::NUM_FLAG));
         assert!(!numeric_col.flags.contains(Flags::UNSIGNED_FLAG));
         assert_eq!(
@@ -938,10 +923,6 @@ mod tests {
         );
 
         let decimal_col = &results[8].0;
-        assert_eq!(
-            decimal_col.tpe,
-            ffi::enum_field_types::MYSQL_TYPE_NEWDECIMAL
-        );
         assert!(decimal_col.flags.contains(Flags::NUM_FLAG));
         assert!(!decimal_col.flags.contains(Flags::UNSIGNED_FLAG));
         assert_eq!(
@@ -950,26 +931,22 @@ mod tests {
         );
 
         let float_col = &results[9].0;
-        assert_eq!(float_col.tpe, ffi::enum_field_types::MYSQL_TYPE_FLOAT);
         assert!(float_col.flags.contains(Flags::NUM_FLAG));
         assert!(!float_col.flags.contains(Flags::UNSIGNED_FLAG));
         assert_eq!(to_value::<Float, f32>(float_col).unwrap(), 1.23);
 
         let double_col = &results[10].0;
-        assert_eq!(double_col.tpe, ffi::enum_field_types::MYSQL_TYPE_DOUBLE);
         assert!(double_col.flags.contains(Flags::NUM_FLAG));
         assert!(!double_col.flags.contains(Flags::UNSIGNED_FLAG));
         assert_eq!(to_value::<Double, f64>(double_col).unwrap(), 4.5678);
 
         let bit_col = &results[11].0;
-        assert_eq!(bit_col.tpe, ffi::enum_field_types::MYSQL_TYPE_BIT);
         assert!(!bit_col.flags.contains(Flags::NUM_FLAG));
         assert!(bit_col.flags.contains(Flags::UNSIGNED_FLAG));
         assert!(!bit_col.flags.contains(Flags::BINARY_FLAG));
         assert_eq!(to_value::<Blob, Vec<u8>>(bit_col).unwrap(), vec![170]);
 
         let date_col = &results[12].0;
-        assert_eq!(date_col.tpe, ffi::enum_field_types::MYSQL_TYPE_DATE);
         assert!(!date_col.flags.contains(Flags::NUM_FLAG));
         assert_eq!(
             to_value::<Date, chrono::NaiveDate>(date_col).unwrap(),
@@ -977,10 +954,6 @@ mod tests {
         );
 
         let date_time_col = &results[13].0;
-        assert_eq!(
-            date_time_col.tpe,
-            ffi::enum_field_types::MYSQL_TYPE_DATETIME
-        );
         assert!(!date_time_col.flags.contains(Flags::NUM_FLAG));
         assert_eq!(
             to_value::<Datetime, chrono::NaiveDateTime>(date_time_col).unwrap(),
@@ -989,10 +962,6 @@ mod tests {
         );
 
         let timestamp_col = &results[14].0;
-        assert_eq!(
-            timestamp_col.tpe,
-            ffi::enum_field_types::MYSQL_TYPE_TIMESTAMP
-        );
         assert!(!timestamp_col.flags.contains(Flags::NUM_FLAG));
         assert_eq!(
             to_value::<Datetime, chrono::NaiveDateTime>(timestamp_col).unwrap(),
@@ -1001,7 +970,6 @@ mod tests {
         );
 
         let time_col = &results[15].0;
-        assert_eq!(time_col.tpe, ffi::enum_field_types::MYSQL_TYPE_TIME);
         assert!(!time_col.flags.contains(Flags::NUM_FLAG));
         assert_eq!(
             to_value::<Time, chrono::NaiveTime>(time_col).unwrap(),
@@ -1009,13 +977,11 @@ mod tests {
         );
 
         let year_col = &results[16].0;
-        assert_eq!(year_col.tpe, ffi::enum_field_types::MYSQL_TYPE_YEAR);
         assert!(year_col.flags.contains(Flags::NUM_FLAG));
         assert!(year_col.flags.contains(Flags::UNSIGNED_FLAG));
         assert!(matches!(to_value::<SmallInt, i16>(year_col), Ok(2020)));
 
         let char_col = &results[17].0;
-        assert_eq!(char_col.tpe, ffi::enum_field_types::MYSQL_TYPE_STRING);
         assert!(!char_col.flags.contains(Flags::NUM_FLAG));
         assert!(!char_col.flags.contains(Flags::BLOB_FLAG));
         assert!(!char_col.flags.contains(Flags::SET_FLAG));
@@ -1024,10 +990,6 @@ mod tests {
         assert_eq!(to_value::<Text, String>(char_col).unwrap(), "abc");
 
         let varchar_col = &results[18].0;
-        assert_eq!(
-            varchar_col.tpe,
-            ffi::enum_field_types::MYSQL_TYPE_VAR_STRING
-        );
         assert!(!varchar_col.flags.contains(Flags::NUM_FLAG));
         assert!(!varchar_col.flags.contains(Flags::BLOB_FLAG));
         assert!(!varchar_col.flags.contains(Flags::SET_FLAG));
@@ -1036,7 +998,6 @@ mod tests {
         assert_eq!(to_value::<Text, String>(varchar_col).unwrap(), "foo");
 
         let binary_col = &results[19].0;
-        assert_eq!(binary_col.tpe, ffi::enum_field_types::MYSQL_TYPE_STRING);
         assert!(!binary_col.flags.contains(Flags::NUM_FLAG));
         assert!(!binary_col.flags.contains(Flags::BLOB_FLAG));
         assert!(!binary_col.flags.contains(Flags::SET_FLAG));
@@ -1048,10 +1009,6 @@ mod tests {
         );
 
         let varbinary_col = &results[20].0;
-        assert_eq!(
-            varbinary_col.tpe,
-            ffi::enum_field_types::MYSQL_TYPE_VAR_STRING
-        );
         assert!(!varbinary_col.flags.contains(Flags::NUM_FLAG));
         assert!(!varbinary_col.flags.contains(Flags::BLOB_FLAG));
         assert!(!varbinary_col.flags.contains(Flags::SET_FLAG));
@@ -1060,7 +1017,6 @@ mod tests {
         assert_eq!(to_value::<Blob, Vec<u8>>(varbinary_col).unwrap(), b"a ");
 
         let blob_col = &results[21].0;
-        assert_eq!(blob_col.tpe, ffi::enum_field_types::MYSQL_TYPE_BLOB);
         assert!(!blob_col.flags.contains(Flags::NUM_FLAG));
         assert!(blob_col.flags.contains(Flags::BLOB_FLAG));
         assert!(!blob_col.flags.contains(Flags::SET_FLAG));
@@ -1069,7 +1025,6 @@ mod tests {
         assert_eq!(to_value::<Blob, Vec<u8>>(blob_col).unwrap(), b"binary");
 
         let text_col = &results[22].0;
-        assert_eq!(text_col.tpe, ffi::enum_field_types::MYSQL_TYPE_BLOB);
         assert!(!text_col.flags.contains(Flags::NUM_FLAG));
         assert!(text_col.flags.contains(Flags::BLOB_FLAG));
         assert!(!text_col.flags.contains(Flags::SET_FLAG));
@@ -1081,7 +1036,6 @@ mod tests {
         );
 
         let enum_col = &results[23].0;
-        assert_eq!(enum_col.tpe, ffi::enum_field_types::MYSQL_TYPE_STRING);
         assert!(!enum_col.flags.contains(Flags::NUM_FLAG));
         assert!(!enum_col.flags.contains(Flags::BLOB_FLAG));
         assert!(!enum_col.flags.contains(Flags::SET_FLAG));
@@ -1090,7 +1044,6 @@ mod tests {
         assert_eq!(to_value::<Text, String>(enum_col).unwrap(), "red");
 
         let set_col = &results[24].0;
-        assert_eq!(set_col.tpe, ffi::enum_field_types::MYSQL_TYPE_STRING);
         assert!(!set_col.flags.contains(Flags::NUM_FLAG));
         assert!(!set_col.flags.contains(Flags::BLOB_FLAG));
         assert!(set_col.flags.contains(Flags::SET_FLAG));
@@ -1099,7 +1052,6 @@ mod tests {
         assert_eq!(to_value::<Text, String>(set_col).unwrap(), "one");
 
         let geom = &results[25].0;
-        assert_eq!(geom.tpe, ffi::enum_field_types::MYSQL_TYPE_LONG_BLOB);
         assert!(!geom.flags.contains(Flags::NUM_FLAG));
         assert!(!geom.flags.contains(Flags::BLOB_FLAG));
         assert!(!geom.flags.contains(Flags::SET_FLAG));

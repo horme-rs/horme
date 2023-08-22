@@ -1,10 +1,3 @@
-#![allow(unsafe_code)] // ffi code
-extern crate pq_sys;
-
-use std::ffi::CString;
-use std::os::raw as libc;
-use std::ptr;
-
 use super::result::PostgresResult;
 use crate::postgres::PostgresTypeMetadata;
 use crate::result::QueryResult;

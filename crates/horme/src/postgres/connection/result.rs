@@ -1,10 +1,4 @@
-#![allow(unsafe_code)] // ffi code
-extern crate pq_sys;
-
-use self::pq_sys::*;
-use std::ffi::CStr;
 use std::num::NonZeroU32;
-use std::os::raw as libc;
 use std::rc::Rc;
 use std::{slice, str};
 

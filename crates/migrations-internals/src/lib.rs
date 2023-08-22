@@ -20,7 +20,6 @@
     missing_copy_implementations
 )]
 
-use std::ffi::OsString;
 use std::fs::{DirEntry, File};
 use std::io::Read;
 use std::path::{Path, PathBuf};

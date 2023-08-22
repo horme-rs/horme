@@ -2,7 +2,6 @@
 
 use std::convert::From;
 use std::error::Error as StdError;
-use std::ffi::NulError;
 use std::fmt::{self, Display};
 
 #[derive(Debug)]

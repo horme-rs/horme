@@ -14,8 +14,8 @@ pub struct Postgres;
 
 #[derive(Debug, Clone, Copy, Hash, PartialEq, Eq, Queryable)]
 pub struct InnerPostgresTypeMetadata {
-    pub(in crate::pg) oid: u32,
-    pub(in crate::pg) array_oid: u32,
+    pub(in crate::postgres) oid: u32,
+    pub(in crate::postgres) array_oid: u32,
 }
 
 impl From<(u32, u32)> for InnerPostgresTypeMetadata {

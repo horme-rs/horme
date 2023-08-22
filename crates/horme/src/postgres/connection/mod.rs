@@ -19,7 +19,6 @@ use crate::query_builder::*;
 use crate::result::ConnectionError::CouldntSetupConfiguration;
 use crate::result::*;
 use crate::RunQueryDsl;
-use std::ffi::CString;
 use std::os::raw as libc;
 
 /// The connection string expected by `PostgresConnection::establish`
@@ -119,12 +118,7 @@ pub struct PostgresConnection {
     connection_and_transaction_manager: ConnectionAndTransactionManager,
 }
 
-// according to libpq documentation a connection can be transferred to other threads
-#[allow(unsafe_code)]
-unsafe impl Send for PostgresConnection {}
-
 impl SimpleConnection for PostgresConnection {
-    #[allow(unsafe_code)] // use of unsafe function
     fn batch_execute(&mut self, query: &str) -> QueryResult<()> {
         let query = CString::new(query)?;
         let inner_result = unsafe {

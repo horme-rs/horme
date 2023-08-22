@@ -1,6 +1,3 @@
-#![allow(unsafe_code)] // ffi calls
-extern crate libsqlite3_sys as ffi;
-
 use std::cell::Ref;
 use std::ptr::NonNull;
 use std::{slice, str};
