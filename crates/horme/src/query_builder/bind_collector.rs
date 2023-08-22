@@ -7,10 +7,7 @@ use crate::serialize::{IsNull, Output, ToSql};
 use crate::sql_types::{HasSqlType, TypeMetadata};
 
 #[doc(inline)]
-#[horme_macros::__horme_public_if(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-)]
-pub(crate) use self::private::ByteWrapper;
+pub use self::private::ByteWrapper;
 
 /// A type which manages serializing bind parameters during query construction.
 ///
@@ -40,19 +37,15 @@ pub trait BindCollector<'a, DB: TypeMetadata>: Sized {
 ///
 /// For most backends, this is the concrete implementation of `BindCollector`
 /// that should be used.
-#[horme_macros::__horme_public_if(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-    public_fields(metadata, binds)
-)]
 pub struct RawBytesBindCollector<DB: Backend + TypeMetadata> {
     /// The metadata associated with each bind parameter.
     ///
     /// This vec is guaranteed to be the same length as `binds`.
-    pub(crate) metadata: Vec<DB::TypeMetadata>,
+    pub metadata: Vec<DB::TypeMetadata>,
     /// The serialized bytes for each bind parameter.
     ///
     /// This vec is guaranteed to be the same length as `metadata`.
-    pub(crate) binds: Vec<Option<Vec<u8>>>,
+    pub binds: Vec<Option<Vec<u8>>>,
 }
 
 impl<DB: Backend + TypeMetadata> Default for RawBytesBindCollector<DB> {

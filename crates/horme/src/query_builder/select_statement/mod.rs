@@ -13,10 +13,7 @@
 
 pub(crate) mod boxed;
 mod dsl_impls;
-#[horme_macros::__horme_public_if(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-)]
-pub(crate) use self::boxed::BoxedSelectStatement;
+pub use self::boxed::BoxedSelectStatement;
 
 use super::distinct_clause::NoDistinctClause;
 use super::from_clause::AsQuerySource;
@@ -45,20 +42,6 @@ use crate::result::QueryResult;
 ///
 /// Using this type directly is only meaningful for custom backends
 /// that need to provide a custom [`QueryFragment`] implementation
-#[horme_macros::__horme_public_if(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-    public_fields(
-        select,
-        from,
-        distinct,
-        where_clause,
-        order,
-        limit_offset,
-        group_by,
-        having,
-        locking
-    )
-)]
 #[derive(Debug, Clone, Copy, QueryId)]
 #[must_use = "Queries are only executed when calling `load`, `get_result` or similar."]
 pub struct SelectStatement<
@@ -73,23 +56,23 @@ pub struct SelectStatement<
     Locking = NoLockingClause,
 > {
     /// The select clause of the query
-    pub(crate) select: Select,
+    pub select: Select,
     /// The from clause of the query
-    pub(crate) from: From,
+    pub from: From,
     /// The distinct clause of the query
-    pub(crate) distinct: Distinct,
+    pub distinct: Distinct,
     /// The where clause of the query
-    pub(crate) where_clause: Where,
+    pub where_clause: Where,
     /// The order clause of the query
-    pub(crate) order: Order,
+    pub order: Order,
     /// The combined limit/offset clause of the query
-    pub(crate) limit_offset: LimitOffset,
+    pub limit_offset: LimitOffset,
     /// The group by clause of the query
-    pub(crate) group_by: GroupBy,
+    pub group_by: GroupBy,
     /// The having clause of the query
-    pub(crate) having: Having,
+    pub having: Having,
     /// The locking clause of the query
-    pub(crate) locking: Locking,
+    pub locking: Locking,
 }
 
 /// Semi-Private trait for containing get-functions for all `SelectStatement` fields

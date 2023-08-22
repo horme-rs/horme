@@ -31,9 +31,6 @@ pub trait PostgresMetadataLookup {
     /// Implementing this method is required to support `#[derive(MultiConnection)]`
     // We provide a default implementation here, so that adding this method is no breaking
     // change
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
     fn as_any<'a>(&mut self) -> &mut (dyn std::any::Any + 'a)
     where
         Self: 'a,
@@ -86,10 +83,6 @@ where
 /// so that the lookup of user defined types, or types which come from an extension can be cached.
 ///
 /// Implementing this trait for a `Connection<Backend=Postgres>` will cause `PostgresMetadataLookup` to be auto implemented.
-#[cfg_attr(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-    cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")
-)]
 pub trait GetPostgresMetadataCache {
     /// Get the `PostgresMetadataCache`
     fn get_metadata_cache(&mut self) -> &mut PostgresMetadataCache;
@@ -130,10 +123,6 @@ fn lookup_type<T: Connection<Backend = Postgres> + LoadConnection<DefaultLoading
 /// The key used to lookup cached type oid's inside of
 /// a [PostgresMetadataCache].
 #[derive(Hash, PartialEq, Eq, Debug, Clone)]
-#[cfg_attr(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-    cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")
-)]
 pub struct PostgresMetadataCacheKey<'a> {
     pub(in crate::pg) schema: Option<Cow<'a, str>>,
     pub(in crate::pg) type_name: Cow<'a, str>,
@@ -162,10 +151,6 @@ impl<'a> PostgresMetadataCacheKey<'a> {
 /// [OIDs]: https://www.postgresql.org/docs/current/static/datatype-oid.html
 #[allow(missing_debug_implementations)]
 #[derive(Default)]
-#[cfg_attr(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-    cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")
-)]
 pub struct PostgresMetadataCache {
     cache: HashMap<PostgresMetadataCacheKey<'static>, InnerPostgresTypeMetadata>,
 }

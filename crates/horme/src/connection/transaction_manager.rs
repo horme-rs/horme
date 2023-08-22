@@ -38,9 +38,6 @@ pub trait TransactionManager<Conn: Connection> {
     /// Used to ensure that `begin_test_transaction` is not called when already
     /// inside of a transaction, and that operations are not run in a `InError`
     /// transaction manager.
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
     fn transaction_manager_status_mut(conn: &mut Conn) -> &mut TransactionManagerStatus;
 
     /// Executes the given function inside of a database transaction
@@ -77,9 +74,6 @@ pub trait TransactionManager<Conn: Connection> {
     /// contains an open transaction (because you don't want to have connections
     /// with open transactions in your pool) or when the transaction manager is
     /// in an error state.
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
     fn is_broken_transaction_manager(conn: &mut Conn) -> bool {
         match Self::transaction_manager_status_mut(conn).transaction_state() {
             // all transactions are closed
@@ -108,9 +102,6 @@ pub struct AnsiTransactionManager {
 }
 
 /// Status of the transaction manager
-#[horme_macros::__horme_public_if(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-)]
 #[derive(Debug)]
 pub enum TransactionManagerStatus {
     /// Valid status, the manager can run operations
@@ -136,20 +127,16 @@ impl TransactionManagerStatus {
     }
 
     #[cfg(any(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
         feature = "postgres",
         feature = "mysql",
         test
     ))]
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
     /// If in transaction and transaction manager is not broken, registers that it's possible that
     /// the connection can not be used anymore until top-level transaction is rolled back.
     ///
     /// If that is registered, savepoints rollbacks will still be attempted, but failure to do so
     /// will not result in an error. (Some may succeed, some may not.)
-    pub(crate) fn set_requires_rollback_maybe_up_to_top_level(&mut self, to: bool) {
+    pub fn set_requires_rollback_maybe_up_to_top_level(&mut self, to: bool) {
         if let TransactionManagerStatus::Valid(ValidTransactionManagerStatus {
             in_transaction:
                 Some(InTransactionStatus {
@@ -174,10 +161,7 @@ impl TransactionManagerStatus {
     ///
     /// This function returns an error if the Transaction manager is in a broken
     /// state
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
-    pub(self) fn transaction_state(&mut self) -> QueryResult<&mut ValidTransactionManagerStatus> {
+    pub fn transaction_state(&mut self) -> QueryResult<&mut ValidTransactionManagerStatus> {
         match self {
             TransactionManagerStatus::Valid(valid_status) => Ok(valid_status),
             TransactionManagerStatus::InError => Err(Error::BrokenTransactionManager),
@@ -190,10 +174,7 @@ impl TransactionManagerStatus {
     /// This will disable some checks in regards to open transactions
     /// to allow `Connection::begin_test_transaction` to work with
     /// pooled connections as well
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
-    pub(crate) fn set_test_transaction_flag(&mut self) {
+    pub fn set_test_transaction_flag(&mut self) {
         if let TransactionManagerStatus::Valid(ValidTransactionManagerStatus {
             in_transaction: Some(s),
         }) = self
@@ -206,35 +187,23 @@ impl TransactionManagerStatus {
 /// Valid transaction status for the manager. Can return the current transaction depth
 #[allow(missing_copy_implementations)]
 #[derive(Debug, Default)]
-#[horme_macros::__horme_public_if(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-    public_fields(in_transaction)
-)]
 pub struct ValidTransactionManagerStatus {
     /// Inner status, or `None` if no transaction is runnin
-    in_transaction: Option<InTransactionStatus>,
+    pub in_transaction: Option<InTransactionStatus>,
 }
 
 /// Various status fields to track the status of
 /// a transaction manager with a started transaction
 #[allow(missing_copy_implementations)]
 #[derive(Debug)]
-#[horme_macros::__horme_public_if(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-    public_fields(
-        test_transaction,
-        transaction_depth,
-        requires_rollback_maybe_up_to_top_level
-    )
-)]
 pub struct InTransactionStatus {
     /// The current depth of nested transactions
-    transaction_depth: NonZeroU32,
+    pub transaction_depth: NonZeroU32,
     /// If that is registered, savepoints rollbacks will still be attempted, but failure to do so
     /// will not result in an error. (Some may succeed, some may not.)
-    requires_rollback_maybe_up_to_top_level: bool,
+    pub requires_rollback_maybe_up_to_top_level: bool,
     /// Is this transaction manager status marked as test-transaction?
-    test_transaction: bool,
+    pub test_transaction: bool,
 }
 
 impl ValidTransactionManagerStatus {

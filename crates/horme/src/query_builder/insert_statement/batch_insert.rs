@@ -12,10 +12,6 @@ use std::marker::PhantomData;
 /// implementation via [`SqlDialect::BatchInsertSupport`]
 /// or provide fully custom [`ExecuteDsl`](crate::query_dsl::methods::ExecuteDsl)
 /// and [`LoadQuery`](crate::query_dsl::methods::LoadQuery) implementations
-#[cfg_attr(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-    cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")
-)]
 #[derive(Debug)]
 pub struct BatchInsert<V, Tab, QId, const STABLE_QUERY_ID: bool> {
     /// List of values that should be inserted

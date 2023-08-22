@@ -30,36 +30,23 @@ use crate::sql_types::{BigInt, BoolOrNullableBool, IntoNullable};
 /// Using this type directly is only meaningful for custom backends
 /// that need to provide a custom [`QueryFragment`] implementation
 #[allow(missing_debug_implementations)]
-#[horme_macros::__horme_public_if(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-    public_fields(
-        select,
-        from,
-        distinct,
-        where_clause,
-        order,
-        limit_offset,
-        group_by,
-        having
-    )
-)]
 pub struct BoxedSelectStatement<'a, ST, QS, DB, GB = ()> {
     /// The select clause of the query
-    select: Box<dyn QueryFragment<DB> + Send + 'a>,
+    pub select: Box<dyn QueryFragment<DB> + Send + 'a>,
     /// The from clause of the query
-    from: QS,
+    pub from: QS,
     /// The distinct clause of the query
-    distinct: Box<dyn QueryFragment<DB> + Send + 'a>,
+    pub distinct: Box<dyn QueryFragment<DB> + Send + 'a>,
     /// The where clause of the query
-    where_clause: BoxedWhereClause<'a, DB>,
+    pub where_clause: BoxedWhereClause<'a, DB>,
     /// The order clause of the query
-    order: Option<Box<dyn QueryFragment<DB> + Send + 'a>>,
+    pub order: Option<Box<dyn QueryFragment<DB> + Send + 'a>>,
     /// The combined limit/offset clause of the query
-    limit_offset: BoxedLimitOffsetClause<'a, DB>,
+    pub limit_offset: BoxedLimitOffsetClause<'a, DB>,
     /// The group by clause of the query
-    group_by: Box<dyn QueryFragment<DB> + Send + 'a>,
+    pub group_by: Box<dyn QueryFragment<DB> + Send + 'a>,
     /// The having clause of the query
-    having: Box<dyn QueryFragment<DB> + Send + 'a>,
+    pub having: Box<dyn QueryFragment<DB> + Send + 'a>,
     _marker: PhantomData<(ST, GB)>,
 }
 

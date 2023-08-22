@@ -33,13 +33,10 @@ pub use self::transaction::TransactionBuilder;
 pub use self::value::PostgresValue;
 
 #[doc(inline)]
-#[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 pub use self::backend::FailedToLookupTypeError;
 #[doc(inline)]
-#[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 pub use self::metadata_lookup::{GetPostgresMetadataCache, PostgresMetadataCache, PostgresMetadataCacheKey};
 #[doc(inline)]
-#[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 pub use self::value::TypeOidLookup;
 
 /// Data structures for PG types which have no corresponding Rust type

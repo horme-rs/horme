@@ -7,11 +7,7 @@ use crate::expression::QueryMetadata;
 use crate::query_builder::{AsQuery, QueryFragment, QueryId};
 use crate::result::QueryResult;
 
-#[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 pub use self::private::CompatibleType;
-
-#[cfg(not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))]
-pub(crate) use self::private::CompatibleType;
 
 /// The `load` method
 ///
@@ -27,9 +23,6 @@ pub trait LoadQuery<'query, Conn, U, B = DefaultLoadingMode>: RunQueryDsl<Conn> 
         Conn: 'conn;
 
     /// Load this query
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
     fn internal_load(self, conn: &mut Conn) -> QueryResult<Self::RowIter<'_>>;
 }
 
@@ -169,10 +162,6 @@ mod private {
         }
     }
 
-    #[cfg_attr(
-        doc_cfg,
-        doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
-    )]
     pub trait CompatibleType<U, DB> {
         type SqlType;
     }

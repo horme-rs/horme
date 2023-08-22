@@ -27,17 +27,12 @@ impl From<(u32, u32)> for InnerPostgresTypeMetadata {
 /// This error indicates that a type lookup for a custom
 /// postgres type failed
 #[derive(Clone, Debug, Hash, PartialEq, Eq)]
-#[cfg_attr(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-    cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")
-)]
 #[allow(unreachable_pub)]
 pub struct FailedToLookupTypeError(Box<PostgresMetadataCacheKey<'static>>);
 
 impl FailedToLookupTypeError {
     /// Construct a new instance of this error type
     /// containing information about which type lookup failed
-    #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
     pub fn new(cache_key: PostgresMetadataCacheKey<'static>) -> Self {
         Self::new_internal(cache_key)
     }
@@ -92,7 +87,6 @@ impl PostgresTypeMetadata {
     ///
     /// Otherwise refer to [PostgresMetadataLookup] for a way to automatically
     /// implement the corresponding lookup functionality
-    #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
     pub fn from_result(r: Result<(u32, u32), FailedToLookupTypeError>) -> Self {
         Self(r.map(|(oid, array_oid)| InnerPostgresTypeMetadata { oid, array_oid }))
     }

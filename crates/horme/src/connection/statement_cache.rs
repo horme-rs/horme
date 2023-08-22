@@ -104,10 +104,6 @@ use crate::result::QueryResult;
 
 /// A prepared statement cache
 #[allow(missing_debug_implementations, unreachable_pub)]
-#[cfg_attr(
-    doc_cfg,
-    doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
-)]
 pub struct StatementCache<DB: Backend, Statement> {
     pub(crate) cache: HashMap<StatementCacheKey<DB>, Statement>,
 }
@@ -119,10 +115,6 @@ pub struct StatementCache<DB: Backend, Statement> {
 /// to signal this fact to the database while actually
 /// preparing the statement
 #[derive(Debug, Clone, Copy)]
-#[cfg_attr(
-    doc_cfg,
-    doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
-)]
 #[allow(unreachable_pub)]
 pub enum PrepareForCache {
     /// The statement will be cached
@@ -154,14 +146,9 @@ where
     /// Get the current length of the statement cache
     #[allow(unreachable_pub)]
     #[cfg(any(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
         feature = "postgres",
         all(feature = "sqlite", test)
     ))]
-    #[cfg_attr(
-        doc_cfg,
-        doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
-    )]
     pub fn len(&self) -> usize {
         self.cache.len()
     }
@@ -219,10 +206,6 @@ where
 /// Essentially a customized version of [`Cow`](std::borrow::Cow)
 /// that does not depend on [`ToOwned`](std::borrow::ToOwned)
 #[allow(missing_debug_implementations, unreachable_pub)]
-#[cfg_attr(
-    doc_cfg,
-    doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
-)]
 #[non_exhaustive]
 pub enum MaybeCached<'a, T: 'a> {
     /// Contains a not cached prepared statement
@@ -259,10 +242,6 @@ impl<'a, T> DerefMut for MaybeCached<'a, T> {
 /// that may change depending on their parameters)
 #[allow(missing_debug_implementations, unreachable_pub)]
 #[derive(Hash, PartialEq, Eq)]
-#[cfg_attr(
-    doc_cfg,
-    doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
-)]
 pub enum StatementCacheKey<DB: Backend> {
     /// Represents a at compile time known query
     ///

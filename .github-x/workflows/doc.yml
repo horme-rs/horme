@@ -37,7 +37,7 @@ jobs:
         RUSTFLAGS: "--cfg doc_cfg"
         RUSTDOCFLAGS: "--cfg doc_cfg"
       run:
-        cargo +nightly doc --manifest-path crates/horme/Cargo.toml --features "postgres sqlite mysql extras i-implement-a-third-party-backend-and-opt-into-breaking-changes" --workspace
+        cargo +nightly doc --manifest-path crates/horme/Cargo.toml --features "postgres sqlite mysql extras" --workspace
 
     - name: Publish documentation
       if: success()

@@ -134,24 +134,20 @@ where
 /// - `Ret`: The `RETURNING` clause of the query. The specific types used to
 ///   represent this are private. You can safely rely on the default type
 ///   representing a query without a `RETURNING` clause.
-#[horme_macros::__horme_public_if(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-    public_fields(operator, target, records, returning)
-)]
 #[derive(Debug, Copy, Clone)]
 #[must_use = "Queries are only executed when calling `load`, `get_result` or similar."]
 pub struct InsertStatement<T: QuerySource, U, Op = Insert, Ret = NoReturningClause> {
     /// The operator used by this InsertStatement
     ///
     /// Corresponds to either `Insert` or `Replace`
-    operator: Op,
+    pub operator: Op,
     /// The table we are inserting into
-    target: T,
+    pub target: T,
     /// The data which should be inserted
-    records: U,
+    pub records: U,
     /// An optional returning clause
-    returning: Ret,
-    into_clause: T::FromClause,
+    pub returning: Ret,
+    pub into_clause: T::FromClause,
 }
 
 impl<T, U, Op, Ret> QueryId for InsertStatement<T, U, Op, Ret>
@@ -171,10 +167,7 @@ where
 
 impl<T: QuerySource, U, Op, Ret> InsertStatement<T, U, Op, Ret> {
     /// Create a new InsertStatement instance
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
-    pub(crate) fn new(target: T, records: U, operator: Op, returning: Ret) -> Self {
+    pub fn new(target: T, records: U, operator: Op, returning: Ret) -> Self {
         InsertStatement {
             into_clause: target.from_clause(),
             operator,
@@ -306,10 +299,6 @@ impl<T: QuerySource, U, Op> InsertStatement<T, U, Op> {
 /// This is used to prevent things like
 /// `.on_conflict_do_nothing().on_conflict_do_nothing()`
 /// from compiling.
-#[cfg_attr(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-    cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")
-)]
 pub trait UndecoratedInsertRecord<Table> {}
 
 impl<'a, T, Tab> UndecoratedInsertRecord<Tab> for &'a T where
@@ -410,10 +399,6 @@ where
 ///
 /// Horme exposes this type for third party backends so that
 /// they can implement batch insert support
-#[cfg_attr(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-    cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")
-)]
 #[derive(Debug, Clone, Copy, QueryId)]
 pub struct ValuesClause<T, Tab> {
     /// Values to insert

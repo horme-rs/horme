@@ -56,7 +56,6 @@ network-address = ["ipnetwork", "libc"]
 ipnet-address = ["ipnet", "libc"]
 numeric = ["num-bigint", "bigdecimal", "num-traits", "num-integer"]
 returning_clauses_for_sqlite_3_35 = []
-i-implement-a-third-party-backend-and-opt-into-breaking-changes = []
 nightly-error-messages = []
 r2d2 = ["horme-macros/r2d2", "dep:r2d2"]
 

@@ -206,7 +206,7 @@ jobs:
       - name: Test horme (nightly)
         if: matrix.rust == 'nightly'
         shell: bash
-        run: cargo +${{ matrix.rust }} test --manifest-path crates/horme/Cargo.toml --no-default-features --features "${{ matrix.backend }} unstable extras i-implement-a-third-party-backend-and-opt-into-breaking-changes"
+        run: cargo +${{ matrix.rust }} test --manifest-path crates/horme/Cargo.toml --no-default-features --features "${{ matrix.backend }} unstable extras"
 
       - name: Test horme
         if: matrix.rust == 'stable'
@@ -275,7 +275,7 @@ jobs:
       - name: Run rustdoc (nightly)
         if: matrix.rust == 'nightly'
         shell: bash
-        run: cargo +${{ matrix.rust }} doc --manifest-path crates/horme/Cargo.toml --no-deps --no-default-features --features "${{ matrix.backend }} unstable i-implement-a-third-party-backend-and-opt-into-breaking-changes extras"
+        run: cargo +${{ matrix.rust }} doc --manifest-path crates/horme/Cargo.toml --no-deps --no-default-features --features "${{ matrix.backend }} unstable extras"
 
       - name: Run rustdoc
         if: matrix.rust == 'stable'

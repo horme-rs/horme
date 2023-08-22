@@ -553,16 +553,12 @@ where
 }
 
 /// This type represents a string concat operator
-#[horme_macros::__horme_public_if(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-    public_fields(left, right)
-)]
 #[derive(Debug, Clone, Copy, QueryId, HormeNumericOps, ValidGrouping)]
 pub struct Concat<L, R> {
     /// The left side expression of the operator
-    pub(crate) left: L,
+    pub left: L,
     /// The right side expression of the operator
-    pub(crate) right: R,
+    pub right: R,
 }
 
 impl<L, R> Concat<L, R> {

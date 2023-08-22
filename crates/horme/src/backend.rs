@@ -8,15 +8,11 @@ use crate::sql_types::{self, HasSqlType, TypeMetadata};
         feature = "postgres",
         feature = "mysql",
         feature = "sqlite",
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )),
     allow(unused_imports)
 )]
 #[doc(inline)]
-#[horme_macros::__horme_public_if(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-)]
-pub(crate) use self::private::{HormeReserveSpecialization, TrustedBackend};
+pub use self::private::{HormeReserveSpecialization, TrustedBackend};
 
 /// A database backend
 ///
@@ -26,10 +22,6 @@ pub(crate) use self::private::{HormeReserveSpecialization, TrustedBackend};
 /// One backend may have multiple concrete connection implementations.
 ///
 /// # Implementing a custom backend
-///
-/// Implementing a custom backend requires enabling the
-/// `i-implement-a-third-party-backend-and-opt-into-breaking-changes` crate feature
-/// to get access to all necessary type and trait implementations.
 ///
 /// Implementations of this trait should not assume details about how the
 /// connection is implemented.
@@ -68,15 +60,7 @@ pub(crate) use self::private::{HormeReserveSpecialization, TrustedBackend};
 ///     + [`Time`](sql_types::Time)
 ///     + [`Timestamp`](sql_types::Timestamp)
 ///
-/// Additionally to the listed required trait bounds you may want to implement
-#[cfg_attr(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-    doc = "[`HormeReserveSpecialization`]"
-)]
-#[cfg_attr(
-    not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"),
-    doc = "`HormeReserveSpecialization`"
-)]
+/// Additionally to the listed required trait bounds you may want to implement [`HormeReserveSpecialization`]
 /// to opt in existing wild card [`QueryFragment`] impls for large parts of the dsl.
 ///
 /// [`QueryFragment`]: crate::query_builder::QueryFragment
@@ -126,186 +110,67 @@ where
 /// a custom `QueryFragment<YourBackend, YourSpecialSyntaxType>` implementation
 /// to specialize on generic `QueryFragment<DB, DB::AssociatedType>` implementations.
 ///
-#[cfg_attr(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-    doc = "See the [`sql_dialect`] module for options provided by horme out of the box."
-)]
+/// See the [`sql_dialect`] module for options provided by horme out of the box.
 pub trait SqlDialect: self::private::TrustedBackend {
     /// Configures how this backend supports `RETURNING` clauses
     ///
     /// This allows backends to opt in `RETURNING` clause support and to
     /// provide a custom [`QueryFragment`](crate::query_builder::QueryFragment)
-    #[cfg_attr(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-        doc = "implementation for [`ReturningClause`](crate::query_builder::ReturningClause)"
-    )]
-    #[cfg_attr(
-        not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"),
-        doc = "implementation for `ReturningClause`"
-    )]
-    ///
-    #[cfg_attr(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-        doc = "See [`sql_dialect::returning_clause`] for provided default implementations"
-    )]
+    /// implementation for [`ReturningClause`](crate::query_builder::ReturningClause)
     type ReturningClause;
     /// Configures how this backend supports `ON CONFLICT` clauses
     ///
     /// This allows backends to opt in `ON CONFLICT` clause support
-    ///
-    #[cfg_attr(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-        doc = "See [`sql_dialect::on_conflict_clause`] for provided default implementations"
-    )]
+    /// 
+    /// See [`sql_dialect::on_conflict_clause`] for provided default implementations
     type OnConflictClause;
     /// Configures how this backend handles the bare `DEFAULT` keyword for
     /// inserting the default value in a `INSERT INTO` `VALUES` clause
     ///
     /// This allows backends to opt in support for `DEFAULT` value expressions
     /// for insert statements
-    ///
-    #[cfg_attr(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-        doc = "See [`sql_dialect::default_keyword_for_insert`] for provided default implementations"
-    )]
+    /// See [`sql_dialect::default_keyword_for_insert`] for provided default implementations
     type InsertWithDefaultKeyword;
     /// Configures how this backend handles Batch insert statements
     ///
     /// This allows backends to provide a custom [`QueryFragment`](crate::query_builder::QueryFragment)
-    #[cfg_attr(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-        doc = "implementation for [`BatchInsert`](crate::query_builder::BatchInsert)"
-    )]
-    #[cfg_attr(
-        not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"),
-        doc = "implementation for `BatchInsert`"
-    )]
-    ///
-    #[cfg_attr(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-        doc = "See [`sql_dialect::batch_insert_support`] for provided default implementations"
-    )]
+    /// implementation for [`BatchInsert`](crate::query_builder::BatchInsert)"
+    /// See [`sql_dialect::batch_insert_support`] for provided default implementations
     type BatchInsertSupport;
     /// Configures how this backend handles the Concat clauses in
     /// select statements.
     ///
     /// This allows backends to provide a custom [`QueryFragment`](crate::query_builder::QueryFragment)
-    #[cfg_attr(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-        doc = "implementation for [`Concat`](crate::expression::Concat)"
-    )]
-    #[cfg_attr(
-        not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"),
-        doc = "implementation for `Concat`"
-    )]
-    ///
-    #[cfg_attr(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-        doc = "See [`sql_dialect::concat_clause`] for provided default implementations"
-    )]
     type ConcatClause;
     /// Configures how this backend handles the `DEFAULT VALUES` clause for
     /// insert statements.
     ///
     /// This allows backends to provide a custom [`QueryFragment`](crate::query_builder::QueryFragment)
-    #[cfg_attr(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-        doc = "implementation for [`DefaultValues`](crate::query_builder::DefaultValues)"
-    )]
-    #[cfg_attr(
-        not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"),
-        doc = "implementation for `DefaultValues`"
-    )]
-    ///
-    #[cfg_attr(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-        doc = "See [`sql_dialect::default_value_clause`] for provided default implementations"
-    )]
     type DefaultValueClauseForInsert;
     /// Configures how this backend handles empty `FROM` clauses for select statements.
     ///
     /// This allows backends to provide a custom [`QueryFragment`](crate::query_builder::QueryFragment)
-    #[cfg_attr(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-        doc = "implementation for [`NoFromClause`](crate::query_builder::NoFromClause)"
-    )]
-    #[cfg_attr(
-        not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"),
-        doc = "implementation for `NoFromClause`"
-    )]
-    ///
-    #[cfg_attr(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-        doc = "See [`sql_dialect::from_clause_syntax`] for provided default implementations"
-    )]
     type EmptyFromClauseSyntax;
     /// Configures how this backend handles `EXISTS()` expressions.
     ///
     /// This allows backends to provide a custom [`QueryFragment`](crate::query_builder::QueryFragment)
-    #[cfg_attr(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-        doc = "implementation for [`Exists`](crate::expression::exists::Exists)"
-    )]
-    #[cfg_attr(
-        not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"),
-        doc = "implementation for `Exists`"
-    )]
-    ///
-    #[cfg_attr(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-        doc = "See [`sql_dialect::exists_syntax`] for provided default implementations"
-    )]
     type ExistsSyntax;
 
     /// Configures how this backend handles `IN()` and `NOT IN()` expressions.
     ///
     /// This allows backends to provide custom [`QueryFragment`](crate::query_builder::QueryFragment)
-    #[cfg_attr(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-        doc = "implementations for [`In`](crate::expression::array_comparison::In),
-    [`NotIn`](crate::expression::array_comparison::NotIn) and
-    [`Many`](crate::expression::array_comparison::Many)"
-    )]
-    #[cfg_attr(
-        not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"),
-        doc = "implementations for `In`, `NotIn` and `Many`"
-    )]
-    ///
-    #[cfg_attr(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-        doc = "See [`sql_dialect::array_comparison`] for provided default implementations"
-    )]
     type ArrayComparison;
 
     /// Configures how this backend structures `SELECT` queries
     ///
     /// This allows backends to provide custom [`QueryFragment`](crate::query_builder::QueryFragment)
-    /// implementations for
-    #[cfg_attr(
-        not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"),
-        doc = "`SelectStatement` and `BoxedSelectStatement`"
-    )]
-    #[cfg_attr(
-        not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"),
-        doc = "[`SelectStatement`](crate::query_builder::SelectStatement) and
-               [`BoxedSelectStatement`](crate::query_builder::BoxedSelectStatement)"
-    )]
-    ///
-    #[cfg_attr(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-        doc = "See [`sql_dialect::select_statement_syntax`] for provided default implementations"
-    )]
+    /// implementations for `SelectStatement` and `BoxedSelectStatement`
     type SelectStatementSyntax;
 
     /// Configures how this backend structures `SELECT` queries
     ///
     /// This allows backends to provide custom [`QueryFragment`](crate::query_builder::QueryFragment)
     /// implementations for [`Alias<T>`](crate::query_source::Alias)
-    ///
-    #[cfg_attr(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-        doc = "See [`sql_dialect::alias_syntax`] for provided default implementations"
-    )]
     type AliasSyntax;
 }
 
@@ -319,25 +184,12 @@ pub trait SqlDialect: self::private::TrustedBackend {
 // By not exposing these types publically we are able to change the exact definitions later on
 // as users cannot write trait bounds that ensure that a specific type is used in place of
 // an existing associated type.
-#[horme_macros::__horme_public_if(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-)]
-pub(crate) mod sql_dialect {
-    #![cfg_attr(
-        not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"),
-        // Otherwise there are false positives
-        // because the lint seems to believe that these pub statements
-        // are not required, but they are required through the various backend impls
-        allow(unreachable_pub)
-    )]
+pub mod sql_dialect {
     #[cfg(doc)]
     use super::SqlDialect;
 
     /// This module contains all horme provided reusable options to
     /// configure [`SqlDialect::OnConflictClause`]
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
     pub mod on_conflict_clause {
         /// A marker trait indicating if a `ON CONFLICT` clause is supported or not
         ///
@@ -360,9 +212,6 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all reusable options to configure
     /// [`SqlDialect::ReturningClause`]
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
     pub mod returning_clause {
         /// A marker trait indicating if a `RETURNING` clause is supported or not
         ///
@@ -384,9 +233,6 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all reusable options to configure
     /// [`SqlDialect::InsertWithDefaultKeyword`]
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
     pub mod default_keyword_for_insert {
         /// A marker trait indicating if a `DEFAULT` like expression
         /// is supported as part of `INSERT INTO` clauses to indicate
@@ -413,9 +259,6 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all reusable options to configure
     /// [`SqlDialect::BatchInsertSupport`]
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
     pub mod batch_insert_support {
         /// A marker trait indicating if batch insert statements
         /// are supported for this backend or not
@@ -438,9 +281,6 @@ pub(crate) mod sql_dialect {
     }
     /// This module contains all reusable options to configure
     /// [`SqlDialect::ConcatClause`]
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
     pub mod concat_clause {
 
         /// Indicates that this backend uses the
@@ -452,9 +292,6 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all reusable options to configure
     /// [`SqlDialect::DefaultValueClauseForInsert`]
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
     pub mod default_value_clause {
 
         /// Indicates that this backend uses the
@@ -467,10 +304,7 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all reusable options to configure
     /// [`SqlDialect::EmptyFromClauseSyntax`]
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
-    pub(crate) mod from_clause_syntax {
+    pub mod from_clause_syntax {
 
         /// Indicates that this backend skips
         /// the `FROM` clause in `SELECT` statements
@@ -481,9 +315,6 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all reusable options to configure
     /// [`SqlDialect::ExistsSyntax`]
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
     pub mod exists_syntax {
 
         /// Indicates that this backend
@@ -495,9 +326,6 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all reusable options to configure
     /// [`SqlDialect::ArrayComparison`]
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
     pub mod array_comparison {
 
         /// Indicates that this backend requires a single bind
@@ -508,9 +336,6 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all reusable options to configure
     /// [`SqlDialect::SelectStatementSyntax`]
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
     pub mod select_statement_syntax {
         /// Indicates that this backend uses the default
         /// ANSI select statement structure
@@ -520,50 +345,10 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all reusable options to configure
     /// [`SqlDialect::AliasSyntax`]
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
     pub mod alias_syntax {
         /// Indicates that this backend uses `table AS alias` for
         /// defining table aliases
         #[derive(Debug, Copy, Clone)]
         pub struct AsAliasSyntax;
     }
-}
-
-// These traits are not part of the public API
-// because we want to replace them by with an associated type
-// in the child trait later if GAT's are finally stable
-pub(crate) mod private {
-
-    /// This is a marker trait which indicates that
-    /// horme may specialize a certain [`QueryFragment`]
-    /// impl in a later version. If you as a user encounter, where rustc
-    /// suggests adding this a bound to a type implementing `Backend`
-    /// consider adding the following bound instead
-    /// `YourQueryType: QueryFragment<DB>` (the concrete bound
-    /// is likely mentioned by rustc as part of a `note: …`)
-    ///
-    /// For any user implementing a custom backend: You likely want to implement
-    /// this trait for your custom backend type to opt in the existing [`QueryFragment`] impls in horme.
-    /// As indicated by the `i-implement-a-third-party-backend-and-opt-into-breaking-changes` feature
-    /// horme reserves the right to specialize any generic [`QueryFragment`](crate::query_builder::QueryFragment)
-    /// impl via [`SqlDialect`](super::SqlDialect) in a later minor version release
-    ///
-    /// [`QueryFragment`]: crate::query_builder::QueryFragment
-    #[cfg_attr(
-        doc_cfg,
-        doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
-    )]
-    pub trait HormeReserveSpecialization {}
-
-    /// This trait just indicates that none implements
-    /// [`SqlDialect`](super::SqlDialect) without enabling the
-    /// `i-implement-a-third-party-backend-and-opt-into-breaking-changes`
-    /// feature flag.
-    #[cfg_attr(
-        doc_cfg,
-        doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
-    )]
-    pub trait TrustedBackend {}
 }

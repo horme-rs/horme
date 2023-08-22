@@ -30,10 +30,7 @@ where
     C: Connection<Backend = Postgres, TransactionManager = AnsiTransactionManager>,
 {
     /// Creates a new TransactionBuilder.
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
-    pub(crate) fn new(connection: &'a mut C) -> Self {
+    pub fn new(connection: &'a mut C) -> Self {
         Self {
             connection,
             isolation_level: None,

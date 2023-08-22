@@ -5,13 +5,8 @@ use crate::deserialize;
 use deserialize::FromSql;
 use std::ops::Range;
 
-#[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 #[doc(inline)]
 pub use self::private::{PartialRow, RowSealed};
-
-#[cfg(not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))]
-#[allow(unused_imports)]
-pub(crate) use self::private::{PartialRow, RowSealed};
 
 /// Representing a way to index into database rows
 ///
@@ -51,10 +46,6 @@ pub trait Row<'a, DB: Backend>:
     ///
     /// For all implementations, beside of the `Row` implementation on `PartialRow` itself
     /// this should be `Self`.
-    #[cfg_attr(
-        not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"),
-        doc(hidden)
-    )]
     type InnerPartialRow: Row<'a, DB>;
 
     /// Get the number of fields in the current row
@@ -80,10 +71,6 @@ pub trait Row<'a, DB: Backend>:
 
     /// Returns a wrapping row that allows only to access fields, where the index is part of
     /// the provided range.
-    #[cfg_attr(
-        not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"),
-        doc(hidden)
-    )]
     fn partial_row(&self, range: Range<usize>) -> PartialRow<'_, Self::InnerPartialRow>;
 }
 
@@ -152,10 +139,6 @@ pub(crate) mod private {
     use super::*;
 
     /// This trait restricts who can implement `Row`
-    #[cfg_attr(
-        doc_cfg,
-        doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
-    )]
     pub trait RowSealed {}
 
     /// A row type that wraps an inner row
@@ -167,10 +150,6 @@ pub(crate) mod private {
     /// Indexing via `usize` starts with 0 for this row type. The index is then shifted
     /// by `self.range.start` to match the corresponding field in the underlying row.
     #[derive(Debug)]
-    #[cfg_attr(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-        cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")
-    )]
     pub struct PartialRow<'a, R> {
         inner: &'a R,
         range: Range<usize>,

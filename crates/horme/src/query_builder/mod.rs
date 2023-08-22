@@ -61,59 +61,34 @@ pub use self::update_statement::target::{IntoUpdateTarget, UpdateTarget};
 #[doc(inline)]
 pub use self::update_statement::{BoxedUpdateStatement, UpdateStatement};
 
-#[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 pub use self::limit_clause::{LimitClause, NoLimitClause};
-#[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 pub use self::limit_offset_clause::{BoxedLimitOffsetClause, LimitOffsetClause};
-#[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 pub use self::offset_clause::{NoOffsetClause, OffsetClause};
 
-#[horme_macros::__horme_public_if(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-)]
 #[doc(inline)]
-pub(crate) use self::insert_statement::batch_insert::BatchInsert;
-#[horme_macros::__horme_public_if(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-)]
-pub(crate) use self::insert_statement::{UndecoratedInsertRecord, ValuesClause};
+pub use self::insert_statement::batch_insert::BatchInsert;
+pub use self::insert_statement::{UndecoratedInsertRecord, ValuesClause};
 
-#[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 #[doc(inline)]
 pub use self::insert_statement::DefaultValues;
 
-#[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 #[doc(inline)]
 pub use self::returning_clause::ReturningClause;
 
 #[doc(inline)]
-#[horme_macros::__horme_public_if(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-)]
-pub(crate) use self::ast_pass::AstPassToSqlOptions;
+pub use self::ast_pass::AstPassToSqlOptions;
 
 #[doc(inline)]
-#[horme_macros::__horme_public_if(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-)]
-pub(crate) use self::select_clause::SelectClauseExpression;
+pub use self::select_clause::SelectClauseExpression;
 
 #[doc(inline)]
-#[horme_macros::__horme_public_if(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-)]
-pub(crate) use self::from_clause::{FromClause, NoFromClause};
-#[horme_macros::__horme_public_if(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-)]
-#[doc(inline)]
-pub(crate) use self::select_statement::BoxedSelectStatement;
+pub use self::from_clause::{FromClause, NoFromClause};
 
-#[horme_macros::__horme_public_if(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-)]
 #[doc(inline)]
-pub(crate) use self::select_statement::SelectStatement;
+pub use self::select_statement::BoxedSelectStatement;
+
+#[doc(inline)]
+pub use self::select_statement::SelectStatement;
 
 pub(crate) use self::insert_statement::ColumnList;
 
@@ -214,10 +189,7 @@ pub trait QueryFragment<DB: Backend, SP = self::private::NotSpecialized> {
     /// Converts this `QueryFragment` to its SQL representation.
     ///
     /// This method should only be called by implementations of `Connection`.
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
-    fn to_sql(&self, out: &mut DB::QueryBuilder, backend: &DB) -> QueryResult<()> {
+    pub fn to_sql(&self, out: &mut DB::QueryBuilder, backend: &DB) -> QueryResult<()> {
         let mut options = AstPassToSqlOptions::default();
         self.walk_ast(AstPass::to_sql(out, &mut options, backend))
     }
@@ -228,10 +200,7 @@ pub trait QueryFragment<DB: Backend, SP = self::private::NotSpecialized> {
     /// itself. It is represented in SQL with a placeholder such as `?` or `$1`.
     ///
     /// This method should only be called by implementations of `Connection`.
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
-    fn collect_binds<'b>(
+    pub fn collect_binds<'b>(
         &'b self,
         out: &mut DB::BindCollector<'b>,
         metadata_lookup: &mut DB::MetadataLookup,
@@ -255,20 +224,14 @@ pub trait QueryFragment<DB: Backend, SP = self::private::NotSpecialized> {
     ///   placeholder)
     ///
     /// This method should only be called by implementations of `Connection`.
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
-    fn is_safe_to_cache_prepared(&self, backend: &DB) -> QueryResult<bool> {
+    pub fn is_safe_to_cache_prepared(&self, backend: &DB) -> QueryResult<bool> {
         let mut result = true;
         self.walk_ast(AstPass::is_safe_to_cache_prepared(&mut result, backend))?;
         Ok(result)
     }
 
     /// Does walking this AST have any effect?
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
-    fn is_noop(&self, backend: &DB) -> QueryResult<bool> {
+    pub fn is_noop(&self, backend: &DB) -> QueryResult<bool> {
         let mut result = true;
         self.walk_ast(AstPass::is_noop(&mut result, backend))?;
         Ok(result)

@@ -21,10 +21,6 @@ pub struct PostgresValue<'a> {
 /// database connection crates can likely reuse
 /// the implementation for `NonZeroU32` here instead
 /// of providing their own custom implementation
-#[cfg_attr(
-    doc_cfg,
-    doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
-)]
 #[allow(unreachable_pub)]
 pub trait TypeOidLookup {
     /// Lookup the type oid for the current value
@@ -69,7 +65,6 @@ impl<'a> PostgresValue<'a> {
     /// Create a new instance of `PostgresValue` based on a byte buffer
     /// and a way to receive information about the type of the value
     /// represented by the buffer
-    #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
     pub fn new(raw_value: &'a [u8], type_oid_lookup: &'a dyn TypeOidLookup) -> Self {
         Self::new_internal(raw_value, type_oid_lookup)
     }

@@ -232,10 +232,7 @@ where
     /// This method affects multiple AST passes. It should be called at the
     /// point in the raw SQL is inserted. This assumes the parameter placeholder
     /// (`$1` on PG, `?` on other backends) is already inserted.
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
-    pub(crate) fn push_bind_param_value_only<T, U>(&mut self, bind: &'b U) -> QueryResult<()>
+    pub fn push_bind_param_value_only<T, U>(&mut self, bind: &'b U) -> QueryResult<()>
     where
         DB: HasSqlType<T>,
         U: ToSql<T, DB> + ?Sized,
@@ -253,27 +250,11 @@ where
     }
 
     /// Get information about the backend that will consume this query
-    #[cfg_attr(
-        not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"),
-        doc(hidden)
-    )] // This is used by the `sql_function` macro
-    #[cfg_attr(
-        doc_cfg,
-        doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
-    )]
     pub fn backend(&self) -> &DB {
         self.backend
     }
 
     /// Get if the query should be rendered with from clauses or not
-    #[cfg_attr(
-        not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"),
-        doc(hidden)
-    )] // This is used by the `__horme_column` macro
-    #[cfg_attr(
-        doc_cfg,
-        doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
-    )]
     pub fn should_skip_from(&self) -> bool {
         if let AstPassInternals::ToSql(_, ref options) = self.internals {
             options.skip_from
@@ -305,15 +286,12 @@ where
     IsNoop(&'a mut bool),
 }
 
-#[horme_macros::__horme_public_if(
-    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-)]
 #[allow(missing_debug_implementations)]
 #[allow(missing_copy_implementations)]
 #[derive(Default)]
 /// This is used to pass down additional settings to the `AstPass`
 /// when rendering the sql string.
-pub(crate) struct AstPassToSqlOptions {
+pub struct AstPassToSqlOptions {
     skip_from: bool,
 }
 

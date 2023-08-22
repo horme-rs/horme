@@ -18,17 +18,11 @@
 pub(crate) mod ops;
 pub mod functions;
 
-#[cfg(not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))]
-pub(crate) mod array_comparison;
-#[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 pub mod array_comparison;
 pub(crate) mod assume_not_null;
 pub(crate) mod bound;
 mod coerce;
 pub(crate) mod count;
-#[cfg(not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))]
-pub(crate) mod exists;
-#[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 pub mod exists;
 pub(crate) mod grouped;
 pub(crate) mod helper_types;
@@ -40,7 +34,6 @@ pub(crate) mod select_by;
 mod sql_literal;
 pub(crate) mod subselect;
 
-#[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 pub use self::operators::Concat;
 
 // we allow unreachable_pub here
