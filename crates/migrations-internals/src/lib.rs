@@ -71,11 +71,16 @@ pub fn version_from_string(path: &str) -> Option<String> {
     path.split('_').next().map(|s| s.replace('-', ""))
 }
 
-fn file_names(path: &Path) -> Result<Vec<OsString>, std::io::Error> {
+fn file_names(path: &Path) -> Result<Vec<String>, std::io::Error> {
     path.read_dir()?
         .filter_map(|entry| match entry {
             Ok(entry) if entry.file_name().to_string_lossy().starts_with('.') => None,
-            Ok(entry) => Some(Ok(entry.file_name())),
+            Ok(entry) => Some(
+                entry
+                    .file_name()
+                    .into_string()
+                    .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, "path error")),
+            ),
             Err(e) => Some(Err(e)),
         })
         .collect::<Result<Vec<_>, _>>()

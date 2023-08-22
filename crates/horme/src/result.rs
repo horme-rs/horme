@@ -289,18 +289,6 @@ impl<T> OptionalExtension<T> for QueryResult<T> {
     }
 }
 
-impl From<NulError> for ConnectionError {
-    fn from(e: NulError) -> Self {
-        ConnectionError::InvalidCString(e)
-    }
-}
-
-impl From<NulError> for Error {
-    fn from(e: NulError) -> Self {
-        Error::InvalidCString(e)
-    }
-}
-
 impl Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match *self {

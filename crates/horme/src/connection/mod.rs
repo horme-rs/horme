@@ -67,14 +67,7 @@ pub trait SimpleConnection {
 /// contain a customized implementation.
 ///
 /// To allow the integration of your new connection type with other horme features
-#[cfg_attr(
-    feature = "r2d2",
-    doc = "it may be useful to also implement [`R2D2Connection`](crate::r2d2::R2D2Connection)"
-)]
-#[cfg_attr(
-    not(feature = "r2d2"),
-    doc = "it may be useful to also implement `R2D2Connection`"
-)]
+/// it may be useful to also implement `R2D2Connection`
 /// and [`MigrationConnection`](crate::migration::MigrationConnection).
 ///
 /// ## Provide a new connection implementation for an existing backend
@@ -107,14 +100,7 @@ pub trait SimpleConnection {
 ///  `Connection` in horme can be reused.
 ///
 /// To allow the integration of your new connection type with other horme features
-#[cfg_attr(
-    feature = "r2d2",
-    doc = "it may be useful to also implement [`R2D2Connection`](crate::r2d2::R2D2Connection)"
-)]
-#[cfg_attr(
-    not(feature = "r2d2"),
-    doc = "it may be useful to also implement `R2D2Connection`"
-)]
+/// it may be useful to also implement `R2D2Connection`"
 /// and [`MigrationConnection`](crate::migration::MigrationConnection).
 ///
 /// The exact implementation of the `Connection` trait depends on the interface provided

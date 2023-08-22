@@ -1,13 +1,16 @@
-use crate::connection::Connection;
-use crate::result::{Error, QueryResult};
 use std::borrow::Cow;
 use std::num::NonZeroU32;
+
+use async_trait::async_trait;
+
+use crate::connection::Connection;
+use crate::result::{Error, QueryResult};
 
 /// Manages the internal transaction state for a connection.
 ///
 /// You will not need to interact with this trait, unless you are writing an
 /// implementation of [`Connection`].
-#[async_trait::async_trait]
+#[async_trait]
 pub trait TransactionManager<Conn: Connection>: Send {
     /// Data stored as part of the connection implementation
     /// to track the current transaction state of a connection

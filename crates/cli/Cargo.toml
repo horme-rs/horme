@@ -43,10 +43,10 @@ regex = {workspace = true}
 insta = {workspace = true}
 
 [features]
-default = ["postgres", "sqlite", "mysql"]
+default = ["postgres"]
 postgres = ["horme/postgres", "uses_information_schema"]
-sqlite = ["horme/sqlite"]
-mysql = ["horme/mysql", "uses_information_schema"]
+# sqlite = ["horme/sqlite"]
+# mysql = ["horme/mysql", "uses_information_schema"]
 uses_information_schema = []
 
 [[test]]
