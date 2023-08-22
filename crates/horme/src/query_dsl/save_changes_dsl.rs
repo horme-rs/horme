@@ -27,25 +27,41 @@ use crate::Table;
 /// For implementing this trait for a custom backend:
 /// * The `Changes` generic parameter represents the changeset that should be stored
 /// * The `Output` generic parameter represents the type of the response.
-pub trait UpdateAndFetchResults<Changes, Output>: Connection {
+#[async_trait]
+pub trait UpdateAndFetchResults<Changes, Output>: Connection
+where
+    Changes: diesel::prelude::Identifiable + HasTable, {
     /// See the traits documentation.
-    fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output>;
+    async fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output>
+    where
+        Changes: 'async_trait;;
 }
 
 #[cfg(feature = "postgres")]
 use crate::postgres::PostgresConnection;
 
 #[cfg(feature = "postgres")]
-impl<'b, Changes, Output> UpdateAndFetchResults<Changes, Output> for PostgresConnection
+#[async_trait]
+impl<'b, Changes, Output, Tab, V> UpdateAndFetchResults<Changes, Output> for PostgresConnection
 where
-    Changes: Copy + AsChangeset<Target = <Changes as HasTable>::Table> + IntoUpdateTarget,
-    Update<Changes, Changes>: LoadQuery<'b, PostgresConnection, Output>,
-    <Changes::Table as Table>::AllColumns: ValidGrouping<()>,
-    <<Changes::Table as Table>::AllColumns as ValidGrouping<()>>::IsAggregate:
-        MixedAggregates<is_aggregate::No, Output = is_aggregate::No>,
+    Output: Send,
+    Changes:
+        Copy + AsChangeset<Target = Tab> + Send + diesel::associations::Identifiable<Table = Tab>,
+    Tab: diesel::Table + diesel::query_dsl::methods::FindDsl<Changes::Id> + 'b,
+    diesel::dsl::Find<Tab, Changes::Id>: IntoUpdateTarget<Table = Tab, WhereClause = V>,
+    diesel::query_builder::UpdateStatement<Tab, V, Changes::Changeset>:
+        diesel::query_builder::AsQuery,
+    diesel::dsl::Update<Changes, Changes>: methods::LoadQuery<'b, Self, Output>,
+    V: Send + 'b,
+    Changes::Changeset: Send + 'b,
+    Tab::FromClause: Send,
 {
-    fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output> {
+    async fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output>
+    where
+        Changes: 'async_trait,
+        Changes::Changeset: 'async_trait, {
         crate::update(changeset).set(changeset).get_result(self)
+        .await
     }
 }
 

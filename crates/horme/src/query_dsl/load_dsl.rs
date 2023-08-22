@@ -58,11 +58,18 @@ where
 /// to call `execute` from generic code.
 ///
 /// [`RunQueryDsl`]: crate::RunQueryDsl
-pub trait ExecuteDsl<Conn: Connection<Backend = DB>, DB: Backend = <Conn as Connection>::Backend>:
-    Sized
+pub trait ExecuteDsl<Conn, DB = <Conn as Connection>::Backend>
+where
+    Conn: AsyncConnection<Backend = DB>,
+    DB: Backend,
 {
     /// Execute this command
-    fn execute(query: Self, conn: &mut Conn) -> QueryResult<usize>;
+    fn execute<'conn, 'query>(
+        query: Self,
+        conn: &'conn mut Conn,
+    ) -> Conn::ExecuteFuture<'conn, 'query>
+    where
+        Self: 'query;
 }
 
 use crate::result::Error;
