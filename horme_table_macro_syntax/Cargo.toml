@@ -1,5 +1,5 @@
 [package]
-name = "horme_table_macro_syntax"
+name = "horme-table-macro-syntax"
 version = "0.2.0"
 description = "Internal horme crate"
 license = "MIT OR Apache-2.0"

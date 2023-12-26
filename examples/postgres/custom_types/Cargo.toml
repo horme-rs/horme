@@ -1,11 +1,11 @@
 [package]
 name = "custom-types"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2018"
 publish = false
 
 [dependencies]
-horme = { path = "../../../horme", version = "0.1", features = ["postgres"] }
+horme = { path = "../../../horme", version = "0.2", features = ["postgres"] }
 
 [[bin]]
 name = "custom-types"
