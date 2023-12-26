@@ -1,10 +1,10 @@
 use std::time::SystemTime;
 
 #[cfg(test)]
-use horme::debug_query;
+use diesel::debug_query;
 #[cfg(test)]
-use horme::postgres::Postgres;
-use horme::prelude::*;
+use diesel::pg::Pg;
+use diesel::prelude::*;
 
 table! {
     posts {
@@ -27,10 +27,10 @@ pub struct Post {
     pub visit_count: i32,
 }
 
-pub fn publish_all_posts(conn: &mut PostgresConnection) -> QueryResult<usize> {
+pub fn publish_all_posts(conn: &mut PgConnection) -> QueryResult<usize> {
     use crate::posts::dsl::*;
 
-    horme::update(posts).set(draft.eq(false)).execute(conn)
+    diesel::update(posts).set(draft.eq(false)).execute(conn)
 }
 
 #[test]
@@ -39,15 +39,15 @@ fn examine_sql_from_publish_all_posts() {
 
     assert_eq!(
         "UPDATE \"posts\" SET \"draft\" = $1 -- binds: [false]",
-        debug_query(&horme::update(posts).set(draft.eq(false))).to_string()
+        debug_query(&diesel::update(posts).set(draft.eq(false))).to_string()
     );
 }
 
-pub fn publish_pending_posts(conn: &mut PostgresConnection) -> QueryResult<usize> {
+pub fn publish_pending_posts(conn: &mut PgConnection) -> QueryResult<usize> {
     use crate::posts::dsl::*;
-    use horme::dsl::now;
+    use diesel::dsl::now;
 
-    horme::update(posts)
+    diesel::update(posts)
         .filter(publish_at.lt(now))
         .set(draft.eq(false))
         .execute(conn)
@@ -56,9 +56,9 @@ pub fn publish_pending_posts(conn: &mut PostgresConnection) -> QueryResult<usize
 #[test]
 fn examine_sql_from_publish_pending_posts() {
     use crate::posts::dsl::*;
-    use horme::dsl::now;
+    use diesel::dsl::now;
 
-    let query = horme::update(posts)
+    let query = diesel::update(posts)
         .filter(publish_at.lt(now))
         .set(draft.eq(false));
     assert_eq!(
@@ -69,8 +69,8 @@ fn examine_sql_from_publish_pending_posts() {
     );
 }
 
-pub fn publish_post(post: &Post, conn: &mut PostgresConnection) -> QueryResult<usize> {
-    horme::update(post)
+pub fn publish_post(post: &Post, conn: &mut PgConnection) -> QueryResult<usize> {
+    diesel::update(post)
         .set(posts::draft.eq(false))
         .execute(conn)
 }
@@ -88,14 +88,14 @@ fn examine_sql_from_publish_post() {
     assert_eq!(
         "UPDATE \"posts\" SET \"draft\" = $1 WHERE (\"posts\".\"id\" = $2) \
          -- binds: [false, 1]",
-        debug_query(&horme::update(&post).set(posts::draft.eq(false))).to_string()
+        debug_query(&diesel::update(&post).set(posts::draft.eq(false))).to_string()
     );
 }
 
-pub fn increment_visit_counts(conn: &mut PostgresConnection) -> QueryResult<usize> {
+pub fn increment_visit_counts(conn: &mut PgConnection) -> QueryResult<usize> {
     use crate::posts::dsl::*;
 
-    horme::update(posts)
+    diesel::update(posts)
         .set(visit_count.eq(visit_count + 1))
         .execute(conn)
 }
@@ -107,15 +107,15 @@ fn examine_sql_from_increment_visit_counts() {
     assert_eq!(
         "UPDATE \"posts\" SET \"visit_count\" = (\"posts\".\"visit_count\" + $1) \
          -- binds: [1]",
-        debug_query::<Postgres, _>(&horme::update(posts).set(visit_count.eq(visit_count + 1)))
+        debug_query::<Pg, _>(&diesel::update(posts).set(visit_count.eq(visit_count + 1)))
             .to_string()
     );
 }
 
-pub fn hide_everything(conn: &mut PostgresConnection) -> QueryResult<usize> {
+pub fn hide_everything(conn: &mut PgConnection) -> QueryResult<usize> {
     use crate::posts::dsl::*;
 
-    horme::update(posts)
+    diesel::update(posts)
         .set((
             title.eq("[REDACTED]"),
             body.eq("This post has been classified"),
@@ -127,19 +127,19 @@ pub fn hide_everything(conn: &mut PostgresConnection) -> QueryResult<usize> {
 fn examine_sql_from_hide_everything() {
     use crate::posts::dsl::*;
 
-    let query = horme::update(posts).set((
+    let query = diesel::update(posts).set((
         title.eq("[REDACTED]"),
         body.eq("This post has been classified"),
     ));
     assert_eq!(
         "UPDATE \"posts\" SET \"title\" = $1, \"body\" = $2 \
          -- binds: [\"[REDACTED]\", \"This post has been classified\"]",
-        debug_query::<Postgres, _>(&query).to_string()
+        debug_query::<Pg, _>(&query).to_string()
     );
 }
 
-pub fn update_from_post_fields(post: &Post, conn: &mut PostgresConnection) -> QueryResult<usize> {
-    horme::update(posts::table).set(post).execute(conn)
+pub fn update_from_post_fields(post: &Post, conn: &mut PgConnection) -> QueryResult<usize> {
+    diesel::update(posts::table).set(post).execute(conn)
 }
 
 #[test]
@@ -170,19 +170,19 @@ fn examine_sql_from_update_post_fields() {
     );
     assert_eq!(
         sql,
-        debug_query(&horme::update(posts::table).set(&post)).to_string()
+        debug_query(&diesel::update(posts::table).set(&post)).to_string()
     );
 }
 
-pub fn update_with_option(conn: &mut PostgresConnection) -> QueryResult<usize> {
+pub fn update_with_option(conn: &mut PgConnection) -> QueryResult<usize> {
     #[derive(AsChangeset)]
-    #[horme(table_name = posts)]
+    #[diesel(table_name = posts)]
     struct PostForm<'a> {
         title: Option<&'a str>,
         body: Option<&'a str>,
     }
 
-    horme::update(posts::table)
+    diesel::update(posts::table)
         .set(&PostForm {
             title: None,
             body: Some("My new post"),
@@ -193,7 +193,7 @@ pub fn update_with_option(conn: &mut PostgresConnection) -> QueryResult<usize> {
 #[test]
 fn examine_sql_from_update_with_option() {
     #[derive(AsChangeset)]
-    #[horme(table_name = posts)]
+    #[diesel(table_name = posts)]
     struct PostForm<'a> {
         title: Option<&'a str>,
         body: Option<&'a str>,
@@ -203,10 +203,10 @@ fn examine_sql_from_update_with_option() {
         title: None,
         body: Some("My new post"),
     };
-    let query = horme::update(posts::table).set(&post_form);
+    let query = diesel::update(posts::table).set(&post_form);
     assert_eq!(
         "UPDATE \"posts\" SET \"body\" = $1 \
          -- binds: [\"My new post\"]",
-        debug_query::<Postgres, _>(&query).to_string()
+        debug_query::<Pg, _>(&query).to_string()
     );
 }

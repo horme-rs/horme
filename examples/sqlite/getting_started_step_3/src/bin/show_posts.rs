@@ -1,9 +1,9 @@
-use horme::prelude::*;
-use horme_demo_step_3_sqlite::models::*;
-use horme_demo_step_3_sqlite::*;
+use diesel::prelude::*;
+use diesel_demo_step_3_sqlite::models::*;
+use diesel_demo_step_3_sqlite::*;
 
 fn main() {
-    use horme_demo_step_3_sqlite::schema::posts::dsl::*;
+    use diesel_demo_step_3_sqlite::schema::posts::dsl::*;
 
     let connection = &mut establish_connection();
     let results = posts

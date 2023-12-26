@@ -1,13 +1,13 @@
-// @generated automatically by Horme CLI.
+// @generated automatically by Diesel CLI.
 
 pub mod sql_types {
-    #[derive(horme::sql_types::SqlType)]
-    #[horme(postgres_type(name = "language"))]
+    #[derive(diesel::sql_types::SqlType)]
+    #[diesel(postgres_type(name = "language"))]
     pub struct Language;
 }
 
-horme::table! {
-    use horme::sql_types::*;
+diesel::table! {
+    use diesel::sql_types::*;
     use super::sql_types::Language;
 
     translations (word_id, translation_id) {

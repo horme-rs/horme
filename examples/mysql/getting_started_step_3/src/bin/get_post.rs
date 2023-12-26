@@ -1,6 +1,6 @@
 use self::models::Post;
-use horme::prelude::*;
-use horme_demo_step_3_mysql::*;
+use diesel::prelude::*;
+use diesel_demo_step_3_mysql::*;
 use std::env::args;
 
 fn main() {
@@ -23,6 +23,6 @@ fn main() {
     match post {
         Ok(Some(post)) => println!("Post with id: {} has a title: {}", post.id, post.title),
         Ok(None) => println!("Unable to find post {}", post_id),
-        Err(_) => println!("An error occured while fetching post {}", post_id),
+        Err(_) => println!("An error occurred while fetching post {}", post_id),
     }
 }

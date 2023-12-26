@@ -1,6 +1,6 @@
 use self::models::*;
-use horme::prelude::*;
-use horme_demo_step_1_mysql::*;
+use diesel::prelude::*;
+use diesel_demo_step_1_mysql::*;
 
 fn main() {
     use self::schema::posts::dsl::*;

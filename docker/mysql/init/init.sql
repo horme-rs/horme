@@ -1,3 +1,3 @@
-CREATE DATABASE IF NOT EXISTS horme_test;
-CREATE DATABASE IF NOT EXISTS horme_unit_test;
-GRANT ALL ON `horme_%`.* TO 'root'@'localhost';
+CREATE DATABASE IF NOT EXISTS diesel_test;
+CREATE DATABASE IF NOT EXISTS diesel_unit_test;
+GRANT ALL ON `diesel_%`.* TO 'root'@'localhost';

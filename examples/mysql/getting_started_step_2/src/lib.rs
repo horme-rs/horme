@@ -1,7 +1,7 @@
 pub mod models;
 pub mod schema;
 
-use horme::prelude::*;
+use diesel::prelude::*;
 use dotenvy::dotenv;
 use std::env;
 
@@ -21,7 +21,7 @@ pub fn create_post(conn: &mut MysqlConnection, title: &str, body: &str) -> Post 
     let new_post = NewPost { title, body };
 
     conn.transaction(|conn| {
-        horme::insert_into(posts::table)
+        diesel::insert_into(posts::table)
             .values(&new_post)
             .execute(conn)?;
 

@@ -2,8 +2,8 @@ use argon2::{
     password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, SaltString},
     Argon2,
 };
-use horme::prelude::*;
-use horme::{self, insert_into};
+use diesel::prelude::*;
+use diesel::{self, insert_into};
 
 use crate::schema::users;
 
@@ -16,7 +16,7 @@ pub enum AuthenticationError {
     NoPasswordSet,
     EnvironmentError(dotenvy::Error),
     Argon2Error(argon2::password_hash::Error),
-    DatabaseError(horme::result::Error),
+    DatabaseError(diesel::result::Error),
 }
 
 impl From<argon2::password_hash::Error> for AuthenticationError {
@@ -39,20 +39,20 @@ pub struct UserWithPassword {
     password: String,
 }
 
-pub fn current_user_from_env(conn: &mut PostgresConnection) -> Result<Option<User>, AuthenticationError> {
+pub fn current_user_from_env(conn: &mut PgConnection) -> Result<Option<User>, AuthenticationError> {
     let username = get_username()?;
     let password = get_password()?;
     find_user(conn, &username, &password)
 }
 
-pub fn register_user_from_env(conn: &mut PostgresConnection) -> Result<User, AuthenticationError> {
+pub fn register_user_from_env(conn: &mut PgConnection) -> Result<User, AuthenticationError> {
     let username = get_username()?;
     let password = get_password()?;
     register_user(conn, &username, &password)
 }
 
 fn find_user(
-    conn: &mut PostgresConnection,
+    conn: &mut PgConnection,
     username: &str,
     password: &str,
 ) -> Result<Option<User>, AuthenticationError> {
@@ -78,7 +78,7 @@ fn find_user(
 }
 
 fn register_user(
-    conn: &mut PostgresConnection,
+    conn: &mut PgConnection,
     username: &str,
     password: &str,
 ) -> Result<User, AuthenticationError> {

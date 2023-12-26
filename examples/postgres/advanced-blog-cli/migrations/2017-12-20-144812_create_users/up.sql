@@ -6,4 +6,4 @@ CREATE TABLE users (
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-SELECT horme_manage_updated_at('users');
+SELECT diesel_manage_updated_at('users');

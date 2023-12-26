@@ -18,7 +18,7 @@ if [ -z "${BACKEND##*postgres*}" ]; then
         cd "$dir"
 
         if [ -d "migrations" ]; then
-            ../../../bin/horme database reset
+            ../../../bin/diesel database reset
         fi
 
         cargo test

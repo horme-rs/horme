@@ -1,8 +1,0 @@
-[package]
-name = "horme-compile-tests"
-version = { workspace = true }
-publish = false
-
-[dependencies]
-horme = { workspace = true, default-features = false, features = ["extras", "sqlite", "postgres", "mysql", "nightly-error-messages"], path = "../horme" }
-trybuild = { workspace = true }

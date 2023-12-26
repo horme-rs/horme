@@ -1,18 +1,18 @@
 Deriving Traits in Depth
 ===============
 
-Part of what makes Horme's query builder so powerful is
+Part of what makes Diesel's query builder so powerful is
 its ability to assist writing safe SQL queries in Rust.
 It enables this level of safety through implementing
 a series of traits on your structs.
 Writing these implementations by hand can be very laborious,
-so Horme offers custom derives.
+so Diesel offers custom derives.
 
 In this guide,
 we will cover each trait in detail in terms of its use cases
 and usage considerations.
 To be able to use these derives,
-make sure you have `#[macro_use] extern crate horme;` at the root of your project.
+make sure you have `#[macro_use] extern crate diesel;` at the root of your project.
 
 Throughout this guide,
 we will be looking at examples for each trait individually and how they interact with each other.
@@ -20,27 +20,19 @@ Some of the example code will be implementing basic [CRUD] database operations.
 We'll be covering creating, reading, and updating data.
 The details of those operations will be not be covered beyond their relevance to the demonstrated trait.
 
-In general, it may be more helpful to think of Horme as a SQL query builder.
-While Horme does offer some standard [ORM] (Object Relation Mapper) features,
-Horme's code generation derives are for safely building SQL queries.
+In general, it may be more helpful to think of Diesel as a SQL query builder.
+While Diesel does offer some standard [ORM] (Object Relation Mapper) features,
+Diesel's code generation derives are for safely building SQL queries.
 
 [ORM]: https://en.wikipedia.org/wiki/Object-relational_mapping
 [CRUD]: https://en.wikipedia.org/wiki/Create,_read,_update_and_delete
 
-- [Deriving Traits in Depth](#deriving-traits-in-depth)
-  - [Queryable](#queryable)
-    - [Example](#example)
-  - [QueryableByName](#queryablebyname)
-    - [Example](#example-1)
-  - [Insertable](#insertable)
-    - [Example](#example-2)
-  - [Identifiable](#identifiable)
-    - [Example](#example-3)
-  - [AsChangeset](#aschangeset)
-    - [Example](#example-4)
-  - [Associations](#associations)
-    - [Example](#example-5)
-  - [Conclusion](#conclusion)
+- [Queryable](#queryable)
+- [QueryableByName](#queryablebyname)
+- [Insertable](#insertable)
+- [Identifiable](#identifiable)
+- [AsChangeset](#aschangeset)
+- [Associations](#associations)
 
 ## Queryable
 A `Queryable` struct is one that represents the
@@ -51,7 +43,7 @@ a subset of columns.
 For this reason, it may be helpful to view `Queryable` structs as the *result* of your query.
 It is acceptable and often desirable to have multiple `Queryable` structs for the same database table.
 
-Annotating your struct with [`#[derive(Queryable)]`][queryable_doc] enables you to use Horme's
+Annotating your struct with [`#[derive(Queryable)]`][queryable_doc] enables you to use Diesel's
 [`RunQueryDsl`] to assist in retrieving data.
 A few of the methods you may use are `load()`, `get_result()`, `get_results()`, and `first()`.
 Should you make a query that doesn't return the same columns and values (in the order specified) on your `Queryable` struct,
@@ -59,15 +51,15 @@ you will get a compile-time error.
 The only thing `Queryable` cares about is that the data returned from the query
 maps exactly to your data structure.
 
-[`RunQueryDsl`]: https://docs.horme.sonc.ai/horme/query_dsl/trait.RunQueryDsl.html
-[queryable_doc]: https://docs.horme.sonc.ai/horme/deserialize/trait.Queryable.html
+[`RunQueryDsl`]: https://docs.diesel.rs/diesel/query_dsl/trait.RunQueryDsl.html
+[queryable_doc]: https://docs.diesel.rs/diesel/deserialize/trait.Queryable.html
 
 The following example shows making two different queries into the `users` table.
 We get back a [`QueryResult`],
 which is basically a wrapper around Rust's `Result` type.
 That means we'll be able to use `expect()` to handle our error conditions.
 
-[`QueryResult`]: https://docs.horme.sonc.ai/horme/result/type.QueryResult.html
+[`QueryResult`]: https://docs.diesel.rs/diesel/result/type.QueryResult.html
 
 ### Example
 
@@ -93,9 +85,9 @@ pub struct EmailUser {
 
 ```rust
 // File: src/main.rs
-#[macro_use] extern crate horme;
+#[macro_use] extern crate diesel;
 
-use horme::prelude::*;
+use diesel::prelude::*;
 
 fn main() {
     // The following will return all users as a `QueryResult<Vec<User>>`
@@ -115,16 +107,16 @@ fn main() {
 If we were to comment out all three `String` fields on our `User` struct, we would see the following error.
 
 ```rust
-error[E0277]: the trait bound `(i32,): horme::Queryable<(horme::sql_types::Integer, horme::sql_types::Text, horme::sql_types::Text, horme::sql_types::Text), _>` is not satisfied
+error[E0277]: the trait bound `(i32,): diesel::Queryable<(diesel::sql_types::Integer, diesel::sql_types::Text, diesel::sql_types::Text, diesel::sql_types::Text), _>` is not satisfied
   --> src/bin/main.rs:34:10
    |
 34 |         .load::<User>(&db_conn)
-   |          ^^^^ the trait `horme::Queryable<(horme::sql_types::Integer, horme::sql_types::Text, horme::sql_types::Text, horme::sql_types::Text), _>` is not implemented for `(i32,)`
+   |          ^^^^ the trait `diesel::Queryable<(diesel::sql_types::Integer, diesel::sql_types::Text, diesel::sql_types::Text, diesel::sql_types::Text), _>` is not implemented for `(i32,)`
    |
    = help: the following implementations were found:
-             <(A,) as horme::Queryable<(SA,), DB>>
-   = note: required because of the requirements on the impl of `horme::Queryable<(horme::sql_types::Integer, horme::sql_types::Text, horme::sql_types::Text, horme::sql_types::Text), _>` for `horme_demo::models::User`
-   = note: required because of the requirements on the impl of `horme::LoadQuery<_, horme_demo::models::User>` for `horme_demo::schema::users::table`
+             <(A,) as diesel::Queryable<(SA,), DB>>
+   = note: required because of the requirements on the impl of `diesel::Queryable<(diesel::sql_types::Integer, diesel::sql_types::Text, diesel::sql_types::Text, diesel::sql_types::Text), _>` for `diesel_demo::models::User`
+   = note: required because of the requirements on the impl of `diesel::LoadQuery<_, diesel_demo::models::User>` for `diesel_demo::schema::users::table`
 ```
 
 Notice the compiler is indicating a trait is not implemented for calling the `.load()` method.
@@ -133,7 +125,7 @@ When reading, take note of the values in the tuple(s).
 
 [data type docs]: https://doc.rust-lang.org/1.21.0/book/second-edition/ch03-02-data-types.html#grouping-values-into-tuples
 
-> `horme::Queryable<(horme::sql_types::Integer, horme::sql_types::Text, horme::sql_types::Text, horme::sql_types::Text), _>`
+> `diesel::Queryable<(diesel::sql_types::Integer, diesel::sql_types::Text, diesel::sql_types::Text, diesel::sql_types::Text), _>`
 
 
 `Queryable` is trying to convert those four types into the types on our `User` struct.
@@ -147,37 +139,37 @@ but we currently only have a tuple consisting of `(i32,)`.
 We need to add those `String` columns back for our code to compile again.
 
 ## QueryableByName
-`Queryable` is the trait you normally use with Horme's query builder.
+`Queryable` is the trait you normally use with Diesel's query builder.
 If you're using the [`sql_query`] function,
 you will instead need to implement the `QueryableByName` trait.
 
-Horme provides some escape hatches to execute raw SQL queries.
-The problem with this is that Horme can't ensure type safety
+Diesel provides some escape hatches to execute raw SQL queries.
+The problem with this is that Diesel can't ensure type safety
 and it's accessing fields by name instead of by index.
 This means that you can't deserialize the raw query result into a tuple or a regular struct.
 Adding [`#[derive(QueryableByName)]`][queryable_by_name_doc] to your struct means
 that it will be able to be built from the result of a raw SQL query using the [`sql_query`] function.
 
-[`sql_query`]: https://docs.horme.sonc.ai/horme/fn.sql_query.html
-[queryable_by_name_doc]: https://docs.horme.sonc.ai/horme/deserialize/trait.QueryableByName.html
+[`sql_query`]: https://docs.diesel.rs/diesel/fn.sql_query.html
+[queryable_by_name_doc]: https://docs.diesel.rs/diesel/deserialize/trait.QueryableByName.html
 
 The implementation of `QueryableByName` assumes that each field on your struct
 has a certain SQL type.
 It makes these assumptions based on the annotations you add to your struct.
 If your `QueryableByName` struct references a single table,
-you may annotate that struct with `#[horme(table_name = my_table)]`.
+you may annotate that struct with `#[diesel(table_name = my_table)]`.
 `QueryableByName` will bind the struct fields to the SQL types it finds in your table's schema.
 
 You may also individually annotate each field on your struct
-with `#[horme(sql_type = ColumnTypeHere)]`.
+with `#[diesel(sql_type = ColumnTypeHere)]`.
 If you're not using the `table_name` annotation,
 every field in your struct needs to have this annotation.
 When combining both `table_name` and `sql_type` annotations,
-Horme will override any fields using `sql_type` and pick the rest from the table.
+Diesel will override any fields using `sql_type` and pick the rest from the table.
 
 `QueryableByName` also supports nested structs.
 If you have any fields whose type is a struct that also implements `QueryableByName`,
-you may add the `#[horme(embed)]` annotation.
+you may add the `#[diesel(embed)]` annotation.
 
 ### Example
 
@@ -213,8 +205,8 @@ pub struct User {
 }
 
 
-// Here we bring the Horme types into scope
-use horme::sql_types::{Integer, Text};
+// Here we bring the Diesel types into scope
+use diesel::sql_types::{Integer, Text};
 
 // When not using the `table_name` annotation,
 // we must tell `QueryableByName` the type of
@@ -222,9 +214,9 @@ use horme::sql_types::{Integer, Text};
 
 #[derive(Debug, QueryableByName)]
 pub struct UserEmail {
-    #[horme(sql_type = Integer)]
+    #[diesel(sql_type = Integer)]
     pub id: i32,
-    #[horme(sql_type = Text)]
+    #[diesel(sql_type = Text)]
     pub email: String,
 }
 
@@ -234,11 +226,11 @@ pub struct UserEmail {
 // `QueryableByName` will use the users table for
 // all other column types.
 #[derive(Debug, QueryableByName)]
-#[horme(table_name = users)]
+#[diesel(table_name = users)]
 pub struct UserName {
     pub first_name: String,
     pub last_name: String,
-    #[horme(sql_type = Text)]
+    #[diesel(sql_type = Text)]
     pub full_name: String,
 }
 
@@ -246,9 +238,9 @@ pub struct UserName {
 // `QueryableByName` struct and all other fields
 // reference the posts table.
 #[derive(Debug, QueryableByName)]
-#[horme(table_name = posts)]
+#[diesel(table_name = posts)]
 pub struct PostsWithUserName {
-    #[horme(embed)]
+    #[diesel(embed)]
     pub user_name: UserName,
     pub title: String,
     pub body: String,
@@ -258,13 +250,13 @@ pub struct PostsWithUserName {
 
 ```rust
 // File: src/main.rs
-#[macro_use] extern crate horme;
+#[macro_use] extern crate diesel;
 
-use horme::prelude::*;
-use horme::sql_query;
+use diesel::prelude::*;
+use diesel::sql_query;
 
 fn main() {
-    horme::insert_into(users::table)
+    diesel::insert_into(users::table)
         .values(
           (
             users::first_name.eq("Gordon"),
@@ -279,7 +271,7 @@ fn main() {
         .first::<User>(&db_connection)
         .expect("Error querying first user");
 
-    horme::insert_into(posts::table)
+    diesel::insert_into(posts::table)
         .values(
           (
             posts::user_id.eq(first_user.id),
@@ -323,7 +315,7 @@ If we were to forget one of `QueryableByName`'s required struct annotations,
 we would see the following error.
 
 ```rust
-error: Your struct must either be annotated with `#[horme(table_name = foo)]` or have all of its fields annotated with `#[horme(sql_type = Integer)]`
+error: Your struct must either be annotated with `#[diesel(table_name = foo)]` or have all of its fields annotated with `#[diesel(sql_type = Integer)]`
  --> src/models.rs:4:17
   |
 4 | #[derive(Debug, QueryableByName)]
@@ -343,7 +335,7 @@ error[E0412]: cannot find type `full_name` in module `users`
 
 ## Insertable
 
-The simplest way to insert data in Horme is by working with tuples.
+The simplest way to insert data in Diesel is by working with tuples.
 However, this can become tedious when inserting a lot of data,
 for example if it were a large web form deserialized by a library like Serde.
 The `Insertable` trait is meant to be implemented on structs
@@ -351,7 +343,7 @@ whose data you want to easily insert into your database.
 To implement `Insertable` on your struct,
 add the [`#[derive(Insertable)]`][insertable_doc] annotation.
 
-As with usual Horme inserts,
+As with usual Diesel inserts,
 you will still be using the [`.insert_into()`]
 method to generate a SQL `INSERT` statement for that table.
 You may chain [`.values()`] or [`.default_values()`]
@@ -364,15 +356,15 @@ On backends that support the `DEFAULT` keyword,
 the data will be inserted in a single query.
 On SQLite, one query will be performed per row.
 
-[`.insert_into()`]: https://docs.horme.sonc.ai/horme/fn.insert_into.html
-[`.values()`]: https://docs.horme.sonc.ai/horme/query_builder/struct.IncompleteInsertStatement.html#method.values
-[`.default_values()`]: https://docs.horme.sonc.ai/horme/query_builder/struct.IncompleteInsertStatement.html#method.default_values
-[insertable_doc]: https://docs.horme.sonc.ai/horme/prelude/trait.Insertable.html
+[`.insert_into()`]: https://docs.diesel.rs/diesel/fn.insert_into.html
+[`.values()`]: https://docs.diesel.rs/diesel/query_builder/struct.IncompleteInsertStatement.html#method.values
+[`.default_values()`]: https://docs.diesel.rs/diesel/query_builder/struct.IncompleteInsertStatement.html#method.default_values
+[insertable_doc]: https://docs.diesel.rs/diesel/prelude/trait.Insertable.html
 
-For `Insertable` structs, Horme needs to know the corresponding table name.
-You must add the `#[horme(table_name = some_table_name)]` attribute to your `Insertable` struct.
+For `Insertable` structs, Diesel needs to know the corresponding table name.
+You must add the `#[diesel(table_name = some_table_name)]` attribute to your `Insertable` struct.
 If your struct has different field names than the columns they reference,
-they may be annotated with `#[horme(column_name = some_column_name)]`.
+they may be annotated with `#[diesel(column_name = some_column_name)]`.
 
 Typically, you will not use `Queryable` and `Insertable` together.
 Thinking of web forms again, a new record wouldn't have such fields as
@@ -401,20 +393,20 @@ pub struct User {
 }
 
 #[derive(Deserialize, Insertable)]
-#[horme(table_name = users)]
+#[diesel(table_name = users)]
 pub struct NewUser<'a> {
     pub first_name: &'a str,
     pub last_name: &'a str,
-    #[horme(column_name = email)]
+    #[diesel(column_name = email)]
     pub electronic_mail: &'a str,
  }
 ```
 
 ```rust
 // File: src/main.rs
-#[macro_use] extern crate horme;
+#[macro_use] extern crate diesel;
 
-use horme::prelude::*;
+use diesel::prelude::*;
 
 fn main() {
     // Here we simulate a webform by deserializing a json string
@@ -426,7 +418,7 @@ fn main() {
             "electronic_mail": "gordon.freeman@blackmesa.co"
         }"#).unwrap();
 
-    horme::insert_into(users::table)
+    diesel::insert_into(users::table)
         .values(&new_user)
         .execute(&db_connection)
         .expect("Error inserting row into database");
@@ -442,11 +434,11 @@ fn main() {
 If we try to insert records without deriving `Insertable`, we would get the following error.
 
 ```rust
-error[E0277]: the trait bound `&horme_demo::models::NewUser<'_>: horme::Insertable<horme_demo::schema::users::table>` is not satisfied
+error[E0277]: the trait bound `&diesel_demo::models::NewUser<'_>: diesel::Insertable<diesel_demo::schema::users::table>` is not satisfied
   --> src/bin/main.rs:29:10
    |
 29 |         .values(&new_user)
-   |          ^^^^^^ the trait `horme::Insertable<horme_demo::schema::users::table>` is not implemented for `&horme_demo::models::NewUser<'_>`
+   |          ^^^^^^ the trait `diesel::Insertable<diesel_demo::schema::users::table>` is not implemented for `&diesel_demo::models::NewUser<'_>`
 ```
 
 The compiler reports that `Insertable` isn't implemented for our `NewUser` struct.
@@ -461,13 +453,13 @@ make your struct uniquely identifiable.
 To implement `Identifiable`,
 annotate your struct with [`#[derive(Identifiable)]`][identifiable_doc].
 
-[identifiable_doc]: https://docs.horme.sonc.ai/horme/associations/trait.Identifiable.html
+[identifiable_doc]: https://docs.diesel.rs/diesel/associations/trait.Identifiable.html
 
 By default, `Identifiable` will assume the primary key is a column named `id`.
 If your table's primary key is named differently,
 you can annotate the table with the attribute `#[primary_key(some_field_name)` or `#[primary_key(some_field_name, another_field_name)`.
 The `Identifiable` trait will assume that the annotated struct will be named in the singular form of the table it corresponds to.
-If the table name differs you may use the `#[horme(table_name = some_table_name)]` attribute annotation.
+If the table name differs you may use the `#[diesel(table_name = some_table_name)]` attribute annotation.
 The `Identifiable` trait gives us the `id()` method on our models,
 which returns the value of our record's primary key.
 
@@ -492,7 +484,7 @@ pub struct User {
 }
 
 #[derive(Insertable)]
-#[horme(table_name = users)]
+#[diesel(table_name = users)]
 pub struct NewUser<'a> {
     pub first_name: &'a str,
     pub last_name: &'a str,
@@ -502,9 +494,9 @@ pub struct NewUser<'a> {
 
 ```rust
 // File: src/main.rs
-#[macro_use] extern crate horme;
+#[macro_use] extern crate diesel;
 
-use horme::prelude::*;
+use diesel::prelude::*;
 
 fn main() {
     let new_user = NewUser {
@@ -513,7 +505,7 @@ fn main() {
         electronic_mail: "gordon.freeman@blackmesa.co",
     };
 
-    horme::insert_into(users::table)
+    diesel::insert_into(users::table)
         .values(&new_user)
         .execute(&db_connection)
         .expect("Error inserting row into database");
@@ -530,7 +522,7 @@ fn main() {
     println!("Our Hero's ID: {}", hero.id());
     //=> Our Hero's ID: 1
 
-    horme::update(&hero).set((
+    diesel::update(&hero).set((
         first_name.eq("Alyx"),
         last_name.eq("Vance"),
     )).execute(&db_connection);
@@ -546,7 +538,7 @@ fn main() {
 If we were to try and call `id()` and also update our record without implementing `Identifiable`, we would get the following errors.
 
 ```rust
-error[E0599]: no method named `id` found for type `horme_demo::models::User` in the current scope
+error[E0599]: no method named `id` found for type `diesel_demo::models::User` in the current scope
   --> src/bin/main.rs:35:40
    |
 35 |     println!("Our Hero's Id: {}", hero.id());
@@ -554,22 +546,22 @@ error[E0599]: no method named `id` found for type `horme_demo::models::User` in 
    |
    = help: did you mean to write `hero.id` instead of `hero.id(...)`?
 
-error[E0277]: the trait bound `&horme_demo::models::User: horme::Identifiable` is not satisfied
+error[E0277]: the trait bound `&diesel_demo::models::User: diesel::Identifiable` is not satisfied
   --> src/bin/main.rs:37:5
    |
-37 |     horme::update(&hero).set(
-   |     ^^^^^^^^^^^^^^ the trait `horme::Identifiable` is not implemented for `&horme_demo::models::User`
+37 |     diesel::update(&hero).set(
+   |     ^^^^^^^^^^^^^^ the trait `diesel::Identifiable` is not implemented for `&diesel_demo::models::User`
    |
-   = note: required because of the requirements on the impl of `horme::query_builder::IntoUpdateTarget` for `&horme_demo::models::User`
-   = note: required by `horme::update`
+   = note: required because of the requirements on the impl of `diesel::query_builder::IntoUpdateTarget` for `&diesel_demo::models::User`
+   = note: required by `diesel::update`
 
-error[E0277]: the trait bound `horme_demo::models::User: horme::associations::HasTable` is not satisfied
+error[E0277]: the trait bound `diesel_demo::models::User: diesel::associations::HasTable` is not satisfied
   --> src/bin/main.rs:37:5
    |
-37 |     horme::update(&hero).set(
-   |     ^^^^^^^^^^^^^^^^^^^^^ the trait `horme::associations::HasTable` is not implemented for `horme_demo::models::User`
+37 |     diesel::update(&hero).set(
+   |     ^^^^^^^^^^^^^^^^^^^^^ the trait `diesel::associations::HasTable` is not implemented for `diesel_demo::models::User`
    |
-   = note: required because of the requirements on the impl of `horme::associations::HasTable` for `&horme_demo::models::User`
+   = note: required because of the requirements on the impl of `diesel::associations::HasTable` for `&diesel_demo::models::User`
 
 continued stack trace...
 ```
@@ -599,13 +591,13 @@ Usually you do not want to change the primary key of the row or rows that you're
 For this reason, we don't want to have `AsChangeset` and `Queryable` annotated on the same struct,
 which means we'll need another struct for updating our records.
 
-[aschangeset_doc]: https://docs.horme.sonc.ai/horme/query_builder/trait.AsChangeset.html
+[aschangeset_doc]: https://docs.diesel.rs/diesel/query_builder/trait.AsChangeset.html
 
 Before we dive into some examples,
 let us take a look at our new schema.
 
 ```rust
-// Output of "horme print-schema"
+// Output of "diesel print-schema"
 
 table! {
     users (id) {
@@ -620,12 +612,12 @@ table! {
 `AsChangeset` will automatically assume you don't want to change your record's primary key,
 so it will ignore that column.
 If your primary key field name is different than `id`,
-you must annotate your struct with the `#[horme(primary_key(your_key))]` attribute.
+you must annotate your struct with the `#[diesel(primary_key(your_key))]` attribute.
 
 By default, `AsChangeset` will assume that anytime a field has the value `None`,
 we do not want to assign any values to it (ignore).
 If we truly want to assign a `NULL` value,
-we can use the annotation `#[horme(treat_none_as_null = true)]`.
+we can use the annotation `#[diesel(treat_none_as_null = true)]`.
 Be careful, as when you are setting your `Option<T>` fields to `None`,
 they will be `NULL` in the database instead of ignored.
 
@@ -656,7 +648,7 @@ pub struct User {
 }
 
 #[derive(Insertable)]
-#[horme(table_name = users)]
+#[diesel(table_name = users)]
 pub struct NewUser<'a> {
     pub first_name: &'a str,
     pub last_name: &'a str,
@@ -666,7 +658,7 @@ pub struct NewUser<'a> {
 // This struct will ignore any fields with the value None
 // and NULL any fields with the value Some(None) - all the behaviors we need.
 #[derive(AsChangeset)]
-#[horme(table_name = users)]
+#[diesel(table_name = users)]
 pub struct IgnoreNoneFieldsUpdateUser<'a> {
     pub first_name: &'a str,
     pub last_name: &'a str,
@@ -676,8 +668,8 @@ pub struct IgnoreNoneFieldsUpdateUser<'a> {
 // This struct will set the column to NULL if its value is None
 // Notice the treat_none_as_null option.
 #[derive(AsChangeset)]
-#[horme(treat_none_as_null = true)]
-#[horme(table_name = users)]
+#[diesel(treat_none_as_null = true)]
+#[diesel(table_name = users)]
 pub struct NullNoneFieldsUpdateUser<'a> {
     pub first_name: &'a str,
     pub last_name: &'a str,
@@ -687,9 +679,9 @@ pub struct NullNoneFieldsUpdateUser<'a> {
 
 ```rust
 // File: src/main.rs
-#[macro_use] extern crate horme;
+#[macro_use] extern crate diesel;
 
-use horme::prelude::*;
+use diesel::prelude::*;
 
 fn main() {
     let new_user = NewUser {
@@ -698,7 +690,7 @@ fn main() {
         email: "gordon.freeman@blackmesa.co",
     };
 
-    horme::insert_into(users::table)
+    diesel::insert_into(users::table)
         .values(&new_user)
         .execute(&db_connection)
         .expect("Error inserting row into database");
@@ -720,7 +712,7 @@ fn main() {
         email: None, // Field to be ignored when updating
     }
 
-    horme::update(&hero).set(&ignore_fields_update)
+    diesel::update(&hero).set(&ignore_fields_update)
         .execute(&db_connection);
 
     let updated_hero = users.first(&db_connection)::<Users>
@@ -741,7 +733,7 @@ fn main() {
         email: Some(None), // Nulls the column in the DB
     }
 
-    horme::update(&hero).set(&null_a_field_update)
+    diesel::update(&hero).set(&null_a_field_update)
         .execute(&db_connection);
 
     let updated_hero = users.first::<User>(&db_connection)
@@ -762,7 +754,7 @@ fn main() {
         email: None, // with option treat_none_as_null=true
     }
 
-    horme::update(&hero).set(&null_fields_update)
+    diesel::update(&hero).set(&null_fields_update)
         .execute(&db_connection);
 
     let updated_hero = users.first::<User>(&db_connection)
@@ -781,11 +773,11 @@ fn main() {
 Suppose we comment out the AsChangeset derive for one of our update struct. Let's look at the compiler error we get.
 
 ```rust
-error[E0277]: the trait bound `&horme_demo_cli::models::IgnoreFieldsUpdateUser<'_>: horme::query_builder::AsChangeset` is not satisfied
+error[E0277]: the trait bound `&diesel_demo_cli::models::IgnoreFieldsUpdateUser<'_>: diesel::query_builder::AsChangeset` is not satisfied
   --> src/bin/main.rs:47:33
    |
-47 |     horme::update(&hero).set(&ignore_fields_update)
-   |                                 ^^^ the trait `horme::query_builder::AsChangeset` is not implemented for `&horme_demo_cli::models::IgnoreFieldsUpdateUser<'_>`
+47 |     diesel::update(&hero).set(&ignore_fields_update)
+   |                                 ^^^ the trait `diesel::query_builder::AsChangeset` is not implemented for `&diesel_demo_cli::models::IgnoreFieldsUpdateUser<'_>`
 ```
 
 Here we get a clear message from Rust indicating that we're trying to use this
@@ -793,7 +785,7 @@ struct without an implementation of `AsChangeset`.
 
 ## Associations
 
-Horme makes querying for related records very easy via the `Associations` trait.
+Diesel makes querying for related records very easy via the `Associations` trait.
 All data relations are uni-directional and focus on the *child to parent* relationship
 between two database tables.
 One example of such a relation would be a `User` *has-many* `Posts`.
@@ -801,22 +793,22 @@ In this case, the parent is `User` and the child is `Posts`.
 
 To implement `Associations`, on the child struct
 use the [`#[derive(Associations)]`][associations_doc] annotation.
-You will also need the `#[horme(belongs_to(ParentStruct))]` annotation to reference its parent.
+You will also need the `#[diesel(belongs_to(ParentStruct))]` annotation to reference its parent.
 
-[associations_doc]: https://docs.horme.sonc.ai/horme/associations/index.html
+[associations_doc]: https://docs.diesel.rs/diesel/associations/index.html
 
 Both parent and child structs must have the [Identifiable](#identifiable) trait implemented.
 By default, the foreign key column on the child should take the form of `parent_id`.
 If there is a custom foreign key,
 the `belongs_to` attribute must be written as
-`#[horme(belongs_to(ParentStruct, foreign_key = my_custom_key))]`.
+`#[diesel(belongs_to(ParentStruct, foreign_key = my_custom_key))]`.
 
 Let's take a look at how we would set up the relation between a User and their Posts.
 
 ### Example
 
 ```rust
-// Output of "horme print-schema"
+// Output of "diesel print-schema"
 
 table! {
     posts (id) {
@@ -851,7 +843,7 @@ pub struct User {
 }
 
 #[derive(Insertable)]
-#[horme(table_name = users)]
+#[diesel(table_name = users)]
 pub struct NewUser<'a> {
     pub first_name: &'a str,
     pub last_name: &'a str,
@@ -859,7 +851,7 @@ pub struct NewUser<'a> {
  }
 
 #[derive(AsChangeset)]
-#[horme(table_name = users)]
+#[diesel(table_name = users)]
 pub struct UpdateUser<'a> {
     pub first_name: &'a str,
     pub last_name: &'a str,
@@ -868,7 +860,7 @@ pub struct UpdateUser<'a> {
 
 // Setting up the association to users
 #[derive(Identifiable, Associations, Queryable)]
-#[horme(belongs_to(User))]
+#[diesel(belongs_to(User))]
 pub struct Post {
     pub id: i32,
     pub user_id: i32,
@@ -878,7 +870,7 @@ pub struct Post {
 
 // Lets us insert new posts
 #[derive(Insertable)]
-#[horme(table_name = posts)]
+#[diesel(table_name = posts)]
 pub struct NewPost<'a> {
     pub user_id: i32,
     pub title: &'a str,
@@ -888,9 +880,9 @@ pub struct NewPost<'a> {
 
 ```rust
 // File: src/main.rs
-#[macro_use] extern crate horme;
+#[macro_use] extern crate diesel;
 
-use horme::prelude::*;
+use diesel::prelude::*;
 
 fn main() {
     let new_user = NewUser {
@@ -899,7 +891,7 @@ fn main() {
         email: Some("issac.kleiner@blackmesa.co"),
     };
 
-    let issac_kleiner = horme::insert_into(users::table)
+    let issac_kleiner = diesel::insert_into(users::table)
         .values(&new_user)
         .get_result::<User>(&db_connection)
         .expect("Error inserting row into database");
@@ -920,7 +912,7 @@ fn main() {
     ];
 
     // Insert the new posts vector
-    horme::insert_into(posts::table)
+    diesel::insert_into(posts::table)
         .values(&post_list)
         .execute(&db_connection)
         .expect("Error inserting post");
@@ -956,17 +948,21 @@ If we were to forget to derive `Associations` on `Posts`,
 we would see the following error.
 
 ```rust
-error[E0599]: no function or associated item named `belonging_to` found for type `horme_demo::models::Post` in the current scope
+error[E0599]: no function or associated item named `belonging_to` found for type `diesel_demo::models::Post` in the current scope
    --> src/bin/main.rs:103:24
     |
 103 |     let issacs_posts = Post::belonging_to(&issac)
-    |                        ^^^^^^^^^^^^^^^^^^ function or associated item not found in `horme_demo::models::Post`
+    |                        ^^^^^^^^^^^^^^^^^^ function or associated item not found in `diesel_demo::models::Post`
 ```
 
 ## Conclusion
 
 Please check out other [official guides] and [docs]
-for more information on using the Horme framework.
+for more information on using the Diesel framework.
 
-[official guides]: https://horme.sonc.ai/guides/
-[docs]: https://docs.horme.sonc.ai
+If you have any questions, join our [gitter channel],
+the Diesel team is happy to help.
+
+[official guides]: https://diesel.rs/guides/
+[docs]: https://docs.diesel.rs
+[gitter channel]: https://gitter.im/diesel-rs/diesel

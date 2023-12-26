@@ -1,15 +1,15 @@
 use chrono::NaiveDateTime;
 #[cfg(test)]
-use horme::debug_query;
-use horme::insert_into;
-use horme::prelude::*;
+use diesel::debug_query;
+use diesel::insert_into;
+use diesel::prelude::*;
 #[cfg(test)]
-use horme::sqlite::Sqlite;
+use diesel::sqlite::Sqlite;
 use serde::Deserialize;
 use std::error::Error;
 
 mod schema {
-    horme::table! {
+    diesel::table! {
         users {
             id -> Integer,
             name -> Text,
@@ -23,7 +23,7 @@ mod schema {
 use schema::users;
 
 #[derive(Deserialize, Insertable)]
-#[horme(table_name = users)]
+#[diesel(table_name = users)]
 pub struct UserForm<'a> {
     name: &'a str,
     hair_color: Option<&'a str>,
@@ -270,14 +270,14 @@ fn examine_sql_from_insertable_struct_batch() {
 
 #[test]
 fn insert_get_results_batch() {
-    use horme::result::Error;
+    use diesel::result::Error;
 
     let conn = &mut establish_connection();
     conn.test_transaction::<_, Error, _>(|conn| {
-        use horme::select;
+        use diesel::select;
         use schema::users::dsl::*;
 
-        let now = select(horme::dsl::now).get_result::<NaiveDateTime>(conn)?;
+        let now = select(diesel::dsl::now).get_result::<NaiveDateTime>(conn)?;
 
         let inserted_users = conn.transaction::<_, Error, _>(|conn| {
             let inserted_count = insert_into(users)
@@ -343,14 +343,14 @@ fn examine_sql_from_insert_get_results_batch() {
 // FIXME: This test fails with "database is locked" for no obvious reason
 // #[test]
 // fn insert_get_result() {
-//     use horme::result::Error;
+//     use diesel::result::Error;
 
 //     let conn = &mut establish_connection();
 //     conn.test_transaction::<_, Error, _>(|conn| {
-//         use horme::select;
+//         use diesel::select;
 //         use schema::users::dsl::*;
 
-//         let now = select(horme::dsl::now).get_result::<NaiveDateTime>(&conn)?;
+//         let now = select(diesel::dsl::now).get_result::<NaiveDateTime>(&conn)?;
 
 //         let inserted_user = conn.transaction::<_, Error, _>(|conn| {
 //             insert_into(users)
@@ -394,7 +394,7 @@ fn examine_sql_from_insert_get_result() {
 }
 
 pub fn explicit_returning(conn: &mut SqliteConnection) -> QueryResult<i32> {
-    use horme::result::Error;
+    use diesel::result::Error;
     use schema::users::dsl::*;
 
     conn.transaction::<_, Error, _>(|conn| {

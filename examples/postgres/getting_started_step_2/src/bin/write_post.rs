@@ -1,4 +1,4 @@
-use horme_demo_step_2_postgres::*;
+use diesel_demo_step_2_pg::*;
 use std::io::{stdin, Read};
 
 fn main() {

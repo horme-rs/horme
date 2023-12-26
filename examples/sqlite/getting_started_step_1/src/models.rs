@@ -1,8 +1,8 @@
-use horme::prelude::*;
+use diesel::prelude::*;
 
 #[derive(Queryable, Selectable)]
-#[horme(table_name = crate::schema::posts)]
-#[horme(check_for_backend(horme::sqlite::Sqlite))]
+#[diesel(table_name = crate::schema::posts)]
+#[diesel(check_for_backend(diesel::sqlite::Sqlite))]
 pub struct Post {
     pub id: i32,
     pub title: String,

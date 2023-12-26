@@ -1,11 +1,11 @@
 use self::schema::translations;
-use horme::prelude::*;
+use diesel::prelude::*;
 
 mod model;
 mod schema;
 
 #[derive(Debug, Queryable, Insertable)]
-#[horme(table_name = translations)]
+#[diesel(table_name = translations)]
 pub struct Translation {
     word_id: i32,
     translation_id: i32,
@@ -14,10 +14,10 @@ pub struct Translation {
 
 fn main() {
     let database_url = std::env::var("DATABASE_URL").expect("DATABASE_URL must be set");
-    let conn = &mut PostgresConnection::establish(&database_url)
+    let conn = &mut PgConnection::establish(&database_url)
         .unwrap_or_else(|e| panic!("Error connecting to {}: {}", database_url, e));
 
-    let _ = horme::insert_into(translations::table)
+    let _ = diesel::insert_into(translations::table)
         .values(&Translation {
             word_id: 1,
             translation_id: 1,

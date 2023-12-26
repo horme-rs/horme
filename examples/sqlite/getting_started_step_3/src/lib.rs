@@ -1,7 +1,7 @@
 pub mod models;
 pub mod schema;
 
-use horme::prelude::*;
+use diesel::prelude::*;
 use dotenvy::dotenv;
 use std::env;
 
@@ -20,7 +20,7 @@ pub fn create_post(conn: &mut SqliteConnection, title: &str, body: &str) -> Post
 
     let new_post = NewPost { title, body };
 
-    horme::insert_into(posts::table)
+    diesel::insert_into(posts::table)
         .values(&new_post)
         .returning(Post::as_returning())
         .get_result(conn)

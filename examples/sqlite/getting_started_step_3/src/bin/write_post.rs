@@ -1,4 +1,4 @@
-use horme_demo_step_3_sqlite::*;
+use diesel_demo_step_3_sqlite::*;
 use std::io::{stdin, Read};
 
 fn main() {

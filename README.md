@@ -1,40 +1,45 @@
-[![horme logo](https://horme.sonc.ai/assets/images/horme_logo_stacked_black.png)](https://horme.sonc.ai)
+[![diesel logo](https://diesel.rs/assets/images/diesel_logo_stacked_black.png)](https://diesel.rs)
 
 # A safe, extensible ORM and Query Builder for Rust
 
-[![Build Status](https://github.com/horme-rs/horme/workflows/CI%20Tests/badge.svg)](https://github.com/horme-rs/horme/actions?query=workflow%3A%22CI+Tests%22+branch%3Amaster)
-[![Crates.io](https://img.shields.io/crates/v/horme.svg)](https://crates.io/crates/horme)
+[![Build Status](https://github.com/diesel-rs/diesel/workflows/CI%20Tests/badge.svg)](https://github.com/diesel-rs/diesel/actions?query=workflow%3A%22CI+Tests%22+branch%3Amaster)
+[![Gitter](https://badges.gitter.im/diesel-rs/diesel.svg)](https://gitter.im/diesel-rs/diesel?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge)
+[![Crates.io](https://img.shields.io/crates/v/diesel.svg)](https://crates.io/crates/diesel)
 
-API Documentation: [latest release](https://docs.rs/horme) – [master branch](https://docs.horme.rs/master/horme/index.html)
+API Documentation: [latest release](https://docs.rs/diesel) – [master branch](https://docs.diesel.rs/master/diesel/index.html)
 
-[Homepage](https://horme.sonc.ai)
+[Homepage](https://diesel.rs)
 
-Horme gets rid of the boilerplate for database interaction and eliminates
+Diesel gets rid of the boilerplate for database interaction and eliminates
 runtime errors without sacrificing performance. It takes full advantage of
 Rust's type system to create a low overhead query builder that "feels like
 Rust."
 
 Supported databases:
-1. [PostgreSQL](https://docs.horme.sonc.ai/master/horme/pg/index.html)
-2. [MySQL](https://docs.horme.sonc.ai/master/horme/mysql/index.html)
-3. [SQLite](https://docs.horme.sonc.ai/master/horme/sqlite/index.html)
+1. [PostgreSQL](https://docs.diesel.rs/master/diesel/pg/index.html)
+2. [MySQL](https://docs.diesel.rs/master/diesel/mysql/index.html)
+3. [SQLite](https://docs.diesel.rs/master/diesel/sqlite/index.html)
 
 You can configure the database backend in `Cargo.toml`:
 
 ```toml
 [dependencies]
-horme = { version = "<version>", features = ["<postgres|mysql|sqlite>"] }
+diesel = { version = "<version>", features = ["<postgres|mysql|sqlite>"] }
 ```
 
 ## Getting Started
 
 Find our extensive Getting Started tutorial at
-[https://horme.sonc.ai/guides/getting-started](https://horme.sonc.ai/guides/getting-started).
+[https://diesel.rs/guides/getting-started](https://diesel.rs/guides/getting-started).
 Guides on more specific features are coming soon.
 
 ## Getting help
-For help with longer questions and discussion about the future of Horme,
-open a discussion on [GitHub Discussions](https://github.com/horme-rs/horme/discussions).
+
+If you run into problems, Diesel has a very active Gitter room.
+You can come ask for help at
+[gitter.im/diesel-rs/diesel](https://gitter.im/diesel-rs/diesel).
+For help with longer questions and discussion about the future of Diesel,
+open a discussion on [GitHub Discussions](https://github.com/diesel-rs/diesel/discussions).
 
 ## Usage
 
@@ -66,7 +71,7 @@ SELECT * FROM posts WHERE user_id = 1;
 
 ### Complex queries
 
-Horme's powerful query builder helps you construct queries as simple or complex as
+Diesel's powerful query builder helps you construct queries as simple or complex as
 you need, at zero cost.
 
 ```rust
@@ -97,13 +102,13 @@ SELECT version_downloads.*
 
 ### Less boilerplate
 
-Horme codegen generates boilerplate for you. It lets you focus on your business logic, not mapping to and from SQL rows.
+Diesel codegen generates boilerplate for you. It lets you focus on your business logic, not mapping to and from SQL rows.
 
 That means you can write this:
 
 ```rust
 #[derive(Queryable, Selectable)]
-#[horme(table_name = downloads)]
+#[diesel(table_name = downloads)]
 pub struct Download {
     id: i32,
     version_id: i32,
@@ -113,7 +118,7 @@ pub struct Download {
 }
 ```
 
-Instead of this without Horme:
+Instead of this without Diesel:
 
 ```rust
 pub struct Download {
@@ -139,11 +144,11 @@ impl Download {
 
 ### Inserting data
 
-It's not just about reading data. Horme makes it easy to use structs for new records.
+It's not just about reading data. Diesel makes it easy to use structs for new records.
 
 ```rust
 #[derive(Insertable)]
-#[horme(table_name = users)]
+#[diesel(table_name = users)]
 struct NewUser<'a> {
     name: &'a str,
     hair_color: Option<&'a str>,
@@ -167,7 +172,7 @@ INSERT INTO users (name, hair_color) VALUES
   ('Gordon', DEFAULT)
 ```
 
-If you need data from the rows you inserted, just change `execute` to `get_result` or `get_results`. Horme will take care of the rest.
+If you need data from the rows you inserted, just change `execute` to `get_result` or `get_results`. Diesel will take care of the rest.
 
 ```rust
 let new_users = vec![
@@ -191,7 +196,7 @@ INSERT INTO users (name, hair_color) VALUES
 
 ### Updating data
 
-Horme's codegen can generate several ways to update a row, letting you encapsulate your logic in the way that makes sense for your app.
+Diesel's codegen can generate several ways to update a row, letting you encapsulate your logic in the way that makes sense for your app.
 
 Modifying a struct:
 
@@ -218,11 +223,11 @@ update(Settings::belonging_to(current_user))
 
 ### Raw SQL
 
-There will always be certain queries that are just easier to write as raw SQL, or can't be expressed with the query builder. Even in these cases, Horme provides an easy to use API for writing raw SQL.
+There will always be certain queries that are just easier to write as raw SQL, or can't be expressed with the query builder. Even in these cases, Diesel provides an easy to use API for writing raw SQL.
 
 ```rust
 #[derive(QueryableByName)]
-#[horme(table_name = users)]
+#[diesel(table_name = users)]
 struct User {
     id: i32,
     name: String,
@@ -241,8 +246,8 @@ sql_query(include_str!("complex_users_by_organization.sql"))
 
 ## Code of conduct
 
-Anyone who interacts with Horme in any space, including but not limited to
-this GitHub repository, must follow our [code of conduct](https://github.com/horme-rs/horme/blob/master/code_of_conduct.md).
+Anyone who interacts with Diesel in any space, including but not limited to
+this GitHub repository, must follow our [code of conduct](https://github.com/diesel-rs/diesel/blob/master/code_of_conduct.md).
 
 ## License
 
@@ -255,8 +260,8 @@ Licensed under either of these:
 
 ### Contributing
 
-Before contributing, please read the [contributors guide](https://github.com/horme-rs/horme/blob/master/CONTRIBUTING.md)
-for useful information about setting up Horme locally, coding style and common abbreviations.
+Before contributing, please read the [contributors guide](https://github.com/diesel-rs/diesel/blob/master/CONTRIBUTING.md)
+for useful information about setting up Diesel locally, coding style and common abbreviations.
 
 Unless you explicitly state otherwise, any contribution you intentionally submit
 for inclusion in the work, as defined in the Apache-2.0 license, shall be
