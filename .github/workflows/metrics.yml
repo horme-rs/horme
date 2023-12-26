@@ -29,8 +29,8 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            diesel_bench/target
-          key: metrics-${{matrix.backend}}-cargo-${{ hashFiles('diesel_bench/Cargo.toml')}}
+            horme_bench/target
+          key: metrics-${{matrix.backend}}-cargo-${{ hashFiles('horme_bench/Cargo.toml')}}
 
       - name: Install postgres (Linux)
         if: matrix.backend == 'postgres'
@@ -57,23 +57,23 @@ jobs:
           sudo systemctl start mysql.service
           sudo apt-get update
           sudo apt-get -y install libmysqlclient-dev
-          mysql -e "create database diesel_test; create database diesel_unit_test; grant all on \`diesel_%\`.* to 'root'@'localhost';" -uroot -proot
-          echo 'DATABASE_URL=mysql://root:root@localhost/diesel_test' >> $GITHUB_ENV
+          mysql -e "create database horme_test; create database horme_unit_test; grant all on \`horme_%\`.* to 'root'@'localhost';" -uroot -proot
+          echo 'DATABASE_URL=mysql://root:root@localhost/horme_test' >> $GITHUB_ENV
 
       - name: Install rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
       - name: Run Benchmarks (Postgres)
         if: matrix.backend == 'postgres'
-        run: cargo +stable bench --manifest-path diesel_bench/Cargo.toml --no-default-features --features "postgres sqlx-bench sqlx/postgres rust_postgres futures sea-orm sea-orm/sqlx-postgres criterion/async_tokio quaint quaint/postgresql quaint/serde-support serde diesel-async diesel-async/postgres"
+        run: cargo +stable bench --manifest-path horme_bench/Cargo.toml --no-default-features --features "postgres sqlx-bench sqlx/postgres rust_postgres futures sea-orm sea-orm/sqlx-postgres criterion/async_tokio quaint quaint/postgresql quaint/serde-support serde horme-async horme-async/postgres"
 
       - name: Run Benchmarks (Sqlite)
         if: matrix.backend == 'sqlite'
-        run: cargo +stable bench --manifest-path diesel_bench/Cargo.toml --no-default-features --features "sqlite sqlx-bench sqlx/sqlite tokio rusqlite futures sea-orm sea-orm/sqlx-sqlite criterion/async_tokio"
+        run: cargo +stable bench --manifest-path horme_bench/Cargo.toml --no-default-features --features "sqlite sqlx-bench sqlx/sqlite tokio rusqlite futures sea-orm sea-orm/sqlx-sqlite criterion/async_tokio"
 
       - name: Run Benchmarks (Mysql)
         if: matrix.backend == 'mysql'
-        run: cargo +stable bench --manifest-path diesel_bench/Cargo.toml --no-default-features --features "mysql sqlx-bench sqlx/mysql tokio rustorm rustorm/with-mysql rustorm_dao rust_mysql futures sea-orm sea-orm/sqlx-mysql criterion/async_tokio quaint quaint/mysql quaint/serde-support serde diesel-async diesel-async/mysql"
+        run: cargo +stable bench --manifest-path horme_bench/Cargo.toml --no-default-features --features "mysql sqlx-bench sqlx/mysql tokio rustorm rustorm/with-mysql rustorm_dao rust_mysql futures sea-orm sea-orm/sqlx-mysql criterion/async_tokio quaint quaint/mysql quaint/serde-support serde horme-async horme-async/mysql"
 
       - name: Push metrics
         env:
@@ -87,11 +87,11 @@ jobs:
           echo "${{ secrets.METRIC_ACCESS_KEY }}" >> ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
           df -h
-          rm diesel_bench/target/release -rf
+          rm horme_bench/target/release -rf
           # delete unwanted files from criterion
-          find diesel_bench/target/criterion/ -iname '*.json' -delete
-          find diesel_bench/target/criterion/ -type d -name "base" -exec rm -rv {} \; || true
-          find diesel_bench/target/criterion/ -type d -empty -delete
+          find horme_bench/target/criterion/ -iname '*.json' -delete
+          find horme_bench/target/criterion/ -type d -name "base" -exec rm -rv {} \; || true
+          find horme_bench/target/criterion/ -type d -empty -delete
           # free some space on the runner
           df -h
           sudo rm -rf /usr/share/dotnet
@@ -103,13 +103,13 @@ jobs:
           sudo rm -rf "$AGENT_TOOLSDIRECTORY"
           df -h
           pwd
-          git clone --depth 1 git@github.com:diesel-rs/metrics.git
+          git clone --depth 1 git@github.com:horme-rs/metrics.git
           df -h
 
           cd metrics
           export FOLDER_NAME=$(date +%Y%m%d-%H%M%S)
           mkdir -p metrics/$FOLDER_NAME-$GITHUB_SHA-${{matrix.backend}}
-          mv ../diesel_bench/target/criterion/* metrics/$FOLDER_NAME-$GITHUB_SHA-${{matrix.backend}}
+          mv ../horme_bench/target/criterion/* metrics/$FOLDER_NAME-$GITHUB_SHA-${{matrix.backend}}
 
           git add metrics/$FOLDER_NAME-$GITHUB_SHA-${{matrix.backend}}
           git -c user.name=Bot -c user.email=dummy@example.com commit --message "📈"
@@ -121,6 +121,6 @@ jobs:
         env:
           SSH_AUTH_SOCK: /tmp/ssh_agent.sock
         run: |
-          rm -rf diesel_bench/target/criterion
+          rm -rf horme_bench/target/criterion
           ssh-add -D
           rm -Rf ~/.ssh

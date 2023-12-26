@@ -1,6 +1,6 @@
-// @generated automatically by Diesel CLI.
+// @generated automatically by Horme CLI.
 
-diesel::table! {
+horme::table! {
     comments (id) {
         id -> Int4,
         user_id -> Int4,
@@ -11,7 +11,7 @@ diesel::table! {
     }
 }
 
-diesel::table! {
+horme::table! {
     posts (id) {
         id -> Int4,
         user_id -> Int4,
@@ -23,7 +23,7 @@ diesel::table! {
     }
 }
 
-diesel::table! {
+horme::table! {
     users (id) {
         id -> Int4,
         username -> Text,
@@ -33,8 +33,8 @@ diesel::table! {
     }
 }
 
-diesel::joinable!(comments -> posts (post_id));
-diesel::joinable!(comments -> users (user_id));
-diesel::joinable!(posts -> users (user_id));
+horme::joinable!(comments -> posts (post_id));
+horme::joinable!(comments -> users (user_id));
+horme::joinable!(posts -> users (user_id));
 
-diesel::allow_tables_to_appear_in_same_query!(comments, posts, users,);
+horme::allow_tables_to_appear_in_same_query!(comments, posts, users,);

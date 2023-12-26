@@ -1,11 +1,11 @@
-use diesel::deserialize::{self, FromSql, FromSqlRow};
-use diesel::expression::AsExpression;
-use diesel::pg::{Pg, PgValue};
-use diesel::serialize::{self, IsNull, Output, ToSql};
+use horme::deserialize::{self, FromSql, FromSqlRow};
+use horme::expression::AsExpression;
+use horme::pg::{Pg, PgValue};
+use horme::serialize::{self, IsNull, Output, ToSql};
 use std::io::Write;
 
 #[derive(Debug, AsExpression, FromSqlRow)]
-#[diesel(sql_type = crate::schema::sql_types::Language)]
+#[horme(sql_type = crate::schema::sql_types::Language)]
 pub enum Language {
     En,
     Ru,

@@ -1,5 +1,5 @@
-use diesel::prelude::*;
-use diesel_demo_step_3_pg::*;
+use horme::prelude::*;
+use horme_demo_step_3_pg::*;
 use std::env::args;
 
 fn main() {
@@ -9,7 +9,7 @@ fn main() {
     let pattern = format!("%{target}%");
 
     let connection = &mut establish_connection();
-    let num_deleted = diesel::delete(posts.filter(title.like(pattern)))
+    let num_deleted = horme::delete(posts.filter(title.like(pattern)))
         .execute(connection)
         .expect("Error deleting posts");
 

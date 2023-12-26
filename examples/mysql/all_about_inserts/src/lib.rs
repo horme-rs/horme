@@ -1,15 +1,15 @@
 use chrono::NaiveDateTime;
 #[cfg(test)]
-use diesel::debug_query;
-use diesel::insert_into;
+use horme::debug_query;
+use horme::insert_into;
 #[cfg(test)]
-use diesel::mysql::Mysql;
-use diesel::prelude::*;
+use horme::mysql::Mysql;
+use horme::prelude::*;
 use serde::Deserialize;
 use std::error::Error;
 
 mod schema {
-    diesel::table! {
+    horme::table! {
         users {
             id -> Integer,
             name -> Text,
@@ -23,7 +23,7 @@ mod schema {
 use schema::users;
 
 #[derive(Deserialize, Insertable)]
-#[diesel(table_name = users)]
+#[horme(table_name = users)]
 pub struct UserForm<'a> {
     name: &'a str,
     hair_color: Option<&'a str>,
@@ -255,14 +255,14 @@ fn examine_sql_from_insertable_struct_batch() {
 
 #[test]
 fn insert_get_results_batch() {
-    use diesel::result::Error;
+    use horme::result::Error;
 
     let conn = &mut establish_connection();
     conn.test_transaction::<_, Error, _>(|conn| {
-        use diesel::select;
+        use horme::select;
         use schema::users::dsl::*;
 
-        let now = select(diesel::dsl::now).get_result::<NaiveDateTime>(conn)?;
+        let now = select(horme::dsl::now).get_result::<NaiveDateTime>(conn)?;
 
         let inserted_users = conn.transaction::<_, Error, _>(|conn| {
             let inserted_count = insert_into(users)
@@ -327,14 +327,14 @@ fn examine_sql_from_insert_get_results_batch() {
 
 #[test]
 fn insert_get_result() {
-    use diesel::result::Error;
+    use horme::result::Error;
 
     let conn = &mut establish_connection();
     conn.test_transaction::<_, Error, _>(|conn| {
-        use diesel::select;
+        use horme::select;
         use schema::users::dsl::*;
 
-        let now = select(diesel::dsl::now).get_result::<NaiveDateTime>(conn)?;
+        let now = select(horme::dsl::now).get_result::<NaiveDateTime>(conn)?;
 
         let inserted_user = conn.transaction::<_, Error, _>(|conn| {
             insert_into(users)
@@ -378,7 +378,7 @@ fn examine_sql_from_insert_get_result() {
 }
 
 pub fn explicit_returning(conn: &mut MysqlConnection) -> QueryResult<i32> {
-    use diesel::result::Error;
+    use horme::result::Error;
     use schema::users::dsl::*;
 
     conn.transaction::<_, Error, _>(|conn| {

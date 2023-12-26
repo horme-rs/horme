@@ -1,21 +1,21 @@
 // Function to connect to database.
-use diesel_postgres_composite_type::establish_connection;
+use horme_postgres_composite_type::establish_connection;
 
 // Bring column names of the table into scope
-use diesel_postgres_composite_type::schema::coordinates::{
+use horme_postgres_composite_type::schema::coordinates::{
     coord_id, dsl::coordinates, xcoord, ycoord,
 };
 
 // Define the signature of the SQL function we want to call:
-use diesel::sql_function;
-use diesel::sql_types::Integer;
+use horme::sql_function;
+use horme::sql_types::Integer;
 sql_function!(fn distance_from_origin(re: Integer,im: Integer) -> Float);
 sql_function!(fn shortest_distance() -> Record<(Integer,Float)>);
 sql_function!(fn longest_distance() -> Record<(Integer,Float)>);
 
 // Needed to select, construct the query and submit it.
-use diesel::select;
-use diesel::{QueryDsl, RunQueryDsl};
+use horme::select;
+use horme::{QueryDsl, RunQueryDsl};
 
 fn main() {
     let connection = &mut establish_connection();

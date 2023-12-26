@@ -1,0 +1,109 @@
+error[E0277]: the trait bound `str: horme::Expression` is not satisfied
+  --> tests/fail/find_requires_correct_type.rs:20:28
+   |
+20 |     int_primary_key::table.find("1");
+   |                            ^^^^ the trait `horme::Expression` is not implemented for `str`
+   |
+   = help: the following other types implement trait `horme::Expression`:
+             Box<T>
+             string_primary_key::columns::id
+             string_primary_key::columns::star
+             int_primary_key::columns::id
+             int_primary_key::columns::star
+             horme::expression::ops::numeric::Add<Lhs, Rhs>
+             horme::expression::ops::numeric::Sub<Lhs, Rhs>
+             horme::expression::ops::numeric::Mul<Lhs, Rhs>
+           and $N others
+   = note: required for `&str` to implement `horme::Expression`
+   = note: 1 redundant requirement hidden
+   = note: required for `horme::expression::operators::Eq<int_primary_key::columns::id, &str>` to implement `horme::Expression`
+   = note: required for `SelectStatement<FromClause<int_primary_key::table>>` to implement `FilterDsl<horme::expression::grouped::Grouped<horme::expression::operators::Eq<int_primary_key::columns::id, &str>>>`
+
+error[E0277]: the trait bound `str: ValidGrouping<()>` is not satisfied
+  --> tests/fail/find_requires_correct_type.rs:20:28
+   |
+20 |     int_primary_key::table.find("1");
+   |                            ^^^^ the trait `ValidGrouping<()>` is not implemented for `str`
+   |
+   = help: the following other types implement trait `ValidGrouping<GroupByClause>`:
+             <Box<T> as ValidGrouping<GB>>
+             <string_primary_key::columns::id as ValidGrouping<()>>
+             <string_primary_key::columns::id as ValidGrouping<__GB>>
+             <string_primary_key::columns::star as ValidGrouping<__GB>>
+             <int_primary_key::columns::id as ValidGrouping<()>>
+             <int_primary_key::columns::id as ValidGrouping<__GB>>
+             <int_primary_key::columns::star as ValidGrouping<__GB>>
+             <horme::expression::ops::numeric::Add<Lhs, Rhs> as ValidGrouping<__GroupByClause>>
+           and $N others
+   = note: required for `&str` to implement `ValidGrouping<()>`
+   = note: 1 redundant requirement hidden
+   = note: required for `horme::expression::operators::Eq<int_primary_key::columns::id, &str>` to implement `ValidGrouping<()>`
+   = note: required for `horme::expression::grouped::Grouped<horme::expression::operators::Eq<int_primary_key::columns::id, &str>>` to implement `NonAggregate`
+   = note: required for `SelectStatement<FromClause<int_primary_key::table>>` to implement `FilterDsl<horme::expression::grouped::Grouped<horme::expression::operators::Eq<int_primary_key::columns::id, &str>>>`
+
+error[E0277]: the trait bound `{integer}: horme::Expression` is not satisfied
+  --> tests/fail/find_requires_correct_type.rs:22:36
+   |
+22 |     string_primary_key::table.find(1);
+   |                               ---- ^ the trait `horme::Expression` is not implemented for `{integer}`
+   |                               |
+   |                               required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `horme::Expression`:
+             Box<T>
+             string_primary_key::columns::id
+             string_primary_key::columns::star
+             int_primary_key::columns::id
+             int_primary_key::columns::star
+             horme::expression::ops::numeric::Add<Lhs, Rhs>
+             horme::expression::ops::numeric::Sub<Lhs, Rhs>
+             horme::expression::ops::numeric::Mul<Lhs, Rhs>
+           and $N others
+   = note: required for `horme::expression::operators::Eq<string_primary_key::columns::id, {integer}>` to implement `horme::Expression`
+note: required for `string_primary_key::columns::id` to implement `EqAll<{integer}>`
+  --> tests/fail/find_requires_correct_type.rs:13:9
+   |
+13 |         id -> VarChar,
+   |         ^^
+   = note: required for `string_primary_key::table` to implement `FindDsl<{integer}>`
+note: required by a bound in `horme::QueryDsl::find`
+  --> $HORME/src/query_dsl/mod.rs
+   |
+   |     fn find<PK>(self, id: PK) -> Find<Self, PK>
+   |        ---- required by a bound in this associated function
+   |     where
+   |         Self: methods::FindDsl<PK>,
+   |               ^^^^^^^^^^^^^^^^^^^^ required by this bound in `QueryDsl::find`
+
+error[E0277]: the trait bound `{integer}: ValidGrouping<()>` is not satisfied
+  --> tests/fail/find_requires_correct_type.rs:22:36
+   |
+22 |     string_primary_key::table.find(1);
+   |                               ---- ^ the trait `ValidGrouping<()>` is not implemented for `{integer}`
+   |                               |
+   |                               required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `ValidGrouping<GroupByClause>`:
+             <Box<T> as ValidGrouping<GB>>
+             <string_primary_key::columns::id as ValidGrouping<()>>
+             <string_primary_key::columns::id as ValidGrouping<__GB>>
+             <string_primary_key::columns::star as ValidGrouping<__GB>>
+             <int_primary_key::columns::id as ValidGrouping<()>>
+             <int_primary_key::columns::id as ValidGrouping<__GB>>
+             <int_primary_key::columns::star as ValidGrouping<__GB>>
+             <horme::expression::ops::numeric::Add<Lhs, Rhs> as ValidGrouping<__GroupByClause>>
+           and $N others
+   = note: required for `horme::expression::operators::Eq<string_primary_key::columns::id, {integer}>` to implement `ValidGrouping<()>`
+   = note: required for `horme::expression::grouped::Grouped<horme::expression::operators::Eq<string_primary_key::columns::id, {integer}>>` to implement `NonAggregate`
+   = note: required for `SelectStatement<FromClause<string_primary_key::table>>` to implement `FilterDsl<horme::expression::grouped::Grouped<horme::expression::operators::Eq<string_primary_key::columns::id, {integer}>>>`
+   = note: 1 redundant requirement hidden
+   = note: required for `string_primary_key::table` to implement `FilterDsl<horme::expression::grouped::Grouped<horme::expression::operators::Eq<string_primary_key::columns::id, {integer}>>>`
+   = note: required for `string_primary_key::table` to implement `FindDsl<{integer}>`
+note: required by a bound in `horme::QueryDsl::find`
+  --> $HORME/src/query_dsl/mod.rs
+   |
+   |     fn find<PK>(self, id: PK) -> Find<Self, PK>
+   |        ---- required by a bound in this associated function
+   |     where
+   |         Self: methods::FindDsl<PK>,
+   |               ^^^^^^^^^^^^^^^^^^^^ required by this bound in `QueryDsl::find`

@@ -1,20 +1,20 @@
-# Diesel 2.0 Migration guide
+# Horme 2.0 Migration guide
 
-Diesel 2.0 introduces substantial changes to Diesel's inner workings. 
-In some cases this impacts code written using Diesel 1.4.x. 
+Horme 2.0 introduces substantial changes to Horme's inner workings. 
+In some cases this impacts code written using Horme 1.4.x. 
 This document outlines notable changes and presents potential update strategies. 
 We recommend to start the upgrade by removing the usage of all items that 
-are marked as deprecated in Diesel 1.4.x.
+are marked as deprecated in Horme 1.4.x.
 
-Any code base using migrating to Diesel 2.0 is expected to be affected at least by 
+Any code base using migrating to Horme 2.0 is expected to be affected at least by 
 the following changes:
 
-* [Diesel now requires a mutable reference to the connection](#2-0-0-mutable-connection)
+* [Horme now requires a mutable reference to the connection](#2-0-0-mutable-connection)
 * [Changed derive attributes](#2-0-0-derive-attributes)
 
-Users of `diesel_migration` are additionally affected by the following change:
+Users of `horme_migration` are additionally affected by the following change:
 
-* [`diesel_migration` rewrite](#2-0-0-upgrade-migrations)
+* [`horme_migration` rewrite](#2-0-0-upgrade-migrations)
 
 Users of `BoxableExpression` might be affected by the following change:
 
@@ -36,7 +36,7 @@ Users of the macro are advised to consider `sql_function!` macro.
 
 * [Deprecated usage of `no_arg_sql_function!` macro](#2-0-0-no_arg_sql_function)
 
-Users that update generic Diesel code will also be affected by the following changes:
+Users that update generic Horme code will also be affected by the following changes:
 
 * [Removing `NonAggregate` in favor of `ValidGrouping`](#2-0-0-upgrade-non-aggregate)
 * [Changed generic bounds](#2-0-0-generic-changes)
@@ -47,7 +47,7 @@ We do not provide explicit migration steps but we encourage users to reach out w
 
 ## Mutable Connections required<a name="2-0-0-mutable-connection"></a>
 
-Diesel now requires mutable access to the `Connection` to perform any database interaction. The following changes
+Horme now requires mutable access to the `Connection` to perform any database interaction. The following changes
 are required for all usages of any `Connection` type:
 
 ```diff
@@ -62,23 +62,23 @@ We expect this to be a straightforward change as the connection already can exec
 
 ## Derive attributes<a name="2-0-0-derive-attributes"></a>
 
-We have updated all of our Diesel derive attributes to follow the patterns that are used
-widely in the Rust's ecosystem. This means that all of them need to be wrapped by `#[diesel()]` now.  You can now specify multiple attributes on the same line using `,` separator.
+We have updated all of our Horme derive attributes to follow the patterns that are used
+widely in the Rust's ecosystem. This means that all of them need to be wrapped by `#[horme()]` now.  You can now specify multiple attributes on the same line using `,` separator.
 
 This is backward compatible and thus all of your old attributes will still work, but with
 warnings. The attributes can be upgraded by either looking at the warnings or by reading
-diesel derive documentation reference.
+horme derive documentation reference.
 
-## `diesel_migration` rewrite<a name = "2-0-0-upgrade-migrations"></a>
+## `horme_migration` rewrite<a name = "2-0-0-upgrade-migrations"></a>
 
-We have completely rewritten the `diesel_migration` crate. As a part of this rewrite all 
-free standing functions are removed from `diesel_migration`. Equivalent functionality 
+We have completely rewritten the `horme_migration` crate. As a part of this rewrite all 
+free standing functions are removed from `horme_migration`. Equivalent functionality 
 is now provided by the `MigrationHarness` trait, which is implemented for any `Connection` 
 type and for `HarnessWithOutput`. Refer to their documentations for details.
 
 Additionally, this rewrite changed the way we provide migrations. Instead of having our own implementation
 for file based and embedded migration we now provide a unified `MigrationSource` trait to abstract 
-over the differences. `diesel_migration` provides two implementations:
+over the differences. `horme_migration` provides two implementations:
 
 * `FileBasedMigrations`, which mirrors the existing behaviour to load raw sql migrations at run time
 form a specific directory
@@ -106,9 +106,9 @@ fn run_migration(conn: &PgConnection) {
 
 ## Changed nullability of operators<a name="2-0-0-nullability-ops"></a>
 
-We changed the way how we handle the propagation of null values through binary operators. Diesel 1.x always assumed 
+We changed the way how we handle the propagation of null values through binary operators. Horme 1.x always assumed 
 that the result of a binary operation `value_a > value_b` is not nullable, which does not match the behaviour of the 
-underlying databases. `value_a > null` may return a `NULL` value there. With Diesel 2.0 we changed this to match more
+underlying databases. `value_a > null` may return a `NULL` value there. With Horme 2.0 we changed this to match more
 closely the behaviour of the underlying databases. We expect this change to have the biggest impact on existing usages
 of `BoxableExpression` as it may change the resulting sql type there. As a possible workaround for divering sql types 
 there we recommend to use one of the following functions:
@@ -123,8 +123,8 @@ we now infer `Array<Nullable<ST>>` to support arrays containing `NULL` values. T
 of columns of the corresponding types. It is possible to handle this change using one of the following strategies:
 
 * Use `Vec<Option<T>>` as rust side type instead of `Vec<T>`
-* Manually set the corresponding column to `Array<ST>` in your schema, to signal that this array does not contain null values. You may want to use the `patch_file` key for diesel CLI for this.
-* Use `#[diesel(deserialize_as = "…")]` to explicitly overwrite the  deserialization implementation used for this specific struct field. Checkout the documentation of `#[derive(Queryable)]` for details.
+* Manually set the corresponding column to `Array<ST>` in your schema, to signal that this array does not contain null values. You may want to use the `patch_file` key for horme CLI for this.
+* Use `#[horme(deserialize_as = "…")]` to explicitly overwrite the  deserialization implementation used for this specific struct field. Checkout the documentation of `#[derive(Queryable)]` for details.
 
 ## Custom SQL type implementations<a name="2-0-0-custom-type-implementation"></a>
 
@@ -139,17 +139,17 @@ it with a corresponding `SqlType` implementation:
 ```diff
 - impl NonNull for MyCustomSqlType {}
 + impl SqlType for MyCustomSqlType {
-+     type IsNull = diesel::sql_types::is_nullable::NotNull;
++     type IsNull = horme::sql_types::is_nullable::NotNull;
 + }
 ```
 
-Additionally, the diesel CLI tool was changed so that it automatically generates the Rust side definition of custom SQL types 
+Additionally, the horme CLI tool was changed so that it automatically generates the Rust side definition of custom SQL types 
 as long as they appear on any table. This feature currently only supports the PostgreSQL backend, as all other supported backends
 do not support real custom types at SQL level at all.
 
 ## Changed `ToSql` implementations<a name="2-0-0-to-sql"></a>
 
-We restructured the way Diesel serializes Rust values to their backend specific representation.
+We restructured the way Horme serializes Rust values to their backend specific representation.
 This enables us to skip copying the value at all if the specific backend supports writing to a 
 shared buffer. Unfortunately, this feature requires changes to the `ToSql` trait. This change introduces
 a lifetime that ensures that a value implementing `ToSql` outlives the underlying serialisation buffer.
@@ -196,20 +196,20 @@ affects all of the usages of the `no_arg_sql_function!` in third party crates.
 ```diff
 - no_arg_sql_function!(now, sql_types::Timestamp, "Represents the SQL NOW() function");
 - 
-- diesel::select(now)
+- horme::select(now)
  
 + sql_function!{
 +     /// Represents the SQL NOW() function
 +     fn now() -> sql_types::Timestamp;
 + }
 +
-+ diesel::select(now())
++ horme::select(now())
 ```
 
 ### Replacement of `NonAggregate` with `ValidGrouping`<a name="2-0-0-upgrade-non-aggregate"></a>
 
-Diesel now fully enforces the aggregation rules, which required us to change the way we represent the aggregation 
-at the type system level. This is used to provide `group_by` support. Diesel's aggregation rules 
+Horme now fully enforces the aggregation rules, which required us to change the way we represent the aggregation 
+at the type system level. This is used to provide `group_by` support. Horme's aggregation rules 
 match the semantics of PostgreSQL or MySQL with the `ONLY_FULL_GROUP_BY` option enabled.
 
 As part of this change we removed the `NonAggregate` trait in favor of a new, more expressive `ValidGrouping`
@@ -239,17 +239,17 @@ change shows the strictly equivalent version:
 
 ## Other changes to generics<a name="2-0-0-generic-changes">
 
-In addition to the changes listed above, we changed numerous internal details of Diesel. This will have impact on
-most codebases that include non-trivial generic code abstracting over Diesel. This section tries to list as much of those
+In addition to the changes listed above, we changed numerous internal details of Horme. This will have impact on
+most codebases that include non-trivial generic code abstracting over Horme. This section tries to list as much of those
 changes as possible
 
 ### Removed most of the non-public reachable API
 
-With Diesel 2.0 we removed most of the API which was marked with `#[doc(hidden)]`. Technically these parts of the API 
-have always been private to Diesel. This change enforces this distinction in stricter way. In addition, some
+With Horme 2.0 we removed most of the API which was marked with `#[doc(hidden)]`. Technically these parts of the API 
+have always been private to Horme. This change enforces this distinction in stricter way. In addition, some
 parts of these formerly hidden API are now documented and exposed behind the
 `i-implement-a-third-party-backend-and-opt-into-breaking-changes` crate feature. As the name already implies 
-we reserve the right to change these APIs between different Diesel 2.x minor releases, so you should always pin
+we reserve the right to change these APIs between different Horme 2.x minor releases, so you should always pin
 a concrete minor release version if you use these APIs.
 If you depended on such an API and you cannot find a suitable replacement we invite you to work with us on exposing the corresponding 
 feature as part of the stable API.
@@ -267,9 +267,9 @@ on the corresponding `RunQueryDsl` methods.
 
 ### Changed the scope of `QueryFragment` implementations
 
-With Diesel 2.0, we introduced a way to specialise `QueryFragment` implementations for specific backend, while 
+With Horme 2.0, we introduced a way to specialise `QueryFragment` implementations for specific backend, while 
 providing a generic implementation for other backends. To be able to use this feature in the future we marked
-existing wild card `QueryFragment` implementations with an additional `DieselReserveSpecialization`. 
+existing wild card `QueryFragment` implementations with an additional `HormeReserveSpecialization`. 
 Rustc suggests just adding an additional trait bound on this trait. It's not possible to add a bound on 
 this trait without opting into breaking changes and it's almost never required to actually do that. Any
 occurrence of an error mentioning this trait can simply be fixed by adding a trait bound like follows:

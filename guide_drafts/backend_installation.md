@@ -1,31 +1,31 @@
 # Installing Backend Client Libraries
 
-Diesel supports SQLite, PostgreSQL, and MySQL as database backends.
-By default, `diesel_cli`
+Horme supports SQLite, PostgreSQL, and MySQL as database backends.
+By default, `horme_cli`
 requires the client library of all three backends to be installed.
-If one is missing, then `cargo install diesel_cli` will throw an error like:
+If one is missing, then `cargo install horme_cli` will throw an error like:
 
 ```
 note: ld: library not found for -lmysqlclient
 clang: error: linker command failed with exit code 1 (use -v to see invocation)
 ```
 
-To install `diesel_cli` without all backends,
+To install `horme_cli` without all backends,
 specify `--no-default-features`.
 Use cargo's `--features` option to specify `postgres`, `sqlite`, and/or `mysql`.
 For example, to install with sqlite only, run:
 
 ```
-cargo install diesel_cli --no-default-features --features sqlite
+cargo install horme_cli --no-default-features --features sqlite
 ```
 
-For projects that depend on diesel,
+For projects that depend on horme,
 you can specify which backends are required in the `Cargo.toml`.
 For example:
 
 ```
 [dependencies]
-diesel = { version = "X.X.X", features = ["sqlite"] }
+horme = { version = "X.X.X", features = ["sqlite"] }
 ```
 
 Below are commands to run

@@ -16,13 +16,13 @@ If you want to report a bug, we added some points below which help us track down
 ### Versions
 
 - **Rust:**
-- **Diesel:**
+- **Horme:**
 - **Database:**
 - **Operating System**
 
 ### Feature Flags
 
-- **diesel:**
+- **horme:**
 
 ## Problem Description
 
@@ -51,7 +51,7 @@ Please include as much of your codebase as needed to reproduce the error.  If th
 
 ## Checklist
 
-- [ ] I have already looked over the [issue tracker](https://github.com/diesel-rs/diesel/issues) and the [discussion forum](https://github.com/diesel-rs/diesel/discussions) for similar possible closed issues.
+- [ ] I have already looked over the [issue tracker](https://github.com/horme-rs/horme/issues) and the [discussion forum](https://github.com/horme-rs/horme/discussions) for similar possible closed issues.
 <!--
 If you are unsure if your issue is a duplicate of an existing issue please link the issue in question here
 --> 
@@ -60,7 +60,7 @@ If you are unsure if your issue is a duplicate of an existing issue please link 
 - [ ] This issue can be reproduced without requiring a third party crate
 
 <!--
-Thank you for your submission!  You're helping make Diesel more robust 🎉
+Thank you for your submission!  You're helping make Horme more robust 🎉
 
 We'll try to respond as quickly as possible.
 -->

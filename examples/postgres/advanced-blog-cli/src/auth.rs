@@ -2,8 +2,8 @@ use argon2::{
     password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, SaltString},
     Argon2,
 };
-use diesel::prelude::*;
-use diesel::{self, insert_into};
+use horme::prelude::*;
+use horme::{self, insert_into};
 
 use crate::schema::users;
 
@@ -16,7 +16,7 @@ pub enum AuthenticationError {
     NoPasswordSet,
     EnvironmentError(dotenvy::Error),
     Argon2Error(argon2::password_hash::Error),
-    DatabaseError(diesel::result::Error),
+    DatabaseError(horme::result::Error),
 }
 
 impl From<argon2::password_hash::Error> for AuthenticationError {

@@ -1,5 +1,5 @@
-use diesel::prelude::*;
-use diesel_migrations::{FileBasedMigrations, MigrationHarness};
+use horme::prelude::*;
+use horme_migrations::{FileBasedMigrations, MigrationHarness};
 use lazy_static::lazy_static;
 use std::sync::{Mutex, MutexGuard};
 

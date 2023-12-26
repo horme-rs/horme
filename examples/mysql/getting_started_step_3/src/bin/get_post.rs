@@ -1,6 +1,6 @@
 use self::models::Post;
-use diesel::prelude::*;
-use diesel_demo_step_3_mysql::*;
+use horme::prelude::*;
+use horme_demo_step_3_mysql::*;
 use std::env::args;
 
 fn main() {

@@ -1,6 +1,6 @@
-// @generated automatically by Diesel CLI.
+// @generated automatically by Horme CLI.
 
-diesel::table! {
+horme::table! {
     colors (color_id) {
         color_id -> Int4,
         red -> Int4,
@@ -10,7 +10,7 @@ diesel::table! {
     }
 }
 
-diesel::table! {
+horme::table! {
     coordinates (coord_id) {
         coord_id -> Int4,
         xcoord -> Int4,
@@ -18,4 +18,4 @@ diesel::table! {
     }
 }
 
-diesel::allow_tables_to_appear_in_same_query!(colors, coordinates,);
+horme::allow_tables_to_appear_in_same_query!(colors, coordinates,);

@@ -1,8 +1,8 @@
-use diesel::pg::Pg;
-use diesel::prelude::*;
-use diesel::query_builder::*;
-use diesel::query_dsl::methods::LoadQuery;
-use diesel::sql_types::BigInt;
+use horme::pg::Pg;
+use horme::prelude::*;
+use horme::query_builder::*;
+use horme::query_dsl::methods::LoadQuery;
+use horme::sql_types::BigInt;
 
 pub trait Paginate: Sized {
     fn paginate(self, page: i64) -> Paginated<Self>;

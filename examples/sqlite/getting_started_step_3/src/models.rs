@@ -1,9 +1,9 @@
 use super::schema::posts;
-use diesel::prelude::*;
+use horme::prelude::*;
 
 #[derive(Queryable, Selectable)]
-#[diesel(table_name = posts)]
-#[diesel(check_for_backend(diesel::sqlite::Sqlite))]
+#[horme(table_name = posts)]
+#[horme(check_for_backend(horme::sqlite::Sqlite))]
 pub struct Post {
     pub id: i32,
     pub title: String,
@@ -12,7 +12,7 @@ pub struct Post {
 }
 
 #[derive(Insertable)]
-#[diesel(table_name = posts)]
+#[horme(table_name = posts)]
 pub struct NewPost<'a> {
     pub title: &'a str,
     pub body: &'a str,

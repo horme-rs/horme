@@ -1,10 +1,10 @@
-# diesel-postgres-composite-type
+# horme-postgres-composite-type
 This repository contains a series of examples to demonstrate how [composite types](https://www.postgresql.org/docs/current/rowtypes.html) in PostgreSQL can
-be used in the diesel query builder.
+be used in the horme query builder.
 
 This manual assumes you're familiar with [PostgreSQL](https://www.postgresql.org/docs/)
 and [Rust](https://www.rust-lang.org/learn). As I struggled to understand
-how you can use [Diesel](https://diesel.rs) with PostgreSQL's composite types,
+how you can use [Horme](https://horme.rs) with PostgreSQL's composite types,
 I have written a series of examples which stepwise introduces the required
 methods and traits to deal with this.
 
@@ -16,7 +16,7 @@ What will be discussed?
 
 # From pgSQL to Rust anonymously: coordinates.
 Let's start with a simple table containing an unique identifier and two columns
-with integers. After downloading the repository and running `diesel migration run`
+with integers. After downloading the repository and running `horme migration run`
 you should be able to see the following, using e.g. the terminal `psql`:
 
 ```sql
@@ -29,15 +29,15 @@ composite_type_db=# SELECT * FROM coordinates;
         4 |         3 |               4
 ```
 ### Get the used types from the column definition
-The typical working flow when using Diesel is to automatically generate [schema.rs](./src/schema.rs) which
+The typical working flow when using Horme is to automatically generate [schema.rs](./src/schema.rs) which
 provides us with the type information of the columns which are present in
 our coordinates table. Also, an SQL function, [distance_from_origin()](./migrations/2023-10-23-111951_composite2rust_coordinates/up.sql),
-is defined. We need to explain this to the Rust compiler using the [sql_function!](https://docs.rs/diesel/latest/diesel/expression/functions/macro.sql_function.html)
+is defined. We need to explain this to the Rust compiler using the [sql_function!](https://docs.rs/horme/latest/horme/expression/functions/macro.sql_function.html)
 macro like this:
 ```rust
 sql_function!(fn distance_from_origin(re: Integer,im: Integer) -> Float);
 ```
-Keep in mind that we specify [only postgreSQL types](https://docs.rs/diesel/latest/diesel/sql_types/index.html)
+Keep in mind that we specify [only postgreSQL types](https://docs.rs/horme/latest/horme/sql_types/index.html)
 as the input parameters and return value(s) of this function. If the columns
 names are also *in scope* then we can write in Rust:
 
@@ -137,7 +137,7 @@ pub struct GrayType {
     pub suggestion: String,
 }
 ```
-The derived [FromSqlRow](https://docs.rs/diesel/latest/diesel/deserialize/trait.FromSqlRow.html) trait explains Diesel it is allowed to convert a tuple to this new type. We only need a implementation on _how_ to do that for a PostgreSQL backend:
+The derived [FromSqlRow](https://docs.rs/horme/latest/horme/deserialize/trait.FromSqlRow.html) trait explains Horme it is allowed to convert a tuple to this new type. We only need a implementation on _how_ to do that for a PostgreSQL backend:
 ```rust
 impl FromSql<PgGrayType, Pg> for GrayType {
     fn from_sql(bytes: PgValue) -> deserialize::Result<Self> {
@@ -177,9 +177,9 @@ CREATE DATABASE
 ```
 You can verify the list of present databases with typing `\l` and then exit with `\q`
 
-    echo DATABASE_URL=postgres://username:password@localhost/diesel_demo > .env
+    echo DATABASE_URL=postgres://username:password@localhost/horme_demo > .env
 
-Create it with the diesel command (will create database if it didn't exist, but with your locale  settings.):
-    diesel setup
+Create it with the horme command (will create database if it didn't exist, but with your locale  settings.):
+    horme setup
 
 composite_type_db

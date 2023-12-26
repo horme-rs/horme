@@ -1,0 +1,47 @@
+error[E0277]: the trait bound `horme::query_builder::locking_clause::ForUpdate: QueryFragment<Sqlite>` is not satisfied
+  --> tests/fail/select_for_update_cannot_be_used_on_sqlite.rs:16:15
+   |
+16 |         .load(&mut conn)
+   |          ---- ^^^^^^^^^ the trait `QueryFragment<Sqlite>` is not implemented for `horme::query_builder::locking_clause::ForUpdate`
+   |          |
+   |          required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `QueryFragment<DB, SP>`:
+             <horme::query_builder::locking_clause::ForUpdate as QueryFragment<Mysql>>
+             <horme::query_builder::locking_clause::ForUpdate as QueryFragment<Pg>>
+   = note: required for `horme::query_builder::locking_clause::LockingClause` to implement `QueryFragment<Sqlite>`
+   = note: 2 redundant requirements hidden
+   = note: required for `SelectStatement<FromClause<table>, DefaultSelectClause<FromClause<table>>, ..., ..., ..., ..., ..., ..., ...>` to implement `QueryFragment<Sqlite>`
+   = note: required for `SelectStatement<FromClause<table>, DefaultSelectClause<FromClause<table>>, ..., ..., ..., ..., ..., ..., ...>` to implement `LoadQuery<'_, SqliteConnection, _>`
+note: required by a bound in `horme::RunQueryDsl::load`
+  --> $HORME/src/query_dsl/mod.rs
+   |
+   |     fn load<'query, U>(self, conn: &mut Conn) -> QueryResult<Vec<U>>
+   |        ---- required by a bound in this associated function
+   |     where
+   |         Self: LoadQuery<'query, Conn, U>,
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `RunQueryDsl::load`
+
+error[E0277]: the trait bound `horme::query_builder::locking_clause::NoModifier: QueryFragment<Sqlite>` is not satisfied
+  --> tests/fail/select_for_update_cannot_be_used_on_sqlite.rs:16:15
+   |
+16 |         .load(&mut conn)
+   |          ---- ^^^^^^^^^ the trait `QueryFragment<Sqlite>` is not implemented for `horme::query_builder::locking_clause::NoModifier`
+   |          |
+   |          required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `QueryFragment<DB, SP>`:
+             <horme::query_builder::locking_clause::NoModifier as QueryFragment<Mysql>>
+             <horme::query_builder::locking_clause::NoModifier as QueryFragment<Pg>>
+   = note: required for `horme::query_builder::locking_clause::LockingClause` to implement `QueryFragment<Sqlite>`
+   = note: 2 redundant requirements hidden
+   = note: required for `SelectStatement<FromClause<table>, DefaultSelectClause<FromClause<table>>, ..., ..., ..., ..., ..., ..., ...>` to implement `QueryFragment<Sqlite>`
+   = note: required for `SelectStatement<FromClause<table>, DefaultSelectClause<FromClause<table>>, ..., ..., ..., ..., ..., ..., ...>` to implement `LoadQuery<'_, SqliteConnection, _>`
+note: required by a bound in `horme::RunQueryDsl::load`
+  --> $HORME/src/query_dsl/mod.rs
+   |
+   |     fn load<'query, U>(self, conn: &mut Conn) -> QueryResult<Vec<U>>
+   |        ---- required by a bound in this associated function
+   |     where
+   |         Self: LoadQuery<'query, Conn, U>,
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `RunQueryDsl::load`

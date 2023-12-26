@@ -1,5 +1,5 @@
-use diesel::pg::PgConnection;
-use diesel::prelude::*;
+use horme::pg::PgConnection;
+use horme::prelude::*;
 use dotenvy::dotenv;
 use std::env;
 use std::error::Error;
@@ -19,7 +19,7 @@ fn establish_connection() -> PgConnection {
 }
 
 fn new_author(conn: &mut PgConnection, name: &str) -> Result<Author, Box<dyn Error + Send + Sync>> {
-    let author = diesel::insert_into(authors::table)
+    let author = horme::insert_into(authors::table)
         .values(authors::name.eq(name))
         .returning(Author::as_returning())
         .get_result(conn)?;
@@ -27,7 +27,7 @@ fn new_author(conn: &mut PgConnection, name: &str) -> Result<Author, Box<dyn Err
 }
 
 fn new_book(conn: &mut PgConnection, title: &str) -> Result<Book, Box<dyn Error + Send + Sync>> {
-    let book = diesel::insert_into(books::table)
+    let book = horme::insert_into(books::table)
         .values(books::title.eq(title))
         .returning(Book::as_returning())
         .get_result(conn)?;
@@ -39,7 +39,7 @@ fn new_books_author(
     book_id: i32,
     author_id: i32,
 ) -> Result<BookAuthor, Box<dyn Error + Send + Sync>> {
-    let book_author = diesel::insert_into(books_authors::table)
+    let book_author = horme::insert_into(books_authors::table)
         .values((
             books_authors::book_id.eq(book_id),
             books_authors::author_id.eq(author_id),
@@ -55,7 +55,7 @@ fn new_page(
     content: &str,
     book_id: i32,
 ) -> Result<Page, Box<dyn Error + Send + Sync>> {
-    let page = diesel::insert_into(pages::table)
+    let page = horme::insert_into(pages::table)
         .values((
             pages::page_number.eq(page_number),
             pages::content.eq(content),

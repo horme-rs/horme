@@ -9,7 +9,7 @@ on:
 name: Publish Docs
 jobs:
   publish_docs:
-    if: github.repository == 'diesel-rs/diesel'
+    if: github.repository == 'horme-rs/horme'
     name: Publish Docs
     runs-on: ubuntu-latest
     steps:
@@ -37,7 +37,7 @@ jobs:
         RUSTFLAGS: "--cfg doc_cfg"
         RUSTDOCFLAGS: "--cfg doc_cfg"
       run:
-        cargo +nightly doc --manifest-path diesel/Cargo.toml --features "postgres sqlite mysql extras i-implement-a-third-party-backend-and-opt-into-breaking-changes" --workspace
+        cargo +nightly doc --manifest-path horme/Cargo.toml --features "postgres sqlite mysql extras i-implement-a-third-party-backend-and-opt-into-breaking-changes" --workspace
 
     - name: Publish documentation
       if: success()

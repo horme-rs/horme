@@ -1,12 +1,12 @@
 use chrono::NaiveDateTime;
-use diesel::prelude::*;
+use horme::prelude::*;
 
 use crate::auth::User;
 use crate::comment::Comment;
 use crate::schema::posts;
 
 #[derive(Queryable, Associations, Identifiable)]
-#[diesel(belongs_to(User))]
+#[horme(belongs_to(User))]
 pub struct Post {
     pub id: i32,
     pub user_id: i32,
@@ -14,7 +14,7 @@ pub struct Post {
     pub body: String,
     pub created_at: NaiveDateTime,
     pub updated_at: NaiveDateTime,
-    #[diesel(deserialize_as = Option<NaiveDateTime>)]
+    #[horme(deserialize_as = Option<NaiveDateTime>)]
     pub status: Status,
 }
 

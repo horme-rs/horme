@@ -1,16 +1,16 @@
 # Contributing
 
-Thanks for your interest in contributing to Diesel! We very much look forward to
+Thanks for your interest in contributing to Horme! We very much look forward to
 your suggestions, bug reports, and pull requests.
 
 We run an active [Gitter
-channel](https://gitter.im/diesel-rs/diesel) where you can ask Diesel-related questions and
+channel](https://gitter.im/horme-rs/horme) where you can ask Horme-related questions and
 get help. Feel free to ask there before opening a GitHub issue or
 pull request.
 
-*Note:* Anyone who interacts with Diesel in any space, including but not
+*Note:* Anyone who interacts with Horme in any space, including but not
 limited to this GitHub repository, must follow our [code of
-conduct](https://github.com/diesel-rs/diesel/blob/master/code_of_conduct.md).
+conduct](https://github.com/horme-rs/horme/blob/master/code_of_conduct.md).
 
 
 ## Submitting bug reports
@@ -19,7 +19,7 @@ Have a look at our [issue tracker]. If you can't find an issue (open or closed)
 describing your problem (or a very similar one) there, please open a new issue with
 the following details:
 
-- Which versions of Rust and Diesel are you using?
+- Which versions of Rust and Horme are you using?
 - Which feature flags are you using?
 - What are you trying to accomplish?
 - What is the full error you are seeing?
@@ -28,7 +28,7 @@ the following details:
     public repository or [Gist])
   - Please post as much of your database schema as is relevant to your error
 
-[issue tracker]: https://github.com/diesel-rs/diesel/issues
+[issue tracker]: https://github.com/horme-rs/horme/issues
 [Gist]: https://gist.github.com
 
 Thank you! We'll try to respond as quickly as possible.
@@ -36,31 +36,31 @@ Thank you! We'll try to respond as quickly as possible.
 
 ## Submitting feature requests
 
-Diesel's issue tracker is meant to represent our current roadmap. An open issue represents either a bug, or a new feature that a member of the Diesel team is actively working on.
+Horme's issue tracker is meant to represent our current roadmap. An open issue represents either a bug, or a new feature that a member of the Horme team is actively working on.
 
-This means that you should not submit a feature request to our issue tracker, unless you were asked to do so by a member of the Diesel team. Feature requests should instead be posted in
-our [discussion forum](https://github.com/diesel-rs/diesel/discussions/categories/ideas).
+This means that you should not submit a feature request to our issue tracker, unless you were asked to do so by a member of the Horme team. Feature requests should instead be posted in
+our [discussion forum](https://github.com/horme-rs/horme/discussions/categories/ideas).
 
 If you can't find thread describing your idea on our forum, create a new one. Adding answers to the following questions in your description is +1:
 
--   What do you want to do, and how do you expect Diesel to support you with that?
--   How might this be added to Diesel?
+-   What do you want to do, and how do you expect Horme to support you with that?
+-   How might this be added to Horme?
 -   What are possible alternatives?
 -   Are there any disadvantages?
 
 Thank you! We'll try to respond as quickly as possible.
 
-## Contribute code to Diesel
+## Contribute code to Horme
 
-### Setting up Diesel locally
+### Setting up Horme locally
 
 1. Install Rust using [rustup], which allows you to easily switch between Rust
-   versions. Diesel currently supports Rust Stable, Nightly, Rust Beta.
+   versions. Horme currently supports Rust Stable, Nightly, Rust Beta.
 
 2. Install the system libraries needed to interface with the database systems
    you wish to use.
 
-   These are the same as when compiling Diesel. It's generally a good idea
+   These are the same as when compiling Horme. It's generally a good idea
    to install _all_ drivers so you can run all tests locally.
 
    *Shortcut:* On macOS, you don't need to install anything to work with SQLite.
@@ -81,7 +81,7 @@ Thank you! We'll try to respond as quickly as possible.
 
    *Note:* If you didn't specify the MySQL user to be one with elevated
    permissions, you'll want to run a command like ```mysql -c "GRANT ALL ON
-   `diesel_%`.* TO ''@'localhost';" -uroot```, or something similar for the
+   `horme_%`.* TO ''@'localhost';" -uroot```, or something similar for the
    user that you've specified.
 
    If you have [Docker](https://www.docker.com/), the following snippet might help you
@@ -90,16 +90,16 @@ Thank you! We'll try to respond as quickly as possible.
    ```bash
    #!/usr/bin/env sh
    set -e
-   docker run -d --name diesel.mysql -p 3306:3306 -e MYSQL_ALLOW_EMPTY_PASSWORD=true mysql
+   docker run -d --name horme.mysql -p 3306:3306 -e MYSQL_ALLOW_EMPTY_PASSWORD=true mysql
    while
      sleep 1;
-     ! echo 'CREATE DATABASE diesel_test; CREATE DATABASE diesel_unit_test;' | docker exec -i diesel.mysql mysql
+     ! echo 'CREATE DATABASE horme_test; CREATE DATABASE horme_unit_test;' | docker exec -i horme.mysql mysql
    do sleep 1; done
 
-   docker run -d --name diesel.postgres -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres
+   docker run -d --name horme.postgres -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres
    while
      sleep 1;
-     ! echo 'CREATE DATABASE diesel_test;' | docker exec -i diesel.postgres psql -U postgres
+     ! echo 'CREATE DATABASE horme_test;' | docker exec -i horme.postgres psql -U postgres
    do :; done
    ```
 
@@ -130,13 +130,13 @@ To run rustfmt tests locally:
    rustup component add clippy-preview
    ```
 
-3. Run clippy using cargo from the root of your diesel repo.
+3. Run clippy using cargo from the root of your horme repo.
    ```
    cargo clippy --all
    ```
    Each PR needs to compile without warning.
 
-4. Run rustfmt using cargo from the root of your diesel repo.
+4. Run rustfmt using cargo from the root of your horme repo.
 
    To see changes that need to be made, run
 

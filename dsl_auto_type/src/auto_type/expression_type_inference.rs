@@ -6,7 +6,7 @@ pub use super::settings_builder::InferrerSettingsBuilder;
 /// of a function. It will be assumed that there are no intermediate variables (`let` statements).
 /// Consequently, this form prevents usage of `let` statements for annotating types.
 ///
-/// This is useful in the context of Diesel's `Selectable` macro.
+/// This is useful in the context of Horme's `Selectable` macro.
 pub fn infer_expression_type(
     expr: &syn::Expr,
     type_hint: Option<&syn::Type>,

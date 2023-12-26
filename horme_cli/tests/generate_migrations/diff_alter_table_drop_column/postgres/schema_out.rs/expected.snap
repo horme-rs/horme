@@ -1,0 +1,13 @@
+---
+source: horme_cli/tests/migration_generate.rs
+assertion_line: 323
+description: "Test: diff_alter_table_drop_column"
+---
+// @generated automatically by Horme CLI.
+
+horme::table! {
+    users (id) {
+        id -> Int4,
+    }
+}
+

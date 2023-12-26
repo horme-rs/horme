@@ -10,7 +10,7 @@ mod schema;
 mod test_helpers;
 
 use clap::Parser;
-use diesel::prelude::*;
+use horme::prelude::*;
 
 use std::error::Error;
 
@@ -67,7 +67,7 @@ fn run_cli(database_url: &str, cli: Cli) -> Result<(), Box<dyn Error>> {
         Command::CreatePost { title } => {
             let user = current_user(conn)?;
             let body = editor::edit_string("")?;
-            let id = diesel::insert_into(posts::table)
+            let id = horme::insert_into(posts::table)
                 .values((
                     posts::user_id.eq(user.id),
                     posts::title.eq(title),
@@ -78,7 +78,7 @@ fn run_cli(database_url: &str, cli: Cli) -> Result<(), Box<dyn Error>> {
             println!("Successfully created post with id {id}");
         }
         Command::EditPost { post_id, publish } => {
-            use diesel::dsl::now;
+            use horme::dsl::now;
             use post::Status::*;
             use schema::posts::dsl::*;
 
@@ -93,7 +93,7 @@ fn run_cli(database_url: &str, cli: Cli) -> Result<(), Box<dyn Error>> {
                 _ => None,
             };
 
-            diesel::update(&post)
+            horme::update(&post)
                 .set((body.eq(new_body), updated_status))
                 .execute(conn)?;
         }
@@ -102,7 +102,7 @@ fn run_cli(database_url: &str, cli: Cli) -> Result<(), Box<dyn Error>> {
         } => {
             use schema::comments::dsl::*;
 
-            let inserted = diesel::insert_into(comments)
+            let inserted = horme::insert_into(comments)
                 .values((
                     user_id.eq(current_user(conn)?.id),
                     post_id.eq(given_post_id),
@@ -122,7 +122,7 @@ fn run_cli(database_url: &str, cli: Cli) -> Result<(), Box<dyn Error>> {
                 .find(comment_id)
                 .first::<Comment>(conn)?;
 
-            diesel::update(comments)
+            horme::update(comments)
                 .set(body.eq(editor::edit_string(&comment.body)?))
                 .execute(conn)?;
         }
@@ -164,8 +164,8 @@ fn current_user(conn: &mut PgConnection) -> Result<auth::User, Box<dyn Error>> {
 
 fn register_user(conn: &mut PgConnection) -> Result<(), Box<dyn Error>> {
     use auth::AuthenticationError as Auth;
-    use diesel::result::DatabaseErrorKind::UniqueViolation;
-    use diesel::result::Error::DatabaseError;
+    use horme::result::DatabaseErrorKind::UniqueViolation;
+    use horme::result::Error::DatabaseError;
 
     match auth::register_user_from_env(conn) {
         Ok(_) => Ok(()),

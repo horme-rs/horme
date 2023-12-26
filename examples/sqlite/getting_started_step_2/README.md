@@ -1,12 +1,12 @@
-# `rs-diesel-sqlite`
+# `rs-horme-sqlite`
 
-Diesel's `Getting Started` guide using SQLite instead of Postgresql
+Horme's `Getting Started` guide using SQLite instead of Postgresql
 
 ## Usage
 
 ```
 $ echo "DATABASE_URL=file:test.db" > .env
-$ diesel migration run
+$ horme migration run
 
 $ cargo run --bin show_posts
 

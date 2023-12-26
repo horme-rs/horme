@@ -1,11 +1,11 @@
 [package]
-name = "diesel_demo_step_2_mysql"
+name = "horme_demo_step_2_mysql"
 version = "0.1.0"
 edition = "2018"
 publish = false
 
 [dependencies]
-diesel = { version = "2.1.0", path = "../../../diesel", features = ["mysql"] }
+horme = { version = "0.1.0", path = "../../../horme", features = ["mysql"] }
 dotenvy = "0.15"
 
 [[bin]]

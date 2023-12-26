@@ -1,13 +1,13 @@
 use chrono::NaiveDateTime;
-use diesel::prelude::*;
+use horme::prelude::*;
 
 use crate::auth::User;
 use crate::post::Post;
 use crate::schema::comments;
 
 #[derive(Queryable, Identifiable, Associations)]
-#[diesel(belongs_to(User))]
-#[diesel(belongs_to(Post))]
+#[horme(belongs_to(User))]
+#[horme(belongs_to(Post))]
 pub struct Comment {
     pub id: i32,
     pub user_id: i32,

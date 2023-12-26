@@ -7,4 +7,4 @@ CREATE TABLE posts (
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-SELECT diesel_manage_updated_at('posts');
+SELECT horme_manage_updated_at('posts');

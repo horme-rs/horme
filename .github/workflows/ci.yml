@@ -71,7 +71,7 @@ jobs:
           sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"
           sudo service postgresql restart && sleep 3
           echo "PG_DATABASE_URL=postgres://postgres:postgres@localhost/" >> $GITHUB_ENV
-          echo "PG_EXAMPLE_DATABASE_URL=postgres://postgres:postgres@localhost/diesel_example" >> $GITHUB_ENV
+          echo "PG_EXAMPLE_DATABASE_URL=postgres://postgres:postgres@localhost/horme_example" >> $GITHUB_ENV
 
       - name: Install sqlite (Linux)
         if: runner.os == 'Linux' && matrix.backend == 'sqlite'
@@ -115,10 +115,10 @@ jobs:
           sudo systemctl start mysql.service
           sudo apt-get update
           sudo apt-get -y install libmysqlclient-dev
-          mysql -e "create database diesel_test; create database diesel_unit_test; grant all on \`diesel_%\`.* to 'root'@'localhost';" -uroot -proot
-          echo "MYSQL_DATABASE_URL=mysql://root:root@localhost/diesel_test" >> $GITHUB_ENV
-          echo "MYSQL_EXAMPLE_DATABASE_URL=mysql://root:root@localhost/diesel_example" >> $GITHUB_ENV
-          echo "MYSQL_UNIT_TEST_DATABASE_URL=mysql://root:root@localhost/diesel_unit_test" >> $GITHUB_ENV
+          mysql -e "create database horme_test; create database horme_unit_test; grant all on \`horme_%\`.* to 'root'@'localhost';" -uroot -proot
+          echo "MYSQL_DATABASE_URL=mysql://root:root@localhost/horme_test" >> $GITHUB_ENV
+          echo "MYSQL_EXAMPLE_DATABASE_URL=mysql://root:root@localhost/horme_example" >> $GITHUB_ENV
+          echo "MYSQL_UNIT_TEST_DATABASE_URL=mysql://root:root@localhost/horme_unit_test" >> $GITHUB_ENV
 
       - name: Install postgres (MacOS)
         if: runner.os == 'macOS' && matrix.backend == 'postgres'
@@ -128,7 +128,7 @@ jobs:
           sleep 3
           createuser -s postgres
           echo "PG_DATABASE_URL=postgres://postgres@localhost/" >> $GITHUB_ENV
-          echo "PG_EXAMPLE_DATABASE_URL=postgres://postgres@localhost/diesel_example" >> $GITHUB_ENV
+          echo "PG_EXAMPLE_DATABASE_URL=postgres://postgres@localhost/horme_example" >> $GITHUB_ENV
 
       - name: Install sqlite (MacOS)
         if: runner.os == 'macOS' && matrix.backend == 'sqlite'
@@ -143,10 +143,10 @@ jobs:
           /usr/local/opt/mariadb@10.5/bin/mysql_install_db
           /usr/local/opt/mariadb@10.5/bin/mysql.server start
           sleep 3
-          /usr/local/opt/mariadb@10.5/bin/mysql -e "create database diesel_test; create database diesel_unit_test; grant all on \`diesel_%\`.* to 'runner'@'localhost';" -urunner
-          echo "MYSQL_DATABASE_URL=mysql://runner@localhost/diesel_test" >> $GITHUB_ENV
-          echo "MYSQL_EXAMPLE_DATABASE_URL=mysql://runner@localhost/diesel_example" >> $GITHUB_ENV
-          echo "MYSQL_UNIT_TEST_DATABASE_URL=mysql://runner@localhost/diesel_unit_test" >> $GITHUB_ENV
+          /usr/local/opt/mariadb@10.5/bin/mysql -e "create database horme_test; create database horme_unit_test; grant all on \`horme_%\`.* to 'runner'@'localhost';" -urunner
+          echo "MYSQL_DATABASE_URL=mysql://runner@localhost/horme_test" >> $GITHUB_ENV
+          echo "MYSQL_EXAMPLE_DATABASE_URL=mysql://runner@localhost/horme_example" >> $GITHUB_ENV
+          echo "MYSQL_UNIT_TEST_DATABASE_URL=mysql://runner@localhost/horme_unit_test" >> $GITHUB_ENV
           echo "MYSQLCLIENT_LIB_DIR=/usr/local/opt/mariadb@10.5/lib" >> $GITHUB_ENV
 
       - name: Install sqlite (Windows)
@@ -175,22 +175,22 @@ jobs:
           echo "C:\Program Files\PostgreSQL\12\lib" >> $GITHUB_PATH
           echo "PQ_LIB_DIR=C:\Program Files\PostgreSQL\12\lib" >> $GITHUB_ENV
           echo "PG_DATABASE_URL=postgres://postgres:root@localhost/" >> $GITHUB_ENV
-          echo "PG_EXAMPLE_DATABASE_URL=postgres://postgres:root@localhost/diesel_example" >> $GITHUB_ENV
+          echo "PG_EXAMPLE_DATABASE_URL=postgres://postgres:root@localhost/horme_example" >> $GITHUB_ENV
 
       - name: Install mysql (Windows)
         if: runner.os == 'Windows' && matrix.backend == 'mysql'
         shell: cmd
         run: |
           choco install mysql
-          "C:\tools\mysql\current\bin\mysql" -e "create database diesel_test; create database diesel_unit_test; grant all on `diesel_%`.* to 'root'@'localhost';" -uroot
+          "C:\tools\mysql\current\bin\mysql" -e "create database horme_test; create database horme_unit_test; grant all on `horme_%`.* to 'root'@'localhost';" -uroot
 
       - name: Set variables for mysql (Windows)
         if: runner.os == 'Windows' && matrix.backend == 'mysql'
         shell: bash
         run: |
-          echo "MYSQL_DATABASE_URL=mysql://root@localhost/diesel_test" >> $GITHUB_ENV
-          echo "MYSQL_EXAMPLE_DATABASE_URL=mysql://root@localhost/diesel_example" >> $GITHUB_ENV
-          echo "MYSQL_UNIT_TEST_DATABASE_URL=mysql://root@localhost/diesel_unit_test" >> $GITHUB_ENV
+          echo "MYSQL_DATABASE_URL=mysql://root@localhost/horme_test" >> $GITHUB_ENV
+          echo "MYSQL_EXAMPLE_DATABASE_URL=mysql://root@localhost/horme_example" >> $GITHUB_ENV
+          echo "MYSQL_UNIT_TEST_DATABASE_URL=mysql://root@localhost/horme_unit_test" >> $GITHUB_ENV
           echo "MYSQLCLIENT_LIB_DIR=C:\tools\mysql\current\lib" >> $GITHUB_ENV
           echo "C:\tools\mysql\current\lib" >> $GITHUB_PATH
           echo "C:\tools\mysql\current\bin" >> $GITHUB_PATH
@@ -207,35 +207,35 @@ jobs:
           cargo +${{ matrix.rust }} --version
           rustc +${{ matrix.rust }} --version
 
-      - name: Test diesel (nightly)
+      - name: Test horme (nightly)
         if: matrix.rust == 'nightly'
         shell: bash
-        run: cargo +${{ matrix.rust }} test --manifest-path diesel/Cargo.toml --no-default-features --features "${{ matrix.backend }} unstable extras i-implement-a-third-party-backend-and-opt-into-breaking-changes"
+        run: cargo +${{ matrix.rust }} test --manifest-path horme/Cargo.toml --no-default-features --features "${{ matrix.backend }} unstable extras i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 
-      - name: Test diesel
+      - name: Test horme
         if: matrix.rust == 'stable'
         shell: bash
-        run: cargo +${{ matrix.rust }} test --manifest-path diesel/Cargo.toml --no-default-features --features "${{ matrix.backend }} extras r2d2"
+        run: cargo +${{ matrix.rust }} test --manifest-path horme/Cargo.toml --no-default-features --features "${{ matrix.backend }} extras r2d2"
 
-      - name: Test diesel (with-deprecated)
+      - name: Test horme (with-deprecated)
         if: matrix.rust == 'beta'
         shell: bash
-        run: cargo +${{ matrix.rust }} test --manifest-path diesel/Cargo.toml --no-default-features --features "${{ matrix.backend }} extras"
+        run: cargo +${{ matrix.rust }} test --manifest-path horme/Cargo.toml --no-default-features --features "${{ matrix.backend }} extras"
 
-      - name: Test diesel-derives (nightly)
+      - name: Test horme-derives (nightly)
         if: matrix.rust == 'nightly'
         shell: bash
-        run: cargo +${{ matrix.rust }} test --manifest-path diesel_derives/Cargo.toml --no-default-features --features "diesel/${{ matrix.backend }} diesel/unstable diesel/time time diesel/chrono chrono ${{ matrix.backend }}"
+        run: cargo +${{ matrix.rust }} test --manifest-path horme_derives/Cargo.toml --no-default-features --features "horme/${{ matrix.backend }} horme/unstable horme/time time horme/chrono chrono ${{ matrix.backend }}"
 
-      - name: Test diesel-derives
+      - name: Test horme-derives
         shell: bash
-        run: cargo +${{ matrix.rust }} test --manifest-path diesel_derives/Cargo.toml --no-default-features --features "diesel/${{ matrix.backend }} ${{ matrix.backend }}"
+        run: cargo +${{ matrix.rust }} test --manifest-path horme_derives/Cargo.toml --no-default-features --features "horme/${{ matrix.backend }} ${{ matrix.backend }}"
 
-      - name: Test diesel-cli
+      - name: Test horme-cli
         shell: bash
-        run: cargo +${{ matrix.rust }} test --manifest-path diesel_cli/Cargo.toml --no-default-features --features "${{ matrix.backend }}"
+        run: cargo +${{ matrix.rust }} test --manifest-path horme_cli/Cargo.toml --no-default-features --features "${{ matrix.backend }}"
 
-      - name: Test diesel examples
+      - name: Test horme examples
         shell: bash
         env:
           BACKEND: ${{ matrix.backend }}
@@ -244,57 +244,57 @@ jobs:
 
       - name: Test migrations-internals
         shell: bash
-        run: cargo +${{ matrix.rust }} test --manifest-path diesel_migrations/migrations_internals/Cargo.toml
+        run: cargo +${{ matrix.rust }} test --manifest-path horme_migrations/migrations_internals/Cargo.toml
 
       - name: Test migrations-macros
         shell: bash
-        run: cargo +${{ matrix.rust }} test --manifest-path diesel_migrations/migrations_macros/Cargo.toml --features "diesel/${{ matrix.backend }} ${{ matrix.backend }}"
+        run: cargo +${{ matrix.rust }} test --manifest-path horme_migrations/migrations_macros/Cargo.toml --features "horme/${{ matrix.backend }} ${{ matrix.backend }}"
 
       - name: Test table-macro-syntax
         shell: bash
-        run: cargo +${{ matrix.rust }} test --manifest-path diesel_table_macro_syntax/Cargo.toml
+        run: cargo +${{ matrix.rust }} test --manifest-path horme_table_macro_syntax/Cargo.toml
 
-      - name: Test diesel_migrations
+      - name: Test horme_migrations
         shell: bash
-        run: cargo +${{ matrix.rust }} test --manifest-path diesel_migrations/Cargo.toml --features "${{ matrix.backend }} diesel/${{ matrix.backend }}"
+        run: cargo +${{ matrix.rust }} test --manifest-path horme_migrations/Cargo.toml --features "${{ matrix.backend }} horme/${{ matrix.backend }}"
 
-      - name: Run diesel_tests (nightly)
+      - name: Run horme_tests (nightly)
         if: matrix.rust == 'nightly'
         shell: bash
-        run: cargo +${{ matrix.rust }} test --manifest-path diesel_tests/Cargo.toml --no-default-features --features "${{ matrix.backend }} unstable"
+        run: cargo +${{ matrix.rust }} test --manifest-path horme_tests/Cargo.toml --no-default-features --features "${{ matrix.backend }} unstable"
 
-      - name: Run diesel_tests (beta)
+      - name: Run horme_tests (beta)
         if: matrix.rust == 'beta'
         shell: bash
-        run: cargo +${{ matrix.rust }} test --manifest-path diesel_tests/Cargo.toml --no-default-features --features "${{ matrix.backend }} returning_clauses_for_sqlite_3_35 libsqlite3-sys/bundled"
+        run: cargo +${{ matrix.rust }} test --manifest-path horme_tests/Cargo.toml --no-default-features --features "${{ matrix.backend }} returning_clauses_for_sqlite_3_35 libsqlite3-sys/bundled"
 
-      - name: Run diesel_tests
+      - name: Run horme_tests
         if: matrix.rust == 'stable'
         shell: bash
-        run: cargo +${{ matrix.rust }} test --manifest-path diesel_tests/Cargo.toml --no-default-features --features "${{ matrix.backend }}"
+        run: cargo +${{ matrix.rust }} test --manifest-path horme_tests/Cargo.toml --no-default-features --features "${{ matrix.backend }}"
 
-      - name: Run diesel_dynamic_schema tests
+      - name: Run horme_dynamic_schema tests
         shell: bash
-        run: cargo +${{ matrix.rust }} test --manifest-path diesel_dynamic_schema/Cargo.toml --no-default-features --features "${{ matrix.backend }} diesel/${{ matrix.backend }}"
+        run: cargo +${{ matrix.rust }} test --manifest-path horme_dynamic_schema/Cargo.toml --no-default-features --features "${{ matrix.backend }} horme/${{ matrix.backend }}"
 
-      - name: Run diesel_benches
+      - name: Run horme_benches
         shell: bash
-        run: cargo +${{ matrix.rust }} test --manifest-path diesel_bench/Cargo.toml --no-default-features --features "${{ matrix.backend }}" --bench benchmarks
+        run: cargo +${{ matrix.rust }} test --manifest-path horme_bench/Cargo.toml --no-default-features --features "${{ matrix.backend }}" --bench benchmarks
 
       - name: Run rustdoc (nightly)
         if: matrix.rust == 'nightly'
         shell: bash
-        run: cargo +${{ matrix.rust }} doc --manifest-path diesel/Cargo.toml --no-deps --no-default-features --features "${{ matrix.backend }} unstable i-implement-a-third-party-backend-and-opt-into-breaking-changes extras"
+        run: cargo +${{ matrix.rust }} doc --manifest-path horme/Cargo.toml --no-deps --no-default-features --features "${{ matrix.backend }} unstable i-implement-a-third-party-backend-and-opt-into-breaking-changes extras"
 
       - name: Run rustdoc
         if: matrix.rust == 'stable'
         shell: bash
-        run: cargo +${{ matrix.rust }} doc --manifest-path diesel/Cargo.toml --no-deps --no-default-features --features "${{ matrix.backend }}"
+        run: cargo +${{ matrix.rust }} doc --manifest-path horme/Cargo.toml --no-deps --no-default-features --features "${{ matrix.backend }}"
 
       - name: Run rustdoc (with-deprecated)
         if: matrix.rust == 'beta'
         shell: bash
-        run: cargo +${{ matrix.rust }} doc --manifest-path diesel/Cargo.toml --no-deps --no-default-features --features "${{ matrix.backend }}"
+        run: cargo +${{ matrix.rust }} doc --manifest-path horme/Cargo.toml --no-deps --no-default-features --features "${{ matrix.backend }}"
 
   compile_tests:
     name: Compiletests
@@ -319,7 +319,7 @@ jobs:
 
       - name: Run compile tests
         shell: bash
-        run: cargo +nightly-2023-09-21  test --manifest-path diesel_compile_tests/Cargo.toml
+        run: cargo +nightly-2023-09-21  test --manifest-path horme_compile_tests/Cargo.toml
 
   rustfmt_and_clippy:
     name: Check rustfmt style && run clippy
@@ -355,15 +355,15 @@ jobs:
 
       - name: Run clippy
         run: |
-          cargo +stable clippy --tests --manifest-path diesel_table_macro_syntax/Cargo.toml
-          cargo +stable clippy --tests --manifest-path diesel_derives/Cargo.toml --features "postgres diesel/postgres"
-          cargo +stable clippy --tests --manifest-path diesel/Cargo.toml --features "postgres"
-          cargo +stable clippy --tests --manifest-path diesel_dynamic_schema/Cargo.toml --features "postgres diesel/postgres"
-          cargo +stable clippy --tests --manifest-path diesel_migrations/migrations_internals/Cargo.toml
-          cargo +stable clippy --tests --manifest-path diesel_migrations/migrations_macros/Cargo.toml --features "postgres diesel/postgres"
-          cargo +stable clippy --tests --manifest-path diesel_migrations/Cargo.toml --features "postgres diesel/postgres"
-          cargo +stable clippy --tests --manifest-path diesel_cli/Cargo.toml --features "postgres" --no-default-features
-          cargo +stable clippy --tests --manifest-path diesel_tests/Cargo.toml --features "postgres"
+          cargo +stable clippy --tests --manifest-path horme_table_macro_syntax/Cargo.toml
+          cargo +stable clippy --tests --manifest-path horme_derives/Cargo.toml --features "postgres horme/postgres"
+          cargo +stable clippy --tests --manifest-path horme/Cargo.toml --features "postgres"
+          cargo +stable clippy --tests --manifest-path horme_dynamic_schema/Cargo.toml --features "postgres horme/postgres"
+          cargo +stable clippy --tests --manifest-path horme_migrations/migrations_internals/Cargo.toml
+          cargo +stable clippy --tests --manifest-path horme_migrations/migrations_macros/Cargo.toml --features "postgres horme/postgres"
+          cargo +stable clippy --tests --manifest-path horme_migrations/Cargo.toml --features "postgres horme/postgres"
+          cargo +stable clippy --tests --manifest-path horme_cli/Cargo.toml --features "postgres" --no-default-features
+          cargo +stable clippy --tests --manifest-path horme_tests/Cargo.toml --features "postgres"
           cargo +stable clippy --tests --manifest-path examples/postgres/getting_started_step_1/Cargo.toml
           cargo +stable clippy --tests --manifest-path examples/postgres/getting_started_step_2/Cargo.toml
           cargo +stable clippy --tests --manifest-path examples/postgres/getting_started_step_3/Cargo.toml
@@ -374,25 +374,25 @@ jobs:
           cargo +stable clippy --tests --manifest-path examples/postgres/composite_types/Cargo.toml
           cargo +stable clippy --tests --manifest-path examples/postgres/relations/Cargo.toml
 
-          cargo +stable clippy --tests --manifest-path diesel_derives/Cargo.toml --features "sqlite diesel/sqlite"
-          cargo +stable clippy --tests --manifest-path diesel/Cargo.toml --features "sqlite"
-          cargo +stable clippy --tests --manifest-path diesel_dynamic_schema/Cargo.toml --features "sqlite diesel/sqlite"
-          cargo +stable clippy --tests --manifest-path diesel_migrations/migrations_macros/Cargo.toml --features "sqlite diesel/sqlite"
-          cargo +stable clippy --tests --manifest-path diesel_migrations/Cargo.toml --features "sqlite diesel/sqlite"
-          cargo +stable clippy --tests --manifest-path diesel_cli/Cargo.toml --features "sqlite" --no-default-features
-          cargo +stable clippy --tests --manifest-path diesel_tests/Cargo.toml --features "sqlite"
+          cargo +stable clippy --tests --manifest-path horme_derives/Cargo.toml --features "sqlite horme/sqlite"
+          cargo +stable clippy --tests --manifest-path horme/Cargo.toml --features "sqlite"
+          cargo +stable clippy --tests --manifest-path horme_dynamic_schema/Cargo.toml --features "sqlite horme/sqlite"
+          cargo +stable clippy --tests --manifest-path horme_migrations/migrations_macros/Cargo.toml --features "sqlite horme/sqlite"
+          cargo +stable clippy --tests --manifest-path horme_migrations/Cargo.toml --features "sqlite horme/sqlite"
+          cargo +stable clippy --tests --manifest-path horme_cli/Cargo.toml --features "sqlite" --no-default-features
+          cargo +stable clippy --tests --manifest-path horme_tests/Cargo.toml --features "sqlite"
           cargo +stable clippy --tests --manifest-path examples/sqlite/getting_started_step_1/Cargo.toml
           cargo +stable clippy --tests --manifest-path examples/sqlite/getting_started_step_2/Cargo.toml
           cargo +stable clippy --tests --manifest-path examples/sqlite/getting_started_step_3/Cargo.toml
           cargo +stable clippy --tests --manifest-path examples/sqlite/all_about_inserts/Cargo.toml
 
-          cargo +stable clippy --tests --manifest-path diesel_derives/Cargo.toml --features "mysql diesel/mysql"
-          cargo +stable clippy --tests --manifest-path diesel/Cargo.toml --features "mysql"
-          cargo +stable clippy --tests --manifest-path diesel_dynamic_schema/Cargo.toml --features "mysql diesel/mysql"
-          cargo +stable clippy --tests --manifest-path diesel_migrations/migrations_macros/Cargo.toml --features "mysql diesel/mysql"
-          cargo +stable clippy --tests --manifest-path diesel_migrations/Cargo.toml --features "mysql diesel/mysql"
-          cargo +stable clippy --tests --manifest-path diesel_cli/Cargo.toml --features "mysql" --no-default-features
-          cargo +stable clippy --tests --manifest-path diesel_tests/Cargo.toml --features "mysql"
+          cargo +stable clippy --tests --manifest-path horme_derives/Cargo.toml --features "mysql horme/mysql"
+          cargo +stable clippy --tests --manifest-path horme/Cargo.toml --features "mysql"
+          cargo +stable clippy --tests --manifest-path horme_dynamic_schema/Cargo.toml --features "mysql horme/mysql"
+          cargo +stable clippy --tests --manifest-path horme_migrations/migrations_macros/Cargo.toml --features "mysql horme/mysql"
+          cargo +stable clippy --tests --manifest-path horme_migrations/Cargo.toml --features "mysql horme/mysql"
+          cargo +stable clippy --tests --manifest-path horme_cli/Cargo.toml --features "mysql" --no-default-features
+          cargo +stable clippy --tests --manifest-path horme_tests/Cargo.toml --features "mysql"
           cargo +stable clippy --tests --manifest-path examples/mysql/getting_started_step_1/Cargo.toml
           cargo +stable clippy --tests --manifest-path examples/mysql/getting_started_step_2/Cargo.toml
           cargo +stable clippy --tests --manifest-path examples/mysql/getting_started_step_3/Cargo.toml
@@ -417,21 +417,21 @@ jobs:
             ~/.cargo/git
           key: sqlite_bundled-cargo-${{ hashFiles('**/Cargo.toml') }}
 
-      - name: Test diesel-cli
-        run: cargo +nightly test --manifest-path diesel_cli/Cargo.toml --no-default-features --features "sqlite-bundled"
+      - name: Test horme-cli
+        run: cargo +nightly test --manifest-path horme_cli/Cargo.toml --no-default-features --features "sqlite-bundled"
 
-      - name: Run diesel_tests with ASAN enabled
+      - name: Run horme_tests with ASAN enabled
         env:
           RUSTFLAGS: -Zsanitizer=address
           ASAN_OPTIONS: detect_stack_use_after_return=1
-        run: cargo +nightly -Z build-std test --manifest-path diesel_tests/Cargo.toml --no-default-features --features "sqlite libsqlite3-sys libsqlite3-sys/bundled libsqlite3-sys/with-asan" --target x86_64-unknown-linux-gnu
+        run: cargo +nightly -Z build-std test --manifest-path horme_tests/Cargo.toml --no-default-features --features "sqlite libsqlite3-sys libsqlite3-sys/bundled libsqlite3-sys/with-asan" --target x86_64-unknown-linux-gnu
 
-      - name: Run diesel tests with ASAN enabled
+      - name: Run horme tests with ASAN enabled
         env:
           RUSTDOCFLAGS: -Zsanitizer=address
           RUSTFLAGS: -Zsanitizer=address
           ASAN_OPTIONS: detect_stack_use_after_return=1
-        run: cargo +nightly -Z build-std test --manifest-path diesel/Cargo.toml --no-default-features --features "sqlite extras libsqlite3-sys libsqlite3-sys/bundled libsqlite3-sys/with-asan" --target x86_64-unknown-linux-gnu
+        run: cargo +nightly -Z build-std test --manifest-path horme/Cargo.toml --no-default-features --features "sqlite extras libsqlite3-sys libsqlite3-sys/bundled libsqlite3-sys/with-asan" --target x86_64-unknown-linux-gnu
 
   minimal_rust_version:
     name: Check Minimal supported rust version (1.66.0)
@@ -453,16 +453,16 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get -y install libsqlite3-dev libpq-dev libmysqlclient-dev
-      - name: Check diesel_derives
-        run: cargo +1.66.0 minimal-versions check -p diesel_derives --features "postgres sqlite mysql 32-column-tables 64-column-tables 128-column-tables without-deprecated with-deprecated r2d2"
-      - name: Check diesel
-        run: cargo +1.66.0 minimal-versions check -p diesel --features "postgres mysql sqlite extras"
-      - name: Check diesel_dynamic_schema
-        run: cargo +1.66.0 minimal-versions check -p diesel-dynamic-schema --all-features
-      - name: Check diesel_migrations
-        run: cargo +1.66.0 minimal-versions check -p diesel_migrations --all-features
-      - name: Check diesel_cli
-        run: cargo +1.66.0 minimal-versions check -p diesel_cli --all-features
+      - name: Check horme_derives
+        run: cargo +1.66.0 minimal-versions check -p horme_derives --features "postgres sqlite mysql 32-column-tables 64-column-tables 128-column-tables without-deprecated with-deprecated r2d2"
+      - name: Check horme
+        run: cargo +1.66.0 minimal-versions check -p horme --features "postgres mysql sqlite extras"
+      - name: Check horme_dynamic_schema
+        run: cargo +1.66.0 minimal-versions check -p horme-dynamic-schema --all-features
+      - name: Check horme_migrations
+        run: cargo +1.66.0 minimal-versions check -p horme_migrations --all-features
+      - name: Check horme_cli
+        run: cargo +1.66.0 minimal-versions check -p horme_cli --all-features
 
   typos:
     name: Spell Check with Typos

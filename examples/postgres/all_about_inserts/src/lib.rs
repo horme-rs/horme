@@ -1,15 +1,15 @@
 #[cfg(test)]
-use diesel::debug_query;
-use diesel::insert_into;
+use horme::debug_query;
+use horme::insert_into;
 #[cfg(test)]
-use diesel::pg::Pg;
-use diesel::prelude::*;
+use horme::pg::Pg;
+use horme::prelude::*;
 use serde::Deserialize;
 use std::error::Error;
 use std::time::SystemTime;
 
 mod schema {
-    diesel::table! {
+    horme::table! {
         users {
             id -> Integer,
             name -> Text,
@@ -23,7 +23,7 @@ mod schema {
 use schema::users;
 
 #[derive(Deserialize, Insertable)]
-#[diesel(table_name = users)]
+#[horme(table_name = users)]
 pub struct UserForm<'a> {
     name: &'a str,
     hair_color: Option<&'a str>,
@@ -256,11 +256,11 @@ fn examine_sql_from_insertable_struct_batch() {
 #[test]
 fn insert_get_results_batch() {
     let conn = &mut establish_connection();
-    conn.test_transaction::<_, diesel::result::Error, _>(|conn| {
-        use diesel::select;
+    conn.test_transaction::<_, horme::result::Error, _>(|conn| {
+        use horme::select;
         use schema::users::dsl::*;
 
-        let now = select(diesel::dsl::now).get_result::<SystemTime>(conn)?;
+        let now = select(horme::dsl::now).get_result::<SystemTime>(conn)?;
 
         let inserted_users = insert_into(users)
             .values(&vec![
@@ -293,7 +293,7 @@ fn insert_get_results_batch() {
 
 #[test]
 fn examine_sql_from_insert_get_results_batch() {
-    use diesel::query_builder::AsQuery;
+    use horme::query_builder::AsQuery;
     use schema::users::dsl::*;
 
     let values = vec![(id.eq(1), name.eq("Sean")), (id.eq(2), name.eq("Tess"))];
@@ -308,11 +308,11 @@ fn examine_sql_from_insert_get_results_batch() {
 #[test]
 fn insert_get_result() {
     let conn = &mut establish_connection();
-    conn.test_transaction::<_, diesel::result::Error, _>(|conn| {
-        use diesel::select;
+    conn.test_transaction::<_, horme::result::Error, _>(|conn| {
+        use horme::select;
         use schema::users::dsl::*;
 
-        let now = select(diesel::dsl::now).get_result::<SystemTime>(conn)?;
+        let now = select(horme::dsl::now).get_result::<SystemTime>(conn)?;
 
         let inserted_user = insert_into(users)
             .values((id.eq(3), name.eq("Ruby")))
@@ -333,7 +333,7 @@ fn insert_get_result() {
 
 #[test]
 fn examine_sql_from_insert_get_result() {
-    use diesel::query_builder::AsQuery;
+    use horme::query_builder::AsQuery;
     use schema::users::dsl::*;
 
     let query = insert_into(users)

@@ -1,1 +1,1 @@
-CREATE DATABASE diesel_test;
+CREATE DATABASE horme_test;

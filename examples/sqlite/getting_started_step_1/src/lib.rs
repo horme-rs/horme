@@ -1,7 +1,7 @@
 pub mod models;
 pub mod schema;
 
-use diesel::prelude::*;
+use horme::prelude::*;
 use dotenvy::dotenv;
 use std::env;
 

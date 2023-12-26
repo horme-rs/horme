@@ -1,6 +1,6 @@
-// @generated automatically by Diesel CLI.
+// @generated automatically by Horme CLI.
 
-diesel::table! {
+horme::table! {
     posts (id) {
         id -> Integer,
         title -> Text,

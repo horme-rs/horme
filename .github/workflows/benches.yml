@@ -41,8 +41,8 @@ jobs:
           sudo systemctl start mysql.service
           sudo apt-get update
           sudo apt-get -y install libmysqlclient-dev
-          mysql -e "create database diesel_test; create database diesel_unit_test; grant all on \`diesel_%\`.* to 'root'@'localhost';" -uroot -proot
-          echo 'DATABASE_URL=mysql://root:root@localhost/diesel_test' >> $GITHUB_ENV
+          mysql -e "create database horme_test; create database horme_unit_test; grant all on \`horme_%\`.* to 'root'@'localhost';" -uroot -proot
+          echo 'DATABASE_URL=mysql://root:root@localhost/horme_test' >> $GITHUB_ENV
 
       - name: Install rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -51,7 +51,7 @@ jobs:
         run: cargo +stable install critcmp
 
       - name: Benchmark changes
-        run: cargo +stable bench --manifest-path diesel_bench/Cargo.toml --no-default-features --features "${{matrix.backend}}" -- --save-baseline changes
+        run: cargo +stable bench --manifest-path horme_bench/Cargo.toml --no-default-features --features "${{matrix.backend}}" -- --save-baseline changes
 
       - name: Checkout master
         run: |
@@ -59,11 +59,11 @@ jobs:
           git reset --hard origin/master
 
       - name: Benchmark master
-        run: cargo +stable bench --manifest-path diesel_bench/Cargo.toml --no-default-features --features "${{matrix.backend}}" -- --save-baseline master
+        run: cargo +stable bench --manifest-path horme_bench/Cargo.toml --no-default-features --features "${{matrix.backend}}" -- --save-baseline master
 
       - name: Critcmp
         run: |
-          cd diesel_bench
+          cd horme_bench
           critcmp master changes
           echo "# ${{matrix.backend}}" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
@@ -78,7 +78,7 @@ jobs:
       #     github-token: ${{secrets.GITHUB_TOKEN}}
       #     script: |
       #       const fs = require('fs');
-      #       const data = fs.readFileSync('diesel_bench/output.txt', 'utf8');
+      #       const data = fs.readFileSync('horme_bench/output.txt', 'utf8');
 
       #       github.issues.createComment({
       #         issue_number: context.issue.number,
