@@ -17,7 +17,7 @@ if [ -z "${BACKEND##*postgres*}" ]; then
     find . -maxdepth 1 -mindepth 1 -type d | while read -r dir; do
         cd "$dir"
 
-        if [ -d "migrations" ]; then
+        if [ -d "migrator" ]; then
             ../../../bin/horme database reset
         fi
 

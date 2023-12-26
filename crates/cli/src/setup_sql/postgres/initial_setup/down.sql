@@ -1,0 +1,6 @@
+-- This file was automatically created by Horme to setup helper functions
+-- and other internal bookkeeping. This file is safe to edit, any future
+-- changes will be added to existing projects as new migrator.
+
+DROP FUNCTION IF EXISTS horme_manage_updated_at(_tbl regclass);
+DROP FUNCTION IF EXISTS horme_set_updated_at();

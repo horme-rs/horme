@@ -6,4 +6,4 @@ file = "src/schema.rs"
 custom_type_derives = ["horme::query_builder::QueryId"]
 
 [migrations_directory]
-dir = "migrations"
+dir = "migrator"

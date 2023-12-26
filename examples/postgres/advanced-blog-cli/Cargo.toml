@@ -14,7 +14,7 @@ tempfile = "3.1.0"
 
 [dev-dependencies]
 assert_matches = "1.1"
-horme-migrations = { version = "0.2.0", features = ["postgres"], path = "../../../horme_migrations" }
+horme-migrator = { version = "0.2.0", features = ["postgres"], path = "../../../horme_migrator" }
 lazy_static = "1.0"
 
 [[bin]]

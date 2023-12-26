@@ -1,0 +1,50 @@
+[package]
+name = "horme-macros"
+version = "0.2.0"
+license = "MIT OR Apache-2.0"
+description = "You should not use this crate directly, it is internal to Horme."
+documentation = "https://horme.rs/guides/"
+homepage = "https://horme.rs"
+repository = "https://github.com/horme-rs/horme/"
+autotests = false
+include = ["src/**/*", "LICENSE-*"]
+rust-version = "1.66.0"
+edition = "2021"
+
+[dependencies]
+syn = { version = "2.0", features = ["extra-traits", "parsing", "derive", "fold", "full"] }
+quote = "1.0.9"
+proc-macro2 = "1.0.27"
+horme-table-macro-syntax = { workspace = true }
+darling = "0.20"
+either = "1"
+heck = "0.4"
+
+[dev-dependencies]
+cfg-if = "1"
+dotenvy = "0.15"
+
+[dev-dependencies.horme]
+version = "~0.2.0"
+path = "../horme"
+
+[lib]
+proc-macro = true
+
+[[test]]
+name = "tests"
+
+[features]
+default = []
+nightly = ["proc-macro2/nightly"]
+postgres = []
+sqlite = []
+mysql = []
+32-column-tables = []
+64-column-tables = ["32-column-tables"]
+128-column-tables = ["64-column-tables"]
+without-deprecated = []
+with-deprecated = []
+r2d2 = []
+chrono = []
+time = []

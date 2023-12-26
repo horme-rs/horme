@@ -1,0 +1,7 @@
+[package]
+name = "horme_compile_tests"
+version = "0.2.0"
+
+[dependencies]
+horme = { workspace = true, default-features = false, features = ["extras", "sqlite", "postgres", "mysql", "nightly-error-messages"] }
+trybuild = { workspace = true }

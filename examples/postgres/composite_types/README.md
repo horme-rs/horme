@@ -31,7 +31,7 @@ composite_type_db=# SELECT * FROM coordinates;
 ### Get the used types from the column definition
 The typical working flow when using Horme is to automatically generate [schema.rs](./src/schema.rs) which
 provides us with the type information of the columns which are present in
-our coordinates table. Also, an SQL function, [distance_from_origin()](./migrations/2023-10-23-111951_composite2rust_coordinates/up.sql),
+our coordinates table. Also, an SQL function, [distance_from_origin()](./migrator/2023-10-23-111951_composite2rust_coordinates/up.sql),
 is defined. We need to explain this to the Rust compiler using the [sql_function!](https://docs.rs/horme/latest/horme/expression/functions/macro.sql_function.html)
 macro like this:
 ```rust
