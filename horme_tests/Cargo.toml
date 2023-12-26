@@ -12,7 +12,7 @@ publish = false
 assert_matches = "1.0.1"
 chrono = { version = "0.4.20", default-features = false, features = ["clock", "std"] }
 horme = { path = "../horme", default-features = false, features = ["quickcheck", "chrono", "uuid", "serde_json", "ipnet-address", "network-address", "numeric"] }
-horme_migrations = { path = "../horme_migrations" }
+horme-migrations = { path = "../horme_migrations" }
 dotenvy = "0.15"
 quickcheck = "1.0.3"
 uuid = { version = "1.0.0" }

@@ -35,7 +35,7 @@ r2d2 = { version = ">= 0.8.2, < 0.9.0", optional = true }
 itoa = { version = "1.0.0", optional = true }
 time = { version = "0.3.9", optional = true, features = ["macros"] }
 
-[dependencies.horme_derives]
+[dependencies.horme-derives]
 version = "~0.1.0"
 path = "../horme_derives"
 
@@ -48,26 +48,26 @@ quickcheck = "1.0.3"
 [features]
 default = [ "32-column-tables"]
 extras = ["chrono", "time", "serde_json", "uuid", "network-address", "numeric", "r2d2"]
-unstable = ["horme_derives/nightly"]
+unstable = ["horme-derives/nightly"]
 large-tables = ["32-column-tables"]
 huge-tables = ["64-column-tables"]
-32-column-tables = ["horme_derives/32-column-tables"]
-64-column-tables = ["32-column-tables", "horme_derives/64-column-tables"]
-128-column-tables = ["64-column-tables", "horme_derives/128-column-tables"]
+32-column-tables = ["horme-derives/32-column-tables"]
+64-column-tables = ["32-column-tables", "horme-derives/64-column-tables"]
+128-column-tables = ["64-column-tables", "horme-derives/128-column-tables"]
 postgres = ["pq-sys", "postgres_backend"]
-sqlite = ["libsqlite3-sys", "horme_derives/sqlite", "time?/formatting", "time?/parsing"]
+sqlite = ["libsqlite3-sys", "horme-derives/sqlite", "time?/formatting", "time?/parsing"]
 mysql = ["mysqlclient-sys", "url", "percent-encoding", "bitflags", "mysql_backend"]
 network-address = ["ipnetwork", "libc"]
 ipnet-address = ["ipnet", "libc"]
 numeric = ["num-bigint", "bigdecimal", "num-traits", "num-integer"]
-postgres_backend = ["horme_derives/postgres", "bitflags", "byteorder", "itoa"]
-mysql_backend = ["horme_derives/mysql", "byteorder"]
+postgres_backend = ["horme-derives/postgres", "bitflags", "byteorder", "itoa"]
+mysql_backend = ["horme-derives/mysql", "byteorder"]
 returning_clauses_for_sqlite_3_35 = []
 i-implement-a-third-party-backend-and-opt-into-breaking-changes = []
 nightly-error-messages = []
-r2d2 = ["horme_derives/r2d2", "dep:r2d2"]
-chrono = ["horme_derives/chrono", "dep:chrono"]
-time = ["horme_derives/time", "dep:time"]
+r2d2 = ["horme-derives/r2d2", "dep:r2d2"]
+chrono = ["horme-derives/chrono", "dep:chrono"]
+time = ["horme-derives/time", "dep:time"]
 
 [package.metadata.docs.rs]
 features = ["postgres", "mysql", "sqlite", "extras"]

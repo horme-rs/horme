@@ -1645,7 +1645,7 @@ pub fn derive_multiconnection(input: TokenStream) -> TokenStream {
 ///   mod dsl {
 ///       /// export all of horme dsl
 ///       pub use horme::dsl::*;
-///    
+///
 ///       /// Export your extension types here
 ///       pub use crate::your_extension::dsl::YourType;
 ///    }

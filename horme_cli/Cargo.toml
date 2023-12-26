@@ -1,5 +1,5 @@
 [package]
-name = "horme_cli"
+name = "horme-cli"
 version = "0.1.0"
 license = "MIT OR Apache-2.0"
 description = "Provides the CLI for the Horme crate"
@@ -43,7 +43,7 @@ version = "~0.1.0"
 path = "../horme"
 default-features = false
 
-[dependencies.horme_migrations]
+[dependencies.horme-migrations]
 version = "~0.1.0"
 path = "../horme_migrations/"
 

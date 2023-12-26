@@ -1,5 +1,5 @@
 [package]
-name = "horme_derives"
+name = "horme-derives"
 version = "0.1.0"
 license = "MIT OR Apache-2.0"
 description = "You should not use this crate directly, it is internal to Horme."

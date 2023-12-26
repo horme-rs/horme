@@ -33,7 +33,7 @@ features = []
 
 [build-dependencies]
 horme = { path = "../horme", default-features = false }
-horme_migrations = { path = "../horme_migrations" }
+horme-migrations = { path = "../horme_migrations" }
 dotenvy = "0.15"
 
 
