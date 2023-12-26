@@ -46,7 +46,7 @@ else
     (cd horme_bench && cargo test --features "mysql" --benches "$*")
 
     (cd horme_compile_tests && cargo test "$*")
-    (cd horme_migrator/migrations_internals && cargo test "$*")
+    (cd horme_migrator_internals && cargo test "$*")
     export BACKEND="mysql sqlite postgres"
     (cd examples && ./test_all "$*")
 fi

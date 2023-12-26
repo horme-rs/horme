@@ -20,7 +20,7 @@ mod database_error;
 mod database;
 mod cli;
 mod infer_schema_internals;
-mod migrator;
+mod migrate;
 mod print_schema;
 #[cfg(any(feature = "postgres", feature = "mysql"))]
 mod query_helper;
@@ -56,8 +56,8 @@ fn main() {
     let matches = cli::build_cli().get_matches();
 
     match matches.subcommand().unwrap() {
-        ("migration", matches) => {
-            self::migrator::run_migration_command(matches).unwrap_or_else(handle_error)
+        ("migrate", matches) => {
+            self::migrate::run_migration_command(matches).unwrap_or_else(handle_error)
         }
         ("setup", matches) => run_setup_command(matches),
         ("database", matches) => run_database_command(matches).unwrap_or_else(handle_error),
@@ -90,11 +90,11 @@ fn run_setup_command(matches: &ArgMatches) {
 /// Checks if the migration directory exists, else creates it.
 /// For more information see the `migrations_dir` function.
 fn create_migrations_dir(matches: &ArgMatches) -> DatabaseResult<PathBuf> {
-    let dir = match self::migrator::migrations_dir(matches) {
+    let dir = match self::migrate::migrations_dir(matches) {
         Ok(dir) => dir,
         Err(_) => find_project_root()
             .unwrap_or_else(handle_error)
-            .join("migrator"),
+            .join("migrations"),
     };
 
     if dir.exists() {
@@ -139,13 +139,13 @@ fn run_database_command(
     match matches.subcommand().unwrap() {
         ("setup", args) => {
             let migrations_dir =
-                self::migrator::migrations_dir(matches).unwrap_or_else(handle_error);
+                self::migrate::migrations_dir(matches).unwrap_or_else(handle_error);
             database::setup_database(args, &migrations_dir)?;
             regenerate_schema_if_file_specified(matches)?;
         }
         ("reset", args) => {
             let migrations_dir =
-                self::migrator::migrations_dir(matches).unwrap_or_else(handle_error);
+                self::migrate::migrations_dir(matches).unwrap_or_else(handle_error);
             database::reset_database(args, &migrations_dir)?;
             regenerate_schema_if_file_specified(matches)?;
         }

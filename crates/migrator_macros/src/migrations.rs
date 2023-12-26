@@ -1,10 +1,10 @@
-use migrations_internals::search_for_migrations_directory;
+use horme_migrator_internals::search_for_migrations_directory;
 
 use std::env;
 use std::error::Error;
 use std::path::{Path, PathBuf};
 
-pub fn migration_directory_from_given_path(
+pub fn migrations_directory_from_given_path(
     given_path: Option<&str>,
 ) -> Result<PathBuf, Box<dyn Error + Send + Sync>> {
     let cargo_toml_directory = env::var("CARGO_MANIFEST_DIR")?;

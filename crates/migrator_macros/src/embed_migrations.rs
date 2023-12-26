@@ -1,5 +1,5 @@
-use crate::migrator::migration_directory_from_given_path;
-use migrations_internals::{migrations_directories, version_from_string, TomlMetadata};
+use crate::migrations::migrations_directory_from_given_path;
+use horme_migrator_internals::{migrations_directories, version_from_string, TomlMetadata};
 use quote::quote;
 use std::error::Error;
 use std::fs::DirEntry;
@@ -11,7 +11,7 @@ pub fn expand(path: String) -> proc_macro2::TokenStream {
     } else {
         Some(path.replace('"', ""))
     };
-    let migrations_expr = migration_directory_from_given_path(migrations_path_opt.as_deref())
+    let migrations_expr = migrations_directory_from_given_path(migrations_path_opt.as_deref())
         .unwrap_or_else(|_| {
             panic!(
                 "Failed to receive migrator dir from {:?}",

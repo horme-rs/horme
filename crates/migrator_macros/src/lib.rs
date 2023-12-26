@@ -24,7 +24,7 @@
 extern crate proc_macro;
 
 mod embed_migrations;
-mod migrator;
+mod migrations;
 
 use proc_macro::TokenStream;
 
