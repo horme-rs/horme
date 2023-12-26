@@ -14,12 +14,9 @@ use {
 
 use local_variables_map::*;
 
-pub use {
-    case::Case, expression_type_inference::InferrerSettings,
-    settings_builder::DeriveSettingsBuilder,
-};
+pub(crate) use {case::Case, expression_type_inference::InferrerSettings};
 
-pub struct DeriveSettings {
+pub(crate) struct DeriveSettings {
     default_dsl_path: syn::Path,
     default_method_type_case: Case,
     default_function_type_case: Case,
@@ -35,12 +32,48 @@ struct DeriveParameters {
     type_name: Option<syn::Ident>,
     type_case: Option<SpannedValue<String>>,
 }
+pub(crate) enum Error {
+    Syn(syn::Error),
+    Darling(darling::Error),
+}
+pub(crate) fn auto_type_proc_macro_attribute(
+    attr: TokenStream,
+    input: TokenStream,
+    config: DeriveSettings,
+) -> TokenStream {
+    match auto_type_impl(attr, &input, config) {
+        Ok(token_stream) => token_stream,
+        Err(e) => {
+            let mut out = input;
+            match e {
+                Error::Syn(e) => {
+                    out.extend(e.into_compile_error());
+                }
+                Error::Darling(e) => {
+                    out.extend(e.write_errors());
+                }
+            }
+            out
+        }
+    }
+}
 
-pub(crate) fn auto_type_impl(
+impl From<syn::Error> for Error {
+    fn from(e: syn::Error) -> Self {
+        Error::Syn(e)
+    }
+}
+impl From<darling::Error> for Error {
+    fn from(e: darling::Error) -> Self {
+        Error::Darling(e)
+    }
+}
+
+fn auto_type_impl(
     attr: TokenStream,
     input: &TokenStream,
     derive_settings: DeriveSettings,
-) -> Result<TokenStream, crate::Error> {
+) -> Result<TokenStream, Error> {
     let settings_input: DeriveParameters =
         DeriveParameters::from_list(&darling::ast::NestedMeta::parse_meta_list(attr)?)?;
 

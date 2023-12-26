@@ -1,6 +1,6 @@
 [package]
 name = "horme-cli"
-version = "0.1.0"
+version = "0.2.0"
 license = "MIT OR Apache-2.0"
 description = "Provides the CLI for the Horme crate"
 readme = "README.md"
@@ -39,12 +39,12 @@ horme_table_macro_syntax = {version = "0.1", path = "../horme_table_macro_syntax
 syn = { version = "2", features = ["visit"] }
 
 [dependencies.horme]
-version = "~0.1.0"
+version = "~0.2.0"
 path = "../horme"
 default-features = false
 
 [dependencies.horme-migrations]
-version = "~0.1.0"
+version = "~0.2.0"
 path = "../horme_migrations/"
 
 [dev-dependencies]

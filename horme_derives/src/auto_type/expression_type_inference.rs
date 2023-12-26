@@ -1,7 +1,5 @@
 use super::*;
 
-pub use super::settings_builder::InferrerSettingsBuilder;
-
 /// This is meant to be used if there's need to infer a single expression type out of the context
 /// of a function. It will be assumed that there are no intermediate variables (`let` statements).
 /// Consequently, this form prevents usage of `let` statements for annotating types.

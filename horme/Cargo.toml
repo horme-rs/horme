@@ -1,6 +1,6 @@
 [package]
 name = "horme"
-version = "0.1.4"
+version = "0.2.0"
 license = "MIT OR Apache-2.0"
 description = "A safe, extensible ORM and Query Builder for PostgreSQL, SQLite, and MySQL"
 readme = "README.md"
@@ -36,7 +36,7 @@ itoa = { version = "1.0.0", optional = true }
 time = { version = "0.3.9", optional = true, features = ["macros"] }
 
 [dependencies.horme-derives]
-version = "~0.1.0"
+version = "~0.2.0"
 path = "../horme_derives"
 
 [dev-dependencies]
