@@ -1,4 +1,4 @@
-//! Representation of migrator
+//! Representation of migration
 
 use crate::backend::Backend;
 use crate::connection::{BoxableConnection, Connection};

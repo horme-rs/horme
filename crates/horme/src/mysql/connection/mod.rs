@@ -3,209 +3,157 @@ mod raw;
 mod stmt;
 mod url;
 
+use futures_util::future::BoxFuture;
+use futures_util::stream::{self, BoxStream};
+use futures_util::{Future, FutureExt, StreamExt, TryStreamExt};
+use mysql_async::prelude::Queryable;
+use mysql_async::{Opts, OptsBuilder, Statement};
+
 use self::raw::RawConnection;
 use self::stmt::iterator::StatementIterator;
 use self::stmt::Statement;
 use self::url::ConnectionOptions;
 use super::backend::Mysql;
-use crate::connection::instrumentation::DebugQuery;
-use crate::connection::instrumentation::InstrumentationEvent;
-use crate::connection::instrumentation::StrQueryHelper;
-use crate::connection::statement_cache::{MaybeCached, StatementCache};
+use crate::connection::statement_cache::{MaybeCached, StatementCache, StatementCacheKey};
 use crate::connection::*;
 use crate::expression::QueryMetadata;
-use crate::query_builder::bind_collector::RawBytesBindCollector;
+use crate::mysql::{
+    ErrorHelper, Mysql, MysqlQueryBuilder, MysqlRow, MysqlType, RawBytesBindCollector,
+};
 use crate::query_builder::*;
 use crate::result::*;
-use crate::RunQueryDsl;
+use crate::{QueryResult, RunQueryDsl};
 
-#[cfg(feature = "mysql")]
-#[allow(missing_debug_implementations, missing_copy_implementations)]
 /// A connection to a MySQL database. Connection URLs should be in the form
-/// `mysql://[user[:password]@]host/database_name[?unix_socket=socket-path&ssl_mode=SSL_MODE*&ssl_ca=/etc/ssl/certs/ca-certificates.crt&ssl_cert=/etc/ssl/certs/client-cert.crt&ssl_key=/etc/ssl/certs/client-key.crt]`
-///
-///* `host` can be an IP address or a hostname. If it is set to `localhost`, a connection
-///   will be attempted through the socket at `/tmp/mysql.sock`. If you want to connect to
-///   a local server via TCP (e.g. docker containers), use `0.0.0.0` or `127.0.0.1` instead.
-/// * `unix_socket` expects the path to the unix socket
-/// * `ssl_ca` accepts a path to the system's certificate roots
-/// * `ssl_cert` accepts a path to the client's certificate file
-/// * `ssl_key` accepts a path to the client's private key file
-/// * `ssl_mode` expects a value defined for MySQL client command option `--ssl-mode`
-/// See <https://dev.mysql.com/doc/refman/5.7/en/connection-options.html#option_general_ssl-mode>
-///
-/// # Supported loading model implementations
-///
-/// * [`DefaultLoadingMode`]
-///
-/// As `MysqlConnection` only supports a single loading mode implementation
-/// it is **not required** to explicitly specify a loading mode
-/// when calling [`RunQueryDsl::load_iter()`] or [`LoadConnection::load`]
-///
-/// ## DefaultLoadingMode
-///
-/// `MysqlConnection` only supports a single loading mode, which loads
-/// values row by row from the result set.
-///
-/// ```rust
-/// # include!("../../doctest_setup.rs");
-/// #
-/// # fn main() {
-/// #     run_test().unwrap();
-/// # }
-/// #
-/// # fn run_test() -> QueryResult<()> {
-/// #     use schema::users;
-/// #     let connection = &mut establish_connection();
-/// use horme::connection::DefaultLoadingMode;
-/// { // scope to restrict the lifetime of the iterator
-///     let iter1 = users::table.load_iter::<(i32, String), DefaultLoadingMode>(connection)?;
-///
-///     for r in iter1 {
-///         let (id, name) = r?;
-///         println!("Id: {} Name: {}", id, name);
-///     }
-/// }
-///
-/// // works without specifying the loading mode
-/// let iter2 = users::table.load_iter::<(i32, String), _>(connection)?;
-///
-/// for r in iter2 {
-///     let (id, name) = r?;
-///     println!("Id: {} Name: {}", id, name);
-/// }
-/// #   Ok(())
-/// # }
-/// ```
-///
-/// This mode does **not support** creating
-/// multiple iterators using the same connection.
-///
-/// ```compile_fail
-/// # include!("../../doctest_setup.rs");
-/// #
-/// # fn main() {
-/// #     run_test().unwrap();
-/// # }
-/// #
-/// # fn run_test() -> QueryResult<()> {
-/// #     use schema::users;
-/// #     let connection = &mut establish_connection();
-/// use horme::connection::DefaultLoadingMode;
-///
-/// let iter1 = users::table.load_iter::<(i32, String), DefaultLoadingMode>(connection)?;
-/// let iter2 = users::table.load_iter::<(i32, String), DefaultLoadingMode>(connection)?;
-///
-/// for r in iter1 {
-///     let (id, name) = r?;
-///     println!("Id: {} Name: {}", id, name);
-/// }
-///
-/// for r in iter2 {
-///     let (id, name) = r?;
-///     println!("Id: {} Name: {}", id, name);
-/// }
-/// #   Ok(())
-/// # }
-/// ```
+/// `mysql://[user[:password]@]host/database_name`
 pub struct MysqlConnection {
-    raw_connection: RawConnection,
-    transaction_state: AnsiTransactionManager,
-    statement_cache: StatementCache<Mysql, Statement>,
-    instrumentation: Option<Box<dyn Instrumentation>>,
+    conn: mysql_async::Conn,
+    stmt_cache: StatementCache<Mysql, Statement>,
+    transaction_manager: AnsiTransactionManager,
 }
 
-// mysql connection can be shared between threads according to libmysqlclients documentation
-#[allow(unsafe_code)]
-unsafe impl Send for MysqlConnection {}
-
+#[async_trait::async_trait]
 impl SimpleConnection for MysqlConnection {
-    fn batch_execute(&mut self, query: &str) -> QueryResult<()> {
-        self.instrumentation
-            .on_connection_event(InstrumentationEvent::StartQuery {
-                query: &StrQueryHelper::new(query),
-            });
-        let r = self
-            .raw_connection
-            .enable_multi_statements(|| self.raw_connection.execute(query));
-        self.instrumentation
-            .on_connection_event(InstrumentationEvent::FinishQuery {
-                query: &StrQueryHelper::new(query),
-                error: r.as_ref().err(),
-            });
-        r
+    async fn batch_execute(&mut self, query: &str) -> crate::QueryResult<()> {
+        Ok(self.conn.query_drop(query).await.map_err(ErrorHelper)?)
     }
 }
 
-impl ConnectionSealed for MysqlConnection {}
+const CONNECTION_SETUP_QUERIES: &[&str] = &[
+    "SET time_zone = '+00:00';",
+    "SET character_set_client = 'utf8mb4'",
+    "SET character_set_connection = 'utf8mb4'",
+    "SET character_set_results = 'utf8mb4'",
+];
 
+#[async_trait::async_trait]
 impl Connection for MysqlConnection {
+    type ExecuteFuture<'conn, 'query> = BoxFuture<'conn, QueryResult<usize>>;
+    type LoadFuture<'conn, 'query> = BoxFuture<'conn, QueryResult<Self::Stream<'conn, 'query>>>;
+    type Stream<'conn, 'query> = BoxStream<'conn, QueryResult<Self::Row<'conn, 'query>>>;
+    type Row<'conn, 'query> = MysqlRow;
     type Backend = Mysql;
+
     type TransactionManager = AnsiTransactionManager;
 
-    /// Establishes a new connection to the MySQL database
-    /// `database_url` may be enhanced by GET parameters
-    /// `mysql://[user[:password]@]host[:port]/database_name[?unix_socket=socket-path&ssl_mode=SSL_MODE*&ssl_ca=/etc/ssl/certs/ca-certificates.crt&ssl_cert=/etc/ssl/certs/client-cert.crt&ssl_key=/etc/ssl/certs/client-key.crt]`
-    ///
-    /// * `host` can be an IP address or a hostname. If it is set to `localhost`, a connection
-    ///   will be attempted through the socket at `/tmp/mysql.sock`. If you want to connect to
-    ///   a local server via TCP (e.g. docker containers), use `0.0.0.0` or `127.0.0.1` instead.
-    /// * `unix_socket` expects the path to the unix socket
-    /// * `ssl_ca` accepts a path to the system's certificate roots
-    /// * `ssl_cert` accepts a path to the client's certificate file
-    /// * `ssl_key` accepts a path to the client's private key file
-    /// * `ssl_mode` expects a value defined for MySQL client command option `--ssl-mode`
-    /// See <https://dev.mysql.com/doc/refman/5.7/en/connection-options.html#option_general_ssl-mode>
-    fn establish(database_url: &str) -> ConnectionResult<Self> {
-        let mut instrumentation = crate::connection::instrumentation::get_default_instrumentation();
-        instrumentation.on_connection_event(InstrumentationEvent::StartEstablishConnection {
-            url: database_url,
-        });
+    async fn establish(database_url: &str) -> crate::ConnectionResult<Self> {
+        let opts = Opts::from_url(database_url)
+            .map_err(|e| crate::result::ConnectionError::InvalidConnectionUrl(e.to_string()))?;
+        let builder = OptsBuilder::from_opts(opts)
+            .init(CONNECTION_SETUP_QUERIES.to_vec())
+            .stmt_cache_size(0); // We have our own cache
 
-        let establish_result = Self::establish_inner(database_url);
-        instrumentation.on_connection_event(InstrumentationEvent::FinishEstablishConnection {
-            url: database_url,
-            error: establish_result.as_ref().err(),
-        });
-        let mut conn = establish_result?;
-        conn.instrumentation = instrumentation;
-        Ok(conn)
+        let conn = mysql_async::Conn::new(builder).await.map_err(ErrorHelper)?;
+
+        Ok(MysqlConnection {
+            conn,
+            stmt_cache: StatementCache::new(),
+            transaction_manager: AnsiTransactionManager::default(),
+        })
     }
 
-    fn execute_returning_count<T>(&mut self, source: &T) -> QueryResult<usize>
+    fn load<'conn, 'query, T>(&'conn mut self, source: T) -> Self::LoadFuture<'conn, 'query>
     where
-        T: QueryFragment<Self::Backend> + QueryId,
+        T: crate::query_builder::AsQuery,
+        T::Query: crate::query_builder::QueryFragment<Self::Backend>
+            + crate::query_builder::QueryId
+            + 'query,
     {
-        #[allow(unsafe_code)] // call to unsafe function
-        update_transaction_manager_status(
-            prepared_query(
-                &source,
-                &mut self.statement_cache,
-                &mut self.raw_connection,
-                &mut self.instrumentation,
-            )
-            .and_then(|stmt| {
-                // we have not called result yet, so calling `execute` is
-                // fine
-                let stmt_use = unsafe { stmt.execute() }?;
-                Ok(stmt_use.affected_rows())
-            }),
-            &mut self.transaction_state,
-            &mut self.instrumentation,
-            &crate::debug_query(source),
-        )
+        self.with_prepared_statement(source.as_query(), |conn, stmt, binds| async move {
+            let stmt_for_exec = match stmt {
+                MaybeCached::Cached(ref s) => (*s).clone(),
+                MaybeCached::CannotCache(ref s) => s.clone(),
+                _ => todo!(),
+            };
+
+            let (tx, rx) = futures_channel::mpsc::channel(0);
+
+            let yielder = async move {
+                let r = Self::poll_result_stream(conn, stmt_for_exec, binds, tx).await;
+                // We need to close any non-cached statement explicitly here as otherwise
+                // we might error out on too many open statements. See https://github.com/weiznich/diesel_async/issues/26
+                // for details
+                //
+                // This might be problematic for cases where the stream is dropped before the end is reached
+                //
+                // Such behaviour might happen if users:
+                // * Just drop the future/stream after polling at least once (timeouts!!)
+                // * Users only fetch a fixed number of elements from the stream
+                //
+                // For now there is not really a good solution to this problem as this would require something like async drop
+                // (and even with async drop that would be really hard to solve due to the involved lifetimes)
+                if let MaybeCached::CannotCache(stmt) = stmt {
+                    conn.close(stmt).await.map_err(ErrorHelper)?;
+                }
+                r
+            };
+
+            let fake_stream = stream::once(yielder).filter_map(|e: QueryResult<()>| async move {
+                if let Err(e) = e {
+                    Some(Err(e))
+                } else {
+                    None
+                }
+            });
+
+            let stream = stream::select(fake_stream, rx).boxed();
+
+            Ok(stream)
+        })
+        .boxed()
+    }
+
+    fn execute_returning_count<'conn, 'query, T>(
+        &'conn mut self,
+        source: T,
+    ) -> Self::ExecuteFuture<'conn, 'query>
+    where
+        T: crate::query_builder::QueryFragment<Self::Backend>
+            + crate::query_builder::QueryId
+            + 'query,
+    {
+        self.with_prepared_statement(source, |conn, stmt, binds| async move {
+            conn.exec_drop(&*stmt, binds).await.map_err(ErrorHelper)?;
+            // We need to close any non-cached statement explicitly here as otherwise
+            // we might error out on too many open statements. See https://github.com/weiznich/diesel_async/issues/26
+            // for details
+            //
+            // This might be problematic for cases where the stream is dropped before the end is reached
+            //
+            // Such behaviour might happen if users:
+            // * Just drop the future after polling at least once (timeouts!!)
+            //
+            // For now there is not really a good solution to this problem as this would require something like async drop
+            // (and even with async drop that would be really hard to solve due to the involved lifetimes)
+            if let MaybeCached::CannotCache(stmt) = stmt {
+                conn.close(stmt).await.map_err(ErrorHelper)?;
+            }
+            Ok(conn.affected_rows() as usize)
+        })
     }
 
     fn transaction_state(&mut self) -> &mut AnsiTransactionManager {
-        &mut self.transaction_state
-    }
-
-    fn instrumentation(&mut self) -> &mut dyn Instrumentation {
-        &mut self.instrumentation
-    }
-
-    fn set_instrumentation(&mut self, instrumentation: impl Instrumentation) {
-        self.instrumentation = Some(Box::new(instrumentation));
+        &mut self.transaction_manager
     }
 }
 

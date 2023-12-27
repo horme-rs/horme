@@ -1,3 +1,8 @@
+use std::future::Future;
+use std::pin::Pin;
+
+use futures_util::{future, stream, FutureExt, Stream, StreamExt, TryFutureExt, TryStreamExt};
+
 use self::private::LoadIter;
 use super::RunQueryDsl;
 use crate::backend::Backend;
@@ -19,43 +24,72 @@ pub(crate) use self::private::CompatibleType;
 /// provided by [`RunQueryDsl`]. However, you may need a where clause on this trait
 /// to call `load` from generic code.
 ///
-/// [`RunQueryDsl`]: crate::RunQueryDsl
-pub trait LoadQuery<'query, Conn, U, B = DefaultLoadingMode>: RunQueryDsl<Conn> {
-    /// Return type of `LoadQuery::internal_load`
-    type RowIter<'conn>: Iterator<Item = QueryResult<U>>
+/// [`RunQueryDsl`]: super::RunQueryDsl
+pub trait LoadQuery<'query, Conn: Connection, U> {
+    /// The future returned by [`LoadQuery::internal_load`]
+    type LoadFuture<'conn>: Future<Output = QueryResult<Self::Stream<'conn>>> + Send
+    where
+        Conn: 'conn;
+    /// The inner stream returned by [`LoadQuery::internal_load`]
+    type Stream<'conn>: Stream<Item = QueryResult<U>> + Send
     where
         Conn: 'conn;
 
     /// Load this query
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
-    fn internal_load(self, conn: &mut Conn) -> QueryResult<Self::RowIter<'_>>;
+    fn internal_load(self, conn: &mut Conn) -> Self::LoadFuture<'_>;
 }
 
-impl<'query, Conn, T, U, DB, B> LoadQuery<'query, Conn, U, B> for T
+impl<'query, Conn, DB, T, U, ST> LoadQuery<'query, Conn, U> for T
 where
-    Conn: Connection<Backend = DB> + LoadConnection<B>,
-    T: AsQuery + RunQueryDsl<Conn>,
-    T::Query: QueryFragment<DB> + QueryId + 'query,
-    T::SqlType: CompatibleType<U, DB>,
-    DB: Backend + QueryMetadata<T::SqlType> + 'static,
-    U: FromSqlRow<<T::SqlType as CompatibleType<U, DB>>::SqlType, DB> + 'static,
-    <T::SqlType as CompatibleType<U, DB>>::SqlType: 'static,
+    Conn: Connection<Backend = DB>,
+    U: Send,
+    DB: Backend + 'static,
+    T: AsQuery + Send + 'query,
+    T::Query: QueryFragment<DB> + QueryId + Send + 'query,
+    T::SqlType: CompatibleType<U, DB, SqlType = ST>,
+    U: FromSqlRow<ST, DB> + Send + 'static,
+    DB: QueryMetadata<T::SqlType>,
+    ST: 'static,
 {
-    type RowIter<'conn> = LoadIter<
-        U,
-        <Conn as LoadConnection<B>>::Cursor<'conn, 'query>,
-        <T::SqlType as CompatibleType<U, DB>>::SqlType,
-        DB,
-    > where Conn: 'conn;
+    type LoadFuture<'conn> = future::MapOk<
+            Conn::LoadFuture<'conn, 'query>,
+            fn(Conn::Stream<'conn, 'query>) -> Self::Stream<'conn>,
+        > where Conn: 'conn;
 
-    fn internal_load(self, conn: &mut Conn) -> QueryResult<Self::RowIter<'_>> {
-        Ok(LoadIter {
-            cursor: conn.load(self.as_query())?,
-            _marker: Default::default(),
-        })
+    type Stream<'conn> = stream::Map<
+            Conn::Stream<'conn, 'query>,
+            fn(
+                QueryResult<Conn::Row<'conn, 'query>>,
+            ) -> QueryResult<U>,
+        >where  Conn: 'conn;
+
+    fn internal_load(self, conn: &mut Conn) -> Self::LoadFuture<'_> {
+        conn.load(self)
+            .map_ok(map_result_stream_future::<U, _, _, DB, ST>)
     }
+}
+
+#[allow(clippy::type_complexity)]
+fn map_result_stream_future<'s, 'a, U, S, R, DB, ST>(
+    stream: S,
+) -> stream::Map<S, fn(QueryResult<R>) -> QueryResult<U>>
+where
+    S: Stream<Item = QueryResult<R>> + Send + 's,
+    R: horme::row::Row<'a, DB> + 's,
+    DB: Backend + 'static,
+    U: FromSqlRow<ST, DB> + 'static,
+    ST: 'static,
+{
+    stream.map(map_row_helper::<_, DB, U, ST>)
+}
+
+fn map_row_helper<'a, R, DB, U, ST>(row: QueryResult<R>) -> QueryResult<U>
+where
+    U: FromSqlRow<ST, DB>,
+    R: horme::row::Row<'a, DB>,
+    DB: Backend,
+{
+    U::build_from_row(&row?).map_err(horme::result::Error::DeserializationError)
 }
 
 /// The `execute` method
@@ -64,24 +98,35 @@ where
 /// provided by [`RunQueryDsl`]. However, you may need a where clause on this trait
 /// to call `execute` from generic code.
 ///
-/// [`RunQueryDsl`]: crate::RunQueryDsl
-pub trait ExecuteDsl<Conn: Connection<Backend = DB>, DB: Backend = <Conn as Connection>::Backend>:
-    Sized
+/// [`RunQueryDsl`]: super::RunQueryDsl
+pub trait ExecuteDsl<Conn, DB = <Conn as Connection>::Backend>
+where
+    Conn: Connection<Backend = DB>,
+    DB: Backend,
 {
     /// Execute this command
-    fn execute(query: Self, conn: &mut Conn) -> QueryResult<usize>;
+    fn execute<'conn, 'query>(
+        query: Self,
+        conn: &'conn mut Conn,
+    ) -> Conn::ExecuteFuture<'conn, 'query>
+    where
+        Self: 'query;
 }
-
-use crate::result::Error;
 
 impl<Conn, DB, T> ExecuteDsl<Conn, DB> for T
 where
     Conn: Connection<Backend = DB>,
     DB: Backend,
-    T: QueryFragment<DB> + QueryId,
+    T: QueryFragment<DB> + QueryId + Send,
 {
-    fn execute(query: T, conn: &mut Conn) -> Result<usize, Error> {
-        conn.execute_returning_count(&query)
+    fn execute<'conn, 'query>(
+        query: Self,
+        conn: &'conn mut Conn,
+    ) -> Conn::ExecuteFuture<'conn, 'query>
+    where
+        Self: 'query,
+    {
+        conn.execute_returning_count(query)
     }
 }
 

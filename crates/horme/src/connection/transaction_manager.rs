@@ -7,7 +7,8 @@ use std::num::NonZeroU32;
 ///
 /// You will not need to interact with this trait, unless you are writing an
 /// implementation of [`Connection`].
-pub trait TransactionManager<Conn: Connection> {
+#[async_trait::async_trait]
+pub trait TransactionManager<Conn: Connection>: Send {
     /// Data stored as part of the connection implementation
     /// to track the current transaction state of a connection
     type TransactionStateData;
@@ -17,48 +18,47 @@ pub trait TransactionManager<Conn: Connection> {
     /// If the transaction depth is greater than 0,
     /// this should create a savepoint instead.
     /// This function is expected to increment the transaction depth by 1.
-    fn begin_transaction(conn: &mut Conn) -> QueryResult<()>;
+    async fn begin_transaction(conn: &mut Conn) -> QueryResult<()>;
 
     /// Rollback the inner-most transaction or savepoint
     ///
     /// If the transaction depth is greater than 1,
     /// this should rollback to the most recent savepoint.
     /// This function is expected to decrement the transaction depth by 1.
-    fn rollback_transaction(conn: &mut Conn) -> QueryResult<()>;
+    async fn rollback_transaction(conn: &mut Conn) -> QueryResult<()>;
 
     /// Commit the inner-most transaction or savepoint
     ///
     /// If the transaction depth is greater than 1,
     /// this should release the most recent savepoint.
     /// This function is expected to decrement the transaction depth by 1.
-    fn commit_transaction(conn: &mut Conn) -> QueryResult<()>;
+    async fn commit_transaction(conn: &mut Conn) -> QueryResult<()>;
 
     /// Fetch the current transaction status as mutable
     ///
     /// Used to ensure that `begin_test_transaction` is not called when already
     /// inside of a transaction, and that operations are not run in a `InError`
     /// transaction manager.
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
+    #[doc(hidden)]
     fn transaction_manager_status_mut(conn: &mut Conn) -> &mut TransactionManagerStatus;
 
     /// Executes the given function inside of a database transaction
     ///
     /// Each implementation of this function needs to fulfill the documented
     /// behaviour of [`Connection::transaction`]
-    fn transaction<F, R, E>(conn: &mut Conn, callback: F) -> Result<R, E>
+    async fn transaction<'a, F, R, E>(conn: &mut Conn, callback: F) -> Result<R, E>
     where
-        F: FnOnce(&mut Conn) -> Result<R, E>,
-        E: From<Error>,
+        F: for<'r> FnOnce(&'r mut Conn) -> ScopedBoxFuture<'a, 'r, Result<R, E>> + Send + 'a,
+        E: From<Error> + Send,
+        R: Send,
     {
-        Self::begin_transaction(conn)?;
-        match callback(&mut *conn) {
+        Self::begin_transaction(conn).await?;
+        match callback(&mut *conn).await {
             Ok(value) => {
-                Self::commit_transaction(conn)?;
+                Self::commit_transaction(conn).await?;
                 Ok(value)
             }
-            Err(user_error) => match Self::rollback_transaction(conn) {
+            Err(user_error) => match Self::rollback_transaction(conn).await {
                 Ok(()) => Err(user_error),
                 Err(Error::BrokenTransactionManager) => {
                     // In this case we are probably more interested by the
@@ -77,15 +77,14 @@ pub trait TransactionManager<Conn: Connection> {
     /// contains an open transaction (because you don't want to have connections
     /// with open transactions in your pool) or when the transaction manager is
     /// in an error state.
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
+    #[doc(hidden)]
     fn is_broken_transaction_manager(conn: &mut Conn) -> bool {
         match Self::transaction_manager_status_mut(conn).transaction_state() {
             // all transactions are closed
             // so we don't consider this connection broken
             Ok(ValidTransactionManagerStatus {
                 in_transaction: None,
+                ..
             }) => false,
             // The transaction manager is in an error state
             // Therefore we consider this connection broken
@@ -95,6 +94,7 @@ pub trait TransactionManager<Conn: Connection> {
             // if that transaction was not opened by `begin_test_transaction`
             Ok(ValidTransactionManagerStatus {
                 in_transaction: Some(s),
+                ..
             }) => !s.test_transaction,
         }
     }
@@ -296,6 +296,145 @@ pub enum TransactionDepthChange {
     DecreaseDepth,
 }
 
+// /// Status of the transaction manager
+// #[derive(Debug)]
+// pub enum TransactionManagerStatus {
+//     /// Valid status, the manager can run operations
+//     Valid(ValidTransactionManagerStatus),
+//     /// Error status, probably following a broken connection. The manager will no longer run operations
+//     InError,
+// }
+
+// impl Default for TransactionManagerStatus {
+//     fn default() -> Self {
+//         TransactionManagerStatus::Valid(ValidTransactionManagerStatus::default())
+//     }
+// }
+
+// impl TransactionManagerStatus {
+//     /// Returns the transaction depth if the transaction manager's status is valid, or returns
+//     /// [`Error::BrokenTransactionManager`] if the transaction manager is in error.
+//     pub fn transaction_depth(&self) -> QueryResult<Option<NonZeroU32>> {
+//         match self {
+//             TransactionManagerStatus::Valid(valid_status) => Ok(valid_status.transaction_depth()),
+//             TransactionManagerStatus::InError => Err(Error::BrokenTransactionManager),
+//         }
+//     }
+
+//     /// If in transaction and transaction manager is not broken, registers that the
+//     /// connection can not be used anymore until top-level transaction is rolled back
+//     pub(crate) fn set_top_level_transaction_requires_rollback(&mut self) {
+//         if let TransactionManagerStatus::Valid(ValidTransactionManagerStatus {
+//             in_transaction:
+//                 Some(InTransactionStatus {
+//                     top_level_transaction_requires_rollback,
+//                     ..
+//                 }),
+//         }) = self
+//         {
+//             *top_level_transaction_requires_rollback = true;
+//         }
+//     }
+
+//     /// Sets the transaction manager status to InError
+//     ///
+//     /// Subsequent attempts to use transaction-related features will result in a
+//     /// [`Error::BrokenTransactionManager`] error
+//     pub fn set_in_error(&mut self) {
+//         *self = TransactionManagerStatus::InError
+//     }
+
+//     fn transaction_state(&mut self) -> QueryResult<&mut ValidTransactionManagerStatus> {
+//         match self {
+//             TransactionManagerStatus::Valid(valid_status) => Ok(valid_status),
+//             TransactionManagerStatus::InError => Err(Error::BrokenTransactionManager),
+//         }
+//     }
+
+//     pub(crate) fn set_test_transaction_flag(&mut self) {
+//         if let TransactionManagerStatus::Valid(ValidTransactionManagerStatus {
+//             in_transaction: Some(s),
+//         }) = self
+//         {
+//             s.test_transaction = true;
+//         }
+//     }
+// }
+
+// /// Valid transaction status for the manager. Can return the current transaction depth
+// #[allow(missing_copy_implementations)]
+// #[derive(Debug, Default)]
+// pub struct ValidTransactionManagerStatus {
+//     in_transaction: Option<InTransactionStatus>,
+// }
+
+// #[allow(missing_copy_implementations)]
+// #[derive(Debug)]
+// struct InTransactionStatus {
+//     transaction_depth: NonZeroU32,
+//     top_level_transaction_requires_rollback: bool,
+//     test_transaction: bool,
+// }
+
+// impl ValidTransactionManagerStatus {
+//     /// Return the current transaction depth
+//     ///
+//     /// This value is `None` if no current transaction is running
+//     /// otherwise the number of nested transactions is returned.
+//     pub fn transaction_depth(&self) -> Option<NonZeroU32> {
+//         self.in_transaction.as_ref().map(|it| it.transaction_depth)
+//     }
+
+//     /// Update the transaction depth by adding the value of the `transaction_depth_change` parameter if the `query` is
+//     /// `Ok(())`
+//     pub fn change_transaction_depth(
+//         &mut self,
+//         transaction_depth_change: TransactionDepthChange,
+//     ) -> QueryResult<()> {
+//         match (&mut self.in_transaction, transaction_depth_change) {
+//             (Some(in_transaction), TransactionDepthChange::IncreaseDepth) => {
+//                 // Can be replaced with saturating_add directly on NonZeroU32 once
+//                 // <https://github.com/rust-lang/rust/issues/84186> is stable
+//                 in_transaction.transaction_depth =
+//                     NonZeroU32::new(in_transaction.transaction_depth.get().saturating_add(1))
+//                         .expect("nz + nz is always non-zero");
+//                 Ok(())
+//             }
+//             (Some(in_transaction), TransactionDepthChange::DecreaseDepth) => {
+//                 // This sets `transaction_depth` to `None` as soon as we reach zero
+//                 match NonZeroU32::new(in_transaction.transaction_depth.get() - 1) {
+//                     Some(depth) => in_transaction.transaction_depth = depth,
+//                     None => self.in_transaction = None,
+//                 }
+//                 Ok(())
+//             }
+//             (None, TransactionDepthChange::IncreaseDepth) => {
+//                 self.in_transaction = Some(InTransactionStatus {
+//                     transaction_depth: NonZeroU32::new(1).expect("1 is non-zero"),
+//                     top_level_transaction_requires_rollback: false,
+//                     test_transaction: false,
+//                 });
+//                 Ok(())
+//             }
+//             (None, TransactionDepthChange::DecreaseDepth) => {
+//                 // We screwed up something somewhere
+//                 // we cannot decrease the transaction count if
+//                 // we are not inside a transaction
+//                 Err(Error::NotInTransaction)
+//             }
+//         }
+//     }
+// }
+
+// /// Represents a change to apply to the depth of a transaction
+// #[derive(Debug, Clone, Copy)]
+// pub enum TransactionDepthChange {
+//     /// Increase the depth of the transaction (corresponds to `BEGIN` or `SAVEPOINT`)
+//     IncreaseDepth,
+//     /// Decreases the depth of the transaction (corresponds to `COMMIT`/`RELEASE SAVEPOINT` or `ROLLBACK`)
+//     DecreaseDepth,
+// }
+
 impl AnsiTransactionManager {
     fn get_transaction_state<Conn>(
         conn: &mut Conn,
@@ -311,14 +450,14 @@ impl AnsiTransactionManager {
     /// This is used by connections to implement more complex transaction APIs
     /// to set things such as isolation levels.
     /// Returns an error if already inside of a transaction.
-    pub fn begin_transaction_sql<Conn>(conn: &mut Conn, sql: &str) -> QueryResult<()>
+    pub async fn begin_transaction_sql<Conn>(conn: &mut Conn, sql: &str) -> QueryResult<()>
     where
         Conn: Connection<TransactionManager = Self>,
     {
         let state = Self::get_transaction_state(conn)?;
         match state.transaction_depth() {
             None => {
-                conn.batch_execute(sql)?;
+                conn.batch_execute(sql).await?;
                 Self::get_transaction_state(conn)?
                     .change_transaction_depth(TransactionDepthChange::IncreaseDepth)?;
                 Ok(())
@@ -328,37 +467,29 @@ impl AnsiTransactionManager {
     }
 }
 
+#[async_trait::async_trait]
 impl<Conn> TransactionManager<Conn> for AnsiTransactionManager
 where
     Conn: Connection<TransactionManager = Self>,
 {
     type TransactionStateData = Self;
 
-    fn begin_transaction(conn: &mut Conn) -> QueryResult<()> {
+    async fn begin_transaction(conn: &mut Conn) -> QueryResult<()> {
         let transaction_state = Self::get_transaction_state(conn)?;
-        let transaction_depth = transaction_state.transaction_depth();
-        let start_transaction_sql = match transaction_depth {
+        let start_transaction_sql = match transaction_state.transaction_depth() {
             None => Cow::from("BEGIN"),
             Some(transaction_depth) => {
                 Cow::from(format!("SAVEPOINT horme_savepoint_{transaction_depth}"))
             }
         };
-        conn.instrumentation().on_connection_event(
-            super::instrumentation::InstrumentationEvent::BeginTransaction {
-                depth: NonZeroU32::new(
-                    transaction_depth.map_or(0, NonZeroU32::get).wrapping_add(1),
-                )
-                .expect("Transaction depth is too large"),
-            },
-        );
-        conn.batch_execute(&start_transaction_sql)?;
+        conn.batch_execute(&start_transaction_sql).await?;
         Self::get_transaction_state(conn)?
             .change_transaction_depth(TransactionDepthChange::IncreaseDepth)?;
 
         Ok(())
     }
 
-    fn rollback_transaction(conn: &mut Conn) -> QueryResult<()> {
+    async fn rollback_transaction(conn: &mut Conn) -> QueryResult<()> {
         let transaction_state = Self::get_transaction_state(conn)?;
 
         let (
@@ -380,14 +511,8 @@ where
             ),
             None => return Err(Error::NotInTransaction),
         };
-        let depth = transaction_state
-            .transaction_depth()
-            .expect("We know that we are in a transaction here");
-        conn.instrumentation().on_connection_event(
-            super::instrumentation::InstrumentationEvent::RollbackTransaction { depth },
-        );
 
-        match conn.batch_execute(&rollback_sql) {
+        match conn.batch_execute(&rollback_sql).await {
             Ok(()) => {
                 match Self::get_transaction_state(conn)?
                     .change_transaction_depth(TransactionDepthChange::DecreaseDepth)
@@ -411,6 +536,7 @@ where
                                 requires_rollback_maybe_up_to_top_level,
                                 ..
                             }),
+                        ..
                     }) if transaction_depth.get() > 1 => {
                         // A savepoint failed to rollback - we may still attempt to repair
                         // the connection by rolling back higher levels.
@@ -430,6 +556,7 @@ where
                     }
                     TransactionManagerStatus::Valid(ValidTransactionManagerStatus {
                         in_transaction: None,
+                        ..
                     }) => {
                         // we would have returned `NotInTransaction` if that was already the state
                         // before we made our call
@@ -448,7 +575,7 @@ where
     /// the original error will be returned, otherwise the error generated by the rollback
     /// will be returned. In the second case the connection will be considered broken
     /// as it contains a uncommitted unabortable open transaction.
-    fn commit_transaction(conn: &mut Conn) -> QueryResult<()> {
+    async fn commit_transaction(conn: &mut Conn) -> QueryResult<()> {
         let transaction_state = Self::get_transaction_state(conn)?;
         let transaction_depth = transaction_state.transaction_depth();
         let (commit_sql, committing_top_level) = match transaction_depth {
@@ -464,13 +591,7 @@ where
                 false,
             ),
         };
-        let depth = transaction_state
-            .transaction_depth()
-            .expect("We know that we are in a transaction here");
-        conn.instrumentation().on_connection_event(
-            super::instrumentation::InstrumentationEvent::CommitTransaction { depth },
-        );
-        match conn.batch_execute(&commit_sql) {
+        match conn.batch_execute(&commit_sql).await {
             Ok(()) => {
                 match Self::get_transaction_state(conn)?
                     .change_transaction_depth(TransactionDepthChange::DecreaseDepth)
@@ -491,9 +612,10 @@ where
                             requires_rollback_maybe_up_to_top_level: true,
                             ..
                         }),
+                    ..
                 }) = conn.transaction_state().status
                 {
-                    match Self::rollback_transaction(conn) {
+                    match Self::rollback_transaction(conn).await {
                         Ok(()) => {}
                         Err(rollback_error) => {
                             conn.transaction_state().status.set_in_error();

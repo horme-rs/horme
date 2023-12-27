@@ -10,12 +10,6 @@ pub(crate) mod statement_cache;
 pub mod statement_cache;
 mod transaction_manager;
 
-use crate::backend::Backend;
-use crate::expression::QueryMetadata;
-use crate::query_builder::{Query, QueryFragment, QueryId};
-use crate::result::*;
-use std::fmt::Debug;
-
 #[doc(inline)]
 pub use self::instrumentation::{
     get_default_instrumentation, set_default_instrumentation, DebugQuery, Instrumentation,
@@ -44,15 +38,28 @@ pub use self::instrumentation::StrQueryHelper;
 ))]
 pub(crate) use self::private::MultiConnectionHelper;
 
+use std::fmt::Debug;
+use std::future::Future;
+
+use async_trait::async_trait;
+use scoped_futures::{ScopedBoxFuture, ScopedFutureExt};
+
+use crate::backend::Backend;
+use crate::expression::QueryMetadata;
+use crate::query_builder::{Query, AsQuery, QueryFragment, QueryId};
+use crate::result::*;
+use crate::row::Row;
+
 /// Perform simple operations on a backend.
 ///
 /// You should likely use [`Connection`] instead.
+#[async_trait::async_trait]
 pub trait SimpleConnection {
     /// Execute multiple SQL statements within the same string.
     ///
     /// This function is used to execute migrator,
     /// which may contain more than one SQL statement.
-    fn batch_execute(&mut self, query: &str) -> QueryResult<()>;
+    async fn batch_execute(&mut self, query: &str) -> QueryResult<()>;
 }
 
 /// A connection to a database
@@ -201,21 +208,22 @@ pub trait SimpleConnection {
 ///
 /// As these implementations will vary depending on the backend being used,
 /// we cannot give concrete examples here. We recommend looking at our existing
-/// implementations to see how you can implement your own connection.
-pub trait Connection: SimpleConnection + Sized + Send
-where
-    // This trait bound is there so that implementing a new connection is
-    // gated behind the `i-implement-a-third-party-backend-and-opt-into-breaking-changes`
-    // feature flag
-    Self: ConnectionSealed,
-{
+/// implementations to see how you can implement your own connection./
+#[async_trait]
+pub trait Connection: SimpleConnection + Sized + Send {
+    /// The future returned by `Connection::execute`
+    type ExecuteFuture<'conn, 'query>: Future<Output = QueryResult<usize>> + Send;
+    /// The future returned by `Connection::load`
+    type LoadFuture<'conn, 'query>: Future<Output = QueryResult<Self::Stream<'conn, 'query>>> + Send;
+    /// The inner stream returned by `Connection::load`
+    type Stream<'conn, 'query>: Stream<Item = QueryResult<Self::Row<'conn, 'query>>> + Send;
+    /// The row type used by the stream returned by `Connection::load`
+    type Row<'conn, 'query>: Row<'conn, Self::Backend>;
+
     /// The backend this type connects to
     type Backend: Backend;
 
-    /// The transaction manager implementation used by this connection
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
+    #[doc(hidden)]
     type TransactionManager: TransactionManager<Self>;
 
     /// Establishes a new connection to the database
@@ -223,7 +231,7 @@ where
     /// The argument to this method and the method's behavior varies by backend.
     /// See the documentation for that backend's connection class
     /// for details about what it accepts and how it behaves.
-    fn establish(database_url: &str) -> ConnectionResult<Self>;
+    async fn establish(database_url: &str) -> ConnectionResult<Self>;
 
     /// Executes the given function inside of a database transaction
     ///
@@ -236,7 +244,7 @@ where
     /// If the transaction fails to commit due to a `SerializationFailure` or a
     /// `ReadOnlyTransaction` a rollback will be attempted.
     /// If the rollback fails, the error will be returned in a
-    /// [`Error::RollbackErrorOnCommit`],
+    /// [`Error::RollbackErrorOnCommit`](horme::result::Error::RollbackErrorOnCommit),
     /// from which you will be able to extract both the original commit error and
     /// the rollback error.
     /// In addition, the connection will be considered broken
@@ -251,67 +259,79 @@ where
     /// If a nested transaction fails to release the corresponding savepoint
     /// the error will be returned directly.
     ///
+    /// **WARNING:** Canceling the returned future does currently **not**
+    /// close an already open transaction. You may end up with a connection
+    /// containing a dangling transaction.
+    ///
     /// # Example
     ///
     /// ```rust
-    /// # include!("../doctest_setup.rs");
+    /// # include!("doctest_setup.rs");
     /// use horme::result::Error;
+    /// use scoped_futures::ScopedFutureExt;
+    /// use horme_async::{RunQueryDsl, Connection};
     ///
-    /// # fn main() {
-    /// #     run_test().unwrap();
+    /// # #[tokio::main(flavor = "current_thread")]
+    /// # async fn main() {
+    /// #     run_test().await.unwrap();
     /// # }
     /// #
-    /// # fn run_test() -> QueryResult<()> {
+    /// # async fn run_test() -> QueryResult<()> {
     /// #     use schema::users::dsl::*;
-    /// #     let conn = &mut establish_connection();
-    /// conn.transaction::<_, Error, _>(|conn| {
+    /// #     let conn = &mut establish_connection().await;
+    /// conn.transaction::<_, Error, _>(|conn| async move {
     ///     horme::insert_into(users)
     ///         .values(name.eq("Ruby"))
-    ///         .execute(conn)?;
+    ///         .execute(conn)
+    ///         .await?;
     ///
-    ///     let all_names = users.select(name).load::<String>(conn)?;
+    ///     let all_names = users.select(name).load::<String>(conn).await?;
     ///     assert_eq!(vec!["Sean", "Tess", "Ruby"], all_names);
     ///
     ///     Ok(())
-    /// })?;
+    /// }.scope_boxed()).await?;
     ///
-    /// conn.transaction::<(), _, _>(|conn| {
+    /// conn.transaction::<(), _, _>(|conn| async move {
     ///     horme::insert_into(users)
     ///         .values(name.eq("Pascal"))
-    ///         .execute(conn)?;
+    ///         .execute(conn)
+    ///         .await?;
     ///
-    ///     let all_names = users.select(name).load::<String>(conn)?;
+    ///     let all_names = users.select(name).load::<String>(conn).await?;
     ///     assert_eq!(vec!["Sean", "Tess", "Ruby", "Pascal"], all_names);
     ///
     ///     // If we want to roll back the transaction, but don't have an
     ///     // actual error to return, we can return `RollbackTransaction`.
     ///     Err(Error::RollbackTransaction)
-    /// });
+    /// }.scope_boxed()).await;
     ///
-    /// let all_names = users.select(name).load::<String>(conn)?;
+    /// let all_names = users.select(name).load::<String>(conn).await?;
     /// assert_eq!(vec!["Sean", "Tess", "Ruby"], all_names);
     /// #     Ok(())
     /// # }
     /// ```
-    fn transaction<T, E, F>(&mut self, f: F) -> Result<T, E>
+    async fn transaction<'a, R, E, F>(&mut self, callback: F) -> Result<R, E>
     where
-        F: FnOnce(&mut Self) -> Result<T, E>,
-        E: From<Error>,
+        F: for<'r> FnOnce(&'r mut Self) -> ScopedBoxFuture<'a, 'r, Result<R, E>> + Send + 'a,
+        E: From<horme::result::Error> + Send + 'a,
+        R: Send + 'a,
     {
-        Self::TransactionManager::transaction(self, f)
+        Self::TransactionManager::transaction(self, callback).await
     }
 
     /// Creates a transaction that will never be committed. This is useful for
     /// tests. Panics if called while inside of a transaction or
     /// if called with a connection containing a broken transaction
-    fn begin_test_transaction(&mut self) -> QueryResult<()> {
+    async fn begin_test_transaction(&mut self) -> QueryResult<()> {
+        use crate::connection::TransactionManagerStatus;
+
         match Self::TransactionManager::transaction_manager_status_mut(self) {
             TransactionManagerStatus::Valid(valid_status) => {
                 assert_eq!(None, valid_status.transaction_depth())
             }
             TransactionManagerStatus::InError => panic!("Transaction manager in error"),
         };
-        Self::TransactionManager::begin_transaction(self)?;
+        Self::TransactionManager::begin_transaction(self).await?;
         // set the test transaction flag
         // to prevent that this connection gets dropped in connection pools
         // Tests commonly set the poolsize to 1 and use `begin_test_transaction`
@@ -326,73 +346,88 @@ where
     /// # Example
     ///
     /// ```rust
-    /// # include!("../doctest_setup.rs");
+    /// # include!("doctest_setup.rs");
     /// use horme::result::Error;
+    /// use scoped_futures::ScopedFutureExt;
+    /// use horme_async::{RunQueryDsl, Connection};
     ///
-    /// # fn main() {
-    /// #     run_test().unwrap();
+    /// # #[tokio::main(flavor = "current_thread")]
+    /// # async fn main() {
+    /// #     run_test().await.unwrap();
     /// # }
     /// #
-    /// # fn run_test() -> QueryResult<()> {
+    /// # async fn run_test() -> QueryResult<()> {
     /// #     use schema::users::dsl::*;
-    /// #     let conn = &mut establish_connection();
-    /// conn.test_transaction::<_, Error, _>(|conn| {
+    /// #     let conn = &mut establish_connection().await;
+    /// conn.test_transaction::<_, Error, _>(|conn| async move {
     ///     horme::insert_into(users)
     ///         .values(name.eq("Ruby"))
-    ///         .execute(conn)?;
+    ///         .execute(conn)
+    ///         .await?;
     ///
-    ///     let all_names = users.select(name).load::<String>(conn)?;
+    ///     let all_names = users.select(name).load::<String>(conn).await?;
     ///     assert_eq!(vec!["Sean", "Tess", "Ruby"], all_names);
     ///
     ///     Ok(())
-    /// });
+    /// }.scope_boxed()).await;
     ///
     /// // Even though we returned `Ok`, the transaction wasn't committed.
-    /// let all_names = users.select(name).load::<String>(conn)?;
+    /// let all_names = users.select(name).load::<String>(conn).await?;
     /// assert_eq!(vec!["Sean", "Tess"], all_names);
     /// #     Ok(())
     /// # }
     /// ```
-    fn test_transaction<T, E, F>(&mut self, f: F) -> T
+    async fn test_transaction<'a, R, E, F>(&'a mut self, f: F) -> R
     where
-        F: FnOnce(&mut Self) -> Result<T, E>,
-        E: Debug,
+        F: for<'r> FnOnce(&'r mut Self) -> ScopedBoxFuture<'a, 'r, Result<R, E>> + Send + 'a,
+        E: Debug + Send + 'a,
+        R: Send + 'a,
+        Self: 'a,
     {
+        use futures_util::TryFutureExt;
+
         let mut user_result = None;
-        let _ = self.transaction::<(), _, _>(|conn| {
-            user_result = f(conn).ok();
-            Err(Error::RollbackTransaction)
-        });
+        let _ = self
+            .transaction::<R, _, _>(|c| {
+                f(c).map_err(|_| Error::RollbackTransaction)
+                    .and_then(|r| {
+                        user_result = Some(r);
+                        futures_util::future::ready(Err(Error::RollbackTransaction))
+                    })
+                    .scope_boxed()
+            })
+            .await;
         user_result.expect("Transaction did not succeed")
     }
 
-    /// Execute a single SQL statements given by a query and return
-    /// number of affected rows
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
-    fn execute_returning_count<T>(&mut self, source: &T) -> QueryResult<usize>
+    #[doc(hidden)]
+    fn load<'conn, 'query, T>(&'conn mut self, source: T) -> Self::LoadFuture<'conn, 'query>
     where
-        T: QueryFragment<Self::Backend> + QueryId;
+        T: AsQuery + 'query,
+        T::Query: QueryFragment<Self::Backend> + QueryId + 'query;
 
-    /// Get access to the current transaction state of this connection
-    ///
-    /// This function should be used from [`TransactionManager`] to access
-    /// internally required state.
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
+    #[doc(hidden)]
+    fn execute_returning_count<'conn, 'query, T>(
+        &'conn mut self,
+        source: T,
+    ) -> Self::ExecuteFuture<'conn, 'query>
+    where
+        T: QueryFragment<Self::Backend> + QueryId + 'query;
+
+    #[doc(hidden)]
     fn transaction_state(
         &mut self,
     ) -> &mut <Self::TransactionManager as TransactionManager<Self>>::TransactionStateData;
 
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
-    fn instrumentation(&mut self) -> &mut dyn Instrumentation;
-
-    /// Set a specific [`Instrumentation`] implementation for this connection
-    fn set_instrumentation(&mut self, instrumentation: impl Instrumentation);
+    // These functions allow the associated types (`ExecuteFuture`, `LoadFuture`, etc.) to
+    // compile without a `where Self: '_` clause. This is needed the because bound causes
+    // lifetime issues when using `transaction()` with generic `Connection`s.
+    //
+    // See: https://github.com/rust-lang/rust/issues/87479
+    #[doc(hidden)]
+    fn _silence_lint_on_execute_future(_: Self::ExecuteFuture<'_, '_>) {}
+    #[doc(hidden)]
+    fn _silence_lint_on_load_future(_: Self::LoadFuture<'_, '_>) {}
 }
 
 /// The specific part of a [`Connection`] which actually loads data from the database

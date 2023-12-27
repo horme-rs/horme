@@ -3,8 +3,8 @@ use std::fmt::Display;
 use crate::errors::RunMigrationsError;
 use crate::file_based_migrations::{HormeMigrationName, TomlMetadataWrapper};
 use crate::MigrationError;
-use horme::backend::Backend;
-use horme::migration::{Migration, MigrationName, MigrationSource, MigrationVersion, Result};
+use crate::backend::Backend;
+use crate::migration::{Migration, MigrationName, MigrationSource, MigrationVersion, Result};
 
 /// A migration source that embeds migrator into the final binary
 ///

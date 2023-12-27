@@ -17,7 +17,7 @@ impl<T, DB> DebugQuery for crate::query_builder::DebugQuery<'_, T, DB> where Sel
 /// A helper type that allows printing out str slices
 ///
 /// This type is necessary because it's not possible
-/// to cast from a reference of a unsized type like `&str`
+/// to cast froub trait BlockOnm a reference of a unsized type like `&str`
 /// to a reference of a trait object even if that
 /// type implements all necessary traits
 #[horme_macros::__horme_public_if(

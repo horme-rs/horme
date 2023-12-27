@@ -9,7 +9,7 @@ use crate::query_dsl::order_dsl::ValidOrderingForDistinct;
 use crate::result::QueryResult;
 use crate::sql_types::SingleValue;
 use crate::QuerySource;
-use horme::query_builder::order_clause::OrderClause;
+use crate::query_builder::order_clause::OrderClause;
 
 /// Represents `DISTINCT ON (...)`
 #[derive(Debug, Clone, Copy, QueryId)]

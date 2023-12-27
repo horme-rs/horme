@@ -16,6 +16,8 @@ use crate::query_dsl::{LoadQuery, RunQueryDsl};
 use crate::result::QueryResult;
 #[cfg(any(feature = "sqlite", feature = "postgres", feature = "mysql"))]
 use crate::Table;
+use crate::query_dsl::methods;
+
 
 /// A trait defining how to update a record and fetch the updated entry
 /// on a certain backend.
@@ -27,67 +29,78 @@ use crate::Table;
 /// For implementing this trait for a custom backend:
 /// * The `Changes` generic parameter represents the changeset that should be stored
 /// * The `Output` generic parameter represents the type of the response.
-pub trait UpdateAndFetchResults<Changes, Output>: Connection {
+#[async_trait::async_trait]
+pub trait UpdateAndFetchResults<Changes, Output>: Connection
+where
+    Changes: crate::prelude::Identifiable + HasTable,
+{
     /// See the traits documentation.
-    fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output>;
-}
-
-#[cfg(feature = "postgres")]
-use crate::pg::PgConnection;
-
-#[cfg(feature = "postgres")]
-impl<'b, Changes, Output> UpdateAndFetchResults<Changes, Output> for PgConnection
-where
-    Changes: Copy + AsChangeset<Target = <Changes as HasTable>::Table> + IntoUpdateTarget,
-    Update<Changes, Changes>: LoadQuery<'b, PgConnection, Output>,
-    <Changes::Table as Table>::AllColumns: ValidGrouping<()>,
-    <<Changes::Table as Table>::AllColumns as ValidGrouping<()>>::IsAggregate:
-        MixedAggregates<is_aggregate::No, Output = is_aggregate::No>,
-{
-    fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output> {
-        crate::update(changeset).set(changeset).get_result(self)
-    }
-}
-
-#[cfg(feature = "sqlite")]
-use crate::sqlite::SqliteConnection;
-
-#[cfg(feature = "sqlite")]
-impl<'b, Changes, Output> UpdateAndFetchResults<Changes, Output> for SqliteConnection
-where
-    Changes: Copy + Identifiable,
-    Changes: AsChangeset<Target = <Changes as HasTable>::Table> + IntoUpdateTarget,
-    Changes::Table: FindDsl<Changes::Id>,
-    Update<Changes, Changes>: ExecuteDsl<SqliteConnection>,
-    Find<Changes::Table, Changes::Id>: LoadQuery<'b, SqliteConnection, Output>,
-    <Changes::Table as Table>::AllColumns: ValidGrouping<()>,
-    <<Changes::Table as Table>::AllColumns as ValidGrouping<()>>::IsAggregate:
-        MixedAggregates<is_aggregate::No, Output = is_aggregate::No>,
-{
-    fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output> {
-        crate::update(changeset).set(changeset).execute(self)?;
-        Changes::table().find(changeset.id()).get_result(self)
-    }
+    async fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output>
+    where
+        Changes: 'async_trait;
 }
 
 #[cfg(feature = "mysql")]
-use crate::mysql::MysqlConnection;
-
-#[cfg(feature = "mysql")]
-impl<'b, Changes, Output> UpdateAndFetchResults<Changes, Output> for MysqlConnection
+#[async_trait::async_trait]
+impl<'b, Changes, Output> UpdateAndFetchResults<Changes, Output> for crate::MysqlConnection
 where
-    Changes: Copy + Identifiable,
+    Output: Send,
+    Changes: Copy + crate::Identifiable + Send,
     Changes: AsChangeset<Target = <Changes as HasTable>::Table> + IntoUpdateTarget,
-    Changes::Table: FindDsl<Changes::Id>,
-    Update<Changes, Changes>: ExecuteDsl<MysqlConnection>,
-    Find<Changes::Table, Changes::Id>: LoadQuery<'b, MysqlConnection, Output>,
-    <Changes::Table as Table>::AllColumns: ValidGrouping<()>,
-    <<Changes::Table as Table>::AllColumns as ValidGrouping<()>>::IsAggregate:
-        MixedAggregates<is_aggregate::No, Output = is_aggregate::No>,
+    Changes::Table: crate::query_dsl::methods::FindDsl<Changes::Id> + Send,
+    Changes::WhereClause: Send,
+    Changes::Changeset: Send,
+    Changes::Id: Send,
+    crate::dsl::Update<Changes, Changes>: methods::ExecuteDsl<crate::MysqlConnection>,
+    crate::dsl::Find<Changes::Table, Changes::Id>:
+        methods::LoadQuery<'b, crate::MysqlConnection, Output> + Send + 'b,
+    <Changes::Table as crate::Table>::AllColumns: crate::expression::ValidGrouping<()>,
+    <<Changes::Table as crate::Table>::AllColumns as crate::expression::ValidGrouping<()>>::IsAggregate: horme::expression::MixedAggregates<
+    crate::expression::is_aggregate::No,
+        Output = crate::expression::is_aggregate::No,
+    >,
+    <Changes::Table as crate::query_source::QuerySource>::FromClause: Send,
 {
-    fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output> {
-        crate::update(changeset).set(changeset).execute(self)?;
-        Changes::table().find(changeset.id()).get_result(self)
+    async fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output>
+    where
+        Changes: 'async_trait,
+    {
+        use crate::query_dsl::methods::FindDsl;
+
+        crate::update(changeset)
+            .set(changeset)
+            .execute(self)
+            .await?;
+        Changes::table().find(changeset.id()).get_result(self).await
+    }
+}
+
+#[cfg(feature = "postgres")]
+#[async_trait::async_trait]
+impl<'b, Changes, Output, Tab, V> UpdateAndFetchResults<Changes, Output>
+    for crate::PgConnection
+where
+    Output: Send,
+    Changes:
+        Copy + AsChangeset<Target = Tab> + Send + crate::associations::Identifiable<Table = Tab>,
+    Tab: crate::Table + crate::query_dsl::methods::FindDsl<Changes::Id> + 'b,
+    crate::dsl::Find<Tab, Changes::Id>: IntoUpdateTarget<Table = Tab, WhereClause = V>,
+    crate::query_builder::UpdateStatement<Tab, V, Changes::Changeset>:
+    crate::query_builder::AsQuery,
+    crate::dsl::Update<Changes, Changes>: methods::LoadQuery<'b, Self, Output>,
+    V: Send + 'b,
+    Changes::Changeset: Send + 'b,
+    Tab::FromClause: Send,
+{
+    async fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output>
+    where
+        Changes: 'async_trait,
+        Changes::Changeset: 'async_trait,
+    {
+        crate::update(changeset)
+            .set(changeset)
+            .get_result(self)
+            .await
     }
 }
 
@@ -104,6 +117,8 @@ where
 /// # include!("../doctest_setup.rs");
 /// # use schema::animals;
 /// #
+/// use horme_async::{SaveChangesDsl, Connection};
+///
 /// #[derive(Queryable, Debug, PartialEq)]
 /// struct Animal {
 ///    id: i32,
@@ -119,15 +134,16 @@ where
 ///     name: &'a str,
 /// }
 ///
-/// # fn main() {
-/// #     run_test();
+/// # #[tokio::main(flavor = "current_thread")]
+/// # async fn main() {
+/// #     run_test().await.unwrap();
 /// # }
 /// #
-/// # fn run_test() -> QueryResult<()> {
+/// # async fn run_test() -> QueryResult<()> {
 /// #     use self::animals::dsl::*;
-/// #     let connection = &mut establish_connection();
+/// #     let connection = &mut establish_connection().await;
 /// let form = AnimalForm { id: 2, name: "Super scary" };
-/// let changed_animal = form.save_changes(connection)?;
+/// let changed_animal = form.save_changes(connection).await?;
 /// let expected_animal = Animal {
 ///     id: 2,
 ///     species: String::from("spider"),
@@ -138,14 +154,15 @@ where
 /// #     Ok(())
 /// # }
 /// ```
+#[async_trait::async_trait]
 pub trait SaveChangesDsl<Conn> {
-    /// See the trait documentation.
-    fn save_changes<T>(self, connection: &mut Conn) -> QueryResult<T>
+    /// See the trait documentation
+    async fn save_changes<T>(self, connection: &mut Conn) -> QueryResult<T>
     where
-        Self: Sized,
+        Self: Sized + horme::prelude::Identifiable,
         Conn: UpdateAndFetchResults<Self, T>,
     {
-        connection.update_and_fetch(self)
+        connection.update_and_fetch(self).await
     }
 }
 

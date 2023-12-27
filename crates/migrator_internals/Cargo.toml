@@ -2,7 +2,7 @@
 name = "horme-migrator-internals"
 version.workspace = true
 license.workspace = true
-description = "Internal implementation of diesels migration mechanism"
+description = "Internal implementation of horme migration mechanism"
 homepage.workspace = true
 rust-version.workspace = true
 edition.workspace = true

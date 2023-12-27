@@ -1,7 +1,6 @@
 pub(crate) mod cursor;
 mod raw;
 mod result;
-mod row;
 mod stmt;
 
 use self::cursor::*;
@@ -487,7 +486,7 @@ mod private {
     impl PgLoadingMode<DefaultLoadingMode> for PgConnection {
         const USE_ROW_BY_ROW_MODE: bool = false;
         type Cursor<'conn, 'query> = Cursor;
-        type Row<'conn, 'query> = self::row::PgRow;
+        type Row<'conn, 'query> = crate::pg::PgRow;
 
         fn get_cursor<'conn, 'query>(
             conn: &'conn mut ConnectionAndTransactionManager,
@@ -506,7 +505,7 @@ mod private {
     impl PgLoadingMode<PgRowByRowLoadingMode> for PgConnection {
         const USE_ROW_BY_ROW_MODE: bool = true;
         type Cursor<'conn, 'query> = RowByRowCursor<'conn, 'query>;
-        type Row<'conn, 'query> = self::row::PgRow;
+        type Row<'conn, 'query> = crate::pg::PgRow;
 
         fn get_cursor<'conn, 'query>(
             raw_connection: &'conn mut ConnectionAndTransactionManager,
