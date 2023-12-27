@@ -66,6 +66,7 @@ pub use self::transaction_builder::TransactionBuilder;
 #[doc(inline)]
 pub use self::types::sql_types;
 use crate::connection::statement_cache::{PrepareForCache, StatementCacheKey};
+use crate::connection::{AnsiTransactionManager, Connection, SimpleConnection};
 use crate::pg::{
     FailedToLookupTypeError, Pg, PgMetadataCache, PgMetadataCacheKey, PgMetadataLookup,
     PgQueryBuilder, PgTypeMetadata,
@@ -73,8 +74,7 @@ use crate::pg::{
 use crate::query_builder::bind_collector::RawBytesBindCollector;
 use crate::query_builder::{AsQuery, QueryBuilder, QueryFragment, QueryId};
 use crate::result::DatabaseErrorKind;
-use crate::stmt_cache::{PrepareCallback, StatementCache};
-use crate::{AnsiTransactionManager, AsyncConnection, SimpleConnection};
+use crate::statement_cache::{PrepareCallback, StatementCache};
 use crate::{ConnectionError, ConnectionResult, QueryResult};
 
 /// Data structures for PG types which have no corresponding Rust type
@@ -177,7 +177,7 @@ impl SimpleConnection for PgConnection {
 }
 
 #[async_trait::async_trait]
-impl AsyncConnection for PgConnection {
+impl Connection for PgConnection {
     type LoadFuture<'conn, 'query> = BoxFuture<'query, QueryResult<Self::Stream<'conn, 'query>>>;
     type ExecuteFuture<'conn, 'query> = BoxFuture<'query, QueryResult<usize>>;
     type Stream<'conn, 'query> = BoxStream<'static, QueryResult<PgRow>>;
@@ -608,9 +608,7 @@ pub mod tests {
     async fn pipelining() {
         let database_url =
             std::env::var("DATABASE_URL").expect("DATABASE_URL must be set in order to run tests");
-        let mut conn = crate::PgConnection::establish(&database_url)
-            .await
-            .unwrap();
+        let mut conn = crate::PgConnection::establish(&database_url).await.unwrap();
 
         let q1 = crate::select(1_i32.into_sql::<Integer>());
         let q2 = crate::select(2_i32.into_sql::<Integer>());

@@ -4,7 +4,6 @@
 //! However, if you are writing code specifically to extend Horme on
 //! MySQL, you may need to work with this module directly.
 
-
 use futures_util::future::BoxFuture;
 use futures_util::stream::{self, BoxStream};
 use futures_util::{Future, FutureExt, StreamExt, TryStreamExt};
@@ -12,13 +11,14 @@ use mysql_async::prelude::Queryable;
 use mysql_async::{Opts, OptsBuilder, Statement};
 
 use crate::connection::statement_cache::{MaybeCached, StatementCacheKey};
-use crate::mysql::{Mysql, MysqlQueryBuilder, MysqlType};
-use crate::query_builder::{QueryBuilder, bind_collector::RawBytesBindCollector, QueryFragment, QueryId};
+use crate::mysql::MysqlQueryBuilder;
+use crate::query_builder::{
+    bind_collector::RawBytesBindCollector, QueryBuilder, QueryFragment, QueryId,
+};
 use crate::result::{ConnectionError, ConnectionResult};
-use crate::QueryResult;
 use crate::stmt_cache::{PrepareCallback, StatementCache};
-use crate::{AnsiTransactionManager, AsyncConnection, SimpleConnection};
-
+use crate::QueryResult;
+use crate::{AnsiTransactionManager, Connection, SimpleConnection};
 
 pub(crate) mod backend;
 #[cfg(feature = "mysql")]
@@ -57,7 +57,6 @@ pub mod sql_types {
     pub use super::types::{Datetime, Unsigned};
 }
 
-
 /// A connection to a MySQL database. Connection URLs should be in the form
 /// `mysql://[user[:password]@]host/database_name`
 pub struct MysqlConnection {
@@ -81,7 +80,7 @@ const CONNECTION_SETUP_QUERIES: &[&str] = &[
 ];
 
 #[async_trait::async_trait]
-impl AsyncConnection for MysqlConnection {
+impl Connection for MysqlConnection {
     type ExecuteFuture<'conn, 'query> = BoxFuture<'conn, QueryResult<usize>>;
     type LoadFuture<'conn, 'query> = BoxFuture<'conn, QueryResult<Self::Stream<'conn, 'query>>>;
     type Stream<'conn, 'query> = BoxStream<'conn, QueryResult<Self::Row<'conn, 'query>>>;

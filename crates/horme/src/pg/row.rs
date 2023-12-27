@@ -77,7 +77,7 @@ impl<'a> Field<'a, crate::pg::Pg> for PgField<'a> {
 #[repr(transparent)]
 struct TyWrapper(Type);
 
-impl crate::pg::TypeOidLookup for TyWrapper {
+impl crate::pg::value::TypeOidLookup for TyWrapper {
     fn lookup(&self) -> NonZeroU32 {
         NonZeroU32::new(self.0.oid()).unwrap()
     }

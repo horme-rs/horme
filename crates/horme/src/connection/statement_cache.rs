@@ -91,17 +91,40 @@
 //! which would mean lookups are always constant time. However, this would save
 //! nanoseconds on an operation that will take microseconds or even
 //! milliseconds.
+use std::any::TypeId;
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::hash::Hash;
+use std::ops::{Deref, DerefMut};
+
+use futures_util::{future, FutureExt};
 
 use crate::backend::Backend;
-use crate::connection::statement_cache::{MaybeCached, PrepareForCache, StmtCacheKey};
 use crate::QueryResult;
-use futures_util::{future, FutureExt};
+use crate::query_builder::QueryFragment;
+
+/// A helper type that indicates if a certain query
+/// is cached inside of the prepared statement cache or not
+///
+/// This information can be used by the connection implementation
+/// to signal this fact to the database while actually
+/// preparing the statement
+#[derive(Debug, Clone, Copy)]
+#[cfg_attr(
+    doc_cfg,
+    doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
+)]
+#[allow(unreachable_pub)]
+pub enum PrepareForCache {
+    /// The statement will be cached
+    Yes,
+    /// The statement won't be cached
+    No,
+}
 
 #[derive(Default)]
 pub struct StatementCache<DB: Backend, S> {
-    cache: HashMap<StmtCacheKey<DB>, S>,
+    cache: HashMap<StatementCacheKey<DB>, S>,
 }
 
 type PrepareFuture<'a, F, S> = future::Either<
@@ -128,7 +151,7 @@ impl<S, DB: Backend> StatementCache<DB, S> {
 
     pub fn cached_prepared_statement<'a, F>(
         &'a mut self,
-        cache_key: StmtCacheKey<DB>,
+        cache_key: StatementCacheKey<DB>,
         sql: String,
         is_query_safe_to_cache: bool,
         metadata: &[DB::TypeMetadata],
@@ -139,7 +162,7 @@ impl<S, DB: Backend> StatementCache<DB, S> {
         DB::QueryBuilder: Default,
         DB::TypeMetadata: Clone + Send + Sync,
         F: PrepareCallback<S, DB::TypeMetadata> + Send + 'a,
-        StmtCacheKey<DB>: Hash + Eq,
+        StatementCacheKey<DB>: Hash + Eq,
     {
         use std::collections::hash_map::Entry::{Occupied, Vacant};
 
@@ -172,6 +195,152 @@ impl<S, DB: Backend> StatementCache<DB, S> {
                 .boxed();
                 future::Either::Right(f)
             }
+        }
+    }
+}
+
+/// Implemented for all `QueryFragment`s, dedicated to dynamic dispatch within the context of
+/// `statement_cache`
+///
+/// We want the generated code to be as small as possible, so for each query passed to
+/// [`StatementCache::cached_statement`] the generated assembly will just call a non generic
+/// version with dynamic dispatch pointing to the VTABLE of this minimal trait
+///
+/// This preserves the opportunity for the compiler to entirely optimize the `construct_sql`
+/// function as a function that simply returns a constant `String`.
+#[allow(unreachable_pub)]
+#[cfg_attr(
+    doc_cfg,
+    doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
+)]
+pub trait QueryFragmentForCachedStatement<DB> {
+    fn construct_sql(&self, backend: &DB) -> QueryResult<String>;
+    fn is_safe_to_cache_prepared(&self, backend: &DB) -> QueryResult<bool>;
+}
+impl<T, DB> QueryFragmentForCachedStatement<DB> for T
+where
+    DB: Backend,
+    DB::QueryBuilder: Default,
+    T: QueryFragment<DB>,
+{
+    fn construct_sql(&self, backend: &DB) -> QueryResult<String> {
+        let mut query_builder = DB::QueryBuilder::default();
+        self.to_sql(&mut query_builder, backend)?;
+        Ok(query_builder.finish())
+    }
+    fn is_safe_to_cache_prepared(&self, backend: &DB) -> QueryResult<bool> {
+        <T as QueryFragment<DB>>::is_safe_to_cache_prepared(self, backend)
+    }
+}
+
+/// Wraps a possibly cached prepared statement
+///
+/// Essentially a customized version of [`Cow`]
+/// that does not depend on [`ToOwned`]
+#[allow(missing_debug_implementations, unreachable_pub)]
+#[cfg_attr(
+    doc_cfg,
+    doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
+)]
+#[non_exhaustive]
+pub enum MaybeCached<'a, T: 'a> {
+    /// Contains a not cached prepared statement
+    CannotCache(T),
+    /// Contains a reference cached prepared statement
+    Cached(&'a mut T),
+}
+
+impl<'a, T> Deref for MaybeCached<'a, T> {
+    type Target = T;
+
+    fn deref(&self) -> &Self::Target {
+        match *self {
+            MaybeCached::CannotCache(ref x) => x,
+            MaybeCached::Cached(ref x) => x,
+        }
+    }
+}
+
+impl<'a, T> DerefMut for MaybeCached<'a, T> {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        match *self {
+            MaybeCached::CannotCache(ref mut x) => x,
+            MaybeCached::Cached(ref mut x) => x,
+        }
+    }
+}
+
+/// The lookup key used by [`StatementCache`] internally
+///
+/// This can contain either a at compile time known type id
+/// (representing a statically known query) or a at runtime
+/// calculated query string + parameter types (for queries
+/// that may change depending on their parameters)
+#[allow(missing_debug_implementations, unreachable_pub)]
+#[derive(Hash, PartialEq, Eq)]
+#[cfg_attr(
+    doc_cfg,
+    doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
+)]
+pub enum StatementCacheKey<DB: Backend> {
+    /// Represents a at compile time known query
+    ///
+    /// Calculated via [`QueryId::QueryId`]
+    Type(TypeId),
+    /// Represents a dynamically constructed query
+    ///
+    /// This variant is used if [`QueryId::HAS_STATIC_QUERY_ID`]
+    /// is `false` and [`AstPass::unsafe_to_cache_prepared`] is not
+    /// called for a given query.
+    Sql {
+        /// contains the sql query string
+        sql: String,
+        /// contains the types of any bind parameter passed to the query
+        bind_types: Vec<DB::TypeMetadata>,
+    },
+}
+
+impl<DB> StatementCacheKey<DB>
+where
+    DB: Backend,
+    DB::QueryBuilder: Default,
+    DB::TypeMetadata: Clone,
+{
+    /// Create a new statement cache key for the given query source
+    // Note: Intentionally monomorphic over source.
+    #[allow(unreachable_pub)]
+    pub fn for_source(
+        maybe_type_id: Option<TypeId>,
+        source: &dyn QueryFragmentForCachedStatement<DB>,
+        bind_types: &[DB::TypeMetadata],
+        backend: &DB,
+    ) -> QueryResult<Self> {
+        match maybe_type_id {
+            Some(id) => Ok(StatementCacheKey::Type(id)),
+            None => {
+                let sql = source.construct_sql(backend)?;
+                Ok(StatementCacheKey::Sql {
+                    sql,
+                    bind_types: bind_types.into(),
+                })
+            }
+        }
+    }
+
+    /// Get the sql for a given query source based
+    ///
+    /// This is an optimization that may skip constructing the query string
+    /// twice if it's already part of the current cache key
+    // Note: Intentionally monomorphic over source.
+    #[allow(unreachable_pub)]
+    pub fn sql(
+        &self,
+        source: &dyn QueryFragmentForCachedStatement<DB>,
+        backend: &DB,
+    ) -> QueryResult<Cow<'_, str>> {
+        match *self {
+            StatementCacheKey::Type(_) => source.construct_sql(backend).map(Cow::Owned),
+            StatementCacheKey::Sql { ref sql, .. } => Ok(Cow::Borrowed(sql)),
         }
     }
 }

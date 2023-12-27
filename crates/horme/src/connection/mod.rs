@@ -42,11 +42,12 @@ use std::fmt::Debug;
 use std::future::Future;
 
 use async_trait::async_trait;
+use futures_util::Stream;
 use scoped_futures::{ScopedBoxFuture, ScopedFutureExt};
 
 use crate::backend::Backend;
 use crate::expression::QueryMetadata;
-use crate::query_builder::{Query, AsQuery, QueryFragment, QueryId};
+use crate::query_builder::{AsQuery, Query, QueryFragment, QueryId};
 use crate::result::*;
 use crate::row::Row;
 

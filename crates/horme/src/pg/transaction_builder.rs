@@ -1,4 +1,4 @@
-use crate::{AnsiTransactionManager, AsyncConnection, TransactionManager};
+use crate::connection::{AnsiTransactionManager, Connection, TransactionManager};
 use crate::backend::Backend;
 use crate::pg::Pg;
 use crate::query_builder::{AstPass, QueryBuilder, QueryFragment};
@@ -25,7 +25,7 @@ pub struct TransactionBuilder<'a, C> {
 
 impl<'a, C> TransactionBuilder<'a, C>
 where
-    C: AsyncConnection<Backend = Pg, TransactionManager = AnsiTransactionManager>,
+    C: Connection<Backend = Pg, TransactionManager = AnsiTransactionManager>,
 {
     pub(crate) fn new(connection: &'a mut C) -> Self {
         Self {

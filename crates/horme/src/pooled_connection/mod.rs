@@ -5,7 +5,7 @@
 //! * [deadpool](self::deadpool)
 //! * [bb8](self::bb8)
 //! * [mobc](self::mobc)
-use crate::{AsyncConnection, SimpleConnection};
+use crate::connection::{Connection, SimpleConnection};
 use crate::{TransactionManager, UpdateAndFetchResults};
 use crate::associations::HasTable;
 use crate::QueryResult;
@@ -102,7 +102,7 @@ pub struct ManagerConfig<C> {
 
 impl<C> Default for ManagerConfig<C>
 where
-    C: AsyncConnection + 'static,
+    C: Connection + 'static,
 {
     fn default() -> Self {
         Self {
@@ -135,14 +135,14 @@ impl<C> fmt::Debug for AsyncDieselConnectionManager<C> {
 
 impl<C> AsyncDieselConnectionManager<C>
 where
-    C: AsyncConnection + 'static,
+    C: Connection + 'static,
 {
     /// Returns a new connection manager,
     /// which establishes connections to the given database URL.
     #[must_use]
     pub fn new(connection_url: impl Into<String>) -> Self
     where
-        C: AsyncConnection + 'static,
+        C: Connection + 'static,
     {
         Self::new_with_config(connection_url, Default::default())
     }
@@ -175,21 +175,21 @@ where
 }
 
 #[async_trait::async_trait]
-impl<C> AsyncConnection for C
+impl<C> Connection for C
 where
     C: DerefMut + Send,
-    C::Target: AsyncConnection,
+    C::Target: Connection,
 {
     type ExecuteFuture<'conn, 'query> =
-        <C::Target as AsyncConnection>::ExecuteFuture<'conn, 'query>;
-    type LoadFuture<'conn, 'query> = <C::Target as AsyncConnection>::LoadFuture<'conn, 'query>;
-    type Stream<'conn, 'query> = <C::Target as AsyncConnection>::Stream<'conn, 'query>;
-    type Row<'conn, 'query> = <C::Target as AsyncConnection>::Row<'conn, 'query>;
+        <C::Target as Connection>::ExecuteFuture<'conn, 'query>;
+    type LoadFuture<'conn, 'query> = <C::Target as Connection>::LoadFuture<'conn, 'query>;
+    type Stream<'conn, 'query> = <C::Target as Connection>::Stream<'conn, 'query>;
+    type Row<'conn, 'query> = <C::Target as Connection>::Row<'conn, 'query>;
 
-    type Backend = <C::Target as AsyncConnection>::Backend;
+    type Backend = <C::Target as Connection>::Backend;
 
     type TransactionManager =
-        PoolTransactionManager<<C::Target as AsyncConnection>::TransactionManager>;
+        PoolTransactionManager<<C::Target as Connection>::TransactionManager>;
 
     async fn establish(_database_url: &str) -> crate::ConnectionResult<Self> {
         Err(crate::result::ConnectionError::BadConnection(
@@ -223,7 +223,7 @@ where
 
     fn transaction_state(
         &mut self,
-    ) -> &mut <Self::TransactionManager as crate::transaction_manager::TransactionManager<Self>>::TransactionStateData{
+    ) -> &mut <Self::TransactionManager as crate::connection::transaction_manager::TransactionManager<Self>>::TransactionStateData{
         let conn = self.deref_mut();
         conn.transaction_state()
     }
@@ -241,7 +241,7 @@ pub struct PoolTransactionManager<TM>(std::marker::PhantomData<TM>);
 impl<C, TM> TransactionManager<C> for PoolTransactionManager<TM>
 where
     C: DerefMut + Send,
-    C::Target: AsyncConnection<TransactionManager = TM>,
+    C::Target: Connection<TransactionManager = TM>,
     TM: TransactionManager<C::Target>,
 {
     type TransactionStateData = TM::TransactionStateData;
@@ -308,7 +308,7 @@ impl<C> crate::query_dsl::RunQueryDsl<C> for CheckConnectionQuery {}
 
 #[doc(hidden)]
 #[async_trait::async_trait]
-pub trait PoolableConnection: AsyncConnection {
+pub trait PoolableConnection: Connection {
     /// Check if a connection is still valid
     ///
     /// The default implementation will perform a check based on the provided
@@ -317,8 +317,8 @@ pub trait PoolableConnection: AsyncConnection {
     where
         for<'a> Self: 'a,
         crate::dsl::BareSelect<crate::dsl::AsExprOf<i32, crate::sql_types::Integer>>:
-            crate::methods::ExecuteDsl<Self>,
-        crate::query_builder::SqlQuery: crate::methods::ExecuteDsl<Self>,
+            crate::query_dsl::methods::ExecuteDsl<Self>,
+        crate::query_builder::SqlQuery: crate::query_dsl::methods::ExecuteDsl<Self>,
     {
         use crate::run_query_dsl::RunQueryDsl;
         use crate::IntoSql;

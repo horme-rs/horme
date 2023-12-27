@@ -6,7 +6,7 @@
 //! use futures_util::FutureExt;
 //! use crate_async::pooled_connection::AsyncDieselConnectionManager;
 //! use crate_async::pooled_connection::deadpool::Pool;
-//! use crate_async::{RunQueryDsl, AsyncConnection};
+//! use crate_async::{RunQueryDsl, Connection};
 //!
 //! # #[tokio::main(flavor = "current_thread")]
 //! # async fn main() {

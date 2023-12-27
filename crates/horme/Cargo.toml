@@ -23,7 +23,7 @@ huge-tables = ["64-column-tables"]
 128-column-tables = ["64-column-tables", "horme-macros/128-column-tables"]
 postgres = ["pq-sys", "postgres_backend", "tokio-postgres"]
 sqlite = ["libsqlite3-sys", "horme-macros/sqlite", "time?/formatting", "time?/parsing"]
-mysql = ["mysqlclient-sys", "mysql_async", "url", "dep:futures-channel", "percent-encoding", "bitflags", "mysql_backend"]
+mysql = ["mysqlclient-sys", "mysql_async", "url", "dep:futures-channel", "dep:mysql_common", "percent-encoding", "bitflags", "mysql_backend"]
 network-address = ["ipnetwork", "libc"]
 ipnet-address = ["ipnet", "libc"]
 numeric = ["num-bigint", "bigdecimal", "num-traits", "num-integer"]
@@ -50,6 +50,7 @@ ipnet = { workspace = true, optional = true }
 itoa = { workspace = true, optional = true }
 libc = { workspace = true, optional = true }
 libsqlite3-sys = { workspace = true, optional = true, features = ["bundled_bindings"] }
+mysql_common = { workspace = true, optional = true }
 mysql_async = { workspace = true, optional = true }
 mysqlclient-sys = { workspace = true, optional = true }
 percent-encoding = { workspace = true, optional = true }

@@ -9,7 +9,7 @@ use std::rc::Rc;
 use std::{slice, str};
 
 use super::raw::{RawConnection, RawResult};
-use super::row::PgRow;
+use crate::pg::row::PgRow;
 use crate::result::{DatabaseErrorInformation, DatabaseErrorKind, Error, QueryResult};
 use crate::util::OnceCell;
 
