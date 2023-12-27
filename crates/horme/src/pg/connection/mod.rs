@@ -3,6 +3,19 @@ mod raw;
 mod result;
 mod stmt;
 
+use std::borrow::Cow;
+use std::ffi::CString;
+use std::fmt::Debug;
+use std::os::raw as libc;
+use std::sync::Arc;
+
+use futures_util::future::{BoxFuture, Either};
+use futures_util::stream::{BoxStream, TryStreamExt};
+use futures_util::{Future, FutureExt, StreamExt, TryFutureExt};
+use tokio::sync::{broadcast, oneshot, Mutex};
+use tokio_postgres::types::{ToSql, Type};
+use tokio_postgres::Statement;
+
 use self::cursor::*;
 use self::private::ConnectionAndTransactionManager;
 use self::raw::{PgTransactionStatus, RawConnection};
@@ -15,145 +28,13 @@ use crate::connection::statement_cache::{MaybeCached, StatementCache};
 use crate::connection::*;
 use crate::expression::QueryMetadata;
 use crate::pg::metadata_lookup::{GetPgMetadataCache, PgMetadataCache};
-use crate::pg::{Pg, TransactionBuilder};
+use crate::pg::PgRow;
+use crate::pg::{ErrorHelper, Pg, TransactionBuilder};
 use crate::query_builder::bind_collector::RawBytesBindCollector;
 use crate::query_builder::*;
 use crate::result::ConnectionError::CouldntSetupConfiguration;
 use crate::result::*;
 use crate::RunQueryDsl;
-use std::ffi::CString;
-use std::fmt::Debug;
-use std::os::raw as libc;
-
-/// The connection string expected by `PgConnection::establish`
-/// should be a PostgreSQL connection string, as documented at
-/// <https://www.postgresql.org/docs/9.4/static/libpq-connect.html#LIBPQ-CONNSTRING>
-///
-/// # Supported loading model implementations
-///
-/// * [`DefaultLoadingMode`]
-/// * [`PgRowByRowLoadingMode`]
-///
-/// If you are unsure which loading mode is the correct one for your application,
-/// you likely want to use the `DefaultLoadingMode` as that one offers
-/// generally better performance.
-///
-/// Due to the fact that `PgConnection` supports multiple loading modes
-/// it is **required** to always specify the used loading mode
-/// when calling [`RunQueryDsl::load_iter`]
-///
-/// ## `DefaultLoadingMode`
-///
-/// By using this mode `PgConnection` defaults to loading all response values at **once**
-/// and only performs deserialization afterward for the `DefaultLoadingMode`.
-/// Generally this mode will be more performant as it.
-///
-/// This loading mode allows users to perform hold more than one iterator at once using
-/// the same connection:
-/// ```rust
-/// # include!("../../doctest_setup.rs");
-/// #
-/// # fn main() {
-/// #     run_test().unwrap();
-/// # }
-/// #
-/// # fn run_test() -> QueryResult<()> {
-/// #     use schema::users;
-/// #     let connection = &mut establish_connection();
-/// use horme::connection::DefaultLoadingMode;
-///
-/// let iter1 = users::table.load_iter::<(i32, String), DefaultLoadingMode>(connection)?;
-/// let iter2 = users::table.load_iter::<(i32, String), DefaultLoadingMode>(connection)?;
-///
-/// for r in iter1 {
-///     let (id, name) = r?;
-///     println!("Id: {} Name: {}", id, name);
-/// }
-///
-/// for r in iter2 {
-///     let (id, name) = r?;
-///     println!("Id: {} Name: {}", id, name);
-/// }
-/// #   Ok(())
-/// # }
-/// ```
-///
-/// ## `PgRowByRowLoadingMode`
-///
-/// By using this mode `PgConnection` defaults to loading each row of the result set
-/// separately. This might be desired for huge result sets.
-///
-/// This loading mode **prevents** creating more than one iterator at once using
-/// the same connection. The following code is **not** allowed:
-///
-/// ```compile_fail
-/// # include!("../../doctest_setup.rs");
-/// #
-/// # fn main() {
-/// #     run_test().unwrap();
-/// # }
-/// #
-/// # fn run_test() -> QueryResult<()> {
-/// #     use schema::users;
-/// #     let connection = &mut establish_connection();
-/// use horme::pg::PgRowByRowLoadingMode;
-///
-/// let iter1 = users::table.load_iter::<(i32, String), PgRowByRowLoadingMode>(connection)?;
-/// // creating a second iterator generates an compiler error
-/// let iter2 = users::table.load_iter::<(i32, String), PgRowByRowLoadingMode>(connection)?;
-///
-/// for r in iter1 {
-///     let (id, name) = r?;
-///     println!("Id: {} Name: {}", id, name);
-/// }
-///
-/// for r in iter2 {
-///     let (id, name) = r?;
-///     println!("Id: {} Name: {}", id, name);
-/// }
-/// #   Ok(())
-/// # }
-/// ```
-#[allow(missing_debug_implementations)]
-#[cfg(feature = "postgres")]
-pub struct PgConnection {
-    statement_cache: StatementCache<Pg, Statement>,
-    metadata_cache: PgMetadataCache,
-    connection_and_transaction_manager: ConnectionAndTransactionManager,
-}
-
-// according to libpq documentation a connection can be transferred to other threads
-#[allow(unsafe_code)]
-unsafe impl Send for PgConnection {}
-
-impl SimpleConnection for PgConnection {
-    #[allow(unsafe_code)] // use of unsafe function
-    fn batch_execute(&mut self, query: &str) -> QueryResult<()> {
-        self.connection_and_transaction_manager
-            .instrumentation
-            .on_connection_event(InstrumentationEvent::StartQuery {
-                query: &StrQueryHelper::new(query),
-            });
-        let c_query = CString::new(query)?;
-        let inner_result = unsafe {
-            self.connection_and_transaction_manager
-                .raw_connection
-                .exec(c_query.as_ptr())
-        };
-        update_transaction_manager_status(
-            inner_result.and_then(|raw_result| {
-                PgResult::new(
-                    raw_result,
-                    &self.connection_and_transaction_manager.raw_connection,
-                )
-            }),
-            &mut self.connection_and_transaction_manager,
-            &StrQueryHelper::new(query),
-            true,
-        )?;
-        Ok(())
-    }
-}
 
 /// A [`PgConnection`] specific loading mode to load rows one by one
 ///
@@ -161,108 +42,176 @@ impl SimpleConnection for PgConnection {
 #[derive(Debug, Copy, Clone)]
 pub struct PgRowByRowLoadingMode;
 
-impl ConnectionSealed for PgConnection {}
+/// A connection to a PostgreSQL database.
+///
+/// Connection URLs should be in the form
+/// `postgres://[user[:password]@]host/database_name`
+///
+/// Checkout the documentation of the [tokio_postgres]
+/// crate for details about the format
+///
+/// [tokio_postgres]: https://docs.rs/tokio-postgres/0.7.6/tokio_postgres/config/struct.Config.html#url
+///
+/// This connection supports *pipelined* requests. Pipelining can improve performance in use cases in which multiple,
+/// independent queries need to be executed. In a traditional workflow, each query is sent to the server after the
+/// previous query completes. In contrast, pipelining allows the client to send all of the queries to the server up
+/// front, minimizing time spent by one side waiting for the other to finish sending data:
+///
+/// ```not_rust
+///             Sequential                              Pipelined
+/// | Client         | Server          |    | Client         | Server          |
+/// |----------------|-----------------|    |----------------|-----------------|
+/// | send query 1   |                 |    | send query 1   |                 |
+/// |                | process query 1 |    | send query 2   | process query 1 |
+/// | receive rows 1 |                 |    | send query 3   | process query 2 |
+/// | send query 2   |                 |    | receive rows 1 | process query 3 |
+/// |                | process query 2 |    | receive rows 2 |                 |
+/// | receive rows 2 |                 |    | receive rows 3 |                 |
+/// | send query 3   |                 |
+/// |                | process query 3 |
+/// | receive rows 3 |                 |
+/// ```
+///
+/// In both cases, the PostgreSQL server is executing the queries **sequentially** - pipelining just allows both sides of
+/// the connection to work concurrently when possible.
+///
+/// Pipelining happens automatically when futures are polled concurrently (for example, by using the futures `join`
+/// combinator):
+///
+/// ```rust
+/// # include!("../doctest_setup.rs");
+/// use crate_async::RunQueryDsl;
+///
+/// #
+/// # #[tokio::main(flavor = "current_thread")]
+/// # async fn main() {
+/// #     run_test().await.unwrap();
+/// # }
+/// #
+/// # async fn run_test() -> QueryResult<()> {
+/// #     use crate::sql_types::{Text, Integer};
+/// #     let conn = &mut establish_connection().await;
+///       let q1 = crate::select(1_i32.into_sql::<Integer>());
+///       let q2 = crate::select(2_i32.into_sql::<Integer>());
+///
+///       // construct multiple futures for different queries
+///       let f1 = q1.get_result::<i32>(conn);
+///       let f2 = q2.get_result::<i32>(conn);
+///
+///       // wait on both results
+///       let res = futures_util::try_join!(f1, f2)?;
+///
+///       assert_eq!(res.0, 1);
+///       assert_eq!(res.1, 2);
+///       # Ok(())
+/// # }
+pub struct PgConnection {
+    conn: Arc<tokio_postgres::Client>,
+    stmt_cache: Arc<Mutex<StatementCache<crate::pg::Pg, Statement>>>,
+    transaction_state: Arc<Mutex<AnsiTransactionManager>>,
+    metadata_cache: Arc<Mutex<PgMetadataCache>>,
+    connection_future: Option<broadcast::Receiver<Arc<tokio_postgres::Error>>>,
+    shutdown_channel: Option<oneshot::Sender<()>>,
+}
 
+#[async_trait::async_trait]
+impl SimpleConnection for PgConnection {
+    async fn batch_execute(&mut self, query: &str) -> QueryResult<()> {
+        let connection_future = self.connection_future.as_ref().map(|rx| rx.resubscribe());
+        let batch_execute = self
+            .conn
+            .batch_execute(query)
+            .map_err(ErrorHelper)
+            .map_err(Into::into);
+        drive_future(connection_future, batch_execute).await
+    }
+}
+
+#[async_trait::async_trait]
 impl Connection for PgConnection {
-    type Backend = Pg;
+    type LoadFuture<'conn, 'query> = BoxFuture<'query, QueryResult<Self::Stream<'conn, 'query>>>;
+    type ExecuteFuture<'conn, 'query> = BoxFuture<'query, QueryResult<usize>>;
+    type Stream<'conn, 'query> = BoxStream<'static, QueryResult<PgRow>>;
+    type Row<'conn, 'query> = PgRow;
+    type Backend = crate::pg::Pg;
     type TransactionManager = AnsiTransactionManager;
 
-    fn establish(database_url: &str) -> ConnectionResult<PgConnection> {
-        let mut instrumentation = crate::connection::instrumentation::get_default_instrumentation();
-        instrumentation.on_connection_event(InstrumentationEvent::StartEstablishConnection {
-            url: database_url,
+    async fn establish(database_url: &str) -> ConnectionResult<Self> {
+        let (client, connection) = tokio_postgres::connect(database_url, tokio_postgres::NoTls)
+            .await
+            .map_err(ErrorHelper)?;
+        let (tx, rx) = tokio::sync::broadcast::channel(1);
+        let (shutdown_tx, shutdown_rx) = tokio::sync::oneshot::channel();
+        tokio::spawn(async move {
+            match futures_util::future::select(shutdown_rx, connection).await {
+                Either::Left(_) | Either::Right((Ok(_), _)) => {}
+                Either::Right((Err(e), _)) => {
+                    let _ = tx.send(Arc::new(e));
+                }
+            }
         });
-        let r = RawConnection::establish(database_url).and_then(|raw_conn| {
-            let mut conn = PgConnection {
-                connection_and_transaction_manager: ConnectionAndTransactionManager {
-                    raw_connection: raw_conn,
-                    transaction_state: AnsiTransactionManager::default(),
-                    instrumentation: None,
-                },
-                statement_cache: StatementCache::new(),
-                metadata_cache: PgMetadataCache::new(),
-            };
-            conn.set_config_options()
-                .map_err(CouldntSetupConfiguration)?;
-            Ok(conn)
-        });
-        instrumentation.on_connection_event(InstrumentationEvent::FinishEstablishConnection {
-            url: database_url,
-            error: r.as_ref().err(),
-        });
-        let mut conn = r?;
-        conn.connection_and_transaction_manager.instrumentation = instrumentation;
-        Ok(conn)
+
+        Self::setup(client, Some(rx), Some(shutdown_tx)).await
     }
 
-    fn execute_returning_count<T>(&mut self, source: &T) -> QueryResult<usize>
+    fn load<'conn, 'query, T>(&'conn mut self, source: T) -> Self::LoadFuture<'conn, 'query>
     where
-        T: QueryFragment<Pg> + QueryId,
+        T: AsQuery + 'query,
+        T::Query: QueryFragment<Self::Backend> + QueryId + 'query,
     {
-        update_transaction_manager_status(
-            self.with_prepared_query(source, true, |query, params, conn, _source| {
-                let res = query
-                    .execute(&mut conn.raw_connection, &params, false)
-                    .map(|r| r.rows_affected());
-                // according to https://www.postgresql.org/docs/current/libpq-async.html
-                // `PQgetResult` needs to be called till a null pointer is returned
-                while conn.raw_connection.get_next_result()?.is_some() {}
-                res
-            }),
-            &mut self.connection_and_transaction_manager,
-            &crate::debug_query(source),
-            true,
-        )
+        let connection_future = self.connection_future.as_ref().map(|rx| rx.resubscribe());
+        let query = source.as_query();
+        let load_future = self.with_prepared_statement(query, |conn, stmt, binds| async move {
+            let res = conn.query_raw(&stmt, binds).await.map_err(ErrorHelper)?;
+
+            Ok(res
+                .map_err(|e| crate::result::Error::from(ErrorHelper(e)))
+                .map_ok(PgRow::new)
+                .boxed())
+        });
+
+        drive_future(connection_future, load_future).boxed()
     }
 
-    fn transaction_state(&mut self) -> &mut AnsiTransactionManager
-    where
-        Self: Sized,
-    {
-        &mut self.connection_and_transaction_manager.transaction_state
-    }
-
-    fn instrumentation(&mut self) -> &mut dyn Instrumentation {
-        &mut self.connection_and_transaction_manager.instrumentation
-    }
-
-    fn set_instrumentation(&mut self, instrumentation: impl Instrumentation) {
-        self.connection_and_transaction_manager.instrumentation = Some(Box::new(instrumentation));
-    }
-}
-
-impl<B> LoadConnection<B> for PgConnection
-where
-    Self: self::private::PgLoadingMode<B>,
-{
-    type Cursor<'conn, 'query> = <Self as self::private::PgLoadingMode<B>>::Cursor<'conn, 'query>;
-    type Row<'conn, 'query> = <Self as self::private::PgLoadingMode<B>>::Row<'conn, 'query>;
-
-    fn load<'conn, 'query, T>(
+    fn execute_returning_count<'conn, 'query, T>(
         &'conn mut self,
         source: T,
-    ) -> QueryResult<Self::Cursor<'conn, 'query>>
+    ) -> Self::ExecuteFuture<'conn, 'query>
     where
-        T: Query + QueryFragment<Self::Backend> + QueryId + 'query,
-        Self::Backend: QueryMetadata<T::SqlType>,
+        T: QueryFragment<Self::Backend> + QueryId + 'query,
     {
-        self.with_prepared_query(source, false, |stmt, params, conn, source| {
-            use self::private::PgLoadingMode;
-            let result = stmt.execute(&mut conn.raw_connection, &params, Self::USE_ROW_BY_ROW_MODE);
-            let result = update_transaction_manager_status(
-                result,
-                conn,
-                &crate::debug_query(&source),
-                false,
-            )?;
-            Self::get_cursor(conn, result, source)
-        })
+        let connection_future = self.connection_future.as_ref().map(|rx| rx.resubscribe());
+        let execute = self.with_prepared_statement(source, |conn, stmt, binds| async move {
+            let binds = binds
+                .iter()
+                .map(|b| b as &(dyn ToSql + Sync))
+                .collect::<Vec<_>>();
+
+            let res = tokio_postgres::Client::execute(&conn, &stmt, &binds as &[_])
+                .await
+                .map_err(ErrorHelper)?;
+            Ok(res as usize)
+        });
+        drive_future(connection_future, execute).boxed()
+    }
+
+    fn transaction_state(&mut self) -> &mut AnsiTransactionManager {
+        // there should be no other pending future when this is called
+        // that means there is only one instance of this arc and
+        // we can simply access the inner data
+        if let Some(tm) = Arc::get_mut(&mut self.transaction_state) {
+            tm.get_mut()
+        } else {
+            panic!("Cannot access shared transaction state")
+        }
     }
 }
 
-impl GetPgMetadataCache for PgConnection {
-    fn get_metadata_cache(&mut self) -> &mut PgMetadataCache {
-        &mut self.metadata_cache
+impl Drop for PgConnection {
+    fn drop(&mut self) {
+        if let Some(tx) = self.shutdown_channel.take() {
+            let _ = tx.send(());
+        }
     }
 }
 
@@ -335,128 +284,6 @@ fn update_transaction_manager_status<T>(
             });
     }
     query_result
-}
-
-#[cfg(feature = "r2d2")]
-impl crate::r2d2::R2D2Connection for PgConnection {
-    fn ping(&mut self) -> QueryResult<()> {
-        crate::r2d2::CheckConnectionQuery.execute(self).map(|_| ())
-    }
-
-    fn is_broken(&mut self) -> bool {
-        AnsiTransactionManager::is_broken_transaction_manager(self)
-    }
-}
-
-impl MultiConnectionHelper for PgConnection {
-    fn to_any<'a>(
-        lookup: &mut <Self::Backend as crate::sql_types::TypeMetadata>::MetadataLookup,
-    ) -> &mut (dyn std::any::Any + 'a) {
-        lookup.as_any()
-    }
-
-    fn from_any(
-        lookup: &mut dyn std::any::Any,
-    ) -> Option<&mut <Self::Backend as crate::sql_types::TypeMetadata>::MetadataLookup> {
-        lookup
-            .downcast_mut::<Self>()
-            .map(|conn| conn as &mut dyn super::PgMetadataLookup)
-    }
-}
-
-impl PgConnection {
-    /// Build a transaction, specifying additional details such as isolation level
-    ///
-    /// See [`TransactionBuilder`] for more examples.
-    ///
-    /// [`TransactionBuilder`]: crate::pg::TransactionBuilder
-    ///
-    /// ```rust
-    /// # include!("../../doctest_setup.rs");
-    /// #
-    /// # fn main() {
-    /// #     run_test().unwrap();
-    /// # }
-    /// #
-    /// # fn run_test() -> QueryResult<()> {
-    /// #     use schema::users::dsl::*;
-    /// #     let conn = &mut connection_no_transaction();
-    /// conn.build_transaction()
-    ///     .read_only()
-    ///     .serializable()
-    ///     .deferrable()
-    ///     .run(|conn| Ok(()))
-    /// # }
-    /// ```
-    pub fn build_transaction(&mut self) -> TransactionBuilder<'_, Self> {
-        TransactionBuilder::new(self)
-    }
-
-    fn with_prepared_query<'conn, T: QueryFragment<Pg> + QueryId, R>(
-        &'conn mut self,
-        source: T,
-        execute_returning_count: bool,
-        f: impl FnOnce(
-            MaybeCached<'_, Statement>,
-            Vec<Option<Vec<u8>>>,
-            &'conn mut ConnectionAndTransactionManager,
-            T,
-        ) -> QueryResult<R>,
-    ) -> QueryResult<R> {
-        self.connection_and_transaction_manager
-            .instrumentation
-            .on_connection_event(InstrumentationEvent::StartQuery {
-                query: &crate::debug_query(&source),
-            });
-        let mut bind_collector = RawBytesBindCollector::<Pg>::new();
-        source.collect_binds(&mut bind_collector, self, &Pg)?;
-        let binds = bind_collector.binds;
-        let metadata = bind_collector.metadata;
-
-        let cache_len = self.statement_cache.len();
-        let cache = &mut self.statement_cache;
-        let conn = &mut self.connection_and_transaction_manager.raw_connection;
-        let query = cache.cached_statement(
-            &source,
-            &Pg,
-            &metadata,
-            |sql, _| {
-                let query_name = if source.is_safe_to_cache_prepared(&Pg)? {
-                    Some(format!("__horme_stmt_{cache_len}"))
-                } else {
-                    None
-                };
-                Statement::prepare(conn, sql, query_name.as_deref(), &metadata)
-            },
-            &mut self.connection_and_transaction_manager.instrumentation,
-        );
-        if !execute_returning_count {
-            if let Err(ref e) = query {
-                self.connection_and_transaction_manager
-                    .instrumentation
-                    .on_connection_event(InstrumentationEvent::FinishQuery {
-                        query: &crate::debug_query(&source),
-                        error: Some(e),
-                    });
-            }
-        }
-
-        f(
-            query?,
-            binds,
-            &mut self.connection_and_transaction_manager,
-            source,
-        )
-    }
-
-    fn set_config_options(&mut self) -> QueryResult<()> {
-        crate::sql_query("SET TIME ZONE 'UTC'").execute(self)?;
-        crate::sql_query("SET CLIENT_ENCODING TO 'UTF8'").execute(self)?;
-        self.connection_and_transaction_manager
-            .raw_connection
-            .set_notice_processor(noop_notice_processor);
-        Ok(())
-    }
 }
 
 extern "C" fn noop_notice_processor(_: *mut libc::c_void, _message: *const libc::c_char) {}

@@ -1,4 +1,4 @@
-use crate::AsyncConnection;
+use crate::Connection;
 use crate::associations::HasTable;
 use crate::query_builder::IntoUpdateTarget;
 use crate::result::QueryResult;
@@ -28,9 +28,9 @@ pub mod methods {
     /// to call `execute` from generic code.
     ///
     /// [`RunQueryDsl`]: super::RunQueryDsl
-    pub trait ExecuteDsl<Conn, DB = <Conn as AsyncConnection>::Backend>
+    pub trait ExecuteDsl<Conn, DB = <Conn as Connection>::Backend>
     where
-        Conn: AsyncConnection<Backend = DB>,
+        Conn: Connection<Backend = DB>,
         DB: Backend,
     {
         /// Execute this command
@@ -44,7 +44,7 @@ pub mod methods {
 
     impl<Conn, DB, T> ExecuteDsl<Conn, DB> for T
     where
-        Conn: AsyncConnection<Backend = DB>,
+        Conn: Connection<Backend = DB>,
         DB: Backend,
         T: QueryFragment<DB> + QueryId + Send,
     {
@@ -66,7 +66,7 @@ pub mod methods {
     /// to call `load` from generic code.
     ///
     /// [`RunQueryDsl`]: super::RunQueryDsl
-    pub trait LoadQuery<'query, Conn: AsyncConnection, U> {
+    pub trait LoadQuery<'query, Conn: Connection, U> {
         /// The future returned by [`LoadQuery::internal_load`]
         type LoadFuture<'conn>: Future<Output = QueryResult<Self::Stream<'conn>>> + Send
         where
@@ -82,7 +82,7 @@ pub mod methods {
 
     impl<'query, Conn, DB, T, U, ST> LoadQuery<'query, Conn, U> for T
     where
-        Conn: AsyncConnection<Backend = DB>,
+        Conn: Connection<Backend = DB>,
         U: Send,
         DB: Backend + 'static,
         T: AsQuery + Send + 'query,
@@ -218,7 +218,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// ```
     fn execute<'conn, 'query>(self, conn: &'conn mut Conn) -> Conn::ExecuteFuture<'conn, 'query>
     where
-        Conn: AsyncConnection + Send,
+        Conn: Connection + Send,
         Self: methods::ExecuteDsl<Conn> + 'query,
     {
         methods::ExecuteDsl::execute(self, conn)
@@ -247,7 +247,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// ```rust
     /// # include!("../doctest_setup.rs");
     /// #
-    /// use crate_async::{RunQueryDsl, AsyncConnection};
+    /// use crate_async::{RunQueryDsl, Connection};
     ///
     /// #
     /// # #[tokio::main(flavor = "current_thread")]
@@ -334,7 +334,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     ) -> return_futures::LoadFuture<'conn, 'query, Self, Conn, U>
     where
         U: Send,
-        Conn: AsyncConnection,
+        Conn: Connection,
         Self: methods::LoadQuery<'query, Conn, U> + 'query,
     {
         fn collect_result<U, S>(stream: S) -> stream::TryCollect<S, Vec<U>>
@@ -472,7 +472,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// ```
     fn load_stream<'conn, 'query, U>(self, conn: &'conn mut Conn) -> Self::LoadFuture<'conn>
     where
-        Conn: AsyncConnection,
+        Conn: Connection,
         U: 'conn,
         Self: methods::LoadQuery<'query, Conn, U> + 'query,
     {
@@ -535,7 +535,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     ) -> return_futures::GetResult<'conn, 'query, Self, Conn, U>
     where
         U: Send + 'conn,
-        Conn: AsyncConnection,
+        Conn: Connection,
         Self: methods::LoadQuery<'query, Conn, U> + 'query,
     {
         #[allow(clippy::type_complexity)]
@@ -575,7 +575,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     ) -> return_futures::LoadFuture<'conn, 'query, Self, Conn, U>
     where
         U: Send,
-        Conn: AsyncConnection,
+        Conn: Connection,
         Self: methods::LoadQuery<'query, Conn, U> + 'query,
     {
         self.load(conn)
@@ -629,7 +629,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     ) -> return_futures::GetResult<'conn, 'query, crate::dsl::Limit<Self>, Conn, U>
     where
         U: Send + 'conn,
-        Conn: AsyncConnection,
+        Conn: Connection,
         Self: crate::query_dsl::methods::LimitDsl,
         crate::dsl::Limit<Self>: methods::LoadQuery<'query, Conn, U> + Send + 'query,
     {
@@ -652,7 +652,7 @@ impl<T, Conn> RunQueryDsl<Conn> for T {}
 /// # include!("../doctest_setup.rs");
 /// # use schema::animals;
 /// #
-/// use crate_async::{SaveChangesDsl, AsyncConnection};
+/// use crate_async::{SaveChangesDsl, Connection};
 ///
 /// #[derive(Queryable, Debug, PartialEq)]
 /// struct Animal {
@@ -717,7 +717,7 @@ impl<T, Conn> SaveChangesDsl<Conn> for T where
 /// * The `Changes` generic parameter represents the changeset that should be stored
 /// * The `Output` generic parameter represents the type of the response.
 #[async_trait::async_trait]
-pub trait UpdateAndFetchResults<Changes, Output>: AsyncConnection
+pub trait UpdateAndFetchResults<Changes, Output>: Connection
 where
     Changes: crate::prelude::Identifiable + HasTable,
 {
@@ -729,7 +729,7 @@ where
 
 #[cfg(feature = "mysql")]
 #[async_trait::async_trait]
-impl<'b, Changes, Output> UpdateAndFetchResults<Changes, Output> for crate::AsyncMysqlConnection
+impl<'b, Changes, Output> UpdateAndFetchResults<Changes, Output> for crate::MysqlConnection
 where
     Output: Send,
     Changes: Copy + crate::Identifiable + Send,
@@ -738,9 +738,9 @@ where
     Changes::WhereClause: Send,
     Changes::Changeset: Send,
     Changes::Id: Send,
-    crate::dsl::Update<Changes, Changes>: methods::ExecuteDsl<crate::AsyncMysqlConnection>,
+    crate::dsl::Update<Changes, Changes>: methods::ExecuteDsl<crate::MysqlConnection>,
     crate::dsl::Find<Changes::Table, Changes::Id>:
-        methods::LoadQuery<'b, crate::AsyncMysqlConnection, Output> + Send + 'b,
+        methods::LoadQuery<'b, crate::MysqlConnection, Output> + Send + 'b,
     <Changes::Table as crate::Table>::AllColumns: crate::expression::ValidGrouping<()>,
     <<Changes::Table as crate::Table>::AllColumns as crate::expression::ValidGrouping<()>>::IsAggregate: crate::expression::MixedAggregates<
         crate::expression::is_aggregate::No,
@@ -765,7 +765,7 @@ where
 #[cfg(feature = "postgres")]
 #[async_trait::async_trait]
 impl<'b, Changes, Output, Tab, V> UpdateAndFetchResults<Changes, Output>
-    for crate::AsyncPgConnection
+    for crate::pg::PgConnection
 where
     Output: Send,
     Changes:
