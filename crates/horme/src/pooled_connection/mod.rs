@@ -5,9 +5,9 @@
 //! * [deadpool](self::deadpool)
 //! * [bb8](self::bb8)
 //! * [mobc](self::mobc)
-use crate::connection::{Connection, SimpleConnection};
-use crate::{TransactionManager, UpdateAndFetchResults};
 use crate::associations::HasTable;
+use crate::connection::{Connection, SimpleConnection, TransactionManager};
+use crate::query_dsl::UpdateAndFetchResults;
 use crate::QueryResult;
 use futures_util::{future, FutureExt};
 use std::borrow::Cow;
@@ -180,21 +180,19 @@ where
     C: DerefMut + Send,
     C::Target: Connection,
 {
-    type ExecuteFuture<'conn, 'query> =
-        <C::Target as Connection>::ExecuteFuture<'conn, 'query>;
+    type ExecuteFuture<'conn, 'query> = <C::Target as Connection>::ExecuteFuture<'conn, 'query>;
     type LoadFuture<'conn, 'query> = <C::Target as Connection>::LoadFuture<'conn, 'query>;
     type Stream<'conn, 'query> = <C::Target as Connection>::Stream<'conn, 'query>;
     type Row<'conn, 'query> = <C::Target as Connection>::Row<'conn, 'query>;
 
     type Backend = <C::Target as Connection>::Backend;
 
-    type TransactionManager =
-        PoolTransactionManager<<C::Target as Connection>::TransactionManager>;
+    type TransactionManager = PoolTransactionManager<<C::Target as Connection>::TransactionManager>;
 
     async fn establish(_database_url: &str) -> crate::ConnectionResult<Self> {
-        Err(crate::result::ConnectionError::BadConnection(
-            String::from("Cannot directly establish a pooled connection"),
-        ))
+        Err(crate::result::ConnectionError::BadConnection(String::from(
+            "Cannot directly establish a pooled connection",
+        )))
     }
 
     fn load<'conn, 'query, T>(&'conn mut self, source: T) -> Self::LoadFuture<'conn, 'query>
@@ -223,7 +221,7 @@ where
 
     fn transaction_state(
         &mut self,
-    ) -> &mut <Self::TransactionManager as crate::connection::transaction_manager::TransactionManager<Self>>::TransactionStateData{
+    ) -> &mut <Self::TransactionManager as crate::connection::TransactionManager<Self>>::TransactionStateData{
         let conn = self.deref_mut();
         conn.transaction_state()
     }
@@ -320,7 +318,7 @@ pub trait PoolableConnection: Connection {
             crate::query_dsl::methods::ExecuteDsl<Self>,
         crate::query_builder::SqlQuery: crate::query_dsl::methods::ExecuteDsl<Self>,
     {
-        use crate::run_query_dsl::RunQueryDsl;
+        use crate::query_dsl::RunQueryDsl;
         use crate::IntoSql;
 
         match config {

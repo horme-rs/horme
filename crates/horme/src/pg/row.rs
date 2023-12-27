@@ -87,10 +87,9 @@ struct DieselFromSqlWrapper<'a>(Option<crate::pg::PgValue<'a>>);
 
 impl<'a> tokio_postgres::types::FromSql<'a> for DieselFromSqlWrapper<'a> {
     fn from_sql(ty: &Type, raw: &'a [u8]) -> Result<Self, Box<dyn Error + 'static + Send + Sync>> {
+        #[allow(unsafe_code)]
         let ty = unsafe { &*(ty as *const Type as *const TyWrapper) };
-        Ok(DieselFromSqlWrapper(Some(crate::pg::PgValue::new(
-            raw, ty,
-        ))))
+        Ok(DieselFromSqlWrapper(Some(crate::pg::PgValue::new(raw, ty))))
     }
 
     fn accepts(ty: &Type) -> bool {

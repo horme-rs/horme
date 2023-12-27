@@ -3,11 +3,7 @@ use std::num::NonZeroU32;
 
 use scoped_futures::ScopedBoxFuture;
 
-use crate::connection::{
-    Connection,
-    InTransactionStatus, TransactionDepthChange, TransactionManagerStatus,
-    ValidTransactionManagerStatus,
-};
+use crate::connection::Connection;
 use crate::result::{Error, QueryResult};
 
 /// Manages the internal transaction state for a connection.

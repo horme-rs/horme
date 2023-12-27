@@ -296,8 +296,6 @@ pub mod upsert;
 pub mod sql_types;
 pub mod migration;
 pub mod row;
-mod run_query_dsl;
-pub use self::run_query_dsl::*;
 
 #[cfg(feature = "mysql_backend")]
 pub mod mysql;

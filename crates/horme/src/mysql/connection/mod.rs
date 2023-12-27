@@ -1,27 +1,26 @@
-
 use futures_util::future::BoxFuture;
 use futures_util::stream::{self, BoxStream};
 use futures_util::{Future, FutureExt, StreamExt, TryStreamExt};
 use mysql_async::prelude::Queryable;
 use mysql_async::{Opts, OptsBuilder, Statement};
 
-use crate::stmt_cache::{PrepareCallback, StmtCache};
-use crate::{AnsiTransactionManager, Connection, SimpleConnection};
 use crate::connection::statement_cache::{MaybeCached, StatementCacheKey};
-use crate::mysql::{Mysql, MysqlQueryBuilder, MysqlType};
-use crate::query_builder::QueryBuilder;
-use crate::query_builder::{bind_collector::RawBytesBindCollector, QueryFragment, QueryId};
-use crate::result::{ConnectionError, ConnectionResult};
-use crate::QueryResult;
+use crate::connection::{AnsiTransactionManager, Connection, SimpleConnection};
 use crate::mysql::error_helper::ErrorHelper;
 use crate::mysql::row::MysqlRow;
 use crate::mysql::serialize::ToSqlHelper;
+use crate::mysql::{Mysql, MysqlQueryBuilder, MysqlType};
+use crate::query_builder::bind_collector::RawBytesBindCollector;
+use crate::query_builder::{QueryBuilder, QueryFragment, QueryId};
+use crate::result::{ConnectionError, ConnectionResult};
+use crate::connection::statement_cache::{PrepareCallback, StatementCache};
+use crate::QueryResult;
 
 /// A connection to a MySQL database. Connection URLs should be in the form
 /// `mysql://[user[:password]@]host/database_name`
 pub struct MysqlConnection {
     conn: mysql_async::Conn,
-    stmt_cache: StmtCache<Mysql, Statement>,
+    statement_cache: StatementCache<Mysql, Statement>,
     transaction_manager: AnsiTransactionManager,
 }
 
@@ -54,13 +53,13 @@ impl Connection for MysqlConnection {
             .map_err(|e| crate::result::ConnectionError::InvalidConnectionUrl(e.to_string()))?;
         let builder = OptsBuilder::from_opts(opts)
             .init(CONNECTION_SETUP_QUERIES.to_vec())
-            .stmt_cache_size(0); // We have our own cache
+            .statement_cache_size(0); // We have our own cache
 
         let conn = mysql_async::Conn::new(builder).await.map_err(ErrorHelper)?;
 
         Ok(MysqlConnection {
             conn,
-            stmt_cache: StmtCache::new(),
+            statement_cache: StatementCache::new(),
             transaction_manager: AnsiTransactionManager::default(),
         })
     }
@@ -186,10 +185,10 @@ impl MysqlConnection {
     /// This function constructs a new `MysqlConnection` based on an existing
     /// [`mysql_async::Conn]`.
     pub async fn try_from(conn: mysql_async::Conn) -> ConnectionResult<Self> {
-        use crate::run_query_dsl::RunQueryDsl;
+        use crate::query_dsl::RunQueryDsl;
         let mut conn = MysqlConnection {
             conn,
-            stmt_cache: StmtCache::new(),
+            statement_cache: StatementCache::new(),
             transaction_manager: AnsiTransactionManager::default(),
         };
 
@@ -222,7 +221,7 @@ impl MysqlConnection {
 
         let MysqlConnection {
             ref mut conn,
-            ref mut stmt_cache,
+            ref mut statement_cache,
             ref mut transaction_manager,
             ..
         } = self;
@@ -247,7 +246,7 @@ impl MysqlConnection {
                 }
             };
 
-            let (stmt, conn) = stmt_cache
+            let (stmt, conn) = statement_cache
                 .cached_prepared_statement(
                     cache_key,
                     sql,

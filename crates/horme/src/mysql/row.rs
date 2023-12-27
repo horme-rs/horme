@@ -71,6 +71,7 @@ impl<'a> crate::row::Row<'a, Mysql> for MysqlRow {
                     MysqlTimestampType::MYSQL_TIMESTAMP_TIME,
                     0,
                 );
+                #[allow(unsafe_code)]
                 let buffer = unsafe {
                     let ptr = &date as *const MysqlTime as *const u8;
                     let slice = std::slice::from_raw_parts(ptr, std::mem::size_of::<MysqlTime>());
@@ -91,6 +92,7 @@ impl<'a> crate::row::Row<'a, Mysql> for MysqlRow {
                     MysqlTimestampType::MYSQL_TIMESTAMP_DATETIME,
                     0,
                 );
+                #[allow(unsafe_code)]
                 let buffer = unsafe {
                     let ptr = &date as *const MysqlTime as *const u8;
                     let slice = std::slice::from_raw_parts(ptr, std::mem::size_of::<MysqlTime>());

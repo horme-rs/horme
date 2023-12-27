@@ -14,7 +14,6 @@ use crate::result::QueryResult;
 
 #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 pub use self::private::CompatibleType;
-
 #[cfg(not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))]
 pub(crate) use self::private::CompatibleType;
 
@@ -75,7 +74,7 @@ fn map_result_stream_future<'s, 'a, U, S, R, DB, ST>(
 ) -> stream::Map<S, fn(QueryResult<R>) -> QueryResult<U>>
 where
     S: Stream<Item = QueryResult<R>> + Send + 's,
-    R: horme::row::Row<'a, DB> + 's,
+    R: crate::row::Row<'a, DB> + 's,
     DB: Backend + 'static,
     U: FromSqlRow<ST, DB> + 'static,
     ST: 'static,
@@ -86,10 +85,10 @@ where
 fn map_row_helper<'a, R, DB, U, ST>(row: QueryResult<R>) -> QueryResult<U>
 where
     U: FromSqlRow<ST, DB>,
-    R: horme::row::Row<'a, DB>,
+    R: crate::row::Row<'a, DB>,
     DB: Backend,
 {
-    U::build_from_row(&row?).map_err(horme::result::Error::DeserializationError)
+    U::build_from_row(&row?).map_err(crate::result::Error::DeserializationError)
 }
 
 /// The `execute` method

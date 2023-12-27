@@ -20,21 +20,21 @@ use self::cursor::*;
 use self::private::ConnectionAndTransactionManager;
 use self::raw::{PgTransactionStatus, RawConnection};
 use self::result::PgResult;
-use self::stmt::Statement;
-use crate::connection::instrumentation::DebugQuery;
-use crate::connection::instrumentation::StrQueryHelper;
-use crate::connection::instrumentation::{Instrumentation, InstrumentationEvent};
+// use self::stmt::Statement;
+
+use crate::connection::instrumentation::{
+    DebugQuery, Instrumentation, InstrumentationEvent, StrQueryHelper,
+};
 use crate::connection::statement_cache::{MaybeCached, StatementCache};
 use crate::connection::*;
 use crate::expression::QueryMetadata;
 use crate::pg::metadata_lookup::{GetPgMetadataCache, PgMetadataCache};
-use crate::pg::PgRow;
+use crate::pg::{drive_future, PgRow};
 use crate::pg::{ErrorHelper, Pg, TransactionBuilder};
 use crate::query_builder::bind_collector::RawBytesBindCollector;
 use crate::query_builder::*;
 use crate::result::ConnectionError::CouldntSetupConfiguration;
 use crate::result::*;
-use crate::RunQueryDsl;
 
 /// A [`PgConnection`] specific loading mode to load rows one by one
 ///
@@ -107,7 +107,7 @@ pub struct PgRowByRowLoadingMode;
 /// # }
 pub struct PgConnection {
     conn: Arc<tokio_postgres::Client>,
-    stmt_cache: Arc<Mutex<StatementCache<crate::pg::Pg, Statement>>>,
+    statement_cache: Arc<Mutex<StatementCache<crate::pg::Pg, Statement>>>,
     transaction_state: Arc<Mutex<AnsiTransactionManager>>,
     metadata_cache: Arc<Mutex<PgMetadataCache>>,
     connection_future: Option<broadcast::Receiver<Arc<tokio_postgres::Error>>>,
@@ -123,7 +123,7 @@ impl SimpleConnection for PgConnection {
             .batch_execute(query)
             .map_err(ErrorHelper)
             .map_err(Into::into);
-        drive_future(connection_future, batch_execute).await
+        crate::pg::drive_future(connection_future, batch_execute).await
     }
 }
 

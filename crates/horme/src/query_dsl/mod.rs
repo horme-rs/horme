@@ -11,14 +11,17 @@
 //! [expression_methods]: super::expression_methods
 //! [dsl]: super::dsl
 
+use crate::associations::HasTable;
 use crate::backend::Backend;
 use crate::connection::Connection;
 use crate::expression::count::CountStar;
 use crate::expression::Expression;
 use crate::helper_types::*;
 use crate::query_builder::locking_clause as lock;
+use crate::query_builder::IntoUpdateTarget;
 use crate::query_source::{joins, Table};
 use crate::result::QueryResult;
+use crate::AsChangeset;
 
 mod belonging_to_dsl;
 #[doc(hidden)]
@@ -54,8 +57,9 @@ pub use self::load_dsl::CompatibleType;
 pub use self::load_dsl::LoadQuery;
 pub use self::save_changes_dsl::{SaveChangesDsl, UpdateAndFetchResults};
 
-use futures_util::{future, stream, FutureExt, Stream, StreamExt, TryFutureExt, TryStreamExt};
 use std::pin::Pin;
+
+use futures_util::{future, stream, FutureExt, Stream, StreamExt, TryFutureExt, TryStreamExt};
 
 /// The traits used by `QueryDsl`.
 ///
@@ -78,9 +82,17 @@ pub mod methods {
     pub use super::order_dsl::{OrderDsl, ThenOrderDsl};
     pub use super::select_dsl::SelectDsl;
     pub use super::single_value_dsl::SingleValueDsl;
+
+    use super::*;
+
+    use crate::backend::Backend;
+    use crate::deserialize::FromSqlRow;
+    use crate::expression::QueryMetadata;
+    use crate::query_builder::{AsQuery, QueryFragment, QueryId};
+    use crate::query_dsl::load_dsl::CompatibleType;
+
+    use futures_util::{Future, Stream, TryFutureExt};
 }
-
-
 
 /// The return types produced by the various [`RunQueryDsl`] methods
 ///
@@ -1433,8 +1445,8 @@ impl<T: Table> QueryDsl for T {}
 pub trait RunQueryDsl<Conn>: Sized {
     /// Executes the given command, returning the number of rows affected.
     ///
-    /// `execute` is usually used in conjunction with [`insert_into`](horme::insert_into()),
-    /// [`update`](horme::update()) and [`delete`](horme::delete()) where the number of
+    /// `execute` is usually used in conjunction with [`insert_into`](crate::insert_into()),
+    /// [`update`](crate::update()) and [`delete`](crate::delete()) where the number of
     /// affected rows is often enough information.
     ///
     /// When asking the database to return data from a query, [`load`](crate::run_query_dsl::RunQueryDsl::load()) should
@@ -1445,7 +1457,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// ```rust
     /// # include!("../doctest_setup.rs");
     /// #
-    /// use horme_async::RunQueryDsl;
+    /// use crate_async::RunQueryDsl;
     ///
     /// # #[tokio::main(flavor = "current_thread")]
     /// # async fn main() {
@@ -1453,7 +1465,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// # }
     /// #
     /// # async fn run_test() -> QueryResult<()> {
-    /// #     use horme::insert_into;
+    /// #     use crate::insert_into;
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection().await;
     /// let inserted_rows = insert_into(users)
@@ -1489,10 +1501,10 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// For insert, update, and delete operations where only a count of affected is needed,
     /// [`execute`] should be used instead.
     ///
-    /// [`Queryable`]: horme::deserialize::Queryable
-    /// [`QueryableByName`]: horme::deserialize::QueryableByName
+    /// [`Queryable`]: crate::deserialize::Queryable
+    /// [`QueryableByName`]: crate::deserialize::QueryableByName
     /// [`execute`]: crate::run_query_dsl::RunQueryDsl::execute()
-    /// [`sql_query`]: horme::sql_query()
+    /// [`sql_query`]: crate::sql_query()
     ///
     /// # Examples
     ///
@@ -1501,7 +1513,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// ```rust
     /// # include!("../doctest_setup.rs");
     /// #
-    /// use horme_async::{RunQueryDsl, Connection};
+    /// use crate_async::{RunQueryDsl, Connection};
     ///
     /// #
     /// # #[tokio::main(flavor = "current_thread")]
@@ -1510,7 +1522,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// # }
     /// #
     /// # async fn run_test() -> QueryResult<()> {
-    /// #     use horme::insert_into;
+    /// #     use crate::insert_into;
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection().await;
     /// let data = users.select(name)
@@ -1525,7 +1537,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// use horme_async::RunQueryDsl;
+    /// use crate_async::RunQueryDsl;
     ///
     /// #
     /// # #[tokio::main(flavor = "current_thread")]
@@ -1534,7 +1546,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// # }
     /// #
     /// # async fn run_test() -> QueryResult<()> {
-    /// #     use horme::insert_into;
+    /// #     use crate::insert_into;
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection().await;
     /// let data = users
@@ -1553,7 +1565,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// use horme_async::RunQueryDsl;
+    /// use crate_async::RunQueryDsl;
     ///
     /// #
     /// #[derive(Queryable, PartialEq, Debug)]
@@ -1568,7 +1580,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// # }
     /// #
     /// # async fn run_test() -> QueryResult<()> {
-    /// #     use horme::insert_into;
+    /// #     use crate::insert_into;
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection().await;
     /// let data = users
@@ -1615,10 +1627,10 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// For insert, update, and delete operations where only a count of affected is needed,
     /// [`execute`] should be used instead.
     ///
-    /// [`Queryable`]: horme::deserialize::Queryable
-    /// [`QueryableByName`]: horme::deserialize::QueryableByName
+    /// [`Queryable`]: crate::deserialize::Queryable
+    /// [`QueryableByName`]: crate::deserialize::QueryableByName
     /// [`execute`]: crate::run_query_dsl::RunQueryDsl::execute()
-    /// [`sql_query`]: horme::sql_query()
+    /// [`sql_query`]: crate::sql_query()
     ///
     /// # Examples
     ///
@@ -1627,7 +1639,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// ```rust
     /// # include!("../doctest_setup.rs");
     /// #
-    /// use horme_async::RunQueryDsl;
+    /// use crate_async::RunQueryDsl;
     ///
     /// # #[tokio::main(flavor = "current_thread")]
     /// # async fn main() {
@@ -1635,7 +1647,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// # }
     /// #
     /// # async fn run_test() -> QueryResult<()> {
-    /// #     use horme::insert_into;
+    /// #     use crate::insert_into;
     /// #     use schema::users::dsl::*;
     /// #     use futures_util::stream::TryStreamExt;
     /// #     let connection = &mut establish_connection().await;
@@ -1656,7 +1668,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// use horme_async::RunQueryDsl;
+    /// use crate_async::RunQueryDsl;
     /// #
     /// # #[tokio::main(flavor = "current_thread")]
     /// # async fn main() {
@@ -1664,7 +1676,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// # }
     /// #
     /// # async fn run_test() -> QueryResult<()> {
-    /// #     use horme::insert_into;
+    /// #     use crate::insert_into;
     /// #     use schema::users::dsl::*;
     /// #     use futures_util::stream::TryStreamExt;
     /// #     let connection = &mut establish_connection().await;
@@ -1690,7 +1702,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// ```rust
     /// # include!("../doctest_setup.rs");
     /// #
-    /// use horme_async::RunQueryDsl;
+    /// use crate_async::RunQueryDsl;
     ///
     /// #[derive(Queryable, PartialEq, Debug)]
     /// struct User {
@@ -1704,7 +1716,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// # }
     /// #
     /// # async fn run_test() -> QueryResult<()> {
-    /// #     use horme::insert_into;
+    /// #     use crate::insert_into;
     /// #     use schema::users::dsl::*;
     /// #     use futures_util::stream::TryStreamExt;
     /// #     let connection = &mut establish_connection().await;
@@ -1750,7 +1762,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// use horme_async::RunQueryDsl;
+    /// use crate_async::RunQueryDsl;
     ///
     /// #
     /// # #[tokio::main(flavor = "current_thread")]
@@ -1760,7 +1772,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// #
     /// # #[cfg(feature = "postgres")]
     /// # async fn run_test() -> QueryResult<()> {
-    /// #     use horme::{insert_into, update};
+    /// #     use crate::{insert_into, update};
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection().await;
     /// let inserted_row = insert_into(users)
@@ -1774,7 +1786,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     ///     .set(name.eq("Jim"))
     ///     .get_result::<(i32, String)>(connection)
     ///     .await;
-    /// assert_eq!(Err(horme::NotFound), update_result);
+    /// assert_eq!(Err(crate::NotFound), update_result);
     /// #     Ok(())
     /// # }
     /// #
@@ -1807,7 +1819,7 @@ pub trait RunQueryDsl<Conn>: Sized {
             ) -> QueryResult<U> {
                 match o {
                     Some(s) => s,
-                    None => Err(horme::result::Error::NotFound),
+                    None => Err(crate::result::Error::NotFound),
                 }
             }
 
@@ -1847,7 +1859,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// use horme_async::RunQueryDsl;
+    /// use crate_async::RunQueryDsl;
     ///
     /// #
     /// # #[tokio::main(flavor = "current_thread")]
@@ -1858,7 +1870,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// # async fn run_test() -> QueryResult<()> {
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection().await;
-    /// horme::insert_into(users)
+    /// crate::insert_into(users)
     ///     .values(&vec![name.eq("Sean"), name.eq("Pascal")])
     ///     .execute(connection)
     ///     .await?;
@@ -1873,21 +1885,21 @@ pub trait RunQueryDsl<Conn>: Sized {
     ///     .filter(name.eq("Foo"))
     ///     .first::<(i32, String)>(connection)
     ///     .await;
-    /// assert_eq!(Err(horme::NotFound), not_found);
+    /// assert_eq!(Err(crate::NotFound), not_found);
     /// #     Ok(())
     /// # }
     /// ```
     fn first<'query, 'conn, U>(
         self,
         conn: &'conn mut Conn,
-    ) -> return_futures::GetResult<'conn, 'query, horme::dsl::Limit<Self>, Conn, U>
+    ) -> return_futures::GetResult<'conn, 'query, crate::dsl::Limit<Self>, Conn, U>
     where
         U: Send + 'conn,
         Conn: Connection,
-        Self: horme::query_dsl::methods::LimitDsl,
-        horme::dsl::Limit<Self>: methods::LoadQuery<'query, Conn, U> + Send + 'query,
+        Self: crate::query_dsl::methods::LimitDsl,
+        crate::dsl::Limit<Self>: methods::LoadQuery<'query, Conn, U> + Send + 'query,
     {
-        horme::query_dsl::methods::LimitDsl::limit(self, 1).get_result(conn)
+        crate::query_dsl::methods::LimitDsl::limit(self, 1).get_result(conn)
     }
 }
 

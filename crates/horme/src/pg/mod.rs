@@ -31,8 +31,6 @@ pub use self::query_builder::OrderDecorator;
 #[doc(inline)]
 pub use self::query_builder::PgQueryBuilder;
 #[doc(inline)]
-pub use self::transaction::TransactionBuilder;
-#[doc(inline)]
 pub use self::value::PgValue;
 
 #[doc(inline)]
@@ -41,6 +39,8 @@ pub use self::backend::FailedToLookupTypeError;
 #[doc(inline)]
 #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 pub use self::metadata_lookup::{GetPgMetadataCache, PgMetadataCache, PgMetadataCacheKey};
+#[cfg(not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))]
+use crate::pg::metadata_lookup::{FailedToLookupTypeError, PgMetadataCache, PgMetadataCacheKey};
 #[doc(inline)]
 #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 pub use self::value::TypeOidLookup;
@@ -65,16 +65,11 @@ use self::serialize::ToSqlHelper;
 pub use self::transaction_builder::TransactionBuilder;
 #[doc(inline)]
 pub use self::types::sql_types;
-use crate::connection::statement_cache::{PrepareForCache, StatementCacheKey};
+use crate::connection::statement_cache::{PrepareForCache, PrepareCallback, StatementCache, StatementCacheKey};
 use crate::connection::{AnsiTransactionManager, Connection, SimpleConnection};
-use crate::pg::{
-    FailedToLookupTypeError, Pg, PgMetadataCache, PgMetadataCacheKey, PgMetadataLookup,
-    PgQueryBuilder, PgTypeMetadata,
-};
 use crate::query_builder::bind_collector::RawBytesBindCollector;
 use crate::query_builder::{AsQuery, QueryBuilder, QueryFragment, QueryId};
 use crate::result::DatabaseErrorKind;
-use crate::statement_cache::{PrepareCallback, StatementCache};
 use crate::{ConnectionError, ConnectionResult, QueryResult};
 
 /// Data structures for PG types which have no corresponding Rust type
@@ -187,7 +182,7 @@ impl PgConnection {
     ) -> ConnectionResult<Self> {
         let mut conn = Self {
             conn: Arc::new(conn),
-            stmt_cache: Arc::new(Mutex::new(StatementCache::new())),
+            statement_cache: Arc::new(Mutex::new(StatementCache::new())),
             transaction_state: Arc::new(Mutex::new(AnsiTransactionManager::default())),
             metadata_cache: Arc::new(Mutex::new(PgMetadataCache::new())),
             connection_future,
@@ -205,7 +200,7 @@ impl PgConnection {
     }
 
     async fn set_config_options(&mut self) -> QueryResult<()> {
-        use crate::run_query_dsl::RunQueryDsl;
+        use crate::query_dsl::RunQueryDsl;
 
         crate::sql_query("SET TIME ZONE 'UTC'")
             .execute(self)
@@ -253,7 +248,7 @@ impl PgConnection {
             query.collect_binds(&mut bind_collector, &mut metadata_lookup, &Pg);
 
         let raw_connection = self.conn.clone();
-        let stmt_cache = self.stmt_cache.clone();
+        let statement_cache = self.statement_cache.clone();
         let metadata_cache = self.metadata_cache.clone();
         let tm = self.transaction_state.clone();
 
@@ -305,8 +300,8 @@ impl PgConnection {
                 },
             };
             let stmt = {
-                let mut stmt_cache = stmt_cache.lock().await;
-                stmt_cache
+                let mut statement_cache = statement_cache.lock().await;
+                statement_cache
                     .cached_prepared_statement(
                         key,
                         sql,

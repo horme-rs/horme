@@ -10,15 +10,13 @@ use futures_util::{Future, FutureExt, StreamExt, TryStreamExt};
 use mysql_async::prelude::Queryable;
 use mysql_async::{Opts, OptsBuilder, Statement};
 
-use crate::connection::statement_cache::{MaybeCached, StatementCacheKey};
-use crate::mysql::MysqlQueryBuilder;
+use crate::connection::statement_cache::{MaybeCached, PrepareCallback, StatementCache,StatementCacheKey};
 use crate::query_builder::{
     bind_collector::RawBytesBindCollector, QueryBuilder, QueryFragment, QueryId,
 };
 use crate::result::{ConnectionError, ConnectionResult};
-use crate::stmt_cache::{PrepareCallback, StatementCache};
 use crate::QueryResult;
-use crate::{AnsiTransactionManager, Connection, SimpleConnection};
+use crate::connection::{AnsiTransactionManager, Connection, SimpleConnection};
 
 pub(crate) mod backend;
 #[cfg(feature = "mysql")]
