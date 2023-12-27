@@ -36,14 +36,16 @@ pub use self::value::PgValue;
 #[doc(inline)]
 #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 pub use self::backend::FailedToLookupTypeError;
+#[cfg(not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))]
+use self::backend::FailedToLookupTypeError;
 #[doc(inline)]
 #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 pub use self::metadata_lookup::{GetPgMetadataCache, PgMetadataCache, PgMetadataCacheKey};
-#[cfg(not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))]
-use crate::pg::metadata_lookup::{FailedToLookupTypeError, PgMetadataCache, PgMetadataCacheKey};
 #[doc(inline)]
 #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 pub use self::value::TypeOidLookup;
+#[cfg(not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))]
+use crate::pg::metadata_lookup::{PgMetadataCache, PgMetadataCacheKey};
 
 use futures_util::future::BoxFuture;
 use futures_util::future::Either;
@@ -65,7 +67,9 @@ use self::serialize::ToSqlHelper;
 pub use self::transaction_builder::TransactionBuilder;
 #[doc(inline)]
 pub use self::types::sql_types;
-use crate::connection::statement_cache::{PrepareForCache, PrepareCallback, StatementCache, StatementCacheKey};
+use crate::connection::statement_cache::{
+    PrepareCallback, PrepareForCache, StatementCache, StatementCacheKey,
+};
 use crate::connection::{AnsiTransactionManager, Connection, SimpleConnection};
 use crate::query_builder::bind_collector::RawBytesBindCollector;
 use crate::query_builder::{AsQuery, QueryBuilder, QueryFragment, QueryId};

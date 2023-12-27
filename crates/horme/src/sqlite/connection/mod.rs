@@ -193,14 +193,6 @@ impl Connection for SqliteConnection {
     {
         &mut self.transaction_state
     }
-
-    fn instrumentation(&mut self) -> &mut dyn Instrumentation {
-        &mut self.instrumentation
-    }
-
-    fn set_instrumentation(&mut self, instrumentation: impl Instrumentation) {
-        self.instrumentation = Some(Box::new(instrumentation));
-    }
 }
 
 impl LoadConnection<DefaultLoadingMode> for SqliteConnection {
@@ -218,19 +210,6 @@ impl LoadConnection<DefaultLoadingMode> for SqliteConnection {
         let statement = self.prepared_query(source)?;
 
         Ok(StatementIterator::new(statement))
-    }
-}
-
-#[cfg(feature = "r2d2")]
-impl crate::r2d2::R2D2Connection for crate::sqlite::SqliteConnection {
-    fn ping(&mut self) -> QueryResult<()> {
-        use crate::RunQueryDsl;
-
-        crate::r2d2::CheckConnectionQuery.execute(self).map(|_| ())
-    }
-
-    fn is_broken(&mut self) -> bool {
-        AnsiTransactionManager::is_broken_transaction_manager(self)
     }
 }
 

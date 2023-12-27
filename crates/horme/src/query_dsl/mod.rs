@@ -1903,4 +1903,4 @@ pub trait RunQueryDsl<Conn>: Sized {
     }
 }
 
-impl<T, Conn> RunQueryDsl<Conn> for T {}
+impl<T, Conn> RunQueryDsl<Conn> for T where T: Table {}

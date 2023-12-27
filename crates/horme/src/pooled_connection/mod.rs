@@ -302,7 +302,7 @@ impl crate::query_builder::Query for CheckConnectionQuery {
     type SqlType = crate::sql_types::Integer;
 }
 
-impl<C> crate::query_dsl::RunQueryDsl<C> for CheckConnectionQuery {}
+// impl<C> crate::query_dsl::RunQueryDsl<C> for CheckConnectionQuery {}
 
 #[doc(hidden)]
 #[async_trait::async_trait]
