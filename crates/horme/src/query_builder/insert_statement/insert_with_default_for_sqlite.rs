@@ -213,44 +213,47 @@ where
     type Out = T::Out;
 }
 
-impl<V, T, QId, C, Op, O, const STATIC_QUERY_ID: bool> ExecuteDsl<C, Sqlite>
-    for InsertStatement<T, BatchInsert<Vec<ValuesClause<V, T>>, T, QId, STATIC_QUERY_ID>, Op>
-where
-    T: QuerySource,
-    C: Connection<Backend = Sqlite>,
-    V: ContainsDefaultableValue<Out = O>,
-    O: Default,
-    (O, Self): ExecuteDsl<C, Sqlite>,
-{
-    fn execute(query: Self, conn: &mut C) -> QueryResult<usize> {
-        <(O, Self) as ExecuteDsl<C, Sqlite>>::execute((O::default(), query), conn)
-    }
-}
+// impl<V, T, QId, C, Op, O, const STATIC_QUERY_ID: bool> ExecuteDsl<C, Sqlite>
+//     for InsertStatement<T, BatchInsert<Vec<ValuesClause<V, T>>, T, QId, STATIC_QUERY_ID>, Op>
+// where
+//     T: QuerySource,
+//     C: Connection<Backend = Sqlite>,
+//     V: ContainsDefaultableValue<Out = O>,
+//     O: Default,
+//     (O, Self): ExecuteDsl<C, Sqlite>,
+// {
+//     fn execute<'conn, 'query>(query: Self, conn: &'conn mut C) -> Conn::ExecuteFuture<'conn, 'query> 
+//     where
+//         Self: 'query{
+//         // <(O, Self) as ExecuteDsl<C, Sqlite>>::execute((O::default(), query), conn)
+//         unimplemented!()
+//     }
+// }
 
-impl<V, T, QId, C, Op, const STATIC_QUERY_ID: bool> ExecuteDsl<C, Sqlite>
-    for (
-        Yes,
-        InsertStatement<T, BatchInsert<Vec<ValuesClause<V, T>>, T, QId, STATIC_QUERY_ID>, Op>,
-    )
-where
-    C: Connection<Backend = Sqlite>,
-    T: Table + Copy + QueryId + 'static,
-    T::FromClause: QueryFragment<Sqlite>,
-    Op: Copy + QueryId + QueryFragment<Sqlite>,
-    V: InsertValues<T, Sqlite> + CanInsertInSingleQuery<Sqlite> + QueryId,
-{
-    fn execute((Yes, query): Self, conn: &mut C) -> QueryResult<usize> {
-        conn.transaction(|conn| {
-            let mut result = 0;
-            for record in &query.records.values {
-                let stmt =
-                    InsertStatement::new(query.target, record, query.operator, query.returning);
-                result += stmt.execute(conn)?;
-            }
-            Ok(result)
-        })
-    }
-}
+// impl<V, T, QId, C, Op, const STATIC_QUERY_ID: bool> ExecuteDsl<C, Sqlite>
+//     for (
+//         Yes,
+//         InsertStatement<T, BatchInsert<Vec<ValuesClause<V, T>>, T, QId, STATIC_QUERY_ID>, Op>,
+//     )
+// where
+//     C: Connection<Backend = Sqlite>,
+//     T: Table + Copy + QueryId + 'static,
+//     T::FromClause: QueryFragment<Sqlite>,
+//     Op: Copy + QueryId + QueryFragment<Sqlite>,
+//     V: InsertValues<T, Sqlite> + CanInsertInSingleQuery<Sqlite> + QueryId,
+// {
+//     fn execute((Yes, query): Self, conn: &mut C) -> QueryResult<usize> {
+//         conn.transaction(|conn| {
+//             let mut result = 0;
+//             for record in &query.records.values {
+//                 let stmt =
+//                     InsertStatement::new(query.target, record, query.operator, query.returning);
+//                 result += stmt.execute(conn)?;
+//             }
+//             Ok(result)
+//         })
+//     }
+// }
 
 #[allow(missing_debug_implementations, missing_copy_implementations)]
 #[repr(transparent)]
@@ -320,30 +323,30 @@ where
         <BatchInsert<V, T, QId, STATIC_QUERY_ID> as QueryId>::HAS_STATIC_QUERY_ID;
 }
 
-impl<V, T, QId, C, Op, const STATIC_QUERY_ID: bool> ExecuteDsl<C, Sqlite>
-    for (
-        No,
-        InsertStatement<T, BatchInsert<V, T, QId, STATIC_QUERY_ID>, Op>,
-    )
-where
-    C: Connection<Backend = Sqlite>,
-    T: Table + QueryId + 'static,
-    T::FromClause: QueryFragment<Sqlite>,
-    Op: QueryFragment<Sqlite> + QueryId,
-    SqliteBatchInsertWrapper<V, T, QId, STATIC_QUERY_ID>:
-        QueryFragment<Sqlite> + QueryId + CanInsertInSingleQuery<Sqlite>,
-{
-    fn execute((No, query): Self, conn: &mut C) -> QueryResult<usize> {
-        let query = InsertStatement {
-            records: SqliteBatchInsertWrapper(query.records),
-            operator: query.operator,
-            target: query.target,
-            returning: query.returning,
-            into_clause: query.into_clause,
-        };
-        query.execute(conn)
-    }
-}
+// impl<V, T, QId, C, Op, const STATIC_QUERY_ID: bool> ExecuteDsl<C, Sqlite>
+//     for (
+//         No,
+//         InsertStatement<T, BatchInsert<V, T, QId, STATIC_QUERY_ID>, Op>,
+//     )
+// where
+//     C: Connection<Backend = Sqlite>,
+//     T: Table + QueryId + 'static,
+//     T::FromClause: QueryFragment<Sqlite>,
+//     Op: QueryFragment<Sqlite> + QueryId,
+//     SqliteBatchInsertWrapper<V, T, QId, STATIC_QUERY_ID>:
+//         QueryFragment<Sqlite> + QueryId + CanInsertInSingleQuery<Sqlite>,
+// {
+//     fn execute((No, query): Self, conn: &mut C) -> QueryResult<usize> {
+//         let query = InsertStatement {
+//             records: SqliteBatchInsertWrapper(query.records),
+//             operator: query.operator,
+//             target: query.target,
+//             returning: query.returning,
+//             into_clause: query.into_clause,
+//         };
+//         query.execute(conn)
+//     }
+// }
 
 macro_rules! tuple_impls {
         ($(

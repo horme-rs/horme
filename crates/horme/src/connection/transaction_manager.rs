@@ -662,8 +662,9 @@ mod test {
             instrumentation: Option<Box<dyn Instrumentation>>,
         }
 
+        #[async_trait::async_trait]
         impl SimpleConnection for MockConnection {
-            fn batch_execute(&mut self, _query: &str) -> QueryResult<()> {
+            async fn batch_execute(&mut self, _query: &str) -> QueryResult<()> {
                 let res = self
                     .next_batch_execute_results
                     .pop_front()
@@ -677,14 +678,13 @@ mod test {
             }
         }
 
-        impl ConnectionSealed for MockConnection {}
-
+        #[async_trait::async_trait]
         impl Connection for MockConnection {
             type Backend = <TestConnection as Connection>::Backend;
 
             type TransactionManager = AnsiTransactionManager;
 
-            fn establish(_database_url: &str) -> crate::ConnectionResult<Self> {
+            async fn establish(_database_url: &str) -> crate::ConnectionResult<Self> {
                 Ok(Self {
                     next_results: VecDeque::new(),
                     next_batch_execute_results: VecDeque::new(),
@@ -707,17 +707,6 @@ mod test {
             ) -> &mut <Self::TransactionManager as TransactionManager<Self>>::TransactionStateData
             {
                 &mut self.transaction_state
-            }
-
-            fn instrumentation(&mut self) -> &mut dyn crate::connection::Instrumentation {
-                &mut self.instrumentation
-            }
-
-            fn set_instrumentation(
-                &mut self,
-                instrumentation: impl crate::connection::Instrumentation,
-            ) {
-                self.instrumentation = Some(Box::new(instrumentation));
             }
         }
     }

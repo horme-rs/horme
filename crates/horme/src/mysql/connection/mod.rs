@@ -53,7 +53,7 @@ impl Connection for MysqlConnection {
             .map_err(|e| crate::result::ConnectionError::InvalidConnectionUrl(e.to_string()))?;
         let builder = OptsBuilder::from_opts(opts)
             .init(CONNECTION_SETUP_QUERIES.to_vec())
-            .statement_cache_size(0); // We have our own cache
+            .stmt_cache_size(0); // We have our own cache
 
         let conn = mysql_async::Conn::new(builder).await.map_err(ErrorHelper)?;
 

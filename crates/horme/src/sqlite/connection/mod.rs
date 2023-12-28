@@ -16,12 +16,16 @@ pub use self::sqlite_value::SqliteValue;
 
 use std::os::raw as libc;
 
+use futures_util::future::BoxFuture;
+use futures_util::stream::{self, BoxStream};
+use futures_util::{Future, FutureExt, StreamExt, TryStreamExt};
+
 use self::raw::RawConnection;
+use self::row::SqliteRow;
 use self::statement_iterator::*;
 use self::stmt::{Statement, StatementUse};
 use super::SqliteAggregateFunction;
-use crate::connection::instrumentation::InstrumentationEvent;
-use crate::connection::instrumentation::StrQueryHelper;
+use crate::connection::instrumentation::{InstrumentationEvent, StrQueryHelper};
 use crate::connection::statement_cache::StatementCache;
 use crate::connection::*;
 use crate::deserialize::{FromSqlRow, StaticallySizedRow};
@@ -133,8 +137,9 @@ pub struct SqliteConnection {
 #[allow(unsafe_code)]
 unsafe impl Send for SqliteConnection {}
 
+#[async_trait::async_trait]
 impl SimpleConnection for SqliteConnection {
-    fn batch_execute(&mut self, query: &str) -> QueryResult<()> {
+    async fn batch_execute(&mut self, query: &str) -> QueryResult<()> {
         self.instrumentation
             .on_connection_event(InstrumentationEvent::StartQuery {
                 query: &StrQueryHelper::new(query),
@@ -151,8 +156,14 @@ impl SimpleConnection for SqliteConnection {
 
 impl ConnectionSealed for SqliteConnection {}
 
+#[async_trait::async_trait]
 impl Connection for SqliteConnection {
+    type ExecuteFuture<'conn, 'query> = BoxFuture<'conn, QueryResult<usize>>;
+    type LoadFuture<'conn, 'query> = BoxFuture<'conn, QueryResult<Self::Stream<'conn, 'query>>>;
+    type Stream<'conn, 'query> = BoxStream<'conn, QueryResult<Self::Row<'conn, 'query>>>;
+    type Row<'conn, 'query> = SqliteRow<'conn, 'query>;
     type Backend = Sqlite;
+
     type TransactionManager = AnsiTransactionManager;
 
     /// Establish a connection to the database specified by `database_url`.
@@ -161,38 +172,10 @@ impl Connection for SqliteConnection {
     ///
     /// If the database does not exist, this method will try to
     /// create a new database and then establish a connection to it.
-    fn establish(database_url: &str) -> ConnectionResult<Self> {
-        let mut instrumentation = crate::connection::instrumentation::get_default_instrumentation();
-        instrumentation.on_connection_event(InstrumentationEvent::StartEstablishConnection {
-            url: database_url,
-        });
-
-        let establish_result = Self::establish_inner(database_url);
-        instrumentation.on_connection_event(InstrumentationEvent::FinishEstablishConnection {
-            url: database_url,
-            error: establish_result.as_ref().err(),
-        });
-        let mut conn = establish_result?;
-        conn.instrumentation = instrumentation;
-        Ok(conn)
+    async fn establish(database_url: &str) -> ConnectionResult<Self> {
+       unimplemented!();
     }
 
-    fn execute_returning_count<T>(&mut self, source: &T) -> QueryResult<usize>
-    where
-        T: QueryFragment<Self::Backend> + QueryId,
-    {
-        let statement_use = self.prepared_query(source)?;
-        statement_use
-            .run()
-            .map(|_| self.raw_connection.rows_affected_by_last_query())
-    }
-
-    fn transaction_state(&mut self) -> &mut AnsiTransactionManager
-    where
-        Self: Sized,
-    {
-        &mut self.transaction_state
-    }
 }
 
 impl LoadConnection<DefaultLoadingMode> for SqliteConnection {

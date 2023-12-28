@@ -101,7 +101,7 @@ use futures_util::{future, FutureExt};
 
 use crate::backend::Backend;
 use crate::QueryResult;
-use crate::query_builder::QueryFragment;
+use crate::query_builder::{QueryBuilder, QueryFragment};
 
 /// A helper type that indicates if a certain query
 /// is cached inside of the prepared statement cache or not
