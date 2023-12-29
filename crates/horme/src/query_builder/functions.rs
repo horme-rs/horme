@@ -253,20 +253,8 @@ pub fn delete<T: IntoUpdateTarget>(source: T) -> DeleteStatement<T::Table, T::Wh
 ///
 /// ```rust
 /// # include!("../doctest_setup.rs");
-/// # #[cfg(not(feature = "sqlite"))]
-/// # use schema::brands;
 /// #
-/// # #[cfg(not(feature = "sqlite"))]
-/// #[derive(Insertable)]
-/// #[horme(table_name = brands)]
-/// struct NewBrand {
-///     color: Option<String>,
-/// }
 ///
-/// # #[cfg(not(feature = "sqlite"))]
-/// # fn main() {
-/// #     use schema::brands::dsl::*;
-/// #     let connection = &mut establish_connection();
 /// // Insert `Red`
 /// let new_brand = NewBrand { color: Some("Red".into()) };
 ///
@@ -283,8 +271,6 @@ pub fn delete<T: IntoUpdateTarget>(source: T) -> DeleteStatement<T::Table, T::Wh
 ///     .execute(connection)
 ///     .unwrap();
 /// # }
-/// # #[cfg(feature = "sqlite")]
-/// # fn main() {}
 /// ```
 ///
 /// ### Inserting default value for a nullable column
@@ -299,20 +285,8 @@ pub fn delete<T: IntoUpdateTarget>(source: T) -> DeleteStatement<T::Table, T::Wh
 ///
 /// ```rust
 /// # include!("../doctest_setup.rs");
-/// # #[cfg(not(feature = "sqlite"))]
-/// # use schema::brands;
 /// #
-/// # #[cfg(not(feature = "sqlite"))]
-/// #[derive(Insertable)]
-/// #[horme(table_name = brands)]
-/// struct NewBrand {
-///     accent: Option<Option<String>>,
-/// }
 ///
-/// # #[cfg(not(feature = "sqlite"))]
-/// # fn main() {
-/// #     use schema::brands::dsl::*;
-/// #     let connection = &mut establish_connection();
 /// // Insert `Red`
 /// let new_brand = NewBrand { accent: Some(Some("Red".into())) };
 ///
@@ -337,8 +311,6 @@ pub fn delete<T: IntoUpdateTarget>(source: T) -> DeleteStatement<T::Table, T::Wh
 ///     .execute(connection)
 ///     .unwrap();
 /// # }
-/// # #[cfg(feature = "sqlite")]
-/// # fn main() {}
 /// ```
 ///
 /// ### Insert from select

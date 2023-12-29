@@ -39,7 +39,6 @@ use crate::query_builder::QueryId;
 /// [bool]: https://doc.rust-lang.org/nightly/std/primitive.bool.html
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
 #[horme(postgres_type(oid = 16, array_oid = 1000))]
-#[horme(sqlite_type(name = "Integer"))]
 #[horme(mysql_type(name = "Tiny"))]
 pub struct Bool;
 
@@ -77,7 +76,6 @@ pub type Tinyint = TinyInt;
 /// [i16]: https://doc.rust-lang.org/nightly/std/primitive.i16.html
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
 #[horme(postgres_type(oid = 21, array_oid = 1005))]
-#[horme(sqlite_type(name = "SmallInt"))]
 #[horme(mysql_type(name = "Short"))]
 pub struct SmallInt;
 #[doc(hidden)]
@@ -98,7 +96,6 @@ pub type Smallint = SmallInt;
 /// [i32]: https://doc.rust-lang.org/nightly/std/primitive.i32.html
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
 #[horme(postgres_type(oid = 23, array_oid = 1007))]
-#[horme(sqlite_type(name = "Integer"))]
 #[horme(mysql_type(name = "Long"))]
 pub struct Integer;
 #[doc(hidden)]
@@ -117,7 +114,6 @@ pub type Int4 = Integer;
 /// [i64]: https://doc.rust-lang.org/nightly/std/primitive.i64.html
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
 #[horme(postgres_type(oid = 20, array_oid = 1016))]
-#[horme(sqlite_type(name = "Long"))]
 #[horme(mysql_type(name = "LongLong"))]
 pub struct BigInt;
 #[doc(hidden)]
@@ -138,7 +134,6 @@ pub type Bigint = BigInt;
 /// [f32]: https://doc.rust-lang.org/nightly/std/primitive.f32.html
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
 #[horme(postgres_type(oid = 700, array_oid = 1021))]
-#[horme(sqlite_type(name = "Float"))]
 #[horme(mysql_type(name = "Float"))]
 pub struct Float;
 #[doc(hidden)]
@@ -157,7 +152,6 @@ pub type Float4 = Float;
 /// [f64]: https://doc.rust-lang.org/nightly/std/primitive.f64.html
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
 #[horme(postgres_type(oid = 701, array_oid = 1022))]
-#[horme(sqlite_type(name = "Double"))]
 #[horme(mysql_type(name = "Double"))]
 pub struct Double;
 #[doc(hidden)]
@@ -180,7 +174,6 @@ pub type Float8 = Double;
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
 #[horme(postgres_type(oid = 1700, array_oid = 1231))]
 #[horme(mysql_type(name = "Numeric"))]
-#[horme(sqlite_type(name = "Double"))]
 pub struct Numeric;
 
 /// Alias for `Numeric`
@@ -206,7 +199,6 @@ pub type Decimal = Numeric;
 /// [str]: https://doc.rust-lang.org/nightly/std/primitive.str.html
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
 #[horme(postgres_type(oid = 25, array_oid = 1009))]
-#[horme(sqlite_type(name = "Text"))]
 #[horme(mysql_type(name = "String"))]
 pub struct Text;
 
@@ -249,7 +241,6 @@ pub type Longtext = Text;
 /// [slice]: https://doc.rust-lang.org/nightly/std/primitive.slice.html
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
 #[horme(postgres_type(oid = 17, array_oid = 1001))]
-#[horme(sqlite_type(name = "Binary"))]
 #[horme(mysql_type(name = "Blob"))]
 pub struct Binary;
 
@@ -282,7 +273,6 @@ pub type Bit = Binary;
 /// [Date]: https://docs.rs/time/0.3.9/time/struct.Date.html
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
 #[horme(postgres_type(oid = 1082, array_oid = 1182))]
-#[horme(sqlite_type(name = "Text"))]
 #[horme(mysql_type(name = "Date"))]
 pub struct Date;
 
@@ -320,7 +310,6 @@ pub struct Interval;
 /// [Time]: /time/struct.Time.html
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
 #[horme(postgres_type(oid = 1083, array_oid = 1183))]
-#[horme(sqlite_type(name = "Text"))]
 #[horme(mysql_type(name = "Time"))]
 pub struct Time;
 
@@ -368,7 +357,6 @@ pub struct Time;
 /// [Timespec]: /time/struct.Timespec.html
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
 #[horme(postgres_type(oid = 1114, array_oid = 1115))]
-#[horme(sqlite_type(name = "Text"))]
 #[horme(mysql_type(name = "Timestamp"))]
 pub struct Timestamp;
 
@@ -425,10 +413,6 @@ pub use crate::pg::sql_types::*;
 #[cfg(feature = "mysql_backend")]
 pub use crate::mysql::sql_types::{Datetime, Unsigned};
 
-#[doc(inline)]
-#[cfg(feature = "sqlite")]
-pub use crate::sqlite::sql_types::Timestamptz as TimestamptzSqlite;
-
 /// Indicates that a SQL type exists for a backend.
 ///
 /// This trait can be derived using the [`SqlType` derive](derive@SqlType)
@@ -438,7 +422,6 @@ pub use crate::sqlite::sql_types::Timestamptz as TimestamptzSqlite;
 /// ```rust
 /// #[derive(horme::sql_types::SqlType)]
 /// #[horme(postgres_type(oid = 23, array_oid = 1007))]
-/// #[horme(sqlite_type(name = "Integer"))]
 /// #[horme(mysql_type(name = "Long"))]
 /// pub struct Integer;
 /// ```

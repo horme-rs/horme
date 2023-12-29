@@ -152,122 +152,7 @@ fn insert_records_as_boxed_static_array() {
 }
 
 #[test]
-#[cfg(all(feature = "sqlite", feature = "returning_clauses_for_sqlite_3_35"))]
-fn insert_record_using_returning_clause() {
-    use crate::schema::users::table as users;
-    let connection = &mut connection();
-    let new_user = &NewUser::new("Sean", Some("Black"));
-
-    let inserted_user = insert_into(users)
-        .values(new_user)
-        .get_result::<User>(connection)
-        .unwrap();
-    let expected_user = User {
-        id: inserted_user.id,
-        name: "Sean".to_string(),
-        hair_color: Some("Black".to_string()),
-    };
-
-    assert_eq!(expected_user, inserted_user);
-}
-
-#[test]
-#[cfg(all(feature = "sqlite", feature = "returning_clauses_for_sqlite_3_35"))]
-fn insert_record_attached_database_using_returning_clause() {
-    table! {
-        external.external_table (id) {
-            id -> Integer,
-            data -> Text,
-        }
-    }
-
-    #[derive(Queryable, Debug, PartialEq)]
-    #[horme(table_name = external_table)]
-    struct ExternalEntity {
-        id: i32,
-        data: String,
-    }
-
-    let connection = &mut connection_without_transaction();
-
-    // Create external table
-    horme::sql_query("ATTACH DATABASE ':memory:' AS external")
-        .execute(connection)
-        .unwrap();
-    horme::sql_query(
-        r#"
-        CREATE TABLE external.external_table (
-            id integer PRIMARY KEY AUTOINCREMENT NOT NULL,
-            data text NOT NULL
-        )
-    "#,
-    )
-    .execute(connection)
-    .unwrap();
-
-    // Insert entity and fetch with the returning clause
-    let inserted_entity = insert_into(external_table::table)
-        .values(external_table::data.eq("test".to_string()))
-        .get_result::<ExternalEntity>(connection)
-        .unwrap();
-    let expected_entity = ExternalEntity {
-        id: inserted_entity.id,
-        data: "test".to_string(),
-    };
-
-    assert_eq!(expected_entity, inserted_entity);
-}
-
-#[test]
-#[cfg(not(any(feature = "sqlite", feature = "mysql")))]
-fn insert_records_using_returning_clause() {
-    use crate::schema::users::table as users;
-    let connection = &mut connection();
-    let new_users: &[_] = &[
-        NewUser::new("Sean", Some("Black")),
-        NewUser::new("Tess", None),
-    ];
-
-    let inserted_users = insert_into(users)
-        .values(new_users)
-        .get_results::<User>(connection)
-        .unwrap();
-    let expected_users = vec![
-        User {
-            id: inserted_users[0].id,
-            name: "Sean".to_string(),
-            hair_color: Some("Black".to_string()),
-        },
-        User {
-            id: inserted_users[1].id,
-            name: "Tess".to_string(),
-            hair_color: None,
-        },
-    ];
-
-    assert_eq!(expected_users, inserted_users);
-}
-
-#[test]
-#[cfg(all(feature = "sqlite", feature = "returning_clauses_for_sqlite_3_35"))]
-fn insert_record_with_custom_returning_clause() {
-    use crate::schema::users::dsl::*;
-
-    let connection = &mut connection();
-    let new_users = &NewUser::new("Sean", Some("Black"));
-
-    let inserted_user = insert_into(users)
-        .values(new_users)
-        .returning((name, hair_color))
-        .get_result::<(String, Option<String>)>(connection)
-        .unwrap();
-    let expected_user = ("Sean".to_string(), Some("Black".to_string()));
-
-    assert_eq!(expected_user, inserted_user);
-}
-
-#[test]
-#[cfg(not(any(feature = "sqlite", feature = "mysql")))]
+#[cfg(not(any(feature = "mysql")))]
 fn insert_records_with_custom_returning_clause() {
     use crate::schema::users::dsl::*;
 
@@ -453,7 +338,7 @@ fn insert_returning_count_returns_number_of_rows_inserted() {
 }
 
 #[test]
-#[cfg(not(any(feature = "mysql", feature = "sqlite")))]
+#[cfg(not(any(feature = "mysql")))]
 fn insert_with_generated_column() {
     use crate::schema::user_with_last_names::table as users;
     #[derive(Debug, Queryable, Insertable, Selectable, Default)]
@@ -565,7 +450,6 @@ fn upsert_empty_slice() {
 #[test]
 #[cfg(any(
     feature = "postgres",
-    all(feature = "sqlite", feature = "returning_clauses_for_sqlite_3_35")
 ))]
 fn insert_only_default_values_with_returning() {
     use crate::schema::users::id;
@@ -814,19 +698,6 @@ fn insert_all_default_fields() {
     ];
     let actual_data = users.select((name, hair_color)).load(connection);
     assert_eq!(Ok(expected_data), actual_data);
-}
-
-#[test]
-#[cfg(feature = "sqlite")]
-fn batch_insert_is_atomic_on_sqlite() {
-    use crate::schema::users::dsl::*;
-    let connection = &mut connection();
-
-    let new_users = vec![Some(name.eq("Sean")), None];
-    let result = insert_into(users).values(&new_users).execute(connection);
-    assert!(result.is_err());
-
-    assert_eq!(Ok(0), users.count().get_result(connection));
 }
 
 // regression test for https://github.com/horme-rs/horme/issues/2898

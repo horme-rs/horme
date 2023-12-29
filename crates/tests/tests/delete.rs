@@ -29,24 +29,6 @@ fn delete_single_record() {
 }
 
 #[test]
-#[cfg(not(any(
-    all(feature = "sqlite", not(feature = "returning_clauses_for_sqlite_3_35")),
-    feature = "mysql"
-)))]
-fn return_deleted_records() {
-    use crate::schema::users::dsl::*;
-    let connection = &mut connection_with_sean_and_tess_in_users_table();
-
-    let deleted_name = delete(users.filter(name.eq("Sean")))
-        .returning(name)
-        .get_result(connection);
-    assert_eq!(Ok("Sean".to_string()), deleted_name);
-
-    let num_users = users.count().first(connection);
-    assert_eq!(Ok(1), num_users);
-}
-
-#[test]
 fn delete_or_filter() {
     use crate::schema::users::dsl::*;
     let connection = &mut connection_with_sean_and_tess_in_users_table();

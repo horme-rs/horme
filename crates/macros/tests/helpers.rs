@@ -5,26 +5,7 @@ use horme::sql_query;
 pub type TestBackend = <TestConnection as horme::Connection>::Backend;
 
 cfg_if! {
-    if #[cfg(feature = "sqlite")] {
-        pub type TestConnection = SqliteConnection;
-
-        pub fn connection() -> TestConnection {
-            let mut conn = SqliteConnection::establish(":memory:").unwrap();
-            sql_query("CREATE TABLE users (\
-                id INTEGER PRIMARY KEY AUTOINCREMENT, \
-                name VARCHAR NOT NULL, \
-                hair_color VARCHAR DEFAULT 'Green')")
-                .execute(&mut conn)
-                .unwrap();
-            sql_query("CREATE TABLE users_ (\
-                id INTEGER PRIMARY KEY AUTOINCREMENT, \
-                name VARCHAR NOT NULL, \
-                hair_color VARCHAR DEFAULT 'Green')")
-                .execute(&mut conn)
-                .unwrap();
-            conn
-        }
-    } else if #[cfg(feature = "postgres")] {
+    if #[cfg(feature = "postgres")] {
         extern crate dotenvy;
 
         pub type TestConnection = PgConnection;
@@ -82,8 +63,8 @@ cfg_if! {
         compile_error!(
             "At least one backend must be used to test this crate.\n \
             Pass argument `--features \"<backend>\"` with one or more of the following backends, \
-            'mysql', 'postgres', or 'sqlite'. \n\n \
-            ex. cargo test --features \"mysql postgres sqlite\"\n"
+            'mysql', 'postgres'. \n\n \
+            ex. cargo test --features \"mysql postgres\"\n"
         );
      }
 }

@@ -34,7 +34,7 @@ where
     /// #     let conn = &mut establish_connection();
     /// #     #[cfg(feature = "postgres")]
     /// #     horme::sql_query("TRUNCATE TABLE users").execute(conn).unwrap();
-    /// #     #[cfg(any(feature = "sqlite", feature = "mysql"))]
+    /// #     #[cfg(any(feature = "mysql"))]
     /// #     horme::sql_query("DELETE FROM users").execute(conn).unwrap();
     /// let user = User { id: 1, name: "Sean" };
     ///
@@ -72,7 +72,7 @@ where
     /// #     let conn = &mut establish_connection();
     /// #     #[cfg(feature = "postgres")]
     /// #     horme::sql_query("TRUNCATE TABLE users").execute(conn).unwrap();
-    /// #     #[cfg(any(feature = "mysql", feature = "sqlite"))]
+    /// #     #[cfg(any(feature = "mysql"))]
     /// #     horme::sql_query("DELETE FROM users").execute(conn).unwrap();
     /// # #[cfg(any(feature = "postgres", feature = "mysql"))]
     /// let user = User { id: 1, name: "Sean" };
@@ -109,7 +109,7 @@ where
     ///
     /// ### Specifying a column as the target
     ///
-    /// This is supported by sqlite and postgres only
+    /// This is supported by postgres only
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
@@ -132,15 +132,15 @@ where
     /// # fn main() {
     /// #    run_test().unwrap()
     /// # }
-    /// # #[cfg(any(feature = "postgres", feature = "sqlite"))]
+    /// # #[cfg(any(feature = "postgres"))]
     /// # fn run_test() -> horme::QueryResult<()> {
     /// #     use self::users::dsl::*;
     /// use horme::upsert::*;
     ///
     /// #     let conn = &mut establish_connection();
-    /// #     #[cfg(any(feature = "sqlite", feature = "postgres"))]
+    /// #     #[cfg(any(feature = "postgres"))]
     /// #     horme::sql_query("DROP TABLE users").execute(conn).unwrap();
-    /// #     #[cfg(any(feature = "sqlite", feature = "postgres"))]
+    /// #     #[cfg(any(feature = "postgres"))]
     /// #     horme::sql_query("CREATE TABLE users (id SERIAL PRIMARY KEY, name TEXT)").execute(conn).unwrap();
     /// horme::sql_query("CREATE UNIQUE INDEX users_name ON users (name)").execute(conn).unwrap();
     /// let user = User { id: 1, name: "Sean" };
@@ -172,7 +172,7 @@ where
     ///
     /// ### Specifying multiple columns as the target
     ///
-    /// This is supported by sqlite and postgres only
+    /// This is supported by postgres only
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
@@ -193,7 +193,7 @@ where
     /// #     hair_color: &'a str,
     /// # }
     /// #
-    /// # #[cfg(any(feature = "sqlite", feature = "postgres"))]
+    /// # #[cfg(any(feature = "postgres"))]
     /// # fn main() {
     /// #     use self::users::dsl::*;
     /// use horme::upsert::*;
@@ -383,7 +383,6 @@ impl<Stmt, Target> IncompleteOnConflict<Stmt, Target> {
     /// #     let conn = &mut establish_connection();
     /// #     #[cfg(feature = "postgres")]
     /// #     horme::sql_query("TRUNCATE TABLE users").execute(conn).unwrap();
-    /// #     #[cfg(feature = "sqlite")]
     /// #     horme::sql_query("DELETE FROM users").execute(conn).unwrap();
     /// let user = User { id: 1, name: "Pascal" };
     /// let user2 = User { id: 1, name: "Sean" };
@@ -396,7 +395,7 @@ impl<Stmt, Target> IncompleteOnConflict<Stmt, Target> {
     ///     .do_update()
     ///     .set(name.eq("I DONT KNOW ANYMORE"))
     ///     .execute(conn);
-    /// # #[cfg(any(feature = "sqlite", feature = "postgres"))]
+    /// # #[cfg(any(feature = "postgres"))]
     /// assert_eq!(Ok(1), insert_count);
     /// # #[cfg(feature = "mysql")]
     /// assert_eq!(Ok(2), insert_count);
@@ -451,8 +450,6 @@ impl<Stmt, Target> IncompleteOnConflict<Stmt, Target> {
     /// #     let conn = &mut establish_connection();
     /// #     #[cfg(feature = "postgres")]
     /// #     horme::sql_query("TRUNCATE TABLE users").execute(conn).unwrap();
-    /// #     #[cfg(feature = "sqlite")]
-    /// #     horme::sql_query("DELETE FROM users").execute(conn).unwrap();
     /// let user = User { id: 1, name: "Pascal" };
     /// let user2 = User { id: 1, name: "Sean" };
     ///
@@ -509,7 +506,7 @@ impl<Stmt, Target> IncompleteOnConflict<Stmt, Target> {
     /// ```rust
     /// # include!("on_conflict_docs_setup.rs");
     /// #
-    /// # #[cfg(any(feature = "sqlite", feature = "postgres"))]
+    /// # #[cfg(any(feature = "postgres"))]
     /// # fn main() {
     /// #     use self::users::dsl::*;
     /// use horme::upsert::excluded;
@@ -573,7 +570,7 @@ impl<Stmt, Target> IncompleteOnConflict<Stmt, Target> {
     /// let users_in_db = users.load(conn);
     /// assert_eq!(Ok(vec![(1, "Pascal".to_string())]), users_in_db);
     /// # }
-    /// # #[cfg(any(feature = "sqlite", feature = "mysql"))]
+    /// # #[cfg(any(feature = "mysql"))]
     /// # fn main() {}
     /// ```
     pub fn do_update(self) -> IncompleteDoUpdate<Stmt, Target> {

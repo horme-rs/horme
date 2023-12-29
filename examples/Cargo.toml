@@ -14,8 +14,4 @@ members = [
     "postgres/custom_types",
     "postgres/composite_types",
     "postgres/relations",
-    "sqlite/all_about_inserts",
-    "sqlite/getting_started_step_1",
-    "sqlite/getting_started_step_2",
-    "sqlite/getting_started_step_3",
 ]

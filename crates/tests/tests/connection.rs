@@ -3,7 +3,7 @@ use horme::connection::BoxableConnection;
 use horme::*;
 
 #[test]
-#[cfg(any(feature = "postgres", feature = "sqlite"))]
+#[cfg(any(feature = "postgres"))]
 fn managing_updated_at_for_table() {
     use crate::schema_dsl::*;
     use chrono::NaiveDateTime;
@@ -35,7 +35,7 @@ fn managing_updated_at_for_table() {
     let _guard = DropTable {
         connection: &mut _drop_conn,
         table_name: "auto_time",
-        can_drop: !cfg!(feature = "sqlite"),
+        can_drop: false,
     };
 
     sql_query("SELECT horme_manage_updated_at('auto_time')")
@@ -64,11 +64,6 @@ fn managing_updated_at_for_table() {
         .get_result::<i64>(connection);
     assert_eq!(Ok(0), result);
 
-    if cfg!(feature = "sqlite") {
-        // SQLite only has second precision
-        thread::sleep(Duration::from_millis(1000));
-    }
-
     let query = auto_time.find(2).select(updated_at);
     let old_time: NaiveDateTime = query.first(connection).unwrap();
     update(auto_time.find(2))
@@ -77,33 +72,6 @@ fn managing_updated_at_for_table() {
         .unwrap();
     let new_time: NaiveDateTime = query.first(connection).unwrap();
     assert!(old_time < new_time);
-}
-
-#[test]
-#[cfg(feature = "sqlite")]
-fn strips_sqlite_url_prefix() {
-    let mut path = std::env::temp_dir();
-    path.push("horme_test_sqlite.db");
-    assert!(SqliteConnection::establish(&format!("sqlite://{}", path.display())).is_ok());
-}
-
-#[test]
-#[cfg(feature = "sqlite")]
-fn file_uri_created_in_memory() {
-    use std::path::Path;
-
-    assert!(SqliteConnection::establish("file::memory:").is_ok());
-    assert!(!Path::new("file::memory:").exists());
-    assert!(!Path::new(":memory:").exists());
-}
-
-#[test]
-#[cfg(feature = "sqlite")]
-fn sqlite_uri_prefix_interpreted_as_file() {
-    let mut path = std::env::temp_dir();
-    path.push("horme_test_sqlite_readonly.db");
-    assert!(SqliteConnection::establish(&format!("sqlite://{}?mode=rwc", path.display())).is_ok());
-    assert!(path.exists());
 }
 
 #[test]

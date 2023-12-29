@@ -114,8 +114,6 @@ pub fn load_table_names(
     schema_name: Option<&str>,
 ) -> Result<Vec<TableName>, Box<dyn Error + Send + Sync + 'static>> {
     match connection {
-        #[cfg(feature = "sqlite")]
-        InferConnection::Sqlite(ref mut c) => super::sqlite::load_table_names(c, schema_name),
         #[cfg(feature = "postgres")]
         InferConnection::Pg(ref mut c) => {
             super::information_schema::load_table_names(c, schema_name)
@@ -139,8 +137,6 @@ fn get_table_comment(
     table: &TableName,
 ) -> Result<Option<String>, Box<dyn Error + Send + Sync + 'static>> {
     let table_comment = match *conn {
-        #[cfg(feature = "sqlite")]
-        InferConnection::Sqlite(_) => Ok(None),
         #[cfg(feature = "postgres")]
         InferConnection::Pg(ref mut c) => super::pg::get_table_comment(c, table),
         #[cfg(feature = "mysql")]
@@ -159,10 +155,6 @@ fn get_column_information(
     column_sorting: &ColumnSorting,
 ) -> Result<Vec<ColumnInformation>, Box<dyn Error + Send + Sync + 'static>> {
     let column_info = match *conn {
-        #[cfg(feature = "sqlite")]
-        InferConnection::Sqlite(ref mut c) => {
-            super::sqlite::get_table_data(c, table, column_sorting)
-        }
         #[cfg(feature = "postgres")]
         InferConnection::Pg(ref mut c) => super::pg::get_table_data(c, table, column_sorting),
         #[cfg(feature = "mysql")]
@@ -180,8 +172,6 @@ fn determine_column_type(
     conn: &mut InferConnection,
 ) -> Result<ColumnType, Box<dyn Error + Send + Sync + 'static>> {
     match *conn {
-        #[cfg(feature = "sqlite")]
-        InferConnection::Sqlite(_) => super::sqlite::determine_column_type(attr),
         #[cfg(feature = "postgres")]
         InferConnection::Pg(ref mut conn) => {
             use crate::infer_schema_internals::information_schema::DefaultSchema;
@@ -198,8 +188,6 @@ pub(crate) fn get_primary_keys(
     table: &TableName,
 ) -> Result<Vec<String>, Box<dyn Error + Send + Sync + 'static>> {
     let primary_keys: Vec<String> = match *conn {
-        #[cfg(feature = "sqlite")]
-        InferConnection::Sqlite(ref mut c) => super::sqlite::get_primary_keys(c, table),
         #[cfg(feature = "postgres")]
         InferConnection::Pg(ref mut c) => super::information_schema::get_primary_keys(c, table),
         #[cfg(feature = "mysql")]
@@ -221,10 +209,6 @@ pub fn load_foreign_key_constraints(
     schema_name: Option<&str>,
 ) -> Result<Vec<ForeignKeyConstraint>, Box<dyn Error + Send + Sync + 'static>> {
     let constraints = match connection {
-        #[cfg(feature = "sqlite")]
-        InferConnection::Sqlite(ref mut c) => {
-            super::sqlite::load_foreign_key_constraints(c, schema_name)
-        }
         #[cfg(feature = "postgres")]
         InferConnection::Pg(ref mut c) => {
             super::pg::load_foreign_key_constraints(c, schema_name).map_err(Into::into)

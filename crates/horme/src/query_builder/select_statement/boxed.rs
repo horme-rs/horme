@@ -604,9 +604,6 @@ mod tests {
         #[cfg(feature = "postgres")]
         assert_boxed_query_send!(crate::pg::Pg);
 
-        #[cfg(feature = "sqlite")]
-        assert_boxed_query_send!(crate::sqlite::Sqlite);
-
         #[cfg(feature = "mysql")]
         assert_boxed_query_send!(crate::mysql::Mysql);
     }

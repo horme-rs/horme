@@ -7,15 +7,6 @@ pub fn create_user_table(conn: &mut horme::PgConnection) {
         .unwrap();
 }
 
-#[cfg(feature = "sqlite")]
-pub fn create_user_table(conn: &mut horme::SqliteConnection) {
-    use horme::*;
-
-    horme::sql_query("CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL DEFAULT '', hair_color TEXT)")
-        .execute(conn)
-        .unwrap();
-}
-
 #[cfg(feature = "mysql")]
 pub fn create_user_table(conn: &mut horme::MysqlConnection) {
     use horme::*;
@@ -26,13 +17,6 @@ pub fn create_user_table(conn: &mut horme::MysqlConnection) {
     horme::sql_query("DELETE FROM users")
         .execute(conn)
         .unwrap();
-}
-
-#[cfg(feature = "sqlite")]
-pub fn establish_connection() -> horme::SqliteConnection {
-    use horme::*;
-
-    SqliteConnection::establish(":memory:").unwrap()
 }
 
 #[cfg(feature = "postgres")]

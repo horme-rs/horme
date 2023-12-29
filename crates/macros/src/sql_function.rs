@@ -166,11 +166,6 @@ pub(crate) fn expand(input: SqlFunctionDecl) -> TokenStream {
         }
     };
 
-    let is_supported_on_sqlite = cfg!(feature = "sqlite")
-        && type_args.is_empty()
-        && is_sqlite_type(&return_type)
-        && arg_type.iter().all(|a| is_sqlite_type(a));
-
     if is_aggregate {
         tokens = quote! {
             #tokens
@@ -181,80 +176,6 @@ pub(crate) fn expand(input: SqlFunctionDecl) -> TokenStream {
                 type IsAggregate = horme::expression::is_aggregate::Yes;
             }
         };
-        if is_supported_on_sqlite {
-            tokens = quote! {
-                #tokens
-
-                use horme::sqlite::{Sqlite, SqliteConnection};
-                use horme::serialize::ToSql;
-                use horme::deserialize::{FromSqlRow, StaticallySizedRow};
-                use horme::sqlite::SqliteAggregateFunction;
-                use horme::sql_types::IntoNullable;
-            };
-
-            match arg_name.len() {
-                x if x > 1 => {
-                    tokens = quote! {
-                        #tokens
-
-                        #[allow(dead_code)]
-                        /// Registers an implementation for this aggregate function on the given connection
-                        ///
-                        /// This function must be called for every `SqliteConnection` before
-                        /// this SQL function can be used on SQLite. The implementation must be
-                        /// deterministic (returns the same result given the same arguments).
-                        pub fn register_impl<A, #(#arg_name,)*>(
-                            conn: &mut SqliteConnection
-                        ) -> QueryResult<()>
-                            where
-                            A: SqliteAggregateFunction<(#(#arg_name,)*)>
-                                + Send
-                                + 'static
-                                + ::std::panic::UnwindSafe
-                                + ::std::panic::RefUnwindSafe,
-                            A::Output: ToSql<#return_type, Sqlite>,
-                            (#(#arg_name,)*): FromSqlRow<(#(#arg_type,)*), Sqlite> +
-                                StaticallySizedRow<(#(#arg_type,)*), Sqlite> +
-                                ::std::panic::UnwindSafe,
-                        {
-                            conn.register_aggregate_function::<(#(#arg_type,)*), #return_type, _, _, A>(#sql_name)
-                        }
-                    };
-                }
-                1 => {
-                    let arg_name = arg_name[0];
-                    let arg_type = arg_type[0];
-
-                    tokens = quote! {
-                        #tokens
-
-                        #[allow(dead_code)]
-                        /// Registers an implementation for this aggregate function on the given connection
-                        ///
-                        /// This function must be called for every `SqliteConnection` before
-                        /// this SQL function can be used on SQLite. The implementation must be
-                        /// deterministic (returns the same result given the same arguments).
-                        pub fn register_impl<A, #arg_name>(
-                            conn: &mut SqliteConnection
-                        ) -> QueryResult<()>
-                            where
-                            A: SqliteAggregateFunction<#arg_name>
-                                + Send
-                                + 'static
-                                + std::panic::UnwindSafe
-                                + std::panic::RefUnwindSafe,
-                            A::Output: ToSql<#return_type, Sqlite>,
-                            #arg_name: FromSqlRow<#arg_type, Sqlite> +
-                                StaticallySizedRow<#arg_type, Sqlite> +
-                                ::std::panic::UnwindSafe,
-                            {
-                                conn.register_aggregate_function::<#arg_type, #return_type, _, _, A>(#sql_name)
-                            }
-                    };
-                }
-                _ => (),
-            }
-        }
     } else {
         tokens = quote! {
             #tokens
@@ -270,123 +191,6 @@ pub(crate) fn expand(input: SqlFunctionDecl) -> TokenStream {
                 type IsAggregate = <__Derived<#(#arg_name,)*> as ValidGrouping<__HormeInternal>>::IsAggregate;
             }
         };
-
-        if is_supported_on_sqlite && !arg_name.is_empty() {
-            tokens = quote! {
-                #tokens
-
-                use horme::sqlite::{Sqlite, SqliteConnection};
-                use horme::serialize::ToSql;
-                use horme::deserialize::{FromSqlRow, StaticallySizedRow};
-
-                #[allow(dead_code)]
-                /// Registers an implementation for this function on the given connection
-                ///
-                /// This function must be called for every `SqliteConnection` before
-                /// this SQL function can be used on SQLite. The implementation must be
-                /// deterministic (returns the same result given the same arguments). If
-                /// the function is nondeterministic, call
-                /// `register_nondeterministic_impl` instead.
-                pub fn register_impl<F, Ret, #(#arg_name,)*>(
-                    conn: &mut SqliteConnection,
-                    f: F,
-                ) -> QueryResult<()>
-                where
-                    F: Fn(#(#arg_name,)*) -> Ret + std::panic::UnwindSafe + Send + 'static,
-                    (#(#arg_name,)*): FromSqlRow<(#(#arg_type,)*), Sqlite> +
-                        StaticallySizedRow<(#(#arg_type,)*), Sqlite>,
-                    Ret: ToSql<#return_type, Sqlite>,
-                {
-                    conn.register_sql_function::<(#(#arg_type,)*), #return_type, _, _, _>(
-                        #sql_name,
-                        true,
-                        move |(#(#arg_name,)*)| f(#(#arg_name,)*),
-                    )
-                }
-
-                #[allow(dead_code)]
-                /// Registers an implementation for this function on the given connection
-                ///
-                /// This function must be called for every `SqliteConnection` before
-                /// this SQL function can be used on SQLite.
-                /// `register_nondeterministic_impl` should only be used if your
-                /// function can return different results with the same arguments (e.g.
-                /// `random`). If your function is deterministic, you should call
-                /// `register_impl` instead.
-                pub fn register_nondeterministic_impl<F, Ret, #(#arg_name,)*>(
-                    conn: &mut SqliteConnection,
-                    mut f: F,
-                ) -> QueryResult<()>
-                where
-                    F: FnMut(#(#arg_name,)*) -> Ret + std::panic::UnwindSafe + Send + 'static,
-                    (#(#arg_name,)*): FromSqlRow<(#(#arg_type,)*), Sqlite> +
-                        StaticallySizedRow<(#(#arg_type,)*), Sqlite>,
-                    Ret: ToSql<#return_type, Sqlite>,
-                {
-                    conn.register_sql_function::<(#(#arg_type,)*), #return_type, _, _, _>(
-                        #sql_name,
-                        false,
-                        move |(#(#arg_name,)*)| f(#(#arg_name,)*),
-                    )
-                }
-            };
-        }
-
-        if is_supported_on_sqlite && arg_name.is_empty() {
-            tokens = quote! {
-                #tokens
-
-                use horme::sqlite::{Sqlite, SqliteConnection};
-                use horme::serialize::ToSql;
-
-                #[allow(dead_code)]
-                /// Registers an implementation for this function on the given connection
-                ///
-                /// This function must be called for every `SqliteConnection` before
-                /// this SQL function can be used on SQLite. The implementation must be
-                /// deterministic (returns the same result given the same arguments). If
-                /// the function is nondeterministic, call
-                /// `register_nondeterministic_impl` instead.
-                pub fn register_impl<F, Ret>(
-                    conn: &SqliteConnection,
-                    f: F,
-                ) -> QueryResult<()>
-                where
-                    F: Fn() -> Ret + std::panic::UnwindSafe + Send + 'static,
-                    Ret: ToSql<#return_type, Sqlite>,
-                {
-                    conn.register_noarg_sql_function::<#return_type, _, _>(
-                        #sql_name,
-                        true,
-                        f,
-                    )
-                }
-
-                #[allow(dead_code)]
-                /// Registers an implementation for this function on the given connection
-                ///
-                /// This function must be called for every `SqliteConnection` before
-                /// this SQL function can be used on SQLite.
-                /// `register_nondeterministic_impl` should only be used if your
-                /// function can return different results with the same arguments (e.g.
-                /// `random`). If your function is deterministic, you should call
-                /// `register_impl` instead.
-                pub fn register_nondeterministic_impl<F, Ret>(
-                    conn: &SqliteConnection,
-                    mut f: F,
-                ) -> QueryResult<()>
-                where
-                    F: FnMut() -> Ret + std::panic::UnwindSafe + Send + 'static,
-                    Ret: ToSql<#return_type, Sqlite>,
-                {
-                    conn.register_noarg_sql_function::<#return_type, _, _>(
-                        #sql_name,
-                        false,
-                        f,
-                    )
-                }
-            };
-        }
     }
 
     let args_iter = args.iter();
@@ -475,42 +279,4 @@ impl ToTokens for StrictFnArg {
         self.colon_token.to_tokens(tokens);
         self.name.to_tokens(tokens);
     }
-}
-
-fn is_sqlite_type(ty: &Type) -> bool {
-    let last_segment = if let Type::Path(tp) = ty {
-        if let Some(segment) = tp.path.segments.last() {
-            segment
-        } else {
-            return false;
-        }
-    } else {
-        return false;
-    };
-
-    let ident = last_segment.ident.to_string();
-    if ident == "Nullable" {
-        if let PathArguments::AngleBracketed(ref ab) = last_segment.arguments {
-            if let Some(GenericArgument::Type(ty)) = ab.args.first() {
-                return is_sqlite_type(ty);
-            }
-        }
-        return false;
-    }
-
-    [
-        "BigInt",
-        "Binary",
-        "Bool",
-        "Date",
-        "Double",
-        "Float",
-        "Integer",
-        "Numeric",
-        "SmallInt",
-        "Text",
-        "Time",
-        "Timestamp",
-    ]
-    .contains(&ident.as_str())
 }

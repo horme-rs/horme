@@ -218,10 +218,6 @@ pub type Result<T> = result::Result<T, Box<dyn Error + Send + Sync>>;
 /// use schema::users;
 /// use horme::deserialize::{self, Queryable};
 ///
-/// # /*
-/// type DB = horme::sqlite::Sqlite;
-/// # */
-///
 /// #[derive(PartialEq, Debug)]
 /// struct User {
 ///     id: i32,

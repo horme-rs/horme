@@ -21,28 +21,7 @@ default-features = false
 [dev-dependencies]
 dotenvy = "0.15"
 
-[[example]]
-name = "querying_basic_schemas"
-path = "examples/querying_basic_schemas.rs"
-required-features = ["horme/sqlite"]
-
-[[example]]
-name = "querying_multiple_types"
-path = "examples/querying_multiple_types.rs"
-required-features = ["horme/sqlite"]
-
-[[example]]
-name = "columns_used_in_where_clause"
-path = "examples/columns_used_in_where_clause.rs"
-required-features = ["horme/sqlite"]
-
 [[test]]
 name = "integration_tests"
 path = "tests/lib.rs"
 harness = true
-
-[features]
-default = []
-postgres = ["horme/postgres_backend"]
-sqlite = ["horme/sqlite"]
-mysql = ["horme/mysql_backend"]

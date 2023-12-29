@@ -308,8 +308,6 @@ fn supported_backends() -> String {
         "postgres",
         #[cfg(feature = "mysql")]
         "mysql",
-        #[cfg(feature = "sqlite")]
-        "sqlite",
     ];
 
     features.join(" ")

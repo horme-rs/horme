@@ -178,32 +178,6 @@ fn today_executes_sql_function_current_date() {
 }
 
 #[test]
-#[cfg(feature = "sqlite")]
-fn today_executes_sql_function_current_date() {
-    use self::has_date::dsl::*;
-
-    let connection = &mut connection();
-    setup_test_table(connection);
-    horme::sql_query(
-        "INSERT INTO has_date (date) VALUES
-                (DATE('now', '-1 day')), (DATE('now', '+1 day'));",
-    )
-    .execute(connection)
-    .unwrap();
-
-    let before_today = has_date
-        .select(id)
-        .filter(date.lt(today))
-        .load::<i32>(connection);
-    let after_today = has_date
-        .select(id)
-        .filter(date.gt(today))
-        .load::<i32>(connection);
-    assert_eq!(Ok(vec![1]), before_today);
-    assert_eq!(Ok(vec![2]), after_today);
-}
-
-#[test]
 #[cfg(feature = "mysql")]
 fn today_executes_sql_function_current_date() {
     use self::has_date::dsl::*;
@@ -255,31 +229,6 @@ fn now_executes_sql_function_now() {
     assert_eq!(Ok(vec![43]), after_today);
 }
 
-#[test]
-#[cfg(feature = "sqlite")]
-fn now_executes_sql_function_now() {
-    use self::has_timestamps::dsl::*;
-
-    let connection = &mut connection();
-    setup_test_table(connection);
-    horme::sql_query(
-        "INSERT INTO has_timestamps (created_at) VALUES
-                        (DATETIME('now', '-1 day')), (DATETIME('now', '+1 day'))",
-    )
-    .execute(connection)
-    .unwrap();
-
-    let before_today = has_timestamps
-        .select(id)
-        .filter(created_at.lt(now))
-        .load::<i32>(connection);
-    let after_today = has_timestamps
-        .select(id)
-        .filter(created_at.gt(now))
-        .load::<i32>(connection);
-    assert_eq!(Ok(vec![1]), before_today);
-    assert_eq!(Ok(vec![2]), after_today);
-}
 #[test]
 #[cfg(not(feature = "mysql"))] // FIXME: Figure out how to handle tests that modify schema
 fn date_uses_sql_function_date() {
@@ -452,7 +401,7 @@ fn adding_interval_to_nullable_things() {
     assert_eq!(expected_data, actual_data);
 }
 
-#[cfg(any(feature = "postgres", feature = "sqlite", feature = "mysql"))]
+#[cfg(any(feature = "postgres", feature = "mysql"))]
 fn setup_test_table(conn: &mut TestConnection) {
     use crate::schema_dsl::*;
 

@@ -64,7 +64,7 @@ fn union_all() {
 }
 
 #[test]
-#[cfg(any(feature = "postgres", feature = "sqlite"))]
+#[cfg(any(feature = "postgres"))]
 fn intersect() {
     use crate::schema::users::dsl::*;
 
@@ -91,7 +91,7 @@ fn intersect() {
 }
 
 #[test]
-#[cfg(any(feature = "postgres", feature = "sqlite"))]
+#[cfg(any(feature = "postgres"))]
 fn except() {
     use crate::schema::users::dsl::*;
 

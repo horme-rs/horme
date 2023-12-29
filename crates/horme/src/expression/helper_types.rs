@@ -165,8 +165,3 @@ pub use super::functions::helper_types::*;
 #[cfg(feature = "postgres_backend")]
 #[allow(unreachable_pub)]
 pub use crate::pg::expression::helper_types::*;
-
-#[doc(inline)]
-#[cfg(feature = "sqlite")]
-#[allow(unreachable_pub)]
-pub use crate::sqlite::expression::helper_types::*;

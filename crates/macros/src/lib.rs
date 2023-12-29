@@ -546,10 +546,6 @@ pub fn derive_query_id(input: TokenStream) -> TokenStream {
 /// use horme::deserialize::{self, Queryable, FromSqlRow};
 /// use horme::row::Row;
 ///
-/// # /*
-/// type DB = horme::sqlite::Sqlite;
-/// # */
-///
 /// #[derive(PartialEq, Debug)]
 /// struct User {
 ///     id: i32,
@@ -866,8 +862,6 @@ pub fn derive_selectable(input: TokenStream) -> TokenStream {
 /// builtin types.
 /// For MySQL, specify which variant of `MysqlType` should be used
 /// by adding `#[horme(mysql_type(name = "Variant"))]`.
-/// For SQLite, specify which variant of `SqliteType` should be used
-/// by adding `#[horme(sqlite_type(name = "Variant"))]`.
 ///
 /// # Attributes
 ///
@@ -880,9 +874,6 @@ pub fn derive_selectable(input: TokenStream) -> TokenStream {
 /// * `#[horme(postgres_type(oid = 42, array_oid = 142))]`, specifies support for a
 ///    postgresql type with the given `oid` and `array_oid`. This variant
 ///    should only be used with types that have a stable OID.
-/// * `#[horme(sqlite_type(name = "TypeName"))]`, specifies support for a sqlite type
-///    with the given name. `TypeName` needs to be one of the possible values
-///    in `SqliteType`
 /// * `#[horme(mysql_type(name = "TypeName"))]`, specifies support for a mysql type
 ///    with the given name. `TypeName` needs to be one of the possible values
 ///    in `MysqlType`.
@@ -1086,33 +1077,15 @@ pub fn derive_valid_grouping(input: TokenStream) -> TokenStream {
 /// `register_nondeterministic_impl` with every connection before you can use
 /// the function.
 ///
-/// These functions will only be generated if the `sqlite` feature is enabled,
-/// and the function is not generic.
-/// SQLite doesn't support generic functions and variadic functions.
-///
 /// ```rust
 /// # extern crate horme;
 /// # use horme::*;
 /// #
-/// # #[cfg(feature = "sqlite")]
-/// # fn main() {
-/// #     run_test().unwrap();
-/// # }
-/// #
-/// # #[cfg(not(feature = "sqlite"))]
 /// # fn main() {
 /// # }
 /// #
 /// use horme::sql_types::{Integer, Double};
 /// sql_function!(fn add_mul(x: Integer, y: Integer, z: Double) -> Double);
-///
-/// # #[cfg(feature = "sqlite")]
-/// # fn run_test() -> Result<(), Box<dyn std::error::Error>> {
-/// let connection = &mut SqliteConnection::establish(":memory:")?;
-///
-/// add_mul::register_impl(connection, |x: i32, y: i32, z: f64| {
-///     (x + y) as f64 * z
-/// })?;
 ///
 /// let result = select(add_mul(1, 2, 1.5))
 ///     .get_result::<f64>(connection)?;
@@ -1123,35 +1096,13 @@ pub fn derive_valid_grouping(input: TokenStream) -> TokenStream {
 ///
 /// ## Panics
 ///
-/// If an implementation of the custom function panics and unwinding is enabled, the panic is
-/// caught and the function returns to libsqlite with an error. It can't propagate the panics due
-/// to the FFI boundary.
-///
-/// This is the same for [custom aggregate functions](#custom-aggregate-functions).
-///
-/// ## Custom Aggregate Functions
-///
-/// Custom aggregate functions can be created in SQLite by adding an `#[aggregate]`
-/// attribute inside `sql_function`. `register_impl` needs to be called on
-/// the generated function with a type implementing the
-/// [SqliteAggregateFunction](../horme/sqlite/trait.SqliteAggregateFunction.html)
-/// trait as a type parameter as shown in the examples below.
-///
 /// ```rust
 /// # extern crate horme;
 /// # use horme::*;
 /// #
-/// # #[cfg(feature = "sqlite")]
-/// # fn main() {
-/// #   run().unwrap();
-/// # }
-/// #
-/// # #[cfg(not(feature = "sqlite"))]
 /// # fn main() {
 /// # }
 /// use horme::sql_types::Integer;
-/// # #[cfg(feature = "sqlite")]
-/// use horme::sqlite::SqliteAggregateFunction;
 ///
 /// sql_function! {
 ///     #[aggregate]
@@ -1161,46 +1112,12 @@ pub fn derive_valid_grouping(input: TokenStream) -> TokenStream {
 /// #[derive(Default)]
 /// struct MySum { sum: i32 }
 ///
-/// # #[cfg(feature = "sqlite")]
-/// impl SqliteAggregateFunction<i32> for MySum {
-///     type Output = i32;
-///
-///     fn step(&mut self, expr: i32) {
-///         self.sum += expr;
-///     }
-///
-///     fn finalize(aggregator: Option<Self>) -> Self::Output {
-///         aggregator.map(|a| a.sum).unwrap_or_default()
-///     }
-/// }
 /// # table! {
 /// #     players {
 /// #         id -> Integer,
 /// #         score -> Integer,
 /// #     }
 /// # }
-///
-/// # #[cfg(feature = "sqlite")]
-/// fn run() -> Result<(), Box<dyn (::std::error::Error)>> {
-/// #    use self::players::dsl::*;
-///     let connection = &mut SqliteConnection::establish(":memory:")?;
-/// #    horme::sql_query("create table players (id integer primary key autoincrement, score integer)")
-/// #        .execute(connection)
-/// #        .unwrap();
-/// #    horme::sql_query("insert into players (score) values (10), (20), (30)")
-/// #        .execute(connection)
-/// #        .unwrap();
-///
-///     my_sum::register_impl::<MySum, _>(connection)?;
-///
-///     let total_score = players.select(my_sum(score))
-///         .get_result::<i32>(connection)?;
-///
-///     println!("The total score of all the players is: {}", total_score);
-///
-/// #    assert_eq!(60, total_score);
-///     Ok(())
-/// }
 /// ```
 ///
 /// With multiple function arguments, the arguments are passed as a tuple to `SqliteAggregateFunction`
@@ -1209,17 +1126,10 @@ pub fn derive_valid_grouping(input: TokenStream) -> TokenStream {
 /// # extern crate horme;
 /// # use horme::*;
 /// #
-/// # #[cfg(feature = "sqlite")]
-/// # fn main() {
-/// #   run().unwrap();
-/// # }
 /// #
-/// # #[cfg(not(feature = "sqlite"))]
 /// # fn main() {
 /// # }
 /// use horme::sql_types::{Float, Nullable};
-/// # #[cfg(feature = "sqlite")]
-/// use horme::sqlite::SqliteAggregateFunction;
 ///
 /// sql_function! {
 ///     #[aggregate]
@@ -1228,30 +1138,6 @@ pub fn derive_valid_grouping(input: TokenStream) -> TokenStream {
 ///
 /// #[derive(Default)]
 /// struct RangeMax<T> { max_value: Option<T> }
-///
-/// # #[cfg(feature = "sqlite")]
-/// impl<T: Default + PartialOrd + Copy + Clone> SqliteAggregateFunction<(T, T)> for RangeMax<T> {
-///     type Output = Option<T>;
-///
-///     fn step(&mut self, (x0, x1): (T, T)) {
-/// #        let max = if x0 >= x1 {
-/// #            x0
-/// #        } else {
-/// #            x1
-/// #        };
-/// #
-/// #        self.max_value = match self.max_value {
-/// #            Some(current_max_value) if max > current_max_value => Some(max),
-/// #            None => Some(max),
-/// #            _ => self.max_value,
-/// #        };
-///         // Compare self.max_value to x0 and x1
-///     }
-///
-///     fn finalize(aggregator: Option<Self>) -> Self::Output {
-///         aggregator?.max_value
-///     }
-/// }
 /// # table! {
 /// #     student_avgs {
 /// #         id -> Integer,
@@ -1259,30 +1145,6 @@ pub fn derive_valid_grouping(input: TokenStream) -> TokenStream {
 /// #         s2_avg -> Float,
 /// #     }
 /// # }
-///
-/// # #[cfg(feature = "sqlite")]
-/// fn run() -> Result<(), Box<dyn (::std::error::Error)>> {
-/// #    use self::student_avgs::dsl::*;
-///     let connection = &mut SqliteConnection::establish(":memory:")?;
-/// #    horme::sql_query("create table student_avgs (id integer primary key autoincrement, s1_avg float, s2_avg float)")
-/// #       .execute(connection)
-/// #       .unwrap();
-/// #    horme::sql_query("insert into student_avgs (s1_avg, s2_avg) values (85.5, 90), (79.8, 80.1)")
-/// #        .execute(connection)
-/// #        .unwrap();
-///
-///     range_max::register_impl::<RangeMax<f32>, _, _>(connection)?;
-///
-///     let result = student_avgs.select(range_max(s1_avg, s2_avg))
-///         .get_result::<Option<f32>>(connection)?;
-///
-///     if let Some(max_semester_avg) = result {
-///         println!("The largest semester average is: {}", max_semester_avg);
-///     }
-///
-/// #    assert_eq!(Some(90f32), result);
-///     Ok(())
-/// }
 /// ```
 #[proc_macro]
 pub fn sql_function_proc(input: TokenStream) -> TokenStream {
@@ -1518,8 +1380,6 @@ pub fn table_proc(input: TokenStream) -> TokenStream {
 ///     Postgresql(horme::PgConnection),
 /// #   #[cfg(feature = "mysql")]
 ///     Mysql(horme::MysqlConnection),
-/// #   #[cfg(feature = "sqlite")]
-///     Sqlite(horme::SqliteConnection),
 /// }
 ///
 /// horme::table! {

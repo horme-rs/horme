@@ -14,19 +14,15 @@ pub trait ExpressionMethods: Expression + Sized {
     ///
     ///
     #[cfg_attr(
-        any(feature = "sqlite", feature = "postgres"),
+        any(feature = "postgres"),
         doc = "To get behavior that is more like the Rust `=` operator you can also use the"
     )]
-    #[cfg_attr(
-        feature = "sqlite",
-        doc = "sqlite-specific [`is`](crate::SqliteExpressionMethods::is())"
-    )]
-    #[cfg_attr(all(feature = "sqlite", feature = "postgres"), doc = "or the")]
+    #[cfg_attr(all(feature = "postgres"), doc = "or the")]
     #[cfg_attr(
         feature = "postgres",
         doc = "postgres-specific [`is_not_distinct_from`](crate::PgExpressionMethods::is_not_distinct_from())"
     )]
-    #[cfg_attr(any(feature = "sqlite", feature = "postgres"), doc = ".")]
+    #[cfg_attr(any(feature = "postgres"), doc = ".")]
     ///
     /// # Example
     ///

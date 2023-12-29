@@ -40,14 +40,13 @@ mod chrono {
     #[derive(FromSqlRow)]
     #[horme(foreign_derive)]
     #[cfg_attr(
-        any(feature = "postgres_backend", feature = "sqlite"),
+        any(feature = "postgres_backend"),
         derive(AsExpression)
     )]
     #[cfg_attr(
         feature = "postgres_backend",
         horme(sql_type = crate::sql_types::Timestamptz)
     )]
-    #[cfg_attr(feature = "sqlite", horme(sql_type = crate::sql_types::TimestamptzSqlite))]
     struct DateTimeProxy<Tz: TimeZone>(DateTime<Tz>);
 }
 
@@ -84,7 +83,6 @@ mod time {
     #[cfg_attr(
         any(
             feature = "postgres_backend",
-            feature = "sqlite",
             feature = "mysql_backend"
         ),
         derive(AsExpression)
@@ -93,7 +91,6 @@ mod time {
         feature = "postgres_backend",
         horme(sql_type = crate::sql_types::Timestamptz)
     )]
-    #[cfg_attr(feature = "sqlite", horme(sql_type = crate::sql_types::TimestamptzSqlite))]
     #[cfg_attr(feature = "mysql_backend", horme(sql_type = crate::sql_types::Datetime))]
     struct DateTimeProxy(OffsetDateTime);
 }

@@ -9,8 +9,6 @@ mod information_schema;
 mod mysql;
 #[cfg(feature = "postgres")]
 mod pg;
-#[cfg(feature = "sqlite")]
-mod sqlite;
 
 pub use self::data_structures::*;
 pub use self::foreign_keys::*;

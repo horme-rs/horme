@@ -120,14 +120,10 @@
 //!    model structs:
 //!    This error indicates a type mismatch between the field you are trying to update and the actual
 //!    database type. Double check your type mapping.
-//! * `the trait bound SomeLargeType: QueryFragment<Sqlite, SomeMarkerType> is not satisfied` while
-//!    trying to execute a query.
 //!    This error message indicates that a given query is not supported by your backend. This usually
 //!    means that you are trying to use SQL features from one SQL dialect on a different database
 //!    system. Double check your query that everything required is supported by the selected
 //!    backend. If that's the case double check that the relevant feature flags are enabled
-//!    (for example, `returning_clauses_for_sqlite_3_35` for enabling support for returning clauses in newer
-//!    sqlite versions)
 //! * `the trait bound posts::title: SelectableExpression<users::table> is not satisfied` while
 //!    executing a query:
 //!    This error message indicates that you're trying to select a field from a table
@@ -153,13 +149,6 @@
 //! be part of the public API and can disappear at any point in time:
 
 //!
-//! - `sqlite`: This feature enables the horme sqlite backend. Enabling this feature requires per default
-//! a compatible copy of `libsqlite3` for your target architecture. Alternatively, you can add `libsqlite3-sys`
-//! with the `bundled` feature as a dependency to your crate so SQLite will be bundled:
-//! ```toml
-//! [dependencies]
-//! libsqlite3-sys = { version = "0.25.2", features = ["bundled"] }
-//! ```
 //! - `postgres`: This feature enables the horme postgres backend. Enabling this feature requires a compatible
 //! copy of `libpq` for your target architecture. This features implies `postgres_backend`
 //! - `mysql`: This feature enables the idesel mysql backend. Enabling this feature requires a compatible copy
@@ -174,8 +163,6 @@
 //! This feature can be used to implement a custom implementation of hormes `Connection` trait for the
 //! mysql backend outside of horme itself, while reusing the existing query dsl extensions for the
 //! mysql backend
-//! - `returning_clauses_for_sqlite_3_35`: This feature enables support for `RETURNING` clauses in the sqlite backend.
-//! Enabling this feature requires sqlite 3.35.0 or newer.
 //! - `32-column-tables`: This feature enables support for tables with up to 32 columns.
 //! This feature is enabled by default. Consider disabling this feature if you write a library crate
 //! providing general extensions for horme or if you do not need to support tables with more than 16 columns
@@ -299,8 +286,6 @@ pub mod row;
 pub mod mysql;
 #[cfg(feature = "postgres_backend")]
 pub mod pg;
-#[cfg(feature = "sqlite")]
-pub mod sqlite;
 
 mod type_impls;
 mod util;
@@ -657,9 +642,6 @@ pub mod prelude {
     #[cfg(feature = "postgres")]
     #[doc(inline)]
     pub use crate::pg::PgConnection;
-    #[cfg(feature = "sqlite")]
-    #[doc(inline)]
-    pub use crate::sqlite::SqliteConnection;
 }
 
 #[doc(inline)]

@@ -15,8 +15,6 @@ use connection_setup::{create_user_table, establish_connection};
 type Backend = horme::pg::Pg;
 #[cfg(feature = "mysql")]
 type Backend = horme::mysql::Mysql;
-#[cfg(feature = "sqlite")]
-type Backend = horme::sqlite::Sqlite;
 
 #[test]
 fn querying_basic_schemas() {

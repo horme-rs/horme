@@ -31,14 +31,6 @@ fn run_infer_schema_include_regex() {
     );
 }
 
-#[test]
-#[cfg(feature = "sqlite")]
-fn run_infer_schema_django_bool_case() {
-    test_print_schema(
-        "print_schema_django_bool",
-        vec!["--with-docs", "-o", "users1"],
-    );
-}
 
 #[test]
 fn run_infer_schema_exclude() {
@@ -238,17 +230,7 @@ fn print_schema_custom_types_overriding_derives_works() {
     )
 }
 
-#[test]
-#[cfg(feature = "sqlite")]
-fn print_schema_generated_columns() {
-    test_print_schema("print_schema_generated_columns", vec![])
-}
 
-#[test]
-#[cfg(feature = "sqlite")]
-fn print_schema_generated_columns_with_generated_always() {
-    test_print_schema("print_schema_generated_columns_generated_always", vec![])
-}
 
 #[test]
 #[cfg(feature = "postgres")]
@@ -262,11 +244,6 @@ fn print_schema_array_type() {
     test_print_schema("print_schema_array_type", vec![])
 }
 
-#[test]
-#[cfg(feature = "sqlite")]
-fn print_schema_sqlite_implicit_foreign_key_reference() {
-    test_print_schema("print_schema_sqlite_implicit_foreign_key_reference", vec![]);
-}
 
 #[test]
 #[cfg(feature = "postgres")]
@@ -323,7 +300,7 @@ fn print_schema_several_keys_with_compound_key() {
 
 // some mysql versions concert quoted table names to lowercase
 // anyway
-#[cfg(any(feature = "postgres", feature = "sqlite"))]
+#[cfg(feature = "postgres")]
 #[test]
 fn print_schema_quoted_table_name() {
     test_print_schema("print_schema_quoted_table_name", vec![])
@@ -338,8 +315,6 @@ fn print_schema_quoted_schema_and_table_name() {
     )
 }
 
-#[cfg(feature = "sqlite")]
-const BACKEND: &str = "sqlite";
 #[cfg(feature = "postgres")]
 const BACKEND: &str = "postgres";
 #[cfg(feature = "mysql")]

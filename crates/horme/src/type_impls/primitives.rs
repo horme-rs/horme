@@ -88,17 +88,11 @@ mod foreign_impls {
     #[derive(AsExpression, FromSqlRow)]
     #[horme(foreign_derive)]
     #[horme(sql_type = Text)]
-    #[cfg_attr(feature = "sqlite", horme(sql_type = crate::sql_types::Date))]
-    #[cfg_attr(feature = "sqlite", horme(sql_type = crate::sql_types::Time))]
-    #[cfg_attr(feature = "sqlite", horme(sql_type = crate::sql_types::Timestamp))]
     struct StringProxy(String);
 
     #[derive(AsExpression)]
     #[horme(foreign_derive, not_sized)]
     #[horme(sql_type = Text)]
-    #[cfg_attr(feature = "sqlite", horme(sql_type = crate::sql_types::Date))]
-    #[cfg_attr(feature = "sqlite", horme(sql_type = crate::sql_types::Time))]
-    #[cfg_attr(feature = "sqlite", horme(sql_type = crate::sql_types::Timestamp))]
     struct StrProxy(str);
 
     #[derive(FromSqlRow)]

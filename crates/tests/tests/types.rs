@@ -62,83 +62,6 @@ fn errors_during_deserialization_do_not_panic() {
 }
 
 #[test]
-#[cfg(feature = "sqlite")]
-fn errors_during_deserialization_do_not_panic() {
-    use self::chrono::NaiveDateTime;
-    use self::has_timestamps::dsl::*;
-    use horme::result::Error::DeserializationError;
-
-    let connection = &mut connection();
-    horme::sql_query(
-        "CREATE TABLE has_timestamps (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        ts VARCHAR NOT NULL
-    )",
-    )
-    .execute(connection)
-    .unwrap();
-
-    let valid_sqlite_date_too_large_for_chrono = "'294276-01-01 00:00:00'";
-    horme::sql_query(format!(
-        "INSERT INTO has_timestamps (ts) VALUES ({})",
-        valid_sqlite_date_too_large_for_chrono
-    ))
-    .execute(connection)
-    .unwrap();
-    let values = has_timestamps.select(ts).load::<NaiveDateTime>(connection);
-
-    match values {
-        Err(DeserializationError(_)) => {}
-        v => panic!("Expected a deserialization error, got {:?}", v),
-    }
-}
-
-#[test]
-#[cfg(feature = "sqlite")]
-fn test_chrono_types_sqlite() {
-    use self::chrono::{NaiveDate, NaiveDateTime, NaiveTime};
-    use self::has_time_types;
-
-    #[derive(Queryable, Insertable)]
-    #[horme(table_name = has_time_types)]
-    struct NewTimeTypes {
-        datetime: NaiveDateTime,
-        date: NaiveDate,
-        time: NaiveTime,
-    }
-
-    let connection = &mut connection();
-    horme::sql_query(
-        "CREATE TABLE has_time_types (
-        datetime DATETIME PRIMARY KEY,
-        date DATE,
-        time TIME
-    )",
-    )
-    .execute(connection)
-    .unwrap();
-
-    let dt = NaiveDate::from_ymd(2016, 7, 8).and_hms(9, 10, 11);
-    let new_time_types = NewTimeTypes {
-        datetime: dt,
-        date: dt.date(),
-        time: dt.time(),
-    };
-
-    insert_into(has_time_types::table)
-        .values(&new_time_types)
-        .execute(connection)
-        .unwrap();
-
-    let result = has_time_types::table
-        .first::<NewTimeTypes>(connection)
-        .unwrap();
-    assert_eq!(result.datetime, dt);
-    assert_eq!(result.date, dt.date());
-    assert_eq!(result.time, dt.time());
-}
-
-#[test]
 #[cfg(feature = "postgres")]
 fn boolean_from_sql() {
     assert_eq!(true, query_single_value::<Bool, bool>("'t'::bool"));
@@ -398,18 +321,11 @@ fn f32_from_sql() {
 }
 
 #[test]
-#[cfg(any(feature = "mysql", feature = "sqlite"))]
+#[cfg(any(feature = "mysql"))]
 #[allow(clippy::float_cmp)]
 fn f32_from_sql() {
     assert_eq!(0.0, query_single_value::<Float, f32>("0.0"));
     assert_eq!(0.5, query_single_value::<Float, f32>("0.5"));
-    // MySQL has no way to represent NaN or Infinity as a literal
-    #[cfg(feature = "sqlite")]
-    {
-        assert_eq!(f32::INFINITY, query_single_value::<Float, f32>("9e999"));
-        assert_eq!(-f32::INFINITY, query_single_value::<Float, f32>("-9e999"));
-        // SQLite has no way to represent NaN
-    }
 }
 
 #[test]
@@ -440,23 +356,10 @@ fn f32_to_sql() {
 }
 
 #[test]
-#[cfg(any(feature = "mysql", feature = "sqlite"))]
+#[cfg(any(feature = "mysql"))]
 fn f32_to_sql() {
     assert!(query_to_sql_equality::<Float, f32>("0.0", 0.0));
     assert!(query_to_sql_equality::<Float, f32>("0.5", 0.5));
-    // While MySQL will correctly round trip SELECT ? when the bind param is
-    // NaN or Infinity, any attempt to insert those values into a row will
-    // result in an error, and we have no way to write SELECT ? = NaN,
-    // so those cases are untested.
-    #[cfg(feature = "sqlite")]
-    {
-        assert!(query_to_sql_equality::<Float, f32>("9e999", f32::INFINITY));
-        assert!(query_to_sql_equality::<Float, f32>(
-            "-9e999",
-            -f32::INFINITY
-        ));
-        // SQLite has no way to represent NaN
-    }
 }
 
 #[test]
@@ -484,18 +387,11 @@ fn f64_from_sql() {
 }
 
 #[test]
-#[cfg(any(feature = "mysql", feature = "sqlite"))]
+#[cfg(any(feature = "mysql"))]
 #[allow(clippy::float_cmp)]
 fn f64_from_sql() {
     assert_eq!(0.0, query_single_value::<Double, f64>("0.0"));
     assert_eq!(0.5, query_single_value::<Double, f64>("0.5"));
-    // MySQL has no way to represent NaN or Infinity as a literal
-    #[cfg(feature = "sqlite")]
-    {
-        assert_eq!(f64::INFINITY, query_single_value::<Double, f64>("9e999"));
-        assert_eq!(-f64::INFINITY, query_single_value::<Double, f64>("-9e999"));
-        // SQLite has no way to represent NaN
-    }
 }
 
 #[test]
@@ -540,23 +436,10 @@ fn f64_to_sql() {
 }
 
 #[test]
-#[cfg(any(feature = "mysql", feature = "sqlite"))]
+#[cfg(any(feature = "mysql"))]
 fn f64_to_sql() {
     assert!(query_to_sql_equality::<Double, f64>("0.0", 0.0));
     assert!(query_to_sql_equality::<Double, f64>("0.5", 0.5));
-    // While MySQL will correctly round trip SELECT ? when the bind param is
-    // NaN or Infinity, any attempt to insert those values into a row will
-    // result in an error, and we have no way to write SELECT ? = NaN,
-    // so those cases are untested.
-    #[cfg(feature = "sqlite")]
-    {
-        assert!(query_to_sql_equality::<Double, f64>("9e999", f64::INFINITY));
-        assert!(query_to_sql_equality::<Double, f64>(
-            "-9e999",
-            -f64::INFINITY
-        ));
-        // SQLite has no way to represent NaN
-    }
 }
 
 #[test]

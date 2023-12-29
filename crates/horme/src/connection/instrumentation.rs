@@ -34,7 +34,6 @@ impl<'query> StrQueryHelper<'query> {
     )]
     #[cfg(any(
         feature = "postgres",
-        feature = "sqlite",
         feature = "mysql",
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     ))]

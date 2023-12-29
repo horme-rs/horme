@@ -277,28 +277,3 @@ mod mysql {
     impl SupportsCombinationClause<Union, Distinct> for Mysql {}
     impl SupportsCombinationClause<Union, All> for Mysql {}
 }
-
-#[cfg(feature = "sqlite")]
-mod sqlite {
-    use super::*;
-    use crate::query_builder::{AstPass, QueryFragment};
-    use crate::sqlite::Sqlite;
-    use crate::QueryResult;
-
-    impl<T: QueryFragment<Sqlite>> QueryFragment<Sqlite> for ParenthesisWrapper<T> {
-        fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, Sqlite>) -> QueryResult<()> {
-            // SQLite does not support parenthesis around this clause
-            // we can emulate this by construct a fake outer
-            // SELECT * FROM (inner_query) statement
-            out.push_sql("SELECT * FROM (");
-            self.0.walk_ast(out.reborrow())?;
-            out.push_sql(")");
-            Ok(())
-        }
-    }
-
-    impl SupportsCombinationClause<Union, Distinct> for Sqlite {}
-    impl SupportsCombinationClause<Union, All> for Sqlite {}
-    impl SupportsCombinationClause<Intersect, Distinct> for Sqlite {}
-    impl SupportsCombinationClause<Except, Distinct> for Sqlite {}
-}

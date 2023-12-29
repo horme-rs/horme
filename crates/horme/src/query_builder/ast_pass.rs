@@ -90,13 +90,6 @@ where
         }
     }
 
-    #[cfg(feature = "sqlite")]
-    pub(crate) fn skip_from(&mut self, value: bool) {
-        if let AstPassInternals::ToSql(_, ref mut options) = self.internals {
-            options.skip_from = value
-        }
-    }
-
     /// Call this method whenever you pass an instance of `AstPass` by value.
     ///
     /// Effectively copies `self`, with a narrower lifetime. When passing a

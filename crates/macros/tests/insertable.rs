@@ -309,7 +309,7 @@ fn named_struct_with_unusual_reference_type() {
 }
 
 #[test]
-#[cfg(all(feature = "postgres", not(feature = "sqlite")))]
+#[cfg(all(feature = "postgres"))]
 fn insertable_with_slice_of_borrowed() {
     table! {
         posts {

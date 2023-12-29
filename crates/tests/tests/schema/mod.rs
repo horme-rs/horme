@@ -5,8 +5,6 @@ mod custom_schemas;
 
 #[cfg(feature = "postgres")]
 include!("pg_schema.rs");
-#[cfg(feature = "sqlite")]
-include!("sqlite_schema.rs");
 #[cfg(feature = "mysql")]
 include!("mysql_schema.rs");
 
@@ -190,8 +188,6 @@ pub struct Like {
 
 #[cfg(feature = "postgres")]
 pub type TestConnection = PgConnection;
-#[cfg(feature = "sqlite")]
-pub type TestConnection = SqliteConnection;
 #[cfg(feature = "mysql")]
 pub type TestConnection = MysqlConnection;
 
@@ -214,10 +210,6 @@ impl<'a> Drop for DropTable<'a> {
     }
 }
 
-#[cfg(feature = "sqlite")]
-const MIGRATIONS: horme_migrator::EmbeddedMigrations =
-    horme_migrator::embed_migrations!("../migrator/sqlite");
-
 #[cfg(feature = "postgres")]
 const MIGRATIONS: horme_migrator::EmbeddedMigrations =
     horme_migrator::embed_migrations!("../migrator/postgresql");
@@ -239,13 +231,9 @@ pub fn connection_without_transaction() -> TestConnection {
 
     let mut result = backend_specific_connection();
 
-    if cfg!(feature = "sqlite") {
-        result.run_pending_migrations(MIGRATIONS).unwrap();
-    } else {
         MIGRATION_GUARD.call_once(|| {
             result.run_pending_migrations(MIGRATIONS).unwrap();
         });
-    }
 
     result
 }
@@ -261,15 +249,6 @@ pub fn backend_specific_connection() -> TestConnection {
     // operating system configuration postgres may return localized error messages
     // This forces the language to english
     horme::sql_query("SET lc_messages TO 'en_US.UTF-8'")
-        .execute(&mut conn)
-        .unwrap();
-    conn
-}
-
-#[cfg(feature = "sqlite")]
-pub fn backend_specific_connection() -> TestConnection {
-    let mut conn = SqliteConnection::establish(":memory:").unwrap();
-    horme::sql_query("PRAGMA foreign_keys = ON")
         .execute(&mut conn)
         .unwrap();
     conn
@@ -293,20 +272,6 @@ pub fn disable_foreign_keys(connection: &mut TestConnection) {
 #[cfg(feature = "mysql")]
 pub fn disable_foreign_keys(connection: &mut TestConnection) {
     horme::sql_query("SET FOREIGN_KEY_CHECKS = 0")
-        .execute(connection)
-        .unwrap();
-}
-
-#[cfg(feature = "sqlite")]
-pub fn disable_foreign_keys(connection: &mut TestConnection) {
-    horme::sql_query("PRAGMA defer_foreign_keys = ON")
-        .execute(connection)
-        .unwrap();
-}
-
-#[cfg(feature = "sqlite")]
-pub fn drop_table_cascade(connection: &mut TestConnection, table: &str) {
-    horme::sql_query(format!("DROP TABLE {table}"))
         .execute(connection)
         .unwrap();
 }

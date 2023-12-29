@@ -10,8 +10,8 @@ pub trait TupleSize {
     const SIZE: usize;
 }
 
-#[cfg(any(feature = "postgres", feature = "sqlite"))]
+#[cfg(any(feature = "postgres"))]
 mod once_cell;
 
-#[cfg(any(feature = "postgres", feature = "sqlite"))]
+#[cfg(any(feature = "postgres"))]
 pub(crate) use self::once_cell::OnceCell;

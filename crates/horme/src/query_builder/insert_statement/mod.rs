@@ -19,9 +19,6 @@ use crate::result::QueryResult;
 use crate::{insertable::*, QuerySource};
 use std::marker::PhantomData;
 
-#[cfg(feature = "sqlite")]
-mod insert_with_default_for_sqlite;
-
 /// The structure returned by [`insert_into`].
 ///
 /// The provided methods [`values`] and [`default_values`] will insert
@@ -488,17 +485,6 @@ mod private {
     #[derive(Debug, Copy, Clone, QueryId)]
     pub struct InsertOrIgnore;
 
-    #[cfg(feature = "sqlite")]
-    impl QueryFragment<crate::sqlite::Sqlite> for InsertOrIgnore {
-        fn walk_ast<'b>(
-            &'b self,
-            mut out: AstPass<'_, 'b, crate::sqlite::Sqlite>,
-        ) -> QueryResult<()> {
-            out.push_sql("INSERT OR IGNORE");
-            Ok(())
-        }
-    }
-
     #[cfg(feature = "mysql_backend")]
     impl QueryFragment<crate::mysql::Mysql> for InsertOrIgnore {
         fn walk_ast<'b>(
@@ -512,17 +498,6 @@ mod private {
 
     #[derive(Debug, Copy, Clone, QueryId)]
     pub struct Replace;
-
-    #[cfg(feature = "sqlite")]
-    impl QueryFragment<crate::sqlite::Sqlite> for Replace {
-        fn walk_ast<'b>(
-            &'b self,
-            mut out: AstPass<'_, 'b, crate::sqlite::Sqlite>,
-        ) -> QueryResult<()> {
-            out.push_sql("REPLACE");
-            Ok(())
-        }
-    }
 
     #[cfg(feature = "mysql_backend")]
     impl QueryFragment<crate::mysql::Mysql> for Replace {

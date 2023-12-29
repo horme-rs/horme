@@ -31,13 +31,13 @@ jobs:
     - name: Install dependencies
       run: |
         sudo apt-get update
-        sudo apt-get -y install libmysqlclient-dev libsqlite3-dev libpq-dev
+        sudo apt-get -y install libpq-dev
     - name: Build documentation
       env:
         RUSTFLAGS: "--cfg doc_cfg"
         RUSTDOCFLAGS: "--cfg doc_cfg"
       run:
-        cargo +nightly doc --manifest-path horme/Cargo.toml --features "postgres sqlite mysql extras i-implement-a-third-party-backend-and-opt-into-breaking-changes" --workspace
+        cargo +nightly doc --manifest-path horme/Cargo.toml --features "postgres mysql extras i-implement-a-third-party-backend-and-opt-into-breaking-changes" --workspace
 
     - name: Publish documentation
       if: success()

@@ -136,13 +136,6 @@ fn mysql_horme_types() -> HashSet<&'static str> {
     types
 }
 
-#[cfg(feature = "sqlite")]
-fn sqlite_horme_types() -> HashSet<&'static str> {
-    let mut types = HashSet::new();
-    common_horme_types(&mut types);
-    types
-}
-
 pub fn output_schema(
     connection: &mut InferConnection,
     config: &config::PrintSchema,
@@ -169,8 +162,6 @@ pub fn output_schema(
         let horme_provided_types = match backend {
             #[cfg(feature = "postgres")]
             Backend::Pg => pg_horme_types(),
-            #[cfg(feature = "sqlite")]
-            Backend::Sqlite => sqlite_horme_types(),
             #[cfg(feature = "mysql")]
             Backend::Mysql => mysql_horme_types(),
         };
@@ -187,8 +178,6 @@ pub fn output_schema(
                                 .map(|ty| match backend {
                                     #[cfg(feature = "postgres")]
                                     Backend::Pg => ty.clone(),
-                                    #[cfg(feature = "sqlite")]
-                                    Backend::Sqlite => ty.clone(),
                                     #[cfg(feature = "mysql")]
                                     Backend::Mysql => {
                                         // For MySQL we generate custom types for unknown types that
@@ -333,33 +322,6 @@ impl Display for CustomTypesForTablesForDisplay<'_> {
 
                 writeln!(f, "}}\n")?;
                 Ok(())
-            }
-            #[cfg(feature = "sqlite")]
-            Backend::Sqlite => {
-                let _ = (&f, self.custom_types.with_docs, &self.tables);
-
-                let mut types_to_generate: Vec<&ColumnType> = self
-                    .custom_types
-                    .types_overrides_sorted
-                    .iter()
-                    .flatten()
-                    .flatten()
-                    .collect();
-                types_to_generate
-                    .sort_unstable_by_key(|column_type| column_type.rust_name.as_str());
-
-                if types_to_generate.is_empty() {
-                    return Ok(());
-                }
-                for t in &types_to_generate {
-                    eprintln!("Encountered unknown type for Sqlite: {}", t.sql_name);
-                }
-                unreachable!(
-                    "Horme only support a closed set of types for Sqlite. \
-                     If you ever see this error message please open an \
-                     issue at https://github.com/horme-rs/horme containing \
-                     a dump of your schema definition."
-                )
             }
             #[cfg(feature = "mysql")]
             Backend::Mysql => {

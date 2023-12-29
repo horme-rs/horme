@@ -78,8 +78,6 @@ use horme::mysql::Mysql;
 use horme::pg::Pg;
 use horme::query_builder::*;
 use horme::result::QueryResult;
-#[cfg(feature = "sqlite")]
-use horme::sqlite::Sqlite;
 
 impl<'a, DB, Cols> QueryFragment<DB> for CreateTable<'a, Cols>
 where
@@ -139,19 +137,6 @@ impl<Col> QueryId for PrimaryKey<Col> {
     type QueryId = ();
 
     const HAS_STATIC_QUERY_ID: bool = false;
-}
-
-#[cfg(feature = "sqlite")]
-impl<Col> QueryFragment<Sqlite> for AutoIncrement<Col>
-where
-    Col: QueryFragment<Sqlite>,
-{
-    fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, Sqlite>) -> QueryResult<()> {
-        out.unsafe_to_cache_prepared();
-        self.0.walk_ast(out.reborrow())?;
-        out.push_sql(" AUTOINCREMENT");
-        Ok(())
-    }
 }
 
 #[cfg(feature = "mysql")]

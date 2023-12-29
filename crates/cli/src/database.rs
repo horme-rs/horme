@@ -20,8 +20,6 @@ use std::path::Path;
 pub enum Backend {
     #[cfg(feature = "postgres")]
     Pg,
-    #[cfg(feature = "sqlite")]
-    Sqlite,
     #[cfg(feature = "mysql")]
     Mysql,
 }
@@ -58,17 +56,7 @@ impl Backend {
                     );
                 }
             }
-            #[cfg(feature = "sqlite")]
-            _ => Backend::Sqlite,
-            #[cfg(not(feature = "sqlite"))]
             _ => {
-                if database_url.starts_with("sqlite://") {
-                    panic!(
-                        "Database url `{}` requires the `sqlite` feature but it's not enabled.",
-                        database_url
-                    );
-                }
-
                 let mut available_schemes: Vec<&str> = Vec::new();
 
                 // One of these will always be true, or you are compiling
@@ -82,16 +70,16 @@ impl Backend {
                 }
 
                 panic!(
-                    "`{}` is not a valid database URL. It should start with {}, or maybe you meant to use the `sqlite` feature which is not enabled.",
+                    "`{}` is not a valid database URL. It should start with {}.",
                     database_url,
                     available_schemes.join(" or ")
                 );
             }
-            #[cfg(not(any(feature = "mysql", feature = "sqlite", feature = "postgres")))]
+            #[cfg(not(any(feature = "mysql", feature = "postgres")))]
             _ => compile_error!(
                 "At least one backend must be specified for use with this crate. \
                  You may omit the unneeded dependencies in the following command. \n\n \
-                 ex. `cargo install horme_cli --no-default-features --features mysql postgres sqlite` \n"
+                 ex. `cargo install horme_cli --no-default-features --features mysql postgres` \n"
             ),
         }
     }
@@ -100,8 +88,6 @@ impl Backend {
         match connection {
             #[cfg(feature = "postgres")]
             InferConnection::Pg(_) => Self::Pg,
-            #[cfg(feature = "sqlite")]
-            InferConnection::Sqlite(_) => Self::Sqlite,
             #[cfg(feature = "mysql")]
             InferConnection::Mysql(_) => Self::Mysql,
         }
@@ -112,8 +98,6 @@ impl Backend {
 pub enum InferConnection {
     #[cfg(feature = "postgres")]
     Pg(PgConnection),
-    #[cfg(feature = "sqlite")]
-    Sqlite(SqliteConnection),
     #[cfg(feature = "mysql")]
     Mysql(MysqlConnection),
 }
@@ -130,8 +114,6 @@ impl InferConnection {
             Backend::Pg => PgConnection::establish(&database_url).map(Self::Pg),
             #[cfg(feature = "mysql")]
             Backend::Mysql => MysqlConnection::establish(&database_url).map(Self::Mysql),
-            #[cfg(feature = "sqlite")]
-            Backend::Sqlite => SqliteConnection::establish(&database_url).map(Self::Sqlite),
         };
 
         result.unwrap_or_else(|err| handle_error_with_database_url(&database_url, err))
@@ -167,14 +149,6 @@ fn create_database_if_needed(database_url: &str) -> DatabaseResult<()> {
                 println!("Creating database: {database}");
                 let mut conn = PgConnection::establish(&postgres_url)?;
                 query_helper::create_database(&database).execute(&mut conn)?;
-            }
-        }
-        #[cfg(feature = "sqlite")]
-        Backend::Sqlite => {
-            let path = path_from_sqlite_url(database_url)?;
-            if !path.exists() {
-                println!("Creating database: {database_url}");
-                SqliteConnection::establish(database_url)?;
             }
         }
         #[cfg(feature = "mysql")]
@@ -249,13 +223,6 @@ fn drop_database(database_url: &str) -> DatabaseResult<()> {
                     .execute(&mut conn)?;
             }
         }
-        #[cfg(feature = "sqlite")]
-        Backend::Sqlite => {
-            if Path::new(database_url).exists() {
-                println!("Dropping database: {database_url}");
-                std::fs::remove_file(database_url)?;
-            }
-        }
         #[cfg(feature = "mysql")]
         Backend::Mysql => {
             let (database, mysql_url) = change_database_of_url(database_url, "information_schema");
@@ -323,15 +290,6 @@ pub fn schema_table_exists(database_url: &str) -> DatabaseResult<bool> {
              WHERE table_name = '__horme_schema_migrations')",
         ))
         .get_result(&mut conn),
-        #[cfg(feature = "sqlite")]
-        InferConnection::Sqlite(mut conn) => select(sql::<Bool>(
-            "EXISTS \
-             (SELECT 1 \
-             FROM sqlite_master \
-             WHERE type = 'table' \
-             AND name = '__horme_schema_migrations')",
-        ))
-        .get_result(&mut conn),
         #[cfg(feature = "mysql")]
         InferConnection::Mysql(mut conn) => select(sql::<Bool>(
             "EXISTS \
@@ -360,30 +318,6 @@ fn change_database_of_url(database_url: &str, default_database: &str) -> (String
     let mut new_url = base.join(default_database).unwrap();
     new_url.set_query(base.query());
     (database, new_url.into())
-}
-
-#[cfg(feature = "sqlite")]
-/// sqlite accepts either file: URLs, or bare paths (the latter of which may be relative).
-/// Check for which case we're in and return the path if we can retrieve it.
-fn path_from_sqlite_url(database_url: &str) -> DatabaseResult<::std::path::PathBuf> {
-    if database_url.starts_with("file:/") {
-        // looks like a file URL
-        match ::url::Url::parse(database_url) {
-            Ok(url) if url.scheme() == "file" => Ok(url.to_file_path().map_err(|_err| {
-                result::ConnectionError::InvalidConnectionUrl(String::from(database_url))
-            })?),
-            _ => {
-                // invalid URL or scheme
-                Err(
-                    result::ConnectionError::InvalidConnectionUrl(String::from(database_url))
-                        .into(),
-                )
-            }
-        }
-    } else {
-        // assume it's a bare path
-        Ok(::std::path::PathBuf::from(database_url))
-    }
 }
 
 fn handle_error<E: Error, T>(error: E) -> T {

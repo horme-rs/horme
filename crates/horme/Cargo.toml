@@ -22,14 +22,12 @@ huge-tables = ["64-column-tables"]
 64-column-tables = ["32-column-tables", "horme-macros/64-column-tables"]
 128-column-tables = ["64-column-tables", "horme-macros/128-column-tables"]
 postgres = ["pq-sys", "postgres_backend", "tokio-postgres"]
-sqlite = ["libsqlite3-sys", "horme-macros/sqlite", "time?/formatting", "time?/parsing"]
 mysql = ["mysqlclient-sys", "mysql_async", "url", "dep:futures-channel", "dep:mysql_common", "percent-encoding", "bitflags", "mysql_backend"]
 network-address = ["ipnetwork", "libc"]
 ipnet-address = ["ipnet", "libc"]
 numeric = ["num-bigint", "bigdecimal", "num-traits", "num-integer"]
 postgres_backend = ["horme-macros/postgres", "bitflags", "byteorder", "itoa"]
 mysql_backend = ["horme-macros/mysql", "byteorder"]
-returning_clauses_for_sqlite_3_35 = []
 i-implement-a-third-party-backend-and-opt-into-breaking-changes = []
 nightly-error-messages = []
 r2d2 = ["horme-macros/r2d2", "dep:r2d2"]
@@ -49,7 +47,6 @@ ipnetwork = { workspace = true, optional = true }
 ipnet = { workspace = true, optional = true }
 itoa = { workspace = true, optional = true }
 libc = { workspace = true, optional = true }
-libsqlite3-sys = { workspace = true, optional = true, features = ["bundled_bindings"] }
 mysql_common = { workspace = true, optional = true }
 mysql_async = { workspace = true, optional = true }
 mysqlclient-sys = { workspace = true, optional = true }
@@ -75,7 +72,7 @@ ipnetwork = ">=0.12.2, <0.21.0"
 quickcheck = "1.0.3"
 
 [package.metadata.docs.rs]
-features = ["postgres", "mysql", "sqlite", "extras"]
+features = ["postgres", "mysql", "extras"]
 no-default-features = true
 rustc-args = ["--cfg", "doc_cfg"]
 rustdoc-args = ["--cfg", "doc_cfg"]

@@ -1,20 +1,20 @@
 use crate::associations::HasTable;
-#[cfg(any(feature = "sqlite", feature = "mysql"))]
+#[cfg(any(feature = "mysql"))]
 use crate::associations::Identifiable;
 use crate::connection::Connection;
-#[cfg(any(feature = "sqlite", feature = "mysql"))]
+#[cfg(any(feature = "mysql"))]
 use crate::dsl::Find;
-#[cfg(any(feature = "sqlite", feature = "postgres", feature = "mysql"))]
+#[cfg(any(feature = "postgres", feature = "mysql"))]
 use crate::dsl::Update;
-#[cfg(any(feature = "sqlite", feature = "postgres", feature = "mysql"))]
+#[cfg(any(feature = "postgres", feature = "mysql"))]
 use crate::expression::{is_aggregate, MixedAggregates, ValidGrouping};
 use crate::query_builder::{AsChangeset, IntoUpdateTarget};
-#[cfg(any(feature = "sqlite", feature = "mysql"))]
+#[cfg(any(feature = "mysql"))]
 use crate::query_dsl::methods::{ExecuteDsl, FindDsl};
-#[cfg(any(feature = "sqlite", feature = "postgres", feature = "mysql"))]
+#[cfg(any(feature = "postgres", feature = "mysql"))]
 use crate::query_dsl::{LoadQuery, RunQueryDsl};
 use crate::result::QueryResult;
-#[cfg(any(feature = "sqlite", feature = "postgres", feature = "mysql"))]
+#[cfg(any(feature = "postgres", feature = "mysql"))]
 use crate::Table;
 use crate::query_dsl::methods;
 

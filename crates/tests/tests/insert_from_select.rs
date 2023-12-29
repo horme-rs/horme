@@ -111,60 +111,6 @@ fn insert_from_boxed_reference() {
 }
 
 #[test]
-#[cfg(feature = "sqlite")]
-fn insert_or_ignore_with_select() {
-    use crate::schema::posts::dsl::*;
-    use crate::schema::users::dsl::{id, name, users};
-
-    let conn = &mut connection_with_sean_and_tess_in_users_table();
-    sql_query("CREATE UNIQUE INDEX foo ON posts (user_id)")
-        .execute(conn)
-        .unwrap();
-
-    insert_or_ignore_into(posts)
-        .values(users.select((id, name.concat(" says hi"))))
-        .into_columns((user_id, title))
-        .execute(conn)
-        .unwrap();
-    insert_or_ignore_into(posts)
-        .values(users.select((id, name.concat(" says bye"))))
-        .into_columns((user_id, title))
-        .execute(conn)
-        .unwrap();
-
-    let data = posts.select(title).load::<String>(conn).unwrap();
-    let expected = vec!["Sean says hi", "Tess says hi"];
-    assert_eq!(expected, data);
-}
-
-#[test]
-#[cfg(feature = "sqlite")]
-fn insert_or_replace_with_select() {
-    use crate::schema::posts::dsl::*;
-    use crate::schema::users::dsl::{id, name, users};
-
-    let conn = &mut connection_with_sean_and_tess_in_users_table();
-    sql_query("CREATE UNIQUE INDEX foo ON posts (user_id)")
-        .execute(conn)
-        .unwrap();
-
-    replace_into(posts)
-        .values(users.select((id, name.concat(" says hi"))))
-        .into_columns((user_id, title))
-        .execute(conn)
-        .unwrap();
-    replace_into(posts)
-        .values(users.select((id, name.concat(" says bye"))))
-        .into_columns((user_id, title))
-        .execute(conn)
-        .unwrap();
-
-    let data = posts.select(title).load::<String>(conn).unwrap();
-    let expected = vec!["Sean says bye", "Tess says bye"];
-    assert_eq!(expected, data);
-}
-
-#[test]
 #[cfg(feature = "mysql")]
 // We can't share the test with SQLite because it modifies
 // schema, but we can at least make sure the query is *syntactically* valid.
@@ -293,14 +239,13 @@ fn on_conflict_do_update_with_select() {
 
     let conn = &mut conn;
 
-    #[cfg(any(feature = "postgres", feature = "sqlite"))]
+    #[cfg(any(feature = "postgres"))]
     let target = title;
     #[cfg(feature = "mysql")]
     let target = horme::dsl::DuplicatedKeys;
 
     let query = users
         .select((id, name.concat(" says hi")))
-        .filter(id.ge(0)) // exists because sqlite needs a where clause
         .insert_into(posts)
         .into_columns((user_id, title))
         .on_conflict(target)
@@ -358,7 +303,7 @@ fn on_conflict_do_update_with_boxed_select() {
 
     let conn = &mut conn;
 
-    #[cfg(any(feature = "postgres", feature = "sqlite"))]
+    #[cfg(any(feature = "postgres"))]
     let target = title;
     #[cfg(feature = "mysql")]
     let target = horme::dsl::DuplicatedKeys;

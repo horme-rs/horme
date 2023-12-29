@@ -839,41 +839,6 @@ mod test {
     }
 
     #[test]
-    #[cfg(feature = "sqlite")]
-    fn sqlite_transaction_is_rolled_back_upon_syntax_error() {
-        use crate::connection::transaction_manager::AnsiTransactionManager;
-        use crate::connection::transaction_manager::TransactionManager;
-        use crate::*;
-        use std::num::NonZeroU32;
-
-        let conn = &mut crate::test_helpers::connection();
-        assert_eq!(
-            None,
-            <AnsiTransactionManager as TransactionManager<SqliteConnection>>::transaction_manager_status_mut(
-                conn
-            ).transaction_depth().expect("Transaction depth")
-        );
-        let _result = conn.transaction(|conn| {
-            assert_eq!(
-                NonZeroU32::new(1),
-                <AnsiTransactionManager as TransactionManager<SqliteConnection>>::transaction_manager_status_mut(
-                    conn
-            ).transaction_depth().expect("Transaction depth")
-            );
-            // In Sqlite, a syntax error does not break the transaction block
-            let query_result = sql_query("SELECT_SYNTAX_ERROR 1").execute(conn);
-            assert!(query_result.is_err());
-            query_result
-        });
-        assert_eq!(
-            None,
-            <AnsiTransactionManager as TransactionManager<SqliteConnection>>::transaction_manager_status_mut(
-                conn
-            ).transaction_depth().expect("Transaction depth")
-        );
-    }
-
-    #[test]
     #[cfg(feature = "mysql")]
     fn nested_mysql_transaction_is_rolled_back_upon_syntax_error() {
         use crate::connection::transaction_manager::AnsiTransactionManager;
@@ -1136,45 +1101,6 @@ mod test {
             matches!(&results[1], Err(DatabaseError(SerializationFailure, _))),
             "Got {:?} instead",
             results
-        );
-    }
-
-    #[test]
-    #[cfg(feature = "sqlite")]
-    fn sqlite_transaction_is_rolled_back_upon_deferred_constraint_failure() {
-        use crate::connection::transaction_manager::AnsiTransactionManager;
-        use crate::connection::transaction_manager::TransactionManager;
-        use crate::result::Error;
-        use crate::*;
-        use std::num::NonZeroU32;
-
-        let conn = &mut crate::test_helpers::connection();
-        assert_eq!(
-            None,
-            <AnsiTransactionManager as TransactionManager<SqliteConnection>>::transaction_manager_status_mut(
-                conn
-            ).transaction_depth().expect("Transaction depth")
-        );
-        let result: Result<_, Error> = conn.transaction(|conn| {
-            assert_eq!(
-                NonZeroU32::new(1),
-                <AnsiTransactionManager as TransactionManager<SqliteConnection>>::transaction_manager_status_mut(
-                    conn
-            ).transaction_depth().expect("Transaction depth")
-            );
-            sql_query("DROP TABLE IF EXISTS deferred_commit").execute(conn)?;
-            sql_query("CREATE TABLE deferred_commit(id INT UNIQUE INITIALLY DEFERRED)").execute(conn)?;
-            sql_query("INSERT INTO deferred_commit VALUES(1)").execute(conn)?;
-            let result = sql_query("INSERT INTO deferred_commit VALUES(1)").execute(conn);
-            assert!(result.is_ok());
-            Ok(())
-        });
-        assert!(result.is_err());
-        assert_eq!(
-            None,
-            <AnsiTransactionManager as TransactionManager<SqliteConnection>>::transaction_manager_status_mut(
-                conn
-            ).transaction_depth().expect("Transaction depth")
         );
     }
 

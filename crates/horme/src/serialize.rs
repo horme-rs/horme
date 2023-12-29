@@ -262,17 +262,6 @@ where
 ///     A = 1,
 ///     B = 2,
 /// }
-///
-/// # #[cfg(feature = "sqlite")]
-/// impl ToSql<Integer, horme::sqlite::Sqlite> for MyEnum
-/// where
-///     i32: ToSql<Integer, horme::sqlite::Sqlite>,
-/// {
-///     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, horme::sqlite::Sqlite>) -> serialize::Result {
-///         out.set_value(*self as i32);
-///         Ok(IsNull::No)
-///     }
-/// }
 /// ````
 
 pub trait ToSql<A, DB: Backend>: fmt::Debug {

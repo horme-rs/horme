@@ -38,7 +38,6 @@ name = "tests"
 default = []
 nightly = ["proc-macro2/nightly"]
 postgres = []
-sqlite = []
 mysql = []
 32-column-tables = []
 64-column-tables = ["32-column-tables"]

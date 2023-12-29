@@ -18,7 +18,6 @@ macro_rules! try_drop {
 mod command;
 mod project_builder;
 
-#[cfg_attr(feature = "sqlite", path = "sqlite_database.rs")]
 #[cfg_attr(feature = "postgres", path = "postgres_database.rs")]
 #[cfg_attr(feature = "mysql", path = "mysql_database.rs")]
 pub mod database;
@@ -27,8 +26,6 @@ pub mod database;
 mod mysql_database;
 #[cfg(rustfmt)]
 mod postgres_database;
-#[cfg(rustfmt)]
-mod sqlite_database;
 
 pub use self::project_builder::{project, Project};
 

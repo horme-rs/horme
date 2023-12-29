@@ -19,7 +19,7 @@ fn limit() {
     assert_eq!(expected_data, actual_data);
 }
 
-#[cfg(any(feature = "sqlite", feature = "postgres"))]
+#[cfg(any(feature = "postgres"))]
 #[test]
 fn offset() {
     use crate::schema::users::dsl::*;
@@ -96,7 +96,7 @@ fn boxed_offset() {
         .unwrap();
     assert_eq!(expected_data, actual_data);
 
-    #[cfg(any(feature = "postgres", feature = "sqlite"))]
+    #[cfg(any(feature = "postgres"))]
     {
         let actual_data: Vec<_> = users
             .select((name, hair_color))
@@ -146,7 +146,7 @@ fn boxed_limit_offset() {
         .unwrap();
     assert_eq!(expected_data, actual_data);
 
-    #[cfg(any(feature = "postgres", feature = "sqlite"))]
+    #[cfg(any(feature = "postgres"))]
     {
         let actual_data: Vec<_> = users
             .select((name, hair_color))

@@ -177,7 +177,7 @@ impl<'a, DB: Backend> Migration<DB> for &'a dyn Migration<DB> {
 }
 
 /// Create table statement for the `__horme_schema_migrations` used
-/// used by the postgresql, sqlite and mysql backend
+/// used by the postgresql and mysql backend
 pub const CREATE_MIGRATIONS_TABLE: &str = include_str!("setup_migration_table.sql");
 
 /// A trait indicating that a connection could be used to manage migrator
@@ -208,14 +208,6 @@ impl MigrationConnection for crate::pg::PgConnection {
 
 #[cfg(feature = "mysql")]
 impl MigrationConnection for crate::mysql::MysqlConnection {
-    fn setup(&mut self) -> QueryResult<usize> {
-        use crate::RunQueryDsl;
-        crate::sql_query(CREATE_MIGRATIONS_TABLE).execute(self)
-    }
-}
-
-#[cfg(feature = "sqlite")]
-impl MigrationConnection for crate::sqlite::SqliteConnection {
     fn setup(&mut self) -> QueryResult<usize> {
         use crate::RunQueryDsl;
         crate::sql_query(CREATE_MIGRATIONS_TABLE).execute(self)

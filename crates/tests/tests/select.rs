@@ -216,7 +216,7 @@ table! {
 }
 
 // the test is somehow broken on some mariadb versions
-#[cfg(not(any(feature = "sqlite", feature = "mysql")))]
+#[cfg(not(any(feature = "mysql")))]
 #[test]
 fn select_for_update_locks_selected_rows() {
     use self::users_select_for_update::dsl::*;

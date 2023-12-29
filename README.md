@@ -18,13 +18,12 @@ Rust."
 Supported databases:
 1. [PostgreSQL](https://docs.horme.rs/master/horme/pg/index.html)
 2. [MySQL](https://docs.horme.rs/master/horme/mysql/index.html)
-3. [SQLite](https://docs.horme.rs/master/horme/sqlite/index.html)
 
 You can configure the database backend in `Cargo.toml`:
 
 ```toml
 [dependencies]
-horme = { version = "<version>", features = ["<postgres|mysql|sqlite>"] }
+horme = { version = "<version>", features = ["<postgres|mysql>"] }
 ```
 
 ## Getting Started

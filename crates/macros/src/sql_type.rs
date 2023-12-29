@@ -13,7 +13,6 @@ pub fn derive(item: DeriveInput) -> Result<TokenStream> {
     let struct_name = &item.ident;
     let (impl_generics, ty_generics, where_clause) = item.generics.split_for_impl();
 
-    let sqlite_tokens = sqlite_tokens(&item, &model);
     let mysql_tokens = mysql_tokens(&item, &model);
     let pg_tokens = pg_tokens(&item, &model);
 
@@ -30,37 +29,9 @@ pub fn derive(item: DeriveInput) -> Result<TokenStream> {
         #where_clause
         {
         }
-
-        #sqlite_tokens
         #mysql_tokens
         #pg_tokens
     }))
-}
-
-fn sqlite_tokens(item: &DeriveInput, model: &Model) -> Option<TokenStream> {
-    model
-        .sqlite_type
-        .as_ref()
-        .map(|sqlite_type| Ident::new(&sqlite_type.name.value(), Span::call_site()))
-        .and_then(|ty| {
-            if cfg!(not(feature = "sqlite")) {
-                return None;
-            }
-
-            let struct_name = &item.ident;
-            let (impl_generics, ty_generics, where_clause) = item.generics.split_for_impl();
-
-            Some(quote! {
-                impl #impl_generics horme::sql_types::HasSqlType<#struct_name #ty_generics>
-                    for horme::sqlite::Sqlite
-                #where_clause
-                {
-                    fn metadata(_: &mut ()) -> horme::sqlite::SqliteType {
-                        horme::sqlite::SqliteType::#ty
-                    }
-                }
-            })
-        })
 }
 
 fn mysql_tokens(item: &DeriveInput, model: &Model) -> Option<TokenStream> {

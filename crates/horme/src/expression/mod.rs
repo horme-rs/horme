@@ -835,10 +835,6 @@ use crate::query_builder::{QueryFragment, QueryId};
 ///     Name(String),
 /// }
 ///
-/// # /*
-/// type DB = horme::sqlite::Sqlite;
-/// # */
-///
 /// fn find_user(search: Search) -> Box<dyn BoxableExpression<users::table, DB, SqlType = Bool>> {
 ///     match search {
 ///         Search::Id(id) => Box::new(users::id.eq(id)),
@@ -879,10 +875,6 @@ use crate::query_builder::{QueryFragment, QueryId};
 ///     Name,
 ///     Const(String),
 /// }
-///
-/// # /*
-/// type DB = horme::sqlite::Sqlite;
-/// # */
 ///
 /// fn selection<GB>(
 ///     selection: NameOrConst
@@ -946,10 +938,6 @@ use crate::query_builder::{QueryFragment, QueryId};
 ///     User(i32),
 ///     Post(i32),
 /// }
-///
-/// # /*
-/// type DB = horme::sqlite::Sqlite;
-/// # */
 ///
 /// fn filter_user_posts(
 ///     filter: UserPostFilter,

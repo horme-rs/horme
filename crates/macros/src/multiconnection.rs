@@ -951,7 +951,7 @@ fn generate_bind_collector(connection_types: &[ConnectionVariant]) -> TokenStrea
                         // We just use a specific sql + rust type here to workaround
                         // the fact that rustc is not able to see that the underlying DBMS
                         // must support that sql + rust type combination. All tested DBMS
-                        // (postgres, sqlite, mysql, oracle) seems to not care about the
+                        // (postgres, mysql, oracle) seems to not care about the
                         // actual type here and coerce null values to the "right" type
                         // anyway
                         BindValue {

@@ -202,12 +202,6 @@ pub fn generate_sql_based_on_diff_schema(
                 diff.generate_up_sql(&mut qb)?;
                 qb.finish()
             }
-            #[cfg(feature = "sqlite")]
-            InferConnection::Sqlite(_) => {
-                let mut qb = horme::sqlite::SqliteQueryBuilder::default();
-                diff.generate_up_sql(&mut qb)?;
-                qb.finish()
-            }
             #[cfg(feature = "mysql")]
             InferConnection::Mysql(_) => {
                 let mut qb = horme::mysql::MysqlQueryBuilder::default();
@@ -220,12 +214,6 @@ pub fn generate_sql_based_on_diff_schema(
             #[cfg(feature = "postgres")]
             InferConnection::Pg(_) => {
                 let mut qb = horme::pg::PgQueryBuilder::default();
-                diff.generate_down_sql(&mut qb)?;
-                qb.finish()
-            }
-            #[cfg(feature = "sqlite")]
-            InferConnection::Sqlite(_) => {
-                let mut qb = horme::sqlite::SqliteQueryBuilder::default();
                 diff.generate_down_sql(&mut qb)?;
                 qb.finish()
             }

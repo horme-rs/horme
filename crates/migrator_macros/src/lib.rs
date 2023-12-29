@@ -54,14 +54,6 @@ use proc_macro::TokenStream;
 /// #    conn
 /// # }
 /// #
-/// # #[cfg(feature = "sqlite")]
-/// # fn migration_connection() -> horme::SqliteConnection {
-/// #    let connection_url = database_url_from_env("SQLITE_DATABASE_URL");
-/// #    let mut conn = horme::SqliteConnection::establish(&connection_url).unwrap();
-/// #    conn.begin_test_transaction().unwrap();
-/// #    conn
-/// # }
-/// #
 /// # #[cfg(feature = "mysql")]
 /// # fn migration_connection() -> horme::MysqlConnection {
 /// #    let connection_url = database_url_from_env("MYSQL_DATABASE_URL");
@@ -74,8 +66,6 @@ use proc_macro::TokenStream;
 /// pub const MIGRATIONS: EmbeddedMigrations = embed_migrations!("../../migrator/postgresql");
 /// # #[cfg(all(feature = "mysql", not(feature = "postgres")))]
 /// # pub const MIGRATIONS: EmbeddedMigrations = embed_migrations!("../../migrator/mysql");
-/// # #[cfg(all(feature = "sqlite", not(any(feature = "postgres", feature = "mysql"))))]
-/// # pub const MIGRATIONS: EmbeddedMigrations = embed_migrations!("../../migrator/sqlite");
 ///
 /// # fn main() {
 /// #     let connection = &mut migration_connection();

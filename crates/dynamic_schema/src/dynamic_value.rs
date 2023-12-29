@@ -41,24 +41,6 @@
 //! #     }
 //! # }
 //! #
-//! # #[cfg(feature = "sqlite")]
-//! # impl FromSql<Any, horme::sqlite::Sqlite> for MyDynamicValue {
-//! #     fn from_sql(value: horme::sqlite::SqliteValue) -> deserialize::Result<Self> {
-//! #         use horme::sqlite::{Sqlite, SqliteType};
-//! #         match value.value_type() {
-//! #             Some(SqliteType::Text) => {
-//! #                 <String as FromSql<horme::sql_types::Text, Sqlite>>::from_sql(value)
-//! #                     .map(MyDynamicValue::String)
-//! #             }
-//! #             Some(SqliteType::Long) => {
-//! #                 <i32 as FromSql<horme::sql_types::Integer, Sqlite>>::from_sql(value)
-//! #                     .map(MyDynamicValue::Integer)
-//! #             }
-//! #             _ => Err("Unknown data type".into()),
-//! #         }
-//! #     }
-//! # }
-//! #
 //! # #[cfg(feature = "mysql")]
 //! # impl FromSql<Any, horme::mysql::Mysql> for MyDynamicValue {
 //! #    fn from_sql(value: horme::mysql::MysqlValue) -> deserialize::Result<Self> {
@@ -167,13 +149,6 @@ impl TypedExpressionType for Any {}
 
 #[cfg(feature = "postgres")]
 impl horme::expression::QueryMetadata<Any> for horme::pg::Pg {
-    fn row_metadata(_lookup: &mut Self::MetadataLookup, out: &mut Vec<Option<Self::TypeMetadata>>) {
-        out.push(None)
-    }
-}
-
-#[cfg(feature = "sqlite")]
-impl horme::expression::QueryMetadata<Any> for horme::sqlite::Sqlite {
     fn row_metadata(_lookup: &mut Self::MetadataLookup, out: &mut Vec<Option<Self::TypeMetadata>>) {
         out.push(None)
     }
@@ -322,16 +297,6 @@ where
     }
 }
 
-#[cfg(feature = "sqlite")]
-impl<I> QueryableByName<horme::sqlite::Sqlite> for DynamicRow<I>
-where
-    I: FromSql<Any, horme::sqlite::Sqlite>,
-{
-    fn build<'a>(row: &impl NamedRow<'a, horme::sqlite::Sqlite>) -> deserialize::Result<Self> {
-        Self::from_row(row)
-    }
-}
-
 impl<I, DB> QueryableByName<DB> for DynamicRow<Option<I>>
 where
     DB: Backend,
@@ -395,16 +360,6 @@ where
     I: FromSql<Any, horme::mysql::Mysql>,
 {
     fn build<'a>(row: &impl NamedRow<'a, horme::mysql::Mysql>) -> deserialize::Result<Self> {
-        Self::from_nullable_row(row)
-    }
-}
-
-#[cfg(feature = "sqlite")]
-impl<I> QueryableByName<horme::sqlite::Sqlite> for DynamicRow<NamedField<Option<I>>>
-where
-    I: FromSql<Any, horme::sqlite::Sqlite>,
-{
-    fn build<'a>(row: &impl NamedRow<'a, horme::sqlite::Sqlite>) -> deserialize::Result<Self> {
         Self::from_nullable_row(row)
     }
 }

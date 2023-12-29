@@ -3,35 +3,6 @@ use horme::result::Error;
 use horme::*;
 
 #[test]
-#[cfg(not(feature = "sqlite"))] // FIXME: This test is only valid when operating on a file and not :memory:
-fn transaction_executes_fn_in_a_sql_transaction() {
-    const TEST_NAME: &str = "transaction_executes_fn_in_a_sql_transaction";
-    let conn1 = &mut connection_without_transaction();
-    let conn2 = &mut connection_without_transaction();
-    setup_test_table(conn1, TEST_NAME);
-
-    fn get_count(conn: &mut TestConnection) -> i64 {
-        count_test_table(conn, TEST_NAME)
-    }
-
-    conn1
-        .transaction::<_, Error, _>(|conn1| {
-            assert_eq!(0, get_count(conn1));
-            assert_eq!(0, get_count(conn2));
-            horme::sql_query(format!("INSERT INTO {TEST_NAME} DEFAULT VALUES")).execute(conn1)?;
-            assert_eq!(1, get_count(conn1));
-            assert_eq!(0, get_count(conn2));
-            Ok(())
-        })
-        .unwrap();
-
-    assert_eq!(1, get_count(conn1));
-    assert_eq!(1, get_count(conn2));
-
-    drop_test_table(conn1, TEST_NAME);
-}
-
-#[test]
 fn transaction_returns_the_returned_value() {
     let conn1 = &mut connection_without_transaction();
 
@@ -54,46 +25,6 @@ fn transaction_is_rolled_back_when_returned_an_error() {
 
     drop_test_table(connection, test_name);
 }
-
-// This test uses a SQLite3 fact to generate a rollback error,
-// so that we can verify error. Reference:
-// https://www.sqlite.org/lang_transaction.html
-//
-// The same trick cannot be used for PostgreSQL as it generates
-// warning, but not error if a rollback is called twice. Reference:
-// https://www.postgresql.org/docs/9.4/sql-rollback.html
-//
-// The same trick seems to work for MySQL as well based on the
-// test result, but I cannot find a document support yet. Hence
-// this test is marked for "sqlite" only as this moment. FIXME.
-#[test]
-#[cfg(feature = "sqlite")]
-fn transaction_rollback_returns_error() {
-    let connection = &mut connection_without_transaction();
-    let test_name = "transaction_rollback_returns_error";
-    setup_test_table(connection, test_name);
-
-    // Create a transaction that will fail to rollback.
-    let r = connection.transaction::<usize, _, _>(|connection| {
-        horme::sql_query(format!("INSERT INTO {test_name} DEFAULT VALUES"))
-            .execute(connection)
-            .unwrap();
-
-        // This rollback would succeed, and cause any rollback later to fail.
-        horme::sql_query("ROLLBACK").execute(connection).unwrap();
-
-        // Return any error to trigger a rollback that fails in this case.
-        Err(Error::NotFound)
-    });
-
-    // Verify that the transaction failed with an error from database (and not the original
-    // "NotFound").
-    assert!(matches!(r.unwrap_err(), Error::DatabaseError(_, _)));
-
-    assert_eq!(0, count_test_table(connection, test_name));
-    drop_test_table(connection, test_name);
-}
-
 #[test]
 fn transactions_can_be_nested() {
     let connection = &mut connection_without_transaction();

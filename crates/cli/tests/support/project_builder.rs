@@ -1,6 +1,4 @@
-#[cfg(not(feature = "sqlite"))]
 extern crate dotenvy;
-#[cfg(not(feature = "sqlite"))]
 extern crate url;
 
 use std::fs::{self, File};
@@ -126,16 +124,6 @@ impl Project {
         db_url.to_string()
     }
 
-    #[cfg(feature = "sqlite")]
-    pub fn database_url(&self) -> String {
-        self.directory
-            .path()
-            .join(&self.name)
-            .into_os_string()
-            .into_string()
-            .unwrap()
-    }
-
     pub fn has_file<P: AsRef<Path>>(&self, path: P) -> bool {
         self.directory.path().join(path).exists()
     }
@@ -189,18 +177,6 @@ impl Project {
 
     pub fn skip_drop_db(&mut self) {
         self.skip_drop_db = true;
-    }
-}
-
-#[cfg(not(feature = "sqlite"))]
-impl Drop for Project {
-    fn drop(&mut self) {
-        if !self.skip_drop_db {
-            try_drop!(
-                self.command("database").arg("drop").run().result(),
-                "Couldn't drop database"
-            );
-        }
     }
 }
 

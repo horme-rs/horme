@@ -1106,8 +1106,6 @@ pub trait QueryDsl: Sized {
     /// # let u: Vec<(i32, String)> = users_for_update;
     /// # Ok(())
     /// # }
-    /// # #[cfg(feature = "sqlite")]
-    /// # fn run_test() -> QueryResult<()> { Ok(()) }
     /// ```
     fn for_update(self) -> ForUpdate<Self>
     where
@@ -1179,8 +1177,6 @@ pub trait QueryDsl: Sized {
     /// # let u: Vec<(i32, String)> = users_for_share;
     /// # Ok(())
     /// # }
-    /// # #[cfg(feature = "sqlite")]
-    /// # fn run_test() -> QueryResult<()> { Ok(()) }
     /// ```
     fn for_share(self) -> ForShare<Self>
     where
@@ -1247,8 +1243,6 @@ pub trait QueryDsl: Sized {
     /// # let u: Vec<(i32, String)> = user_skipped_locked;
     /// # Ok(())
     /// # }
-    /// # #[cfg(feature = "sqlite")]
-    /// # fn run_test() -> QueryResult<()> { Ok(()) }
     /// ```
     fn skip_locked(self) -> SkipLocked<Self>
     where
@@ -1278,8 +1272,6 @@ pub trait QueryDsl: Sized {
     /// # let u: Vec<(i32, String)> = users_no_wait;
     /// # Ok(())
     /// # }
-    /// # #[cfg(feature = "sqlite")]
-    /// # fn run_test() -> QueryResult<()> { Ok(()) }
     /// ```
     fn no_wait(self) -> NoWait<Self>
     where

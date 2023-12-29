@@ -550,17 +550,6 @@ mod tests {
         );
     }
 
-    #[test]
-    #[cfg(feature = "sqlite")]
-    fn table_with_column_renaming_sqlite() {
-        use crate::sqlite::Sqlite;
-        let expected_sql = r#"SELECT `foo`.`id`, `foo`.`type`, `foo`.`bleh` FROM `foo` WHERE (`foo`.`type` = ?) -- binds: [1]"#;
-        assert_eq!(
-            expected_sql,
-            crate::debug_query::<Sqlite, _>(&foo::table.filter(foo::mytype.eq(1))).to_string()
-        );
-    }
-
     table!(
         use crate::sql_types::*;
 
@@ -591,17 +580,6 @@ mod tests {
         assert_eq!(
             expected_sql,
             crate::debug_query::<Mysql, _>(&bar::table.select(bar::id)).to_string()
-        );
-    }
-
-    #[test]
-    #[cfg(feature = "sqlite")]
-    fn table_renaming_sqlite() {
-        use crate::sqlite::Sqlite;
-        let expected_sql = r#"SELECT `mod`.`id` FROM `mod` -- binds: []"#;
-        assert_eq!(
-            expected_sql,
-            crate::debug_query::<Sqlite, _>(&bar::table.select(bar::id)).to_string()
         );
     }
 

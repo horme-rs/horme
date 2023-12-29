@@ -24,6 +24,5 @@ proc-macro = true
 
 [features]
 default = []
-sqlite = []
 postgres = []
 mysql = []

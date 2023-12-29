@@ -217,39 +217,6 @@ where
     }
 }
 
-#[cfg(feature = "sqlite")]
-impl<Col, Expr> InsertValues<Col::Table, crate::sqlite::Sqlite>
-    for DefaultableColumnInsertValue<ColumnInsertValue<Col, Expr>>
-where
-    Col: Column,
-    Expr: Expression<SqlType = Col::SqlType> + AppearsOnTable<NoFromClause>,
-    Self: QueryFragment<crate::sqlite::Sqlite>,
-{
-    fn column_names(&self, mut out: AstPass<'_, '_, crate::sqlite::Sqlite>) -> QueryResult<()> {
-        if let Self::Expression(..) = *self {
-            out.push_identifier(Col::NAME)?;
-        }
-        Ok(())
-    }
-}
-
-#[cfg(feature = "sqlite")]
-impl<Col, Expr>
-    QueryFragment<
-        crate::sqlite::Sqlite,
-        crate::backend::sql_dialect::default_keyword_for_insert::DoesNotSupportDefaultKeyword,
-    > for DefaultableColumnInsertValue<ColumnInsertValue<Col, Expr>>
-where
-    Expr: QueryFragment<crate::sqlite::Sqlite>,
-{
-    fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, crate::sqlite::Sqlite>) -> QueryResult<()> {
-        if let Self::Expression(ref inner) = *self {
-            inner.walk_ast(out.reborrow())?;
-        }
-        Ok(())
-    }
-}
-
 impl<'a, T, Tab> Insertable<Tab> for &'a [T]
 where
     &'a T: UndecoratedInsertRecord<Tab> + Insertable<Tab>,

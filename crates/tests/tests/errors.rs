@@ -186,7 +186,6 @@ fn isolation_errors_are_detected() {
 }
 
 #[test]
-#[cfg(not(feature = "sqlite"))]
 fn read_only_errors_are_detected() {
     use horme::connection::SimpleConnection;
     use horme::result::DatabaseErrorKind::ReadOnlyTransaction;

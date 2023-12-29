@@ -7,7 +7,6 @@ extern crate assert_matches;
 extern crate horme;
 
 mod alias;
-#[cfg(not(feature = "sqlite"))]
 mod annotations;
 mod associations;
 mod boxed_queries;

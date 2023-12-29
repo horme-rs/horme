@@ -3,8 +3,6 @@ use horme::query_dsl::LoadQuery;
 pub use quickcheck::quickcheck;
 
 pub use crate::schema::{connection_without_transaction, TestConnection};
-#[cfg(not(feature = "sqlite"))]
-pub use horme::data_types::*;
 pub use horme::result::Error;
 pub use horme::sql_types::{HasSqlType, SingleValue, SqlType};
 pub use horme::*;
@@ -119,23 +117,6 @@ test_round_trip!(string_roundtrips, VarChar, String);
 test_round_trip!(text_roundtrips, Text, String);
 test_round_trip!(binary_roundtrips, Binary, Vec<u8>);
 test_round_trip!(bool_roundtrips, Bool, bool);
-
-#[cfg(feature = "sqlite")]
-mod sqlite_types {
-    use super::*;
-
-    test_round_trip!(date_roundtrips, Date, String);
-    test_round_trip!(time_roundtrips, Time, String);
-    test_round_trip!(timestamp_roundtrips, Timestamp, String);
-    test_round_trip!(naive_time_roundtrips, Time, (u32, u32), mk_naive_time);
-    test_round_trip!(naive_date_roundtrips, Date, u32, mk_naive_date);
-    test_round_trip!(
-        naive_datetime_roundtrips,
-        Timestamp,
-        (i64, u32),
-        mk_naive_datetime
-    );
-}
 
 #[cfg(feature = "postgres")]
 mod pg_types {
@@ -660,16 +641,6 @@ pub fn mk_naive_date(days: u32) -> NaiveDate {
     earliest_mysql_date + Duration::days(days as i64 % num_days_representable)
 }
 
-#[cfg(feature = "sqlite")]
-pub fn mk_naive_date(days: u32) -> NaiveDate {
-    let earliest_sqlite_date = NaiveDate::MIN;
-    let latest_sqlite_date = NaiveDate::MAX;
-    let num_days_representable = latest_sqlite_date
-        .signed_duration_since(earliest_sqlite_date)
-        .num_days();
-    earliest_sqlite_date + Duration::days(days as i64 % num_days_representable)
-}
-
 #[derive(Debug, Clone, Copy)]
 struct FloatWrapper(f32);
 
@@ -680,7 +651,7 @@ fn mk_f32(f: FloatWrapper) -> f32 {
 impl quickcheck::Arbitrary for FloatWrapper {
     fn arbitrary(g: &mut quickcheck::Gen) -> Self {
         let mut f = f32::arbitrary(g);
-        while (cfg!(feature = "sqlite") || cfg!(feature = "mysql")) && f.is_nan() {
+        while cfg!(feature = "mysql")) && f.is_nan() {
             f = f32::arbitrary(g);
         }
         FloatWrapper(f)
@@ -697,7 +668,7 @@ fn mk_f64(f: DoubleWrapper) -> f64 {
 impl quickcheck::Arbitrary for DoubleWrapper {
     fn arbitrary(g: &mut quickcheck::Gen) -> Self {
         let mut f = f64::arbitrary(g);
-        while (cfg!(feature = "sqlite") || cfg!(featuer = "mysql")) && f.is_nan() {
+        while cfg!(featuer = "mysql") && f.is_nan() {
             f = f64::arbitrary(g);
         }
         DoubleWrapper(f)

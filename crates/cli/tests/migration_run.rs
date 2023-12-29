@@ -64,15 +64,6 @@ fn migration_run_inserts_run_on_timestamps() {
     // By running a query that compares timestamps, we are also checking
     // that the auto-inserted values for the "run_on" column are valid.
 
-    #[cfg(feature = "sqlite")]
-    fn valid_run_on_timestamp(db: &database::Database) -> bool {
-        select(sql::<Bool>(
-            "EXISTS (SELECT 1 FROM __horme_schema_migrations \
-             WHERE run_on < DATETIME('now', '+1 hour'))",
-        ))
-        .get_result(&mut db.conn())
-        .unwrap()
-    }
 
     #[cfg(feature = "postgres")]
     fn valid_run_on_timestamp(db: &database::Database) -> bool {

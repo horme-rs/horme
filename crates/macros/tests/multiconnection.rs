@@ -6,8 +6,6 @@ use horme::prelude::*;
 pub enum InferConnection {
     #[cfg(feature = "postgres")]
     Pg(PgConnection),
-    #[cfg(feature = "sqlite")]
-    Sqlite(SqliteConnection),
     #[cfg(feature = "mysql")]
     Mysql(MysqlConnection),
 }
@@ -130,28 +128,6 @@ fn make_test_table(conn: &mut InferConnection) {
                      double FLOAT8,\
                      string TEXT,\
                      blob BYTEA,\
-                     timestamp1 TIMESTAMP,\
-                     date1 DATE,\
-                     time1 TIME,\
-                     timestamp2 TIMESTAMP,\
-                     date2 DATE,\
-                     time2 TIME
-                 )",
-            )
-            .execute(conn)
-            .unwrap();
-        }
-        #[cfg(feature = "sqlite")]
-        InferConnection::Sqlite(ref mut conn) => {
-            horme::sql_query(
-                "CREATE TEMPORARY TABLE type_test( \
-                     small_int SMALLINT,\
-                     integer INTEGER,\
-                     big_int BIGINT,\
-                     float FLOAT4,\
-                     double FLOAT8,\
-                     string TEXT,\
-                     blob BLOB,\
                      timestamp1 TIMESTAMP,\
                      date1 DATE,\
                      time1 TIME,\

@@ -3,17 +3,7 @@ extern crate dotenvy;
 use crate::prelude::*;
 
 cfg_if! {
-    if #[cfg(feature = "sqlite")] {
-        pub type TestConnection = SqliteConnection;
-
-        pub fn connection() -> TestConnection {
-            SqliteConnection::establish(":memory:").unwrap()
-        }
-
-        pub fn database_url() -> String {
-            String::from(":memory:")
-        }
-    } else if #[cfg(feature = "postgres")] {
+    if #[cfg(feature = "postgres")] {
         pub type TestConnection = PgConnection;
 
         pub fn connection() -> TestConnection {
@@ -45,8 +35,8 @@ cfg_if! {
         compile_error!(
             "At least one backend must be used to test this crate.\n \
             Pass argument `--features \"<backend>\"` with one or more of the following backends, \
-            'mysql', 'postgres', or 'sqlite'. \n\n \
-            ex. cargo test --features \"mysql postgres sqlite\"\n"
+            'mysql', 'postgres'. \n\n \
+            ex. cargo test --features \"mysql postgres\"\n"
         );
     }
 }

@@ -33,24 +33,6 @@ impl FromSql<Any, horme::pg::Pg> for MyDynamicValue {
     }
 }
 
-#[cfg(feature = "sqlite")]
-impl FromSql<Any, horme::sqlite::Sqlite> for MyDynamicValue {
-    fn from_sql(value: horme::sqlite::SqliteValue) -> Result<Self> {
-        use horme::sqlite::{Sqlite, SqliteType};
-        match value.value_type() {
-            Some(SqliteType::Text) => {
-                <String as FromSql<horme::sql_types::Text, Sqlite>>::from_sql(value)
-                    .map(MyDynamicValue::String)
-            }
-            Some(SqliteType::Long) => {
-                <i32 as FromSql<horme::sql_types::Integer, Sqlite>>::from_sql(value)
-                    .map(MyDynamicValue::Integer)
-            }
-            _ => Err("Unknown data type".into()),
-        }
-    }
-}
-
 #[cfg(feature = "mysql")]
 impl FromSql<Any, horme::mysql::Mysql> for MyDynamicValue {
     fn from_sql(value: horme::mysql::MysqlValue) -> Result<Self> {

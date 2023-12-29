@@ -1,11 +1,9 @@
 #!/bin/sh
 set -e
 
-if [ "$1" = "sqlite" ]; then
-  (cd horme_tests && DATABASE_URL=/tmp/test.db cargo bench --no-default-features --features "unstable sqlite")
-elif [ "$1" = "postgres" ]; then
+if [ "$1" = "postgres" ]; then
   (cd horme_tests && cargo bench --no-default-features --features "unstable postgres")
 else
-  (cd horme_tests && DATABASE_URL=/tmp/test.db cargo bench --no-default-features --features "unstable sqlite")
+  (cd horme_tests && DATABASE_URL=/tmp/test.db cargo bench --no-default-features --features "unstable")
   (cd horme_tests && cargo bench --no-default-features --features "unstable postgres")
 fi

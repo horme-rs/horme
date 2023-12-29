@@ -22,6 +22,5 @@ tempfile = { workspace = true }
 
 [features]
 default = []
-sqlite = []
 postgres = []
 mysql = []

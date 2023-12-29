@@ -270,8 +270,6 @@ fn migration_generate_from_diff_except_tables() {
     test_generate_migration("diff_except_tables", vec!["-e", "table_b", "table_c"]);
 }
 
-#[cfg(feature = "sqlite")]
-const BACKEND: &str = "sqlite";
 #[cfg(feature = "postgres")]
 const BACKEND: &str = "postgres";
 #[cfg(feature = "mysql")]

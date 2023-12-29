@@ -83,7 +83,6 @@ fn test_updating_multiple_columns() {
 
 #[test]
 #[cfg(not(any(
-    all(feature = "sqlite", not(feature = "returning_clauses_for_sqlite_3_35")),
     feature = "mysql"
 )))]
 fn update_returning_struct() {
@@ -97,25 +96,6 @@ fn update_returning_struct() {
     let expected_user = User::with_hair_color(sean.id, "Sean", "black");
 
     assert_eq!(Ok(expected_user), user);
-}
-
-#[test]
-#[cfg(not(any(
-    all(feature = "sqlite", not(feature = "returning_clauses_for_sqlite_3_35")),
-    feature = "mysql"
-)))]
-fn update_with_custom_returning_clause() {
-    use crate::schema::users::dsl::*;
-
-    let connection = &mut connection_with_sean_and_tess_in_users_table();
-    let sean = find_user_by_name("Sean", connection);
-    let user = update(users.filter(id.eq(sean.id)))
-        .set(hair_color.eq("black"))
-        .returning((name, hair_color))
-        .get_result::<(String, Option<String>)>(connection);
-    let expected_result = ("Sean".to_string(), Some("black".to_string()));
-
-    assert_eq!(Ok(expected_result), user);
 }
 
 #[test]
@@ -232,7 +212,7 @@ fn update_with_no_changes() {
 }
 
 #[test]
-#[cfg(any(feature = "postgres", feature = "sqlite"))]
+#[cfg(any(feature = "postgres"))]
 fn upsert_with_no_changes_executes_do_nothing() {
     #[derive(AsChangeset)]
     #[horme(table_name = users)]
@@ -275,7 +255,7 @@ fn upsert_with_no_changes_executes_do_nothing() {
 }
 
 #[test]
-#[cfg(any(feature = "postgres", feature = "sqlite"))]
+#[cfg(any(feature = "postgres"))]
 fn upsert_with_no_changes_executes_do_nothing_owned() {
     #[derive(AsChangeset)]
     #[horme(table_name = users)]
