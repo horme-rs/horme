@@ -1,0 +1,27 @@
+error: expected a single table name attribute
+       note: remove this attribute
+  --> tests/fail/derive/multiple_table_names.rs:29:30
+   |
+29 | #[horme(table_name = users, table_name = users_)]
+   |                              ^^^^^^^^^^
+
+error: expected a single table name attribute
+       note: remove this attribute
+  --> tests/fail/derive/multiple_table_names.rs:37:30
+   |
+37 | #[horme(table_name = users, table_name = users_)]
+   |                              ^^^^^^^^^^
+
+error: expected a single table name attribute
+       note: remove this attribute
+  --> tests/fail/derive/multiple_table_names.rs:44:30
+   |
+44 | #[horme(table_name = users, table_name = users_)]
+   |                              ^^^^^^^^^^
+
+error: expected a single table name attribute
+       note: remove this attribute
+  --> tests/fail/derive/multiple_table_names.rs:52:10
+   |
+52 | #[horme(table_name = users_)]
+   |          ^^^^^^^^^^

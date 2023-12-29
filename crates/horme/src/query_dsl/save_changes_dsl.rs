@@ -1,0 +1,172 @@
+use crate::associations::HasTable;
+#[cfg(any(feature = "sqlite", feature = "mysql"))]
+use crate::associations::Identifiable;
+use crate::connection::Connection;
+#[cfg(any(feature = "sqlite", feature = "mysql"))]
+use crate::dsl::Find;
+#[cfg(any(feature = "sqlite", feature = "postgres", feature = "mysql"))]
+use crate::dsl::Update;
+#[cfg(any(feature = "sqlite", feature = "postgres", feature = "mysql"))]
+use crate::expression::{is_aggregate, MixedAggregates, ValidGrouping};
+use crate::query_builder::{AsChangeset, IntoUpdateTarget};
+#[cfg(any(feature = "sqlite", feature = "mysql"))]
+use crate::query_dsl::methods::{ExecuteDsl, FindDsl};
+#[cfg(any(feature = "sqlite", feature = "postgres", feature = "mysql"))]
+use crate::query_dsl::{LoadQuery, RunQueryDsl};
+use crate::result::QueryResult;
+#[cfg(any(feature = "sqlite", feature = "postgres", feature = "mysql"))]
+use crate::Table;
+use crate::query_dsl::methods;
+
+
+/// A trait defining how to update a record and fetch the updated entry
+/// on a certain backend.
+///
+/// The only case where it is required to work with this trait is while
+/// implementing a new connection type.
+/// Otherwise use [`SaveChangesDsl`]
+///
+/// For implementing this trait for a custom backend:
+/// * The `Changes` generic parameter represents the changeset that should be stored
+/// * The `Output` generic parameter represents the type of the response.
+#[async_trait::async_trait]
+pub trait UpdateAndFetchResults<Changes, Output>: Connection
+where
+    Changes: crate::prelude::Identifiable + HasTable,
+{
+    /// See the traits documentation.
+    async fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output>
+    where
+        Changes: 'async_trait;
+}
+
+#[cfg(feature = "mysql")]
+#[async_trait::async_trait]
+impl<'b, Changes, Output> UpdateAndFetchResults<Changes, Output> for crate::MysqlConnection
+where
+    Output: Send,
+    Changes: Copy + crate::Identifiable + Send,
+    Changes: AsChangeset<Target = <Changes as HasTable>::Table> + IntoUpdateTarget,
+    Changes::Table: crate::query_dsl::methods::FindDsl<Changes::Id> + Send,
+    Changes::WhereClause: Send,
+    Changes::Changeset: Send,
+    Changes::Id: Send,
+    crate::dsl::Update<Changes, Changes>: methods::ExecuteDsl<crate::MysqlConnection>,
+    crate::dsl::Find<Changes::Table, Changes::Id>:
+        methods::LoadQuery<'b, crate::MysqlConnection, Output> + Send + 'b,
+    <Changes::Table as crate::Table>::AllColumns: crate::expression::ValidGrouping<()>,
+    <<Changes::Table as crate::Table>::AllColumns as crate::expression::ValidGrouping<()>>::IsAggregate: horme::expression::MixedAggregates<
+    crate::expression::is_aggregate::No,
+        Output = crate::expression::is_aggregate::No,
+    >,
+    <Changes::Table as crate::query_source::QuerySource>::FromClause: Send,
+{
+    async fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output>
+    where
+        Changes: 'async_trait,
+    {
+        use crate::query_dsl::methods::FindDsl;
+
+        crate::update(changeset)
+            .set(changeset)
+            .execute(self)
+            .await?;
+        Changes::table().find(changeset.id()).get_result(self).await
+    }
+}
+
+#[cfg(feature = "postgres")]
+#[async_trait::async_trait]
+impl<'b, Changes, Output, Tab, V> UpdateAndFetchResults<Changes, Output>
+    for crate::PgConnection
+where
+    Output: Send,
+    Changes:
+        Copy + AsChangeset<Target = Tab> + Send + crate::associations::Identifiable<Table = Tab>,
+    Tab: crate::Table + crate::query_dsl::methods::FindDsl<Changes::Id> + 'b,
+    crate::dsl::Find<Tab, Changes::Id>: IntoUpdateTarget<Table = Tab, WhereClause = V>,
+    crate::query_builder::UpdateStatement<Tab, V, Changes::Changeset>:
+    crate::query_builder::AsQuery,
+    crate::dsl::Update<Changes, Changes>: methods::LoadQuery<'b, Self, Output>,
+    V: Send + 'b,
+    Changes::Changeset: Send + 'b,
+    Tab::FromClause: Send,
+{
+    async fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output>
+    where
+        Changes: 'async_trait,
+        Changes::Changeset: 'async_trait,
+    {
+        crate::update(changeset)
+            .set(changeset)
+            .get_result(self)
+            .await
+    }
+}
+
+/// Sugar for types which implement both `AsChangeset` and `Identifiable`
+///
+/// On backends which support the `RETURNING` keyword,
+/// `foo.save_changes(&conn)` is equivalent to
+/// `update(&foo).set(&foo).get_result(&conn)`.
+/// On other backends, two queries will be executed.
+///
+/// # Example
+///
+/// ```rust
+/// # include!("../doctest_setup.rs");
+/// # use schema::animals;
+/// #
+/// use horme_async::{SaveChangesDsl, Connection};
+///
+/// #[derive(Queryable, Debug, PartialEq)]
+/// struct Animal {
+///    id: i32,
+///    species: String,
+///    legs: i32,
+///    name: Option<String>,
+/// }
+///
+/// #[derive(AsChangeset, Identifiable)]
+/// #[horme(table_name = animals)]
+/// struct AnimalForm<'a> {
+///     id: i32,
+///     name: &'a str,
+/// }
+///
+/// # #[tokio::main(flavor = "current_thread")]
+/// # async fn main() {
+/// #     run_test().await.unwrap();
+/// # }
+/// #
+/// # async fn run_test() -> QueryResult<()> {
+/// #     use self::animals::dsl::*;
+/// #     let connection = &mut establish_connection().await;
+/// let form = AnimalForm { id: 2, name: "Super scary" };
+/// let changed_animal = form.save_changes(connection).await?;
+/// let expected_animal = Animal {
+///     id: 2,
+///     species: String::from("spider"),
+///     legs: 8,
+///     name: Some(String::from("Super scary")),
+/// };
+/// assert_eq!(expected_animal, changed_animal);
+/// #     Ok(())
+/// # }
+/// ```
+#[async_trait::async_trait]
+pub trait SaveChangesDsl<Conn> {
+    /// See the trait documentation
+    async fn save_changes<T>(self, connection: &mut Conn) -> QueryResult<T>
+    where
+        Self: Sized + horme::prelude::Identifiable,
+        Conn: UpdateAndFetchResults<Self, T>,
+    {
+        connection.update_and_fetch(self).await
+    }
+}
+
+impl<T, Conn> SaveChangesDsl<Conn> for T where
+    T: Copy + AsChangeset<Target = <T as HasTable>::Table> + IntoUpdateTarget
+{
+}

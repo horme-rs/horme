@@ -1,0 +1,39 @@
+---
+source: horme_cli/tests/print_schema.rs
+description: "Test: print_schema_several_keys_with_compound_key"
+---
+// @generated automatically by Horme CLI.
+
+horme::table! {
+    payment_card (id) {
+        id -> Integer,
+        #[max_length = 50]
+        code -> Varchar,
+    }
+}
+
+horme::table! {
+    transaction_one (id) {
+        id -> Integer,
+        #[max_length = 50]
+        card_code -> Varchar,
+        payment_card_id -> Integer,
+        by_card_id -> Integer,
+    }
+}
+
+horme::table! {
+    transaction_two (id) {
+        id -> Integer,
+        payment_card_id -> Integer,
+        #[max_length = 50]
+        card_code -> Varchar,
+    }
+}
+
+horme::allow_tables_to_appear_in_same_query!(
+    payment_card,
+    transaction_one,
+    transaction_two,
+);
+

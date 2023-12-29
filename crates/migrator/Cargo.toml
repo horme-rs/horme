@@ -1,0 +1,27 @@
+[package]
+name = "horme-migrator"
+version = "0.2.0"
+license = "MIT OR Apache-2.0"
+description = "Migration management for horme"
+documentation = "https://docs.rs/crate/horme_migrator"
+homepage = "https://horme.rs"
+edition = "2021"
+rust-version = "1.66.0"
+
+[dependencies]
+horme = { workspace = true, default-features = false }
+horme-migrator-internals = { workspace = true }
+horme-migrator-macros = { workspace = true }
+serde = { workspace = true }
+toml = { workspace = true }
+
+[dev-dependencies]
+dotenvy = { workspace = true }
+cfg-if = { workspace = true }
+tempfile = { workspace = true }
+
+[features]
+default = []
+sqlite = []
+postgres = []
+mysql = []

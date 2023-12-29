@@ -1,0 +1,14 @@
+---
+source: horme_cli/tests/print_schema.rs
+description: "Test: print_schema_reserved_name_mitigation_issue_3404"
+---
+// @generated automatically by Horme CLI.
+
+horme::table! {
+    reserved_names_columns (id) {
+        id -> Int4,
+        #[sql_name = "is_nullable"]
+        is_nullable_ -> Nullable<Bool>,
+    }
+}
+

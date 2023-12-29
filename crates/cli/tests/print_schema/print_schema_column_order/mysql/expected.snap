@@ -1,0 +1,15 @@
+---
+source: horme_cli/tests/print_schema.rs
+description: "Test: print_schema_column_order"
+---
+// @generated automatically by Horme CLI.
+
+horme::table! {
+    abc (a) {
+        a -> Integer,
+        #[max_length = 16]
+        b -> Varchar,
+        c -> Nullable<Bool>,
+    }
+}
+

@@ -1,0 +1,29 @@
+[package]
+name = "horme-migrator-macros"
+version = "0.2.0"
+license = "MIT OR Apache-2.0"
+description = "Codegeneration macros for hormes embedded migrator"
+homepage = "https://horme.rs"
+edition = "2021"
+rust-version = "1.66.0"
+
+[dependencies]
+quote = { workspace = true }
+proc-macro2 = { workspace = true }
+horme-migrator-internals = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+dotenvy = { workspace = true }
+cfg-if = { workspace = true }
+horme = { workspace = true }
+horme-migrator = { workspace = true }
+
+[lib]
+proc-macro = true
+
+[features]
+default = []
+sqlite = []
+postgres = []
+mysql = []

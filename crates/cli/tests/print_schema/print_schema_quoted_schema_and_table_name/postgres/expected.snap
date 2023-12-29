@@ -1,0 +1,14 @@
+---
+source: horme_cli/tests/print_schema.rs
+description: "Test: print_schema_quoted_schema_and_table_name"
+---
+// @generated automatically by Horme CLI.
+
+pub mod CustomSchema {
+    horme::table! {
+        CustomSchema.User (id) {
+            id -> Int4,
+        }
+    }
+}
+

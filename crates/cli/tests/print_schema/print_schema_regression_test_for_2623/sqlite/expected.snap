@@ -1,0 +1,26 @@
+---
+source: horme_cli/tests/print_schema.rs
+description: "Test: print_schema_regression_test_for_2623"
+---
+// @generated automatically by Horme CLI.
+
+horme::table! {
+    tab_key1 (id) {
+        id -> Integer,
+    }
+}
+
+horme::table! {
+    tab_problem (id) {
+        id -> Integer,
+        key1 -> BigInt,
+    }
+}
+
+horme::joinable!(tab_problem -> tab_key1 (key1));
+
+horme::allow_tables_to_appear_in_same_query!(
+    tab_key1,
+    tab_problem,
+);
+

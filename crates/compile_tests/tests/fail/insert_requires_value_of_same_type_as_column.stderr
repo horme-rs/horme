@@ -1,0 +1,17 @@
+error[E0277]: the trait bound `{integer}: horme::Expression` is not satisfied
+  --> tests/fail/insert_requires_value_of_same_type_as_column.rs:19:23
+   |
+19 |         .values(&name.eq(1));
+   |                       ^^ the trait `horme::Expression` is not implemented for `{integer}`
+   |
+   = help: the following other types implement trait `horme::Expression`:
+             Box<T>
+             columns::hair_color
+             columns::name
+             columns::id
+             columns::star
+             horme::expression::ops::numeric::Add<Lhs, Rhs>
+             horme::expression::ops::numeric::Sub<Lhs, Rhs>
+             horme::expression::ops::numeric::Mul<Lhs, Rhs>
+           and $N others
+   = note: required for `{integer}` to implement `AsExpression<horme::sql_types::Text>`
