@@ -1,6 +1,6 @@
 use crate::expression::grouped::Grouped;
 use crate::expression::Expression;
-use crate::helper_types::not;
+use crate::helper_types;
 use crate::sql_types::BoolOrNullableBool;
 
 /// Creates a SQL `NOT` expression
@@ -13,7 +13,7 @@ use crate::sql_types::BoolOrNullableBool;
 /// # fn main() {
 /// #     use schema::users::dsl::*;
 /// #     let connection = &mut establish_connection();
-/// use horme::dsl::not;
+/// use diesel::dsl::not;
 ///
 /// let users_with_name = users.select(id).filter(name.eq("Sean"));
 /// let users_not_with_name = users.select(id).filter(
@@ -23,7 +23,7 @@ use crate::sql_types::BoolOrNullableBool;
 /// assert_eq!(Ok(2), users_not_with_name.first(connection));
 /// # }
 /// ```
-pub fn not<T>(expr: T) -> not<T>
+pub fn not<T>(expr: T) -> helper_types::not<T>
 where
     T: Expression,
     <T as Expression>::SqlType: BoolOrNullableBool,

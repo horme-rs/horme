@@ -1,6 +1,6 @@
 use std::marker::PhantomData;
 
-use crate::backend::{sql_dialect, Backend, HormeReserveSpecialization, SqlDialect};
+use crate::backend::{sql_dialect, Backend, DieselReserveSpecialization, SqlDialect};
 use crate::expression::grouped::Grouped;
 use crate::expression::{AppearsOnTable, Expression};
 use crate::query_builder::{
@@ -18,10 +18,10 @@ use crate::result::QueryResult;
 pub trait Insertable<T> {
     /// The `VALUES` clause to insert these records
     ///
-    /// The types used here are generally internal to Horme.
+    /// The types used here are generally internal to Diesel.
     /// Implementations of this trait should use the `Values`
     /// type of other `Insertable` types.
-    /// For example `<horme::dsl::Eq<column, &str> as Insertable<table>>::Values`.
+    /// For example `<diesel::dsl::Eq<column, &str> as Insertable<table>>::Values`.
     type Values;
 
     /// Construct `Self::Values`
@@ -48,7 +48,7 @@ pub trait Insertable<T> {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use schema::{posts, users};
     /// #     let conn = &mut establish_connection();
-    /// #     horme::delete(posts::table).execute(conn)?;
+    /// #     diesel::delete(posts::table).execute(conn)?;
     /// users::table
     ///     .select((
     ///         users::name.concat("'s First Post"),
@@ -76,7 +76,7 @@ pub trait Insertable<T> {
 }
 
 #[doc(inline)]
-pub use horme_macros::Insertable;
+pub use diesel_derives::Insertable;
 
 pub trait CanInsertInSingleQuery<DB: Backend> {
     /// How many rows will this query insert?
@@ -86,7 +86,7 @@ pub trait CanInsertInSingleQuery<DB: Backend> {
     fn rows_to_insert(&self) -> Option<usize>;
 }
 
-impl<'a, T, DB> CanInsertInSingleQuery<DB> for &'a T
+impl<T, DB> CanInsertInSingleQuery<DB> for &T
 where
     T: ?Sized + CanInsertInSingleQuery<DB>,
     DB: Backend,
@@ -115,14 +115,14 @@ where
     }
 }
 
-pub trait InsertValues<T: Table, DB: Backend>: QueryFragment<DB> {
+pub trait InsertValues<DB: Backend, T: Table>: QueryFragment<DB> {
     fn column_names(&self, out: AstPass<'_, '_, DB>) -> QueryResult<()>;
 }
 
 #[derive(Debug, Copy, Clone, QueryId)]
 #[doc(hidden)]
 pub struct ColumnInsertValue<Col, Expr> {
-    expr: Expr,
+    pub(crate) expr: Expr,
     p: PhantomData<Col>,
 }
 
@@ -154,7 +154,7 @@ impl<T> Default for DefaultableColumnInsertValue<T> {
     }
 }
 
-impl<Col, Expr, DB> InsertValues<Col::Table, DB>
+impl<Col, Expr, DB> InsertValues<DB, Col::Table>
     for DefaultableColumnInsertValue<ColumnInsertValue<Col, Expr>>
 where
     DB: Backend + SqlDialect<InsertWithDefaultKeyword = sql_dialect::default_keyword_for_insert::IsoSqlDefaultKeyword>,
@@ -168,7 +168,7 @@ where
     }
 }
 
-impl<Col, Expr, DB> InsertValues<Col::Table, DB> for ColumnInsertValue<Col, Expr>
+impl<Col, Expr, DB> InsertValues<DB, Col::Table> for ColumnInsertValue<Col, Expr>
 where
     DB: Backend,
     Col: Column,
@@ -209,7 +209,7 @@ where
 
 impl<Col, Expr, DB> QueryFragment<DB> for ColumnInsertValue<Col, Expr>
 where
-    DB: Backend + HormeReserveSpecialization,
+    DB: Backend + DieselReserveSpecialization,
     Expr: QueryFragment<DB>,
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
@@ -218,7 +218,7 @@ where
 }
 
 #[cfg(feature = "sqlite")]
-impl<Col, Expr> InsertValues<Col::Table, crate::sqlite::Sqlite>
+impl<Col, Expr> InsertValues<crate::sqlite::Sqlite, Col::Table>
     for DefaultableColumnInsertValue<ColumnInsertValue<Col, Expr>>
 where
     Col: Column,
@@ -291,14 +291,8 @@ where
 {
     type Values = BatchInsert<Vec<T::Values>, Tab, [T::Values; N], true>;
 
-    // We must use the deprecated `IntoIter` function
-    // here as 1.51 (MSRV) does not support the new not
-    // deprecated variant
-    #[allow(deprecated)]
     fn values(self) -> Self::Values {
-        let values = std::array::IntoIter::new(self)
-            .map(Insertable::values)
-            .collect::<Vec<_>>();
+        let values = self.into_iter().map(Insertable::values).collect::<Vec<_>>();
         BatchInsert::new(values)
     }
 }

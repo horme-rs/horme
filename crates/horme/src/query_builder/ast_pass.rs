@@ -1,13 +1,13 @@
 use std::fmt;
 
 use crate::backend::Backend;
-use crate::query_builder::{BindCollector, QueryBuilder};
+use crate::query_builder::{BindCollector, MoveableBindCollector, QueryBuilder};
 use crate::result::QueryResult;
 use crate::serialize::ToSql;
 use crate::sql_types::HasSqlType;
 
 #[allow(missing_debug_implementations)]
-/// The primary type used when walking a Horme AST during query execution.
+/// The primary type used when walking a Diesel AST during query execution.
 ///
 /// Executing a query is generally done in multiple passes. This list includes,
 /// but is not limited to:
@@ -16,7 +16,7 @@ use crate::sql_types::HasSqlType;
 /// - Collecting and serializing bound values (sent separately from the SQL)
 /// - Determining if a query is safe to store in the prepared statement cache
 ///
-/// When adding a new type that is used in a Horme AST, you don't need to care
+/// When adding a new type that is used in a Diesel AST, you don't need to care
 /// about which specific passes are being performed, nor is there any way for
 /// you to find out what the current pass is. You should simply call the
 /// relevant methods and trust that they will be a no-op if they're not relevant
@@ -90,7 +90,15 @@ where
         }
     }
 
-    #[cfg(feature = "sqlite")]
+    /// Register an internal flag whether or not diesel should
+    /// generate explicitly qualified column names
+    #[diesel_derives::__diesel_public_if(
+        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
+    )]
+    #[cfg(any(
+        feature = "sqlite",
+        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
+    ))]
     pub(crate) fn skip_from(&mut self, value: bool) {
         if let AstPassInternals::ToSql(_, ref mut options) = self.internals {
             options.skip_from = value
@@ -134,7 +142,7 @@ where
     /// Mark the current query being constructed as unsafe to store in the
     /// prepared statement cache.
     ///
-    /// Horme caches prepared statements as much as possible. However, it is
+    /// Diesel caches prepared statements as much as possible. However, it is
     /// important to ensure that this doesn't result in unbounded memory usage
     /// on the database server. To ensure this is the case, any logical query
     /// which could generate a potentially unbounded number of prepared
@@ -162,9 +170,9 @@ where
     /// # Example
     ///
     /// ```rust
-    /// # use horme::query_builder::{QueryFragment, AstPass};
-    /// # use horme::backend::Backend;
-    /// # use horme::QueryResult;
+    /// # use diesel::query_builder::{QueryFragment, AstPass};
+    /// # use diesel::backend::Backend;
+    /// # use diesel::QueryResult;
     /// # struct And<Left, Right> { left: Left, right: Right }
     /// impl<Left, Right, DB> QueryFragment<DB> for And<Left, Right>
     /// where
@@ -232,7 +240,7 @@ where
     /// This method affects multiple AST passes. It should be called at the
     /// point in the raw SQL is inserted. This assumes the parameter placeholder
     /// (`$1` on PG, `?` on other backends) is already inserted.
-    #[horme_macros::__horme_public_if(
+    #[diesel_derives::__diesel_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub(crate) fn push_bind_param_value_only<T, U>(&mut self, bind: &'b U) -> QueryResult<()>
@@ -252,13 +260,42 @@ where
         Ok(())
     }
 
+    /// Push bind collector values from its data onto the query
+    ///
+    /// This method works with [MoveableBindCollector] data [MoveableBindCollector::BindData]
+    /// and is used with already collected query meaning its SQL is already built and its
+    /// bind data already collected.
+    #[diesel_derives::__diesel_public_if(
+        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
+    )]
+    pub(crate) fn push_bind_collector_data<MD>(
+        &mut self,
+        bind_collector_data: &MD,
+    ) -> QueryResult<()>
+    where
+        DB: Backend,
+        for<'bc> DB::BindCollector<'bc>: MoveableBindCollector<DB, BindData = MD>,
+    {
+        match self.internals {
+            AstPassInternals::CollectBinds {
+                ref mut collector,
+                metadata_lookup: _,
+            } => collector.append_bind_data(bind_collector_data),
+            AstPassInternals::DebugBinds(ref mut f) => {
+                f.push(Box::new("Opaque bind collector data"))
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
     /// Get information about the backend that will consume this query
     #[cfg_attr(
         not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"),
         doc(hidden)
-    )] // This is used by the `sql_function` macro
+    )] // This is used by the `define_sql_function` macro
     #[cfg_attr(
-        doc_cfg,
+        docsrs,
         doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
     )]
     pub fn backend(&self) -> &DB {
@@ -269,9 +306,9 @@ where
     #[cfg_attr(
         not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"),
         doc(hidden)
-    )] // This is used by the `__horme_column` macro
+    )] // This is used by the `__diesel_column` macro
     #[cfg_attr(
-        doc_cfg,
+        docsrs,
         doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
     )]
     pub fn should_skip_from(&self) -> bool {
@@ -305,7 +342,7 @@ where
     IsNoop(&'a mut bool),
 }
 
-#[horme_macros::__horme_public_if(
+#[diesel_derives::__diesel_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 #[allow(missing_debug_implementations)]

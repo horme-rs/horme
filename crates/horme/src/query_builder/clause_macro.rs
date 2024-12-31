@@ -24,7 +24,7 @@ macro_rules! simple_clause {
         $sql:expr,
         backend_bounds = $($backend_bounds:ident),*
     ) => {
-        use crate::backend::{Backend, HormeReserveSpecialization};
+        use crate::backend::{Backend, DieselReserveSpecialization};
         use crate::result::QueryResult;
         use crate::query_builder::QueryId;
         use super::{QueryFragment, AstPass};
@@ -34,7 +34,7 @@ macro_rules! simple_clause {
         pub struct $no_clause;
 
         impl<DB> QueryFragment<DB> for $no_clause where
-            DB: Backend + HormeReserveSpecialization,
+            DB: Backend + DieselReserveSpecialization,
         {
             fn walk_ast<'b>(&'b self, _: AstPass<'_, 'b, DB>) -> QueryResult<()>
             {
@@ -47,7 +47,7 @@ macro_rules! simple_clause {
         pub struct $clause<Expr>(pub Expr);
 
         impl<Expr, DB> QueryFragment<DB> for $clause<Expr> where
-            DB: Backend + HormeReserveSpecialization $(+ $backend_bounds)*,
+            DB: Backend + DieselReserveSpecialization $(+ $backend_bounds)*,
             Expr: QueryFragment<DB>,
         {
             fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()>

@@ -1,6 +1,6 @@
 //! Types and functions related to PG's and Sqlite's `ON CONFLICT` clause
 //!
-//! Upsert is currently supported by horme for the following database systems:
+//! Upsert is currently supported by diesel for the following database systems:
 //!
 //! * PostgreSQL version 9.5 or newer
 //! * Sqlite3 version 3.24.0 or newer

@@ -1,4 +1,4 @@
-//! Representation of migrator
+//! Representation of migrations
 
 use crate::backend::Backend;
 use crate::connection::{BoxableConnection, Connection};
@@ -17,14 +17,14 @@ pub type Result<T> = std::result::Result<T, Box<dyn Error + Send + Sync>>;
 
 /// A migration version identifier
 ///
-/// This is used by the migration harness to place migrator
+/// This is used by the migration harness to place migrations
 /// in order, therefore two different instances of this type
 /// must be sortable
 #[derive(Debug, Hash, PartialEq, Eq, PartialOrd, Ord, FromSqlRow, AsExpression)]
-#[horme(sql_type = Text)]
+#[diesel(sql_type = Text)]
 pub struct MigrationVersion<'a>(Cow<'a, str>);
 
-impl<'a> MigrationVersion<'a> {
+impl MigrationVersion<'_> {
     /// Convert the current migration version into
     /// an owned variant with static life time
     pub fn as_owned(&self) -> MigrationVersion<'static> {
@@ -32,7 +32,7 @@ impl<'a> MigrationVersion<'a> {
     }
 }
 
-impl<'a, DB> FromSql<Text, DB> for MigrationVersion<'a>
+impl<DB> FromSql<Text, DB> for MigrationVersion<'_>
 where
     String: FromSql<Text, DB>,
     DB: Backend,
@@ -56,7 +56,7 @@ where
     }
 }
 
-impl<'a> From<String> for MigrationVersion<'a> {
+impl From<String> for MigrationVersion<'_> {
     fn from(s: String) -> Self {
         MigrationVersion(Cow::Owned(s))
     }
@@ -74,7 +74,7 @@ impl<'a> From<&'a String> for MigrationVersion<'a> {
     }
 }
 
-impl<'a> Display for MigrationVersion<'a> {
+impl Display for MigrationVersion<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(self.0.as_ref())
     }
@@ -91,7 +91,7 @@ pub trait MigrationName: Display {
     fn version(&self) -> MigrationVersion<'_>;
 }
 
-/// Represents a migration that interacts with horme
+/// Represents a migration that interacts with diesel
 pub trait Migration<DB: Backend> {
     /// Apply this migration
     fn run(&self, conn: &mut dyn BoxableConnection<DB>) -> Result<()>;
@@ -112,7 +112,7 @@ pub trait Migration<DB: Backend> {
 }
 
 /// This trait is designed to customize the behaviour
-/// of the default migration harness of horme
+/// of the default migration harness of diesel
 ///
 /// Any new customization option will be added
 /// as new function here. Each new function
@@ -133,14 +133,14 @@ pub trait MigrationMetadata {
 }
 
 /// A migration source is an entity that can be used
-/// to receive a number of migrator from.
+/// to receive a number of migrations from.
 pub trait MigrationSource<DB: Backend> {
-    /// Get a list of migrator associated with this
+    /// Get a list of migrations associated with this
     /// migration source.
-    fn migrator(&self) -> Result<Vec<Box<dyn Migration<DB>>>>;
+    fn migrations(&self) -> Result<Vec<Box<dyn Migration<DB>>>>;
 }
 
-impl<'a, DB: Backend> Migration<DB> for Box<dyn Migration<DB> + 'a> {
+impl<DB: Backend> Migration<DB> for Box<dyn Migration<DB> + '_> {
     fn run(&self, conn: &mut dyn BoxableConnection<DB>) -> Result<()> {
         (**self).run(conn)
     }
@@ -158,7 +158,7 @@ impl<'a, DB: Backend> Migration<DB> for Box<dyn Migration<DB> + 'a> {
     }
 }
 
-impl<'a, DB: Backend> Migration<DB> for &'a dyn Migration<DB> {
+impl<DB: Backend> Migration<DB> for &dyn Migration<DB> {
     fn run(&self, conn: &mut dyn BoxableConnection<DB>) -> Result<()> {
         (**self).run(conn)
     }
@@ -176,19 +176,19 @@ impl<'a, DB: Backend> Migration<DB> for &'a dyn Migration<DB> {
     }
 }
 
-/// Create table statement for the `__horme_schema_migrations` used
+/// Create table statement for the `__diesel_schema_migrations` used
 /// used by the postgresql, sqlite and mysql backend
 pub const CREATE_MIGRATIONS_TABLE: &str = include_str!("setup_migration_table.sql");
 
-/// A trait indicating that a connection could be used to manage migrator
+/// A trait indicating that a connection could be used to manage migrations
 ///
 /// Only custom backend implementations need to think about this trait
 pub trait MigrationConnection: Connection {
     /// Setup the following table:
     ///
     /// ```rust
-    /// horme::table! {
-    ///      __horme_schema_migrations(version) {
+    /// diesel::table! {
+    ///      __diesel_schema_migrations(version) {
     ///          version -> Text,
     ///          /// defaults to `CURRENT_TIMESTAMP`
     ///          run_on -> Timestamp,

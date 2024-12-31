@@ -12,12 +12,12 @@
 //!
 //! ```rust
 //! # include!("doctest_setup.rs");
-//! use horme::prelude::*;
-//! use horme::r2d2::ConnectionManager;
-//! # use horme::r2d2::CustomizeConnection;
-//! # use horme::r2d2::Error as R2D2Error;
-//! use horme::r2d2::Pool;
-//! use horme::result::Error;
+//! use diesel::prelude::*;
+//! use diesel::r2d2::ConnectionManager;
+//! # use diesel::r2d2::CustomizeConnection;
+//! # use diesel::r2d2::Error as R2D2Error;
+//! use diesel::r2d2::Pool;
+//! use diesel::result::Error;
 //! use std::thread;
 //!
 //! # #[derive(Copy, Clone, Debug)]
@@ -47,7 +47,7 @@
 //! pub fn create_user(conn: &mut DbConnection, user_name: &str) -> Result<usize, Error> {
 //!     use schema::users::dsl::*;
 //!
-//!     horme::insert_into(users)
+//!     diesel::insert_into(users)
 //!         .values(name.eq(user_name))
 //!         .execute(conn)
 //! }
@@ -81,7 +81,7 @@
 //! then, when the connection goes out of scope, `r2d2` will close
 //! and return the connection to the DB.
 //!
-//! `horme` determines broken connections by whether or not the current
+//! `diesel` determines broken connections by whether or not the current
 //! thread is panicking or if individual `Connection` structs are
 //! broken (determined by the `is_broken()` method). Generically, these
 //! are left to individual backends to implement themselves.
@@ -91,7 +91,85 @@
 //! of the `AnsiTransactionManager` struct) is in an `InError` state
 //! or contains an open transaction when the connection goes out of scope.
 //!
-
+//!
+//! # Testing with connections pools
+//!
+//! When testing with connection pools, it is recommended to set the pool size to 1,
+//! and use a customizer to ensure that the transactions are never committed.
+//! The tests using a pool prepared this way can be run in parallel, because
+//! the changes are never committed to the database and are local to each test.
+//!
+//! # Example
+//!
+//! ```rust
+//! # include!("doctest_setup.rs");
+//! use diesel::prelude::*;
+//! use diesel::r2d2::ConnectionManager;
+//! use diesel::r2d2::CustomizeConnection;
+//! use diesel::r2d2::TestCustomizer;
+//! # use diesel::r2d2::Error as R2D2Error;
+//! use diesel::r2d2::Pool;
+//! use diesel::result::Error;
+//! use std::thread;
+//!
+//! # fn main() {}
+//!
+//! pub fn get_testing_pool() -> Pool<ConnectionManager<DbConnection>> {
+//!     let url = database_url_for_env();
+//!     let manager = ConnectionManager::<DbConnection>::new(url);
+//!
+//!     Pool::builder()
+//!         .test_on_check_out(true)
+//!         .max_size(1) // Max pool size set to 1
+//!         .connection_customizer(Box::new(TestCustomizer)) // Test customizer
+//!         .build(manager)
+//!         .expect("Could not build connection pool")
+//! }
+//!
+//! table! {
+//!     users {
+//!         id -> Integer,
+//!         name -> Text,
+//!     }
+//! }
+//!
+//! #[cfg(test)]
+//! mod tests {
+//!     use super::*;
+//!
+//!     #[test]
+//!     fn test_1() {
+//!         let pool = get_testing_pool();
+//!         let mut conn = pool.get().unwrap();
+//!
+//!         crate::sql_query(
+//!             "CREATE TABLE IF NOT EXISTS users (id SERIAL PRIMARY KEY, name TEXT NOT NULL)",
+//!         )
+//!         .execute(&mut conn)
+//!         .unwrap();
+//!
+//!         crate::insert_into(users::table)
+//!             .values(users::name.eq("John"))
+//!             .execute(&mut conn)
+//!             .unwrap();
+//!     }
+//!
+//!     #[test]
+//!     fn test_2() {
+//!         let pool = get_testing_pool();
+//!         let mut conn = pool.get().unwrap();
+//!
+//!         crate::sql_query(
+//!             "CREATE TABLE IF NOT EXISTS users (id SERIAL PRIMARY KEY, name TEXT NOT NULL)",
+//!         )
+//!         .execute(&mut conn)
+//!         .unwrap();
+//!
+//!         let user_count = users::table.count().get_result::<i64>(&mut conn).unwrap();
+//!         assert_eq!(user_count, 0); // Because the transaction from test_1 was never committed
+//!     }
+//! }
+//! ```
 pub use r2d2::*;
 
 /// A re-export of [`r2d2::Error`], which is only used by methods on [`r2d2::Pool`].
@@ -100,7 +178,6 @@ pub use r2d2::*;
 /// [`r2d2::Pool`]: r2d2::Pool
 pub type PoolError = r2d2::Error;
 
-use std::convert::Into;
 use std::fmt;
 use std::marker::PhantomData;
 
@@ -113,7 +190,7 @@ use crate::expression::QueryMetadata;
 use crate::prelude::*;
 use crate::query_builder::{Query, QueryFragment, QueryId};
 
-/// An r2d2 connection manager for use with Horme.
+/// An r2d2 connection manager for use with Diesel.
 ///
 /// See the [r2d2 documentation](https://docs.rs/r2d2/latest/r2d2/) for usage examples.
 #[derive(Clone)]
@@ -140,6 +217,14 @@ impl<T> ConnectionManager<T> {
             _marker: PhantomData,
         }
     }
+
+    /// Modifies the URL which was supplied at initialization.
+    ///
+    /// This does not update any state for existing connections,
+    /// but this new URL is used for new connections that are created.
+    pub fn update_database_url<S: Into<String>>(&mut self, database_url: S) {
+        self.database_url = database_url.into();
+    }
 }
 
 /// The error used when managing connections with `r2d2`.
@@ -162,6 +247,18 @@ impl fmt::Display for Error {
 }
 
 impl ::std::error::Error for Error {}
+
+impl From<crate::result::Error> for Error {
+    fn from(other: crate::result::Error) -> Self {
+        Self::QueryError(other)
+    }
+}
+
+impl From<ConnectionError> for Error {
+    fn from(other: ConnectionError) -> Self {
+        Self::ConnectionError(other)
+    }
+}
 
 /// A trait indicating a connection could be used inside a r2d2 pool
 pub trait R2D2Connection: Connection {
@@ -255,6 +352,10 @@ where
 
     fn set_instrumentation(&mut self, instrumentation: impl crate::connection::Instrumentation) {
         (**self).set_instrumentation(instrumentation)
+    }
+
+    fn set_prepared_statement_cache_size(&mut self, size: crate::connection::CacheSize) {
+        (**self).set_prepared_statement_cache_size(size)
     }
 }
 
@@ -354,11 +455,25 @@ impl Query for CheckConnectionQuery {
 
 impl<C> RunQueryDsl<C> for CheckConnectionQuery {}
 
+/// A connection customizer designed for use in tests. Implements
+/// [CustomizeConnection] in a way that ensures transactions
+/// in a pool customized by it are never committed.
+#[derive(Debug, Clone, Copy)]
+pub struct TestCustomizer;
+
+impl<C: Connection> CustomizeConnection<C, crate::r2d2::Error> for TestCustomizer {
+    fn on_acquire(&self, conn: &mut C) -> Result<(), crate::r2d2::Error> {
+        conn.begin_test_transaction()
+            .map_err(crate::r2d2::Error::QueryError)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::sync::mpsc;
     use std::sync::Arc;
     use std::thread;
+    use std::time::Duration;
 
     use crate::r2d2::*;
     use crate::test_helpers::*;
@@ -534,6 +649,9 @@ mod tests {
         assert_eq!(release_count.load(Ordering::Relaxed), 2);
         assert_eq!(checkin_count.load(Ordering::Relaxed), 3);
         assert_eq!(checkout_count.load(Ordering::Relaxed), 3);
+        // this is required to workaround a segfault while shutting down
+        // the pool
+        std::thread::sleep(Duration::from_millis(100));
     }
 
     #[cfg(feature = "postgres")]

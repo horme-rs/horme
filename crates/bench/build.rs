@@ -1,5 +1,5 @@
 extern crate horme;
-extern crate horme_migrator as migrator;
+extern crate horme_migrations as migrations;
 extern crate dotenvy;
 use self::horme::*;
 use self::dotenvy::dotenv;
@@ -32,7 +32,7 @@ fn connection() -> MysqlConnection {
 }
 
 #[cfg(feature = "postgres")]
-const MIGRATION_SUBDIR: &str = "postgresql";
+const MIGRATION_SUBDIR: &str = "postgres";
 
 #[cfg(feature = "sqlite")]
 const MIGRATION_SUBDIR: &str = "sqlite";
@@ -52,17 +52,17 @@ fn database_url_from_env(backend_specific_env_var: &str) -> String {
 }
 
 fn main() {
-    use migrator::MigrationHarness;
+    use migrations::MigrationHarness;
     use std::path::PathBuf;
 
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let migrations_dir = manifest_dir
         .join("..")
-        .join("migrator")
+        .join("migrations")
         .join(MIGRATION_SUBDIR);
-    let migrator = migrator::FileBasedMigrations::from_path(&migrations_dir).unwrap();
+    let migrations = migrations::FileBasedMigrations::from_path(&migrations_dir).unwrap();
 
     println!("cargo:rerun-if-changed={}", migrations_dir.display());
 
-    connection().run_pending_migrations(migrator).unwrap();
+    connection().run_pending_migrations(migrations).unwrap();
 }

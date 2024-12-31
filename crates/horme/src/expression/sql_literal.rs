@@ -1,13 +1,12 @@
 use std::marker::PhantomData;
 
-use crate::backend::Backend;
 use crate::expression::*;
 use crate::query_builder::*;
 use crate::query_dsl::RunQueryDsl;
 use crate::result::QueryResult;
-use crate::sql_types::{HormeNumericOps, SqlType};
+use crate::sql_types::DieselNumericOps;
 
-#[derive(Debug, Clone, HormeNumericOps)]
+#[derive(Debug, Clone, DieselNumericOps)]
 #[must_use = "Queries are only executed when calling `load`, `get_result`, or similar."]
 /// Returned by the [`sql()`] function.
 ///
@@ -34,7 +33,7 @@ where
     ///
     /// # Safety
     ///
-    /// This function should be used with care, as Horme cannot validate that
+    /// This function should be used with care, as Diesel cannot validate that
     /// the value is of the right type nor can it validate that you have passed
     /// the correct number of parameters.
     ///
@@ -52,8 +51,8 @@ where
     /// #
     /// # fn main() {
     /// #     use self::users::dsl::*;
-    /// #     use horme::dsl::sql;
-    /// #     use horme::sql_types::{Integer, Text, Bool};
+    /// #     use diesel::dsl::sql;
+    /// #     use diesel::sql_types::{Integer, Text, Bool};
     /// #     let connection = &mut establish_connection();
     /// let seans_id = users
     ///     .select(id)
@@ -82,10 +81,10 @@ where
     /// #
     /// # fn main() {
     /// #     use self::users::dsl::*;
-    /// #     use horme::dsl::sql;
-    /// #     use horme::sql_types::{Integer, Text, Bool};
+    /// #     use diesel::dsl::sql;
+    /// #     use diesel::sql_types::{Integer, Text, Bool};
     /// #     let connection = &mut establish_connection();
-    /// #     horme::insert_into(users).values(name.eq("Ryan"))
+    /// #     diesel::insert_into(users).values(name.eq("Ryan"))
     /// #           .execute(connection).unwrap();
     /// let query = users
     ///     .select(name)
@@ -116,7 +115,7 @@ where
     ///
     /// # Safety
     ///
-    /// This function should be used with care, as Horme cannot validate that
+    /// This function should be used with care, as Diesel cannot validate that
     /// the value is of the right type nor can it validate that you have passed
     /// the correct number of parameters.
     ///
@@ -134,10 +133,10 @@ where
     /// #
     /// # fn main() {
     /// #     use self::users::dsl::*;
-    /// #     use horme::dsl::sql;
-    /// #     use horme::sql_types::Bool;
+    /// #     use diesel::dsl::sql;
+    /// #     use diesel::sql_types::Bool;
     /// #     let connection = &mut establish_connection();
-    /// #     horme::insert_into(users).values(name.eq("Ryan"))
+    /// #     diesel::insert_into(users).values(name.eq("Ryan"))
     /// #           .execute(connection).unwrap();
     /// let query = users
     ///     .select(name)
@@ -227,8 +226,8 @@ impl<ST, T, GB> ValidGrouping<GB> for SqlLiteral<ST, T> {
 /// #
 /// # fn run_test_1() -> QueryResult<()> {
 /// #     use schema::users::dsl::*;
-/// #     use horme::sql_types::Bool;
-/// use horme::dsl::sql;
+/// #     use diesel::sql_types::Bool;
+/// use diesel::dsl::sql;
 /// #     let connection = &mut establish_connection();
 /// let user = users.filter(sql::<Bool>("name = 'Sean'")).first(connection)?;
 /// let expected = (1, String::from("Sean"));
@@ -238,10 +237,10 @@ impl<ST, T, GB> ValidGrouping<GB> for SqlLiteral<ST, T> {
 /// #
 /// # fn run_test_2() -> QueryResult<()> {
 /// #     use crate::schema::users::dsl::*;
-/// #     use horme::dsl::sql;
-/// #     use horme::sql_types::{Bool, Integer, Text};
+/// #     use diesel::dsl::sql;
+/// #     use diesel::sql_types::{Bool, Integer, Text};
 /// #     let connection = &mut establish_connection();
-/// #     horme::insert_into(users)
+/// #     diesel::insert_into(users)
 /// #         .values(name.eq("Ryan"))
 /// #         .execute(connection).unwrap();
 /// let query = users
@@ -291,7 +290,7 @@ where
     ///
     /// # Safety
     ///
-    /// This function should be used with care, as Horme cannot validate that
+    /// This function should be used with care, as Diesel cannot validate that
     /// the value is of the right type nor can it validate that you have passed
     /// the correct number of parameters.
     ///
@@ -309,10 +308,10 @@ where
     /// #
     /// # fn main() {
     /// #     use self::users::dsl::*;
-    /// #     use horme::dsl::sql;
-    /// #     use horme::sql_types::{Integer, Bool};
+    /// #     use diesel::dsl::sql;
+    /// #     use diesel::sql_types::{Integer, Bool};
     /// #     let connection = &mut establish_connection();
-    /// #     horme::insert_into(users).values(name.eq("Ryan"))
+    /// #     diesel::insert_into(users).values(name.eq("Ryan"))
     /// #           .execute(connection).unwrap();
     /// let query = users
     ///     .select(name)
@@ -372,7 +371,7 @@ impl<QS, Query, Value> AppearsOnTable<QS> for UncheckedBind<Query, Value> where 
 impl<Query, Value, Conn> RunQueryDsl<Conn> for UncheckedBind<Query, Value> {}
 
 mod private {
-    use crate::backend::{Backend, HormeReserveSpecialization};
+    use crate::backend::{Backend, DieselReserveSpecialization};
     use crate::query_builder::{QueryFragment, QueryId};
 
     #[derive(Debug, Clone, Copy, QueryId)]
@@ -380,7 +379,7 @@ mod private {
 
     impl<DB> QueryFragment<DB> for Empty
     where
-        DB: Backend + HormeReserveSpecialization,
+        DB: Backend + DieselReserveSpecialization,
     {
         fn walk_ast<'b>(
             &'b self,

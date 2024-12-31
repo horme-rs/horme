@@ -14,6 +14,7 @@ use crate::backend::Backend;
 use crate::expression::QueryMetadata;
 use crate::query_builder::{Query, QueryFragment, QueryId};
 use crate::result::*;
+use crate::sql_types::TypeMetadata;
 use std::fmt::Debug;
 
 #[doc(inline)]
@@ -27,7 +28,7 @@ pub use self::transaction_manager::{
     TransactionManagerStatus, ValidTransactionManagerStatus,
 };
 
-#[horme_macros::__horme_public_if(
+#[diesel_derives::__diesel_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 pub(crate) use self::private::ConnectionSealed;
@@ -36,7 +37,7 @@ pub(crate) use self::private::ConnectionSealed;
 pub use self::private::MultiConnectionHelper;
 
 #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
-pub use self::instrumentation::StrQueryHelper;
+pub use self::instrumentation::{DynInstrumentation, StrQueryHelper};
 
 #[cfg(all(
     not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"),
@@ -44,21 +45,37 @@ pub use self::instrumentation::StrQueryHelper;
 ))]
 pub(crate) use self::private::MultiConnectionHelper;
 
+/// Set cache size for a connection
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum CacheSize {
+    /// Caches all queries if possible
+    Unbounded,
+    /// Disable statement cache
+    Disabled,
+}
+
 /// Perform simple operations on a backend.
 ///
 /// You should likely use [`Connection`] instead.
 pub trait SimpleConnection {
     /// Execute multiple SQL statements within the same string.
     ///
-    /// This function is used to execute migrator,
+    /// This function is used to execute migrations,
     /// which may contain more than one SQL statement.
     fn batch_execute(&mut self, query: &str) -> QueryResult<()>;
 }
 
+#[doc(hidden)]
+#[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
+#[deprecated(note = "Directly use `LoadConnection::Cursor` instead")]
+pub type LoadRowIter<'conn, 'query, C, DB, B = DefaultLoadingMode> =
+    <C as self::private::ConnectionHelperType<DB, B>>::Cursor<'conn, 'query>;
+
 /// A connection to a database
 ///
 /// This trait represents a database connection. It can be used to query the database through
-/// the query dsl provided by horme, custom extensions or raw sql queries.
+/// the query dsl provided by diesel, custom extensions or raw sql queries.
 ///
 /// # Implementing a custom connection
 ///
@@ -72,7 +89,7 @@ pub trait SimpleConnection {
 /// Implementing a `Connection` in a third party crate requires
 /// enabling the
 /// `i-implement-a-third-party-backend-and-opt-into-breaking-changes`
-/// crate feature which grants access to some of horme's implementation details.
+/// crate feature which grants access to some of diesel's implementation details.
 ///
 ///
 /// ## Wrapping an existing connection impl
@@ -81,11 +98,11 @@ pub trait SimpleConnection {
 /// add additional functionality, like for example instrumentation. For this use case
 /// you only need to implement `Connection`, [`LoadConnection`] and all super traits.
 /// You should forward any method call to the wrapped connection type.
-/// It is **important** to also forward any method where horme provides a
+/// It is **important** to also forward any method where diesel provides a
 /// default implementation, as the wrapped connection implementation may
 /// contain a customized implementation.
 ///
-/// To allow the integration of your new connection type with other horme features
+/// To allow the integration of your new connection type with other diesel features
 #[cfg_attr(
     feature = "r2d2",
     doc = "it may be useful to also implement [`R2D2Connection`](crate::r2d2::R2D2Connection)"
@@ -100,7 +117,7 @@ pub trait SimpleConnection {
 ///
 /// Implementing a new connection based on an existing backend can enable the usage of
 /// other methods to connect to the database. One example here would be to replace
-/// the official horme provided connection implementations with an implementation
+/// the official diesel provided connection implementations with an implementation
 /// based on a pure rust connection crate.
 ///
 /// **It's important to use prepared statements to implement the following methods:**
@@ -126,7 +143,7 @@ pub trait SimpleConnection {
     doc = "The statement_cache"
 )]
 /// module documentation contains details about efficient prepared statement caching
-/// based on hormes query builder.
+/// based on diesels query builder.
 ///
 /// It is required to implement at least the following parts:
 ///
@@ -139,9 +156,9 @@ pub trait SimpleConnection {
 /// * Maybe a [`TransactionManager`] implementation matching
 ///  the interface provided by the database connection crate.
 ///  Otherwise the implementation used by the corresponding
-///  `Connection` in horme can be reused.
+///  `Connection` in diesel can be reused.
 ///
-/// To allow the integration of your new connection type with other horme features
+/// To allow the integration of your new connection type with other diesel features
 #[cfg_attr(
     feature = "r2d2",
     doc = "it may be useful to also implement [`R2D2Connection`](crate::r2d2::R2D2Connection)"
@@ -167,7 +184,7 @@ pub trait SimpleConnection {
 /// As implementations differ significantly between the supported backends
 /// we cannot give a one for all description here. Generally it's likely a
 /// good idea to follow the implementation of the corresponding connection
-/// in horme at a high level to gain some idea how to implement your
+/// in diesel at a high level to gain some idea how to implement your
 /// custom implementation.
 ///
 /// ## Implement support for an unsupported database system
@@ -197,7 +214,7 @@ pub trait SimpleConnection {
 /// * Maybe a [`TransactionManager`] implementation matching
 ///  the interface provided by the database connection crate.
 ///  Otherwise the implementation used by the corresponding
-///  `Connection` in horme can be reused.
+///  `Connection` in diesel can be reused.
 ///
 /// As these implementations will vary depending on the backend being used,
 /// we cannot give concrete examples here. We recommend looking at our existing
@@ -213,7 +230,7 @@ where
     type Backend: Backend;
 
     /// The transaction manager implementation used by this connection
-    #[horme_macros::__horme_public_if(
+    #[diesel_derives::__diesel_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     type TransactionManager: TransactionManager<Self>;
@@ -255,7 +272,7 @@ where
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// use horme::result::Error;
+    /// use diesel::result::Error;
     ///
     /// # fn main() {
     /// #     run_test().unwrap();
@@ -265,7 +282,7 @@ where
     /// #     use schema::users::dsl::*;
     /// #     let conn = &mut establish_connection();
     /// conn.transaction::<_, Error, _>(|conn| {
-    ///     horme::insert_into(users)
+    ///     diesel::insert_into(users)
     ///         .values(name.eq("Ruby"))
     ///         .execute(conn)?;
     ///
@@ -276,7 +293,7 @@ where
     /// })?;
     ///
     /// conn.transaction::<(), _, _>(|conn| {
-    ///     horme::insert_into(users)
+    ///     diesel::insert_into(users)
     ///         .values(name.eq("Pascal"))
     ///         .execute(conn)?;
     ///
@@ -327,7 +344,7 @@ where
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// use horme::result::Error;
+    /// use diesel::result::Error;
     ///
     /// # fn main() {
     /// #     run_test().unwrap();
@@ -337,7 +354,7 @@ where
     /// #     use schema::users::dsl::*;
     /// #     let conn = &mut establish_connection();
     /// conn.test_transaction::<_, Error, _>(|conn| {
-    ///     horme::insert_into(users)
+    ///     diesel::insert_into(users)
     ///         .values(name.eq("Ruby"))
     ///         .execute(conn)?;
     ///
@@ -368,7 +385,7 @@ where
 
     /// Execute a single SQL statements given by a query and return
     /// number of affected rows
-    #[horme_macros::__horme_public_if(
+    #[diesel_derives::__diesel_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     fn execute_returning_count<T>(&mut self, source: &T) -> QueryResult<usize>
@@ -379,20 +396,24 @@ where
     ///
     /// This function should be used from [`TransactionManager`] to access
     /// internally required state.
-    #[horme_macros::__horme_public_if(
+    #[diesel_derives::__diesel_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     fn transaction_state(
         &mut self,
     ) -> &mut <Self::TransactionManager as TransactionManager<Self>>::TransactionStateData;
 
-    #[horme_macros::__horme_public_if(
+    /// Get the instrumentation instance stored in this connection
+    #[diesel_derives::__diesel_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     fn instrumentation(&mut self) -> &mut dyn Instrumentation;
 
     /// Set a specific [`Instrumentation`] implementation for this connection
     fn set_instrumentation(&mut self, instrumentation: impl Instrumentation);
+
+    /// Set the prepared statement cache size to [`CacheSize`] for this connection
+    fn set_prepared_statement_cache_size(&mut self, size: CacheSize);
 }
 
 /// The specific part of a [`Connection`] which actually loads data from the database
@@ -423,9 +444,9 @@ pub trait LoadConnection<B = DefaultLoadingMode>: Connection {
     /// [`QueryDsl::load`](crate::QueryDsl) instead.
     ///
     /// This function is useful for people trying to build an alternative
-    /// dsl on top of horme. It returns an [`impl Iterator<Item = QueryResult<&impl Row<Self::Backend>>`](Iterator).
+    /// dsl on top of diesel. It returns an [`impl Iterator<Item = QueryResult<&impl Row<Self::Backend>>`](Iterator).
     /// This type can be used to iterate over all rows returned by the database.
-    #[horme_macros::__horme_public_if(
+    #[diesel_derives::__diesel_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     fn load<'conn, 'query, T>(
@@ -435,6 +456,15 @@ pub trait LoadConnection<B = DefaultLoadingMode>: Connection {
     where
         T: Query + QueryFragment<Self::Backend> + QueryId + 'query,
         Self::Backend: QueryMetadata<T::SqlType>;
+}
+
+/// Describes a connection with an underlying [`crate::sql_types::TypeMetadata::MetadataLookup`]
+#[diesel_derives::__diesel_public_if(
+    feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
+)]
+pub trait WithMetadataLookup: Connection {
+    /// Retrieves the underlying metadata lookup
+    fn metadata_lookup(&mut self) -> &mut <Self::Backend as TypeMetadata>::MetadataLookup;
 }
 
 /// A variant of the [`Connection`](trait.Connection.html) trait that is
@@ -447,7 +477,7 @@ pub trait LoadConnection<B = DefaultLoadingMode>: Connection {
 /// passed to a [`Migration`](../migration/trait.Migration.html)
 pub trait BoxableConnection<DB: Backend>: SimpleConnection + std::any::Any {
     /// Maps the current connection to `std::any::Any`
-    #[horme_macros::__horme_public_if(
+    #[diesel_derives::__diesel_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     fn as_any(&self) -> &dyn std::any::Any;
@@ -527,13 +557,13 @@ impl<DB: Backend + 'static> dyn BoxableConnection<DB> {
 // the corresponding derive
 //
 // `ConnectionHelperType` as a workaround for the `LoadRowIter`
-// type def. That trait should not be used by any user outside of horme,
+// type def. That trait should not be used by any user outside of diesel,
 // it purely exists for backward compatibility reasons.
 pub(crate) mod private {
 
     /// This trait restricts who can implement `Connection`
     #[cfg_attr(
-        doc_cfg,
+        docsrs,
         doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
     )]
     pub trait ConnectionSealed {}
@@ -542,7 +572,7 @@ pub(crate) mod private {
     /// to/from an `std::any::Any` reference. This is used internally by the `#[derive(MultiConnection)]`
     /// implementation
     #[cfg_attr(
-        doc_cfg,
+        docsrs,
         doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
     )]
     pub trait MultiConnectionHelper: super::Connection {
@@ -555,5 +585,25 @@ pub(crate) mod private {
         fn from_any(
             lookup: &mut dyn std::any::Any,
         ) -> Option<&mut <Self::Backend as crate::sql_types::TypeMetadata>::MetadataLookup>;
+    }
+
+    // These impls are only there for backward compatibility reasons
+    // Remove them on the next breaking release
+    #[allow(unreachable_pub)] // must be pub for the type def using this trait
+    #[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
+    pub trait ConnectionHelperType<DB, B>: super::LoadConnection<B, Backend = DB> {
+        type Cursor<'conn, 'query>
+        where
+            Self: 'conn;
+    }
+    #[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
+    impl<T, B> ConnectionHelperType<T::Backend, B> for T
+    where
+        T: super::LoadConnection<B>,
+    {
+        type Cursor<'conn, 'query>
+            = <T as super::LoadConnection<B>>::Cursor<'conn, 'query>
+        where
+            T: 'conn;
     }
 }

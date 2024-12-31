@@ -38,7 +38,7 @@ pub trait TransactionManager<Conn: Connection> {
     /// Used to ensure that `begin_test_transaction` is not called when already
     /// inside of a transaction, and that operations are not run in a `InError`
     /// transaction manager.
-    #[horme_macros::__horme_public_if(
+    #[diesel_derives::__diesel_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     fn transaction_manager_status_mut(conn: &mut Conn) -> &mut TransactionManagerStatus;
@@ -77,7 +77,7 @@ pub trait TransactionManager<Conn: Connection> {
     /// contains an open transaction (because you don't want to have connections
     /// with open transactions in your pool) or when the transaction manager is
     /// in an error state.
-    #[horme_macros::__horme_public_if(
+    #[diesel_derives::__diesel_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     fn is_broken_transaction_manager(conn: &mut Conn) -> bool {
@@ -108,7 +108,7 @@ pub struct AnsiTransactionManager {
 }
 
 /// Status of the transaction manager
-#[horme_macros::__horme_public_if(
+#[diesel_derives::__diesel_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 #[derive(Debug)]
@@ -141,7 +141,7 @@ impl TransactionManagerStatus {
         feature = "mysql",
         test
     ))]
-    #[horme_macros::__horme_public_if(
+    #[diesel_derives::__diesel_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     /// If in transaction and transaction manager is not broken, registers that it's possible that
@@ -174,7 +174,7 @@ impl TransactionManagerStatus {
     ///
     /// This function returns an error if the Transaction manager is in a broken
     /// state
-    #[horme_macros::__horme_public_if(
+    #[diesel_derives::__diesel_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub(self) fn transaction_state(&mut self) -> QueryResult<&mut ValidTransactionManagerStatus> {
@@ -190,7 +190,7 @@ impl TransactionManagerStatus {
     /// This will disable some checks in regards to open transactions
     /// to allow `Connection::begin_test_transaction` to work with
     /// pooled connections as well
-    #[horme_macros::__horme_public_if(
+    #[diesel_derives::__diesel_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub(crate) fn set_test_transaction_flag(&mut self) {
@@ -206,7 +206,7 @@ impl TransactionManagerStatus {
 /// Valid transaction status for the manager. Can return the current transaction depth
 #[allow(missing_copy_implementations)]
 #[derive(Debug, Default)]
-#[horme_macros::__horme_public_if(
+#[diesel_derives::__diesel_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
     public_fields(in_transaction)
 )]
@@ -219,7 +219,7 @@ pub struct ValidTransactionManagerStatus {
 /// a transaction manager with a started transaction
 #[allow(missing_copy_implementations)]
 #[derive(Debug)]
-#[horme_macros::__horme_public_if(
+#[diesel_derives::__diesel_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
     public_fields(
         test_transaction,
@@ -316,15 +316,22 @@ impl AnsiTransactionManager {
         Conn: Connection<TransactionManager = Self>,
     {
         let state = Self::get_transaction_state(conn)?;
-        match state.transaction_depth() {
-            None => {
-                conn.batch_execute(sql)?;
-                Self::get_transaction_state(conn)?
-                    .change_transaction_depth(TransactionDepthChange::IncreaseDepth)?;
-                Ok(())
-            }
-            Some(_depth) => Err(Error::AlreadyInTransaction),
+        if let Some(_depth) = state.transaction_depth() {
+            return Err(Error::AlreadyInTransaction);
         }
+        let instrumentation_depth = NonZeroU32::new(1);
+        // Keep remainder of this method in sync with `begin_transaction()`.
+
+        conn.instrumentation().on_connection_event(
+            super::instrumentation::InstrumentationEvent::BeginTransaction {
+                depth: instrumentation_depth.expect("We know that 1 is not zero"),
+            },
+        );
+        conn.batch_execute(sql)?;
+        Self::get_transaction_state(conn)?
+            .change_transaction_depth(TransactionDepthChange::IncreaseDepth)?;
+
+        Ok(())
     }
 }
 
@@ -340,18 +347,20 @@ where
         let start_transaction_sql = match transaction_depth {
             None => Cow::from("BEGIN"),
             Some(transaction_depth) => {
-                Cow::from(format!("SAVEPOINT horme_savepoint_{transaction_depth}"))
+                Cow::from(format!("SAVEPOINT diesel_savepoint_{transaction_depth}"))
             }
         };
+        let instrumentation_depth =
+            NonZeroU32::new(transaction_depth.map_or(0, NonZeroU32::get).wrapping_add(1));
+        let sql = &start_transaction_sql;
+        // Keep remainder of this method in sync with `begin_transaction_sql()`.
+
         conn.instrumentation().on_connection_event(
             super::instrumentation::InstrumentationEvent::BeginTransaction {
-                depth: NonZeroU32::new(
-                    transaction_depth.map_or(0, NonZeroU32::get).wrapping_add(1),
-                )
-                .expect("Transaction depth is too large"),
+                depth: instrumentation_depth.expect("Transaction depth is too large"),
             },
         );
-        conn.batch_execute(&start_transaction_sql)?;
+        conn.batch_execute(sql)?;
         Self::get_transaction_state(conn)?
             .change_transaction_depth(TransactionDepthChange::IncreaseDepth)?;
 
@@ -370,7 +379,7 @@ where
                     1 => (Cow::Borrowed("ROLLBACK"), true),
                     depth_gt1 => (
                         Cow::Owned(format!(
-                            "ROLLBACK TO SAVEPOINT horme_savepoint_{}",
+                            "ROLLBACK TO SAVEPOINT diesel_savepoint_{}",
                             depth_gt1 - 1
                         )),
                         false,
@@ -458,7 +467,7 @@ where
             }
             Some(transaction_depth) => (
                 Cow::Owned(format!(
-                    "RELEASE SAVEPOINT horme_savepoint_{}",
+                    "RELEASE SAVEPOINT diesel_savepoint_{}",
                     transaction_depth.get() - 1
                 )),
                 false,
@@ -593,6 +602,10 @@ mod test {
                 instrumentation: impl crate::connection::Instrumentation,
             ) {
                 self.instrumentation = Some(Box::new(instrumentation));
+            }
+
+            fn set_prepared_statement_cache_size(&mut self, _size: crate::connection::CacheSize) {
+                panic!("implement, if you want to use it")
             }
         }
     }

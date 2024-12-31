@@ -1,4 +1,3 @@
-use std::convert::TryInto;
 use std::io::prelude::*;
 
 use crate::deserialize::{self, FromSql};
@@ -13,8 +12,8 @@ mod foreign_derives {
     use crate::expression::AsExpression;
 
     #[derive(AsExpression, FromSqlRow)]
-    #[horme(foreign_derive)]
-    #[horme(sql_type = MacAddr)]
+    #[diesel(foreign_derive)]
+    #[diesel(sql_type = MacAddr)]
     struct ByteArrayProxy([u8; 6]);
 }
 

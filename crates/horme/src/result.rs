@@ -1,6 +1,5 @@
 //! Errors, type aliases, and functions related to working with `Result`.
 
-use std::convert::From;
 use std::error::Error as StdError;
 use std::ffi::NulError;
 use std::fmt::{self, Display};
@@ -20,7 +19,7 @@ pub enum Error {
 
     /// The database returned an error.
     ///
-    /// While Horme prevents almost all sources of runtime errors at compile
+    /// While Diesel prevents almost all sources of runtime errors at compile
     /// time, it does not attempt to prevent 100% of them. Typically this error
     /// will occur from insert or update statements due to a constraint
     /// violation.
@@ -65,7 +64,7 @@ pub enum Error {
     /// An error occurred when attempting rollback of a transaction subsequently to a failed
     /// commit attempt.
     ///
-    /// When a commit attempt fails and Horme believes that it can attempt a rollback to return
+    /// When a commit attempt fails and Diesel believes that it can attempt a rollback to return
     /// the connection back in a usable state (out of that transaction), it attempts it then
     /// returns the original error.
     ///
@@ -80,7 +79,7 @@ pub enum Error {
     /// Roll back the current transaction.
     ///
     /// You can return this variant inside of a transaction when you want to
-    /// roll it back, but have no actual error to return. Horme will never
+    /// roll it back, but have no actual error to return. Diesel will never
     /// return this variant unless you gave it to us, and it can be safely
     /// ignored in error handling.
     RollbackTransaction,
@@ -134,11 +133,17 @@ pub enum DatabaseErrorKind {
     /// to lock the rows.
     ReadOnlyTransaction,
 
+    /// A restrict constraint was violated.
+    RestrictViolation,
+
     /// A not null constraint was violated.
     NotNullViolation,
 
     /// A check constraint was violated.
     CheckViolation,
+
+    /// An exclusion constraint was violated.
+    ExclusionViolation,
 
     /// The connection to the server was unexpectedly closed.
     ///
@@ -233,25 +238,25 @@ pub enum ConnectionError {
     BadConnection(String),
     /// The connection URL could not be parsed.
     InvalidConnectionUrl(String),
-    /// Horme could not configure the database connection.
+    /// Diesel could not configure the database connection.
     ///
-    /// Horme may try to automatically set session specific configuration
+    /// Diesel may try to automatically set session specific configuration
     /// values, such as UTF8 encoding, or enabling the `||` operator on MySQL.
     /// This variant is returned if an error occurred executing the query to set
-    /// those options. Horme will never affect global configuration.
+    /// those options. Diesel will never affect global configuration.
     CouldntSetupConfiguration(Error),
 }
 
 /// A specialized result type for queries.
 ///
-/// This type is exported by `horme::prelude`, and is generally used by any
-/// code which is interacting with Horme. This type exists to avoid writing out
-/// `horme::result::Error`, and is otherwise a direct mapping to `Result`.
+/// This type is exported by `diesel::prelude`, and is generally used by any
+/// code which is interacting with Diesel. This type exists to avoid writing out
+/// `diesel::result::Error`, and is otherwise a direct mapping to `Result`.
 pub type QueryResult<T> = Result<T, Error>;
 
 /// A specialized result type for establishing connections.
 ///
-/// This type exists to avoid writing out `horme::result::ConnectionError`, and
+/// This type exists to avoid writing out `diesel::result::ConnectionError`, and
 /// is otherwise a direct mapping to `Result`.
 pub type ConnectionResult<T> = Result<T, ConnectionError>;
 
@@ -259,7 +264,7 @@ pub type ConnectionResult<T> = Result<T, ConnectionError>;
 pub trait OptionalExtension<T> {
     /// Converts a `QueryResult<T>` into a `QueryResult<Option<T>>`.
     ///
-    /// By default, Horme treats 0 rows being returned from a query that is expected to return 1
+    /// By default, Diesel treats 0 rows being returned from a query that is expected to return 1
     /// row as an error (e.g. the return value of [`get_result`] or [`first`]). This method will
     /// handle that error, and give you back an `Option<T>` instead.
     ///
@@ -269,7 +274,7 @@ pub trait OptionalExtension<T> {
     /// # Example
     ///
     /// ```rust
-    /// use horme::{QueryResult, NotFound, OptionalExtension};
+    /// use diesel::{QueryResult, NotFound, OptionalExtension};
     ///
     /// let result: QueryResult<i32> = Ok(1);
     /// assert_eq!(Ok(Some(1)), result.optional());
@@ -285,6 +290,31 @@ impl<T> OptionalExtension<T> for QueryResult<T> {
         match self {
             Ok(value) => Ok(Some(value)),
             Err(Error::NotFound) => Ok(None),
+            Err(e) => Err(e),
+        }
+    }
+}
+
+/// See the [method documentation](OptionalEmptyChangesetExtension::optional_empty_changeset).
+pub trait OptionalEmptyChangesetExtension<T> {
+    /// By default, Diesel treats an empty update as a `QueryBuilderError`. This method will
+    /// convert that error into `None`.
+    ///
+    /// # Example
+    ///
+    /// ```rust
+    /// use diesel::{QueryResult, OptionalEmptyChangesetExtension, result::Error::QueryBuilderError, result::EmptyChangeset};
+    /// let result: QueryResult<i32> = Err(QueryBuilderError(Box::new(EmptyChangeset)));
+    /// assert_eq!(Ok(None), result.optional_empty_changeset());
+    /// ```
+    fn optional_empty_changeset(self) -> Result<Option<T>, Error>;
+}
+
+impl<T> OptionalEmptyChangesetExtension<T> for QueryResult<T> {
+    fn optional_empty_changeset(self) -> Result<Option<T>, Error> {
+        match self {
+            Ok(value) => Ok(Some(value)),
+            Err(Error::QueryBuilderError(e)) if e.is::<EmptyChangeset>() => Ok(None),
             Err(e) => Err(e),
         }
     }
@@ -324,7 +354,7 @@ impl Display for Error {
                 Ok(())
             }
             Error::RollbackTransaction => {
-                write!(f, "You have asked horme to rollback the transaction")
+                write!(f, "You have asked diesel to rollback the transaction")
             }
             Error::BrokenTransactionManager => write!(f, "The transaction manager is broken"),
             Error::AlreadyInTransaction => write!(
@@ -414,3 +444,79 @@ impl fmt::Display for UnexpectedEndOfRow {
 }
 
 impl StdError for UnexpectedEndOfRow {}
+
+/// Expected when an update has no changes to save.
+///
+/// When using `optional_empty_changeset`, this error is turned into `None`.
+#[derive(Debug, Clone, Copy)]
+pub struct EmptyChangeset;
+
+impl fmt::Display for EmptyChangeset {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "There are no changes to save. This query cannot be built"
+        )
+    }
+}
+
+impl StdError for EmptyChangeset {}
+
+/// Expected when you try to execute an empty query
+#[derive(Debug, Clone, Copy)]
+pub struct EmptyQuery;
+
+impl fmt::Display for EmptyQuery {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "Detected an empty query. These are not supported by your database system"
+        )
+    }
+}
+
+impl StdError for EmptyQuery {}
+
+/// An error occurred while deserializing a field
+#[derive(Debug)]
+#[non_exhaustive]
+pub struct DeserializeFieldError {
+    /// The name of the field that failed to deserialize
+    pub field_name: Option<String>,
+    /// The error that occurred while deserializing the field
+    pub error: Box<dyn StdError + Send + Sync>,
+}
+
+impl DeserializeFieldError {
+    #[cold]
+    pub(crate) fn new<'a, F, DB>(field: F, error: Box<dyn std::error::Error + Send + Sync>) -> Self
+    where
+        DB: crate::backend::Backend,
+        F: crate::row::Field<'a, DB>,
+    {
+        DeserializeFieldError {
+            field_name: field.field_name().map(|s| s.to_string()),
+            error,
+        }
+    }
+}
+
+impl StdError for DeserializeFieldError {
+    fn source(&self) -> Option<&(dyn StdError + 'static)> {
+        Some(&*self.error)
+    }
+}
+
+impl fmt::Display for DeserializeFieldError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if let Some(ref field_name) = self.field_name {
+            write!(
+                f,
+                "Error deserializing field '{}': {}",
+                field_name, self.error
+            )
+        } else {
+            write!(f, "Error deserializing field: {}", self.error)
+        }
+    }
+}

@@ -8,6 +8,8 @@ use crate::serialize::{self, IsNull, Output, ToSql};
 use crate::sql_types::{
     self, BigInt, Binary, Bool, Double, Float, Integer, SingleValue, SmallInt, Text,
 };
+use std::borrow::Cow;
+use std::fmt;
 
 #[allow(dead_code)]
 mod foreign_impls {
@@ -15,29 +17,29 @@ mod foreign_impls {
     use crate::deserialize::FromSqlRow;
 
     #[derive(AsExpression, FromSqlRow)]
-    #[horme(foreign_derive)]
-    #[horme(sql_type = Bool)]
+    #[diesel(foreign_derive)]
+    #[diesel(sql_type = Bool)]
     struct BoolProxy(bool);
 
     #[derive(FromSqlRow)]
     #[cfg_attr(feature = "mysql_backend", derive(AsExpression))]
-    #[horme(foreign_derive)]
-    #[cfg_attr(feature = "mysql_backend", horme(sql_type = crate::sql_types::TinyInt))]
+    #[diesel(foreign_derive)]
+    #[cfg_attr(feature = "mysql_backend", diesel(sql_type = crate::sql_types::TinyInt))]
     struct I8Proxy(i8);
 
     #[derive(AsExpression, FromSqlRow)]
-    #[horme(foreign_derive)]
-    #[horme(sql_type = SmallInt)]
+    #[diesel(foreign_derive)]
+    #[diesel(sql_type = SmallInt)]
     struct I16Proxy(i16);
 
     #[derive(AsExpression, FromSqlRow)]
-    #[horme(foreign_derive)]
-    #[horme(sql_type = Integer)]
+    #[diesel(foreign_derive)]
+    #[diesel(sql_type = Integer)]
     struct I32Proxy(i32);
 
     #[derive(AsExpression, FromSqlRow)]
-    #[horme(foreign_derive)]
-    #[horme(sql_type = BigInt)]
+    #[diesel(foreign_derive)]
+    #[diesel(sql_type = BigInt)]
     struct I64Proxy(i64);
 
     #[derive(FromSqlRow)]
@@ -45,18 +47,18 @@ mod foreign_impls {
         any(feature = "mysql_backend", feature = "postgres_backend"),
         derive(AsExpression)
     )]
-    #[horme(foreign_derive)]
+    #[diesel(foreign_derive)]
     #[cfg_attr(
         feature = "mysql_backend",
-        horme(sql_type = crate::sql_types::Unsigned<crate::sql_types::TinyInt>)
+        diesel(sql_type = crate::sql_types::Unsigned<crate::sql_types::TinyInt>)
     )]
-    #[cfg_attr(feature = "postgres_backend", horme(foreign_derive, sql_type = crate::sql_types::CChar))]
+    #[cfg_attr(feature = "postgres_backend", diesel(foreign_derive, sql_type = crate::sql_types::CChar))]
     struct U8Proxy(u8);
 
     #[derive(FromSqlRow)]
     #[cfg_attr(feature = "mysql_backend", derive(AsExpression))]
-    #[horme(foreign_derive)]
-    #[cfg_attr(feature = "mysql_backend", horme(sql_type = crate::sql_types::Unsigned<SmallInt>))]
+    #[diesel(foreign_derive)]
+    #[cfg_attr(feature = "mysql_backend", diesel(sql_type = crate::sql_types::Unsigned<SmallInt>))]
     struct U16Proxy(u16);
 
     #[derive(FromSqlRow)]
@@ -64,60 +66,62 @@ mod foreign_impls {
         any(feature = "mysql_backend", feature = "postgres_backend"),
         derive(AsExpression)
     )]
-    #[horme(foreign_derive)]
-    #[cfg_attr(feature = "mysql_backend", horme(sql_type = crate::sql_types::Unsigned<Integer>))]
-    #[cfg_attr(feature = "postgres_backend", horme(sql_type = crate::sql_types::Oid))]
+    #[diesel(foreign_derive)]
+    #[cfg_attr(feature = "mysql_backend", diesel(sql_type = crate::sql_types::Unsigned<Integer>))]
+    #[cfg_attr(feature = "postgres_backend", diesel(sql_type = crate::sql_types::Oid))]
     struct U32Proxy(u32);
 
     #[derive(FromSqlRow)]
     #[cfg_attr(feature = "mysql_backend", derive(AsExpression))]
-    #[horme(foreign_derive)]
-    #[cfg_attr(feature = "mysql_backend", horme(sql_type = crate::sql_types::Unsigned<BigInt>))]
+    #[diesel(foreign_derive)]
+    #[cfg_attr(feature = "mysql_backend", diesel(sql_type = crate::sql_types::Unsigned<BigInt>))]
     struct U64Proxy(u64);
 
     #[derive(AsExpression, FromSqlRow)]
-    #[horme(foreign_derive)]
-    #[horme(sql_type = Float)]
+    #[diesel(foreign_derive)]
+    #[diesel(sql_type = Float)]
     struct F32Proxy(f32);
 
     #[derive(AsExpression, FromSqlRow)]
-    #[horme(foreign_derive)]
-    #[horme(sql_type = Double)]
+    #[diesel(foreign_derive)]
+    #[diesel(sql_type = Double)]
     struct F64Proxy(f64);
 
     #[derive(AsExpression, FromSqlRow)]
-    #[horme(foreign_derive)]
-    #[horme(sql_type = Text)]
-    #[cfg_attr(feature = "sqlite", horme(sql_type = crate::sql_types::Date))]
-    #[cfg_attr(feature = "sqlite", horme(sql_type = crate::sql_types::Time))]
-    #[cfg_attr(feature = "sqlite", horme(sql_type = crate::sql_types::Timestamp))]
+    #[diesel(foreign_derive)]
+    #[diesel(sql_type = Text)]
+    #[cfg_attr(feature = "sqlite", diesel(sql_type = crate::sql_types::Date))]
+    #[cfg_attr(feature = "sqlite", diesel(sql_type = crate::sql_types::Time))]
+    #[cfg_attr(feature = "sqlite", diesel(sql_type = crate::sql_types::Timestamp))]
+    #[cfg_attr(feature = "postgres_backend", diesel(sql_type = crate::sql_types::Citext))]
     struct StringProxy(String);
 
     #[derive(AsExpression)]
-    #[horme(foreign_derive, not_sized)]
-    #[horme(sql_type = Text)]
-    #[cfg_attr(feature = "sqlite", horme(sql_type = crate::sql_types::Date))]
-    #[cfg_attr(feature = "sqlite", horme(sql_type = crate::sql_types::Time))]
-    #[cfg_attr(feature = "sqlite", horme(sql_type = crate::sql_types::Timestamp))]
+    #[diesel(foreign_derive, not_sized)]
+    #[diesel(sql_type = Text)]
+    #[cfg_attr(feature = "sqlite", diesel(sql_type = crate::sql_types::Date))]
+    #[cfg_attr(feature = "sqlite", diesel(sql_type = crate::sql_types::Time))]
+    #[cfg_attr(feature = "sqlite", diesel(sql_type = crate::sql_types::Timestamp))]
+    #[cfg_attr(feature = "postgres_backend", diesel(sql_type = crate::sql_types::Citext))]
     struct StrProxy(str);
 
     #[derive(FromSqlRow)]
-    #[horme(foreign_derive)]
+    #[diesel(foreign_derive)]
     struct VecProxy<T>(Vec<T>);
 
     #[derive(AsExpression)]
-    #[horme(foreign_derive)]
-    #[horme(sql_type = Binary)]
+    #[diesel(foreign_derive)]
+    #[diesel(sql_type = Binary)]
     struct BinaryVecProxy(Vec<u8>);
 
     #[derive(AsExpression)]
-    #[horme(foreign_derive, not_sized)]
-    #[horme(sql_type = Binary)]
+    #[diesel(foreign_derive, not_sized)]
+    #[diesel(sql_type = Binary)]
     struct BinarySliceProxy([u8]);
 
     #[derive(AsExpression)]
-    #[horme(foreign_derive)]
-    #[horme(sql_type = Binary)]
+    #[diesel(foreign_derive)]
+    #[diesel(sql_type = Binary)]
     struct BinaryArrayProxy<const N: usize>([u8; N]);
 }
 
@@ -201,8 +205,6 @@ where
     }
 }
 
-use std::borrow::{Cow, ToOwned};
-use std::fmt;
 impl<'a, T: ?Sized, ST, DB> ToSql<ST, DB> for Cow<'a, T>
 where
     T: 'a + ToOwned + ToSql<ST, DB>,

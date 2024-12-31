@@ -88,7 +88,7 @@ macro_rules! field_alias_mapper {
     }
 }
 
-horme_macros::__horme_for_each_tuple!(field_alias_mapper);
+diesel_derives::__diesel_for_each_tuple!(field_alias_mapper);
 
 // The following `FieldAliasMapper` impls are useful for the generic join implementations.
 // More may be added.

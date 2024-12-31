@@ -5,7 +5,7 @@ use crate::query_builder::combination_clause::{
 use crate::query_builder::{AsQuery, Query};
 use crate::Table;
 
-/// Extension trait to combine queries using a combinator like `UNION`, `INTERSECT` or `EXPECT`
+/// Extension trait to combine queries using a combinator like `UNION`, `INTERSECT` or `EXCEPT`
 /// with or without `ALL` rule for duplicates
 pub trait CombineDsl {
     /// What kind of query does this type represent?
@@ -15,10 +15,10 @@ pub trait CombineDsl {
     ///
     /// # Examples
     /// ```rust
-    /// # extern crate horme;
+    /// # extern crate diesel;
     /// # include!("../doctest_setup.rs");
     /// # use schema::{users, animals};
-    /// # use crate::horme::query_dsl::positional_order_dsl::PositionalOrderDsl;
+    /// # use crate::diesel::query_dsl::positional_order_dsl::PositionalOrderDsl;
     /// #
     /// # fn main() {
     /// #     use self::users::dsl::{users, name as user_name};

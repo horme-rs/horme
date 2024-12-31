@@ -1,7 +1,7 @@
-use crate::expression::functions::sql_function;
+use crate::expression::functions::define_sql_function;
 use crate::sql_types::Foldable;
 
-sql_function! {
+define_sql_function! {
     /// Represents a SQL `SUM` function. This function can only take types which are
     /// Foldable.
     ///
@@ -9,7 +9,7 @@ sql_function! {
     ///
     /// ```rust
     /// # include!("../../doctest_setup.rs");
-    /// # use horme::dsl::*;
+    /// # use diesel::dsl::*;
     /// #
     /// # fn main() {
     /// #     use schema::animals::dsl::*;
@@ -21,7 +21,7 @@ sql_function! {
     fn sum<ST: Foldable>(expr: ST) -> ST::Sum;
 }
 
-sql_function! {
+define_sql_function! {
     /// Represents a SQL `AVG` function. This function can only take types which are
     /// Foldable.
     ///
@@ -29,8 +29,8 @@ sql_function! {
     ///
     /// ```rust
     /// # include!("../../doctest_setup.rs");
-    /// # use horme::dsl::*;
-    /// # #[cfg(feature = "bigdecimal")]
+    /// # use diesel::dsl::*;
+    /// # #[cfg(feature = "numeric")]
     /// # extern crate bigdecimal;
     /// #
     /// # fn main() {
@@ -48,9 +48,8 @@ sql_function! {
     /// #     use bigdecimal::BigDecimal;
     /// #     use self::numbers::dsl::*;
     /// #     let conn = &mut establish_connection();
-    /// #     horme::sql_query("DROP TABLE IF EXISTS numbers").execute(conn)?;
-    /// #     horme::sql_query("CREATE TABLE numbers (number INTEGER)").execute(conn)?;
-    /// horme::insert_into(numbers)
+    /// #     diesel::sql_query("CREATE TEMPORARY TABLE numbers (number INTEGER)").execute(conn)?;
+    /// diesel::insert_into(numbers)
     ///     .values(&vec![number.eq(1), number.eq(2)])
     ///     .execute(conn)?;
     /// let average = numbers.select(avg(number)).get_result(conn)?;

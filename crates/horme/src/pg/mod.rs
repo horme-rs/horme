@@ -1,7 +1,7 @@
 //! Provides types and functions related to working with PostgreSQL
 //!
 //! Much of this module is re-exported from database agnostic locations.
-//! However, if you are writing code specifically to extend Horme on
+//! However, if you are writing code specifically to extend Diesel on
 //! PostgreSQL, you may need to work with this module directly.
 
 pub mod expression;
@@ -28,6 +28,8 @@ pub use self::query_builder::OrderDecorator;
 #[doc(inline)]
 pub use self::query_builder::PgQueryBuilder;
 #[doc(inline)]
+pub use self::query_builder::{CopyFormat, CopyFromQuery, CopyHeader, CopyTarget, CopyToQuery};
+#[doc(inline)]
 pub use self::transaction::TransactionBuilder;
 #[doc(inline)]
 pub use self::value::PgValue;
@@ -41,6 +43,11 @@ pub use self::metadata_lookup::{GetPgMetadataCache, PgMetadataCache, PgMetadataC
 #[doc(inline)]
 #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 pub use self::value::TypeOidLookup;
+
+#[doc(hidden)]
+#[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
+#[deprecated(since = "2.0.0", note = "Use `diesel::upsert` instead")]
+pub use crate::upsert;
 
 /// Data structures for PG types which have no corresponding Rust type
 ///

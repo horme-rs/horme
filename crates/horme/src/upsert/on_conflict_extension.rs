@@ -33,22 +33,22 @@ where
     /// #     use self::users::dsl::*;
     /// #     let conn = &mut establish_connection();
     /// #     #[cfg(feature = "postgres")]
-    /// #     horme::sql_query("TRUNCATE TABLE users").execute(conn).unwrap();
+    /// #     diesel::sql_query("TRUNCATE TABLE users").execute(conn).unwrap();
     /// #     #[cfg(any(feature = "sqlite", feature = "mysql"))]
-    /// #     horme::sql_query("DELETE FROM users").execute(conn).unwrap();
+    /// #     diesel::sql_query("DELETE FROM users").execute(conn).unwrap();
     /// let user = User { id: 1, name: "Sean" };
     ///
     /// let user_count = users.count().get_result::<i64>(conn)?;
     /// assert_eq!(user_count, 0);
     ///
-    /// horme::insert_into(users)
+    /// diesel::insert_into(users)
     ///     .values(&user)
     ///     .on_conflict_do_nothing()
     ///     .execute(conn)?;
     /// let user_count = users.count().get_result::<i64>(conn)?;
     /// assert_eq!(user_count, 1);
     ///
-    /// horme::insert_into(users)
+    /// diesel::insert_into(users)
     ///     .values(&user)
     ///     .on_conflict_do_nothing()
     ///     .execute(conn)?;
@@ -67,18 +67,18 @@ where
     /// #     run_test().unwrap()
     /// # }
     /// #
-    /// # fn run_test() -> horme::QueryResult<()> {
+    /// # fn run_test() -> diesel::QueryResult<()> {
     /// #     use self::users::dsl::*;
     /// #     let conn = &mut establish_connection();
     /// #     #[cfg(feature = "postgres")]
-    /// #     horme::sql_query("TRUNCATE TABLE users").execute(conn).unwrap();
+    /// #     diesel::sql_query("TRUNCATE TABLE users").execute(conn).unwrap();
     /// #     #[cfg(any(feature = "mysql", feature = "sqlite"))]
-    /// #     horme::sql_query("DELETE FROM users").execute(conn).unwrap();
+    /// #     diesel::sql_query("DELETE FROM users").execute(conn).unwrap();
     /// # #[cfg(any(feature = "postgres", feature = "mysql"))]
     /// let user = User { id: 1, name: "Sean" };
     ///
     /// # #[cfg(any(feature = "postgres", feature = "mysql"))]
-    /// let inserted_row_count = horme::insert_into(users)
+    /// let inserted_row_count = diesel::insert_into(users)
     ///     .values(&vec![user, user])
     ///     .on_conflict_do_nothing()
     ///     .execute(conn)?;
@@ -123,7 +123,7 @@ where
     /// # }
     /// #
     /// # #[derive(Clone, Copy, Insertable)]
-    /// # #[horme(table_name = users)]
+    /// # #[diesel(table_name = users)]
     /// # struct User<'a> {
     /// #     id: i32,
     /// #     name: &'a str,
@@ -133,23 +133,22 @@ where
     /// #    run_test().unwrap()
     /// # }
     /// # #[cfg(any(feature = "postgres", feature = "sqlite"))]
-    /// # fn run_test() -> horme::QueryResult<()> {
+    /// # fn run_test() -> diesel::QueryResult<()> {
     /// #     use self::users::dsl::*;
-    /// use horme::upsert::*;
+    /// use diesel::upsert::*;
     ///
     /// #     let conn = &mut establish_connection();
     /// #     #[cfg(any(feature = "sqlite", feature = "postgres"))]
-    /// #     horme::sql_query("DROP TABLE users").execute(conn).unwrap();
+    /// #     diesel::sql_query("DROP TABLE users").execute(conn).unwrap();
     /// #     #[cfg(any(feature = "sqlite", feature = "postgres"))]
-    /// #     horme::sql_query("CREATE TABLE users (id SERIAL PRIMARY KEY, name TEXT)").execute(conn).unwrap();
-    /// horme::sql_query("CREATE UNIQUE INDEX users_name ON users (name)").execute(conn).unwrap();
+    /// #     diesel::sql_query("CREATE TABLE users (id SERIAL PRIMARY KEY, name TEXT)").execute(conn).unwrap();
+    /// diesel::sql_query("CREATE UNIQUE INDEX users_name ON users (name)").execute(conn).unwrap();
     /// let user = User { id: 1, name: "Sean" };
     /// let same_name_different_id = User { id: 2, name: "Sean" };
     /// let same_id_different_name = User { id: 1, name: "Pascal" };
-
-    /// assert_eq!(Ok(1), horme::insert_into(users).values(&user).execute(conn));
+    /// assert_eq!(Ok(1), diesel::insert_into(users).values(&user).execute(conn));
     ///
-    /// let query = horme::insert_into(users)
+    /// let query = diesel::insert_into(users)
     ///     .values(&same_id_different_name)
     ///     .on_conflict(id)
     ///     .do_nothing()
@@ -158,7 +157,7 @@ where
     /// let user_names = users.select(name).load::<String>(conn)?;
     /// assert_eq!(user_names, vec![String::from("Sean")]);
     ///
-    /// let idx_conflict_result = horme::insert_into(users)
+    /// let idx_conflict_result = diesel::insert_into(users)
     ///     .values(&same_name_different_id)
     ///     .on_conflict(id)
     ///     .do_nothing()
@@ -167,7 +166,7 @@ where
     /// # Ok(())
     /// # }
     /// #[cfg(feature = "mysql")]
-    /// fn run_test() -> horme::QueryResult<()> { Ok(()) }
+    /// fn run_test() -> diesel::QueryResult<()> { Ok(()) }
     /// ```
     ///
     /// ### Specifying multiple columns as the target
@@ -186,7 +185,7 @@ where
     /// # }
     /// #
     /// # #[derive(Clone, Copy, Insertable)]
-    /// # #[horme(table_name = users)]
+    /// # #[diesel(table_name = users)]
     /// # struct User<'a> {
     /// #     id: i32,
     /// #     name: &'a str,
@@ -196,26 +195,26 @@ where
     /// # #[cfg(any(feature = "sqlite", feature = "postgres"))]
     /// # fn main() {
     /// #     use self::users::dsl::*;
-    /// use horme::upsert::*;
+    /// use diesel::upsert::*;
     ///
     /// #     let conn = &mut establish_connection();
-    /// #     horme::sql_query("DROP TABLE users").execute(conn).unwrap();
-    /// #     horme::sql_query("CREATE TABLE users (id SERIAL PRIMARY KEY, name TEXT, hair_color TEXT)").execute(conn).unwrap();
-    /// horme::sql_query("CREATE UNIQUE INDEX users_name_hair_color ON users (name, hair_color)").execute(conn).unwrap();
+    /// #     diesel::sql_query("DROP TABLE users").execute(conn).unwrap();
+    /// #     diesel::sql_query("CREATE TABLE users (id SERIAL PRIMARY KEY, name TEXT, hair_color TEXT)").execute(conn).unwrap();
+    /// diesel::sql_query("CREATE UNIQUE INDEX users_name_hair_color ON users (name, hair_color)").execute(conn).unwrap();
     /// let user = User { id: 1, name: "Sean", hair_color: "black" };
     /// let same_name_different_hair_color = User { id: 2, name: "Sean", hair_color: "brown" };
     /// let same_name_same_hair_color = User { id: 3, name: "Sean", hair_color: "black" };
     ///
-    /// assert_eq!(Ok(1), horme::insert_into(users).values(&user).execute(conn));
+    /// assert_eq!(Ok(1), diesel::insert_into(users).values(&user).execute(conn));
     ///
-    /// let inserted_row_count = horme::insert_into(users)
+    /// let inserted_row_count = diesel::insert_into(users)
     ///     .values(&same_name_different_hair_color)
     ///     .on_conflict((name, hair_color))
     ///     .do_nothing()
     ///     .execute(conn);
     /// assert_eq!(Ok(1), inserted_row_count);
     ///
-    /// let inserted_row_count = horme::insert_into(users)
+    /// let inserted_row_count = diesel::insert_into(users)
     ///     .values(&same_name_same_hair_color)
     ///     .on_conflict((name, hair_color))
     ///     .do_nothing()
@@ -243,7 +242,7 @@ where
     /// # }
     /// #
     /// # #[derive(Clone, Copy, Insertable)]
-    /// # #[horme(table_name = users)]
+    /// # #[diesel(table_name = users)]
     /// # struct User<'a> {
     /// #     id: i32,
     /// #     name: &'a str,
@@ -253,35 +252,36 @@ where
     /// #    run_test().unwrap()
     /// # }
     /// # #[cfg(feature = "mysql")]
-    /// # fn run_test() -> horme::QueryResult<()> {
+    /// # fn run_test() -> diesel::QueryResult<()> {
     /// #     use self::users::dsl::*;
-    /// use horme::upsert::*;
+    /// use diesel::upsert::*;
     ///
     /// #     let conn = &mut establish_connection();
-    /// #     horme::sql_query("CREATE TEMPORARY TABLE users (id SERIAL PRIMARY KEY, name VARCHAR(255), hair_color VARCHAR(255))").execute(conn).unwrap();
-    /// horme::sql_query("CREATE UNIQUE INDEX users_name ON users (name)").execute(conn).unwrap();
+    /// #     diesel::sql_query("DROP TABLE users").execute(conn).unwrap();
+    /// #     diesel::sql_query("CREATE TEMPORARY TABLE users (id SERIAL PRIMARY KEY, name VARCHAR(255), hair_color VARCHAR(255))").execute(conn).unwrap();
+    /// diesel::sql_query("CREATE UNIQUE INDEX users_name ON users (name)").execute(conn).unwrap();
     /// let user = User { id: 1, name: "Sean" };
     /// let same_name_different_id = User { id: 2, name: "Sean" };
     /// let same_id_different_name = User { id: 1, name: "Pascal" };
     ///
-    /// assert_eq!(Ok(1), horme::insert_into(users).values(&user).execute(conn));
+    /// assert_eq!(Ok(1), diesel::insert_into(users).values(&user).execute(conn));
     ///
-    /// # horme::delete(users.filter(name.ne("Sean"))).execute(conn)?;
+    /// # diesel::delete(users.filter(name.ne("Sean"))).execute(conn)?;
     /// let user_names = users.select(name).load::<String>(conn)?;
     /// assert_eq!(user_names, vec![String::from("Sean")]);
     ///
-    /// let query = horme::insert_into(users)
+    /// let query = diesel::insert_into(users)
     ///     .values(&same_id_different_name)
-    ///     .on_conflict(horme::dsl::DuplicatedKeys)
+    ///     .on_conflict(diesel::dsl::DuplicatedKeys)
     ///     .do_nothing()
     ///     .execute(conn)?;
     ///
     /// let user_names = users.select(name).load::<String>(conn)?;
     /// assert_eq!(user_names, vec![String::from("Sean")]);
     ///
-    /// let idx_conflict_result = horme::insert_into(users)
+    /// let idx_conflict_result = diesel::insert_into(users)
     ///     .values(&same_name_different_id)
-    ///     .on_conflict(horme::dsl::DuplicatedKeys)
+    ///     .on_conflict(diesel::dsl::DuplicatedKeys)
     ///     .do_nothing()
     ///     .execute(conn)?;
     ///
@@ -290,7 +290,7 @@ where
     /// # Ok(())
     /// # }
     /// #[cfg(not(feature = "mysql"))]
-    /// fn run_test() -> horme::QueryResult<()> {Ok(())}
+    /// fn run_test() -> diesel::QueryResult<()> {Ok(())}
     /// ```
     ///
     /// See the documentation for [`on_constraint`] and [`do_update`] for
@@ -382,15 +382,15 @@ impl<Stmt, Target> IncompleteOnConflict<Stmt, Target> {
     /// #     use self::users::dsl::*;
     /// #     let conn = &mut establish_connection();
     /// #     #[cfg(feature = "postgres")]
-    /// #     horme::sql_query("TRUNCATE TABLE users").execute(conn).unwrap();
+    /// #     diesel::sql_query("TRUNCATE TABLE users").execute(conn).unwrap();
     /// #     #[cfg(feature = "sqlite")]
-    /// #     horme::sql_query("DELETE FROM users").execute(conn).unwrap();
+    /// #     diesel::sql_query("DELETE FROM users").execute(conn).unwrap();
     /// let user = User { id: 1, name: "Pascal" };
     /// let user2 = User { id: 1, name: "Sean" };
     ///
-    /// assert_eq!(Ok(1), horme::insert_into(users).values(&user).execute(conn));
+    /// assert_eq!(Ok(1), diesel::insert_into(users).values(&user).execute(conn));
     ///
-    /// let insert_count = horme::insert_into(users)
+    /// let insert_count = diesel::insert_into(users)
     ///     .values(&user2)
     ///     .on_conflict(id)
     ///     .do_update()
@@ -414,18 +414,18 @@ impl<Stmt, Target> IncompleteOnConflict<Stmt, Target> {
     /// # include!("on_conflict_docs_setup.rs");
     /// #
     /// # #[cfg(feature = "mysql")]
-    /// # fn main() -> horme::QueryResult<()> {
+    /// # fn main() -> diesel::QueryResult<()> {
     /// #     use self::users::dsl::*;
     /// #     let conn = &mut establish_connection();
-    /// #     horme::sql_query("DELETE FROM users").execute(conn).unwrap();
+    /// #     diesel::sql_query("DELETE FROM users").execute(conn).unwrap();
     /// let user = User { id: 1, name: "Pascal" };
     /// let user2 = User { id: 1, name: "Sean" };
     ///
-    /// assert_eq!(Ok(1), horme::insert_into(users).values(&user).execute(conn));
+    /// assert_eq!(Ok(1), diesel::insert_into(users).values(&user).execute(conn));
     ///
-    /// horme::insert_into(users)
+    /// diesel::insert_into(users)
     ///     .values(&user2)
-    ///     .on_conflict(horme::dsl::DuplicatedKeys)
+    ///     .on_conflict(diesel::dsl::DuplicatedKeys)
     ///     .do_update()
     ///     .set(name.eq("I DONT KNOW ANYMORE"))
     ///     .execute(conn)?;
@@ -450,15 +450,15 @@ impl<Stmt, Target> IncompleteOnConflict<Stmt, Target> {
     /// #     use self::users::dsl::*;
     /// #     let conn = &mut establish_connection();
     /// #     #[cfg(feature = "postgres")]
-    /// #     horme::sql_query("TRUNCATE TABLE users").execute(conn).unwrap();
+    /// #     diesel::sql_query("TRUNCATE TABLE users").execute(conn).unwrap();
     /// #     #[cfg(feature = "sqlite")]
-    /// #     horme::sql_query("DELETE FROM users").execute(conn).unwrap();
+    /// #     diesel::sql_query("DELETE FROM users").execute(conn).unwrap();
     /// let user = User { id: 1, name: "Pascal" };
     /// let user2 = User { id: 1, name: "Sean" };
     ///
-    /// assert_eq!(Ok(1), horme::insert_into(users).values(&user).execute(conn));
+    /// assert_eq!(Ok(1), diesel::insert_into(users).values(&user).execute(conn));
     ///
-    /// let insert_count = horme::insert_into(users)
+    /// let insert_count = diesel::insert_into(users)
     ///     .values(&user2)
     ///     .on_conflict(id)
     ///     .do_update()
@@ -479,18 +479,18 @@ impl<Stmt, Target> IncompleteOnConflict<Stmt, Target> {
     /// # include!("on_conflict_docs_setup.rs");
     ///
     /// # #[cfg(feature = "mysql")]
-    /// # fn main() -> horme::QueryResult<()> {
+    /// # fn main() -> diesel::QueryResult<()> {
     /// #     use self::users::dsl::*;
     /// #     let conn = &mut establish_connection();
-    /// #     horme::sql_query("DELETE FROM users").execute(conn).unwrap();
+    /// #     diesel::sql_query("DELETE FROM users").execute(conn).unwrap();
     /// let user = User { id: 1, name: "Pascal" };
     /// let user2 = User { id: 1, name: "Sean" };
     ///
-    /// assert_eq!(Ok(1), horme::insert_into(users).values(&user).execute(conn));
+    /// assert_eq!(Ok(1), diesel::insert_into(users).values(&user).execute(conn));
     ///
-    /// horme::insert_into(users)
+    /// diesel::insert_into(users)
     ///     .values(&user2)
-    ///     .on_conflict(horme::dsl::DuplicatedKeys)
+    ///     .on_conflict(diesel::dsl::DuplicatedKeys)
     ///     .do_update()
     ///     .set(&user2)
     ///     .execute(conn)?;
@@ -512,20 +512,20 @@ impl<Stmt, Target> IncompleteOnConflict<Stmt, Target> {
     /// # #[cfg(any(feature = "sqlite", feature = "postgres"))]
     /// # fn main() {
     /// #     use self::users::dsl::*;
-    /// use horme::upsert::excluded;
+    /// use diesel::upsert::excluded;
     ///
     /// #     let conn = &mut establish_connection();
     /// #     #[cfg(feature = "postgres")]
-    /// #     horme::sql_query("TRUNCATE TABLE users").execute(conn).unwrap();
+    /// #     diesel::sql_query("TRUNCATE TABLE users").execute(conn).unwrap();
     /// let user = User { id: 1, name: "Pascal" };
     /// let user2 = User { id: 1, name: "Sean" };
     /// let user3 = User { id: 2, name: "Tess" };
     ///
     /// # #[cfg(feature = "postgres")]
-    /// assert_eq!(Ok(1), horme::insert_into(users).values(&user).execute(conn));
+    /// assert_eq!(Ok(1), diesel::insert_into(users).values(&user).execute(conn));
     ///
     /// #[cfg(feature = "postgres")]
-    /// let insert_count = horme::insert_into(users)
+    /// let insert_count = diesel::insert_into(users)
     ///     .values(&vec![user2, user3])
     ///     .on_conflict(id)
     ///     .do_update()
@@ -550,18 +550,18 @@ impl<Stmt, Target> IncompleteOnConflict<Stmt, Target> {
     /// #
     /// # #[cfg(feature = "postgres")]
     /// # fn main() {
-    /// #     use horme::QueryDsl;
-    /// #     use horme::query_dsl::methods::FilterDsl;
+    /// #     use diesel::QueryDsl;
+    /// #     use diesel::query_dsl::methods::FilterDsl;
     /// use self::users::dsl::*;
     /// #     let conn = &mut establish_connection();
     /// #     #[cfg(feature = "postgres")]
-    /// #     horme::sql_query("TRUNCATE TABLE users").execute(conn).unwrap();
+    /// #     diesel::sql_query("TRUNCATE TABLE users").execute(conn).unwrap();
     /// let user = User { id: 1, name: "Pascal" };
     /// let user2 = User { id: 1, name: "Sean" };
     ///
-    /// assert_eq!(Ok(1), horme::insert_into(users).values(&user).execute(conn));
+    /// assert_eq!(Ok(1), diesel::insert_into(users).values(&user).execute(conn));
     ///
-    /// let insert_count = horme::insert_into(users)
+    /// let insert_count = diesel::insert_into(users)
     ///     .values(&user2)
     ///     .on_conflict(id)
     ///     .do_update()

@@ -18,7 +18,7 @@ pub type Result<T> = result::Result<T, Box<dyn Error + Send + Sync>>;
 /// Types which implement `Queryable` represent the result of a SQL query. This
 /// does not necessarily mean they represent a single database table.
 ///
-/// Horme represents the return type of a query as a tuple. The purpose of this
+/// Diesel represents the return type of a query as a tuple. The purpose of this
 /// trait is to convert from a tuple of Rust values that have been deserialized
 /// into your struct.
 ///
@@ -29,7 +29,7 @@ pub type Result<T> = result::Result<T, Box<dyn Error + Send + Sync>>;
 /// In case you getting uncomprehensable compiler errors while loading data
 /// from the database you might want to consider using
 /// [`#[derive(Selectable)]`](derive@crate::prelude::Selectable) +
-/// `#[horme(check_for_backend(YourBackendType))]` to check for mismatching fields at compile
+/// `#[diesel(check_for_backend(YourBackendType))]` to check for mismatching fields at compile
 /// time. This drastically improves the quality of the generated error messages by pointing
 /// to concrete mismatches at field level. You need to specify the concrete database backend
 /// this specific struct is indented to be used with, as otherwise rustc cannot correctly
@@ -79,7 +79,7 @@ pub type Result<T> = result::Result<T, Box<dyn Error + Send + Sync>>;
 /// ### Single field
 /// ```rust
 /// # include!("doctest_setup.rs");
-/// # use horme::sql_types::*;
+/// # use diesel::sql_types::*;
 /// #
 /// table! {
 ///     animals {
@@ -132,7 +132,7 @@ pub type Result<T> = result::Result<T, Box<dyn Error + Send + Sync>>;
 /// # fn run_test() -> QueryResult<()> {
 /// #     use schema::{posts, users};
 /// #     let connection = &mut establish_connection();
-/// #     horme::insert_into(users::table)
+/// #     diesel::insert_into(users::table)
 /// #         .values(users::name.eq("Ruby"))
 /// #         .execute(connection)?;
 /// let all_posts = users::table
@@ -163,9 +163,9 @@ pub type Result<T> = result::Result<T, Box<dyn Error + Send + Sync>>;
 /// # include!("doctest_setup.rs");
 /// #
 /// # use schema::users;
-/// # use horme::backend::{self, Backend};
-/// # use horme::deserialize::{self, Queryable, FromSql};
-/// # use horme::sql_types::Text;
+/// # use diesel::backend::{self, Backend};
+/// # use diesel::deserialize::{self, Queryable, FromSql};
+/// # use diesel::sql_types::Text;
 /// #
 /// struct LowercaseString(String);
 ///
@@ -190,7 +190,7 @@ pub type Result<T> = result::Result<T, Box<dyn Error + Send + Sync>>;
 /// #[derive(Queryable, PartialEq, Debug)]
 /// struct User {
 ///     id: i32,
-///     #[horme(deserialize_as = LowercaseString)]
+///     #[diesel(deserialize_as = LowercaseString)]
 ///     name: String,
 /// }
 ///
@@ -216,10 +216,10 @@ pub type Result<T> = result::Result<T, Box<dyn Error + Send + Sync>>;
 /// # include!("doctest_setup.rs");
 /// #
 /// use schema::users;
-/// use horme::deserialize::{self, Queryable};
+/// use diesel::deserialize::{self, Queryable};
 ///
 /// # /*
-/// type DB = horme::sqlite::Sqlite;
+/// type DB = diesel::sqlite::Sqlite;
 /// # */
 ///
 /// #[derive(PartialEq, Debug)]
@@ -266,7 +266,7 @@ where
 }
 
 #[doc(inline)]
-pub use horme_macros::Queryable;
+pub use diesel_derives::Queryable;
 
 /// Deserializes the result of a query constructed with [`sql_query`].
 ///
@@ -281,7 +281,7 @@ pub use horme_macros::Queryable;
 /// ```rust
 /// # include!("doctest_setup.rs");
 /// # use schema::users;
-/// # use horme::sql_query;
+/// # use diesel::sql_query;
 /// #
 /// #[derive(QueryableByName, PartialEq, Debug)]
 /// struct User {
@@ -308,10 +308,10 @@ pub use horme_macros::Queryable;
 ///
 /// ```rust
 /// # include!("doctest_setup.rs");
-/// # use horme::sql_query;
+/// # use diesel::sql_query;
 /// # use schema::users;
-/// # use horme::backend::{self, Backend};
-/// # use horme::deserialize::{self, FromSql};
+/// # use diesel::backend::{self, Backend};
+/// # use diesel::deserialize::{self, FromSql};
 /// #
 /// struct LowercaseString(String);
 ///
@@ -335,7 +335,7 @@ pub use horme_macros::Queryable;
 /// #[derive(QueryableByName, PartialEq, Debug)]
 /// struct User {
 ///     id: i32,
-///     #[horme(deserialize_as = LowercaseString)]
+///     #[diesel(deserialize_as = LowercaseString)]
 ///     name: String,
 /// }
 ///
@@ -362,7 +362,7 @@ where
 }
 
 #[doc(inline)]
-pub use horme_macros::QueryableByName;
+pub use diesel_derives::QueryableByName;
 
 /// Deserialize a single field of a given SQL type.
 ///
@@ -393,9 +393,9 @@ pub use horme_macros::QueryableByName;
 /// implementation.
 ///
 /// ```rust
-/// # use horme::backend::{self, Backend};
-/// # use horme::sql_types::*;
-/// # use horme::deserialize::{self, FromSql, FromSqlRow};
+/// # use diesel::backend::{self, Backend};
+/// # use diesel::sql_types::*;
+/// # use diesel::deserialize::{self, FromSql, FromSqlRow};
 /// #
 /// #[repr(i32)]
 /// #[derive(Debug, Clone, Copy, FromSqlRow)]
@@ -418,12 +418,9 @@ pub use horme_macros::QueryableByName;
 ///     }
 /// }
 /// ```
-#[cfg_attr(
-    feature = "nightly-error-messages",
-    diagnostic::on_unimplemented(
-        message = "Cannot deserialize a value of the database type `{A}` as `{Self}`",
-        note = "Double check your type mappings via the documentation of `{A}`"
-    )
+#[diagnostic::on_unimplemented(
+    message = "cannot deserialize a value of the database type `{A}` as `{Self}`",
+    note = "double check your type mappings via the documentation of `{A}`"
 )]
 pub trait FromSql<A, DB: Backend>: Sized {
     /// See the trait documentation.
@@ -447,16 +444,14 @@ pub trait FromSql<A, DB: Backend>: Sized {
 
 /// Deserialize a database row into a rust data structure
 ///
-/// Horme provides wild card implementations of this trait for all types
+/// Diesel provides wild card implementations of this trait for all types
 /// that implement one of the following traits:
 ///    * [`Queryable`]
 ///    * [`QueryableByName`]
-#[cfg_attr(
-    feature = "nightly-error-messages",
-    diagnostic::on_unimplemented(
-        note = "`horme::sql_query` requires the loading target to column names for loading values.\n\
-                 You need to provide a type that explicitly derives `horme::deserialize::QueryableByName`",
-    )
+#[diagnostic::on_unimplemented(
+    note = "double check your type mappings via the documentation of `{ST}`",
+    note = "`diesel::sql_query` requires the loading target to column names for loading values.\n\
+             You need to provide a type that explicitly derives `diesel::deserialize::QueryableByName`"
 )]
 pub trait FromSqlRow<ST, DB: Backend>: Sized {
     /// See the trait documentation.
@@ -464,12 +459,12 @@ pub trait FromSqlRow<ST, DB: Backend>: Sized {
 }
 
 #[doc(inline)]
-pub use horme_macros::FromSqlRow;
+pub use diesel_derives::FromSqlRow;
 
 /// A marker trait indicating that the corresponding type consumes a static at
 /// compile time known number of field
 ///
-/// There is normally no need to implement this trait. Horme provides
+/// There is normally no need to implement this trait. Diesel provides
 /// wild card impls for all types that implement `FromSql<ST, DB>` or `Queryable<ST, DB>`
 /// where the size of `ST` is known
 pub trait StaticallySizedRow<ST, DB: Backend>: FromSqlRow<ST, DB> {
@@ -494,7 +489,7 @@ where
 /// your field order and the concrete field types.**
 ///
 /// You should not need to implement this trait directly.
-/// Horme provides wild card implementations for any supported tuple size
+/// Diesel provides wild card implementations for any supported tuple size
 /// and for any type that implements `FromSql<ST, DB>`.
 ///
 // This is a distinct trait from `FromSqlRow` because otherwise we
@@ -545,13 +540,19 @@ where
         use crate::row::Field;
 
         let field = row.get(0).ok_or(crate::result::UnexpectedEndOfRow)?;
-        T::from_nullable_sql(field.value())
+        T::from_nullable_sql(field.value()).map_err(|e| {
+            if e.is::<crate::result::UnexpectedNullError>() {
+                e
+            } else {
+                Box::new(crate::result::DeserializeFieldError::new(field, e))
+            }
+        })
     }
 }
 
 // We cannot have this impl because rustc
 // then complains in third party crates that
-// horme may implement `SingleValue` for tuples
+// diesel may implement `SingleValue` for tuples
 // in the future. While that is theoretically true,
 // that will likely not happen in practice.
 // If we get negative trait impls at some point in time
@@ -577,3 +578,26 @@ where
 {
     const FIELD_COUNT: usize = <ST as crate::util::TupleSize>::SIZE;
 }
+
+/// A helper trait for giving a type a useful default value.
+///
+/// This is needed for types that can be used as range to represent the empty range as
+/// (Bound::Excluded(DEFAULT), Bound::Excluded(DEFAULT)).
+/// When possible, implementations of this trait should fall back to using std::default::Default.
+#[allow(dead_code)]
+pub(crate) trait Defaultable {
+    /// Returns the "default value" for a type.
+    fn default_value() -> Self;
+}
+
+// We cannot have this impl because rustc
+// then complains in third party crates that
+// diesel may implement `Default`in the future.
+// If we get negative trait impls at some point in time
+// it should be possible to make this work.
+//// Defaultable for types that has Default
+//impl<T: Default> Defaultable for T {
+//    fn default_value() -> Self {
+//        T::default()
+//    }
+//}

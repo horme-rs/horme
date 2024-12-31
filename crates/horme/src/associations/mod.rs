@@ -1,23 +1,23 @@
 //! Traits related to relationships between multiple tables.
 //!
-//! Associations in Horme are always child-to-parent.
-//! You can declare an association between two records with `#[horme(belongs_to)]`.
-//! Unlike other ORMs, Horme has no concept of `has many`
+//! Associations in Diesel are always child-to-parent.
+//! You can declare an association between two records with `#[diesel(belongs_to)]`.
+//! Unlike other ORMs, Diesel has no concept of `has many`
 //!
 //! ```rust
 //! # include!("../doctest_setup.rs");
 //! use schema::{posts, users};
 //!
 //! #[derive(Identifiable, Queryable, PartialEq, Debug)]
-//! #[horme(table_name = users)]
+//! #[diesel(table_name = users)]
 //! pub struct User {
 //!     id: i32,
 //!     name: String,
 //! }
 //!
 //! #[derive(Identifiable, Queryable, Associations, PartialEq, Debug)]
-//! #[horme(belongs_to(User))]
-//! #[horme(table_name = posts)]
+//! #[diesel(belongs_to(User))]
+//! #[diesel(table_name = posts)]
 //! pub struct Post {
 //!     id: i32,
 //!     user_id: i32,
@@ -40,12 +40,12 @@
 //! # }
 //! ```
 //!
-//! Note that in addition to the `#[horme(belongs_to)]` annotation, we also need to
+//! Note that in addition to the `#[diesel(belongs_to)]` annotation, we also need to
 //! `#[derive(Associations)]`
 //!
-//! `#[horme(belongs_to)]` is given the name of the struct that represents the parent.
+//! `#[diesel(belongs_to)]` is given the name of the struct that represents the parent.
 //! Both the parent and child must implement [`Identifiable`].
-//! The struct given to `#[horme(belongs_to)]` must be in scope,
+//! The struct given to `#[diesel(belongs_to)]` must be in scope,
 //! so you will need `use some_module::User` if `User` is defined in another module.
 //!
 //! If the parent record is generic over lifetimes, they can be written as `'_`.
@@ -58,15 +58,15 @@
 //! # use std::borrow::Cow;
 //! #
 //! #[derive(Identifiable)]
-//! #[horme(table_name = users)]
+//! #[diesel(table_name = users)]
 //! pub struct User<'a> {
 //!     id: i32,
 //!     name: Cow<'a, str>,
 //! }
 //!
 //! #[derive(Associations)]
-//! #[horme(belongs_to(User<'_>))]
-//! #[horme(table_name = posts)]
+//! #[diesel(belongs_to(User<'_>))]
+//! #[diesel(table_name = posts)]
 //! pub struct Post {
 //!     id: i32,
 //!     user_id: i32,
@@ -77,10 +77,10 @@
 //! ```
 //!
 //!
-//! By default, Horme assumes that your foreign keys will follow the convention `table_name_id`.
+//! By default, Diesel assumes that your foreign keys will follow the convention `table_name_id`.
 //! If your foreign key has a different name,
-//! you can provide the `foreign_key` argument to `#[horme(belongs_to)]`.
-//! For example, `#[horme(belongs_to(Foo, foreign_key = mykey))]`.
+//! you can provide the `foreign_key` argument to `#[diesel(belongs_to)]`.
+//! For example, `#[diesel(belongs_to(Foo, foreign_key = mykey))]`.
 //!
 //! Associated data is typically loaded in multiple queries (one query per table).
 //! This is usually more efficient than using a join,
@@ -106,7 +106,7 @@
 //! # }
 //! #
 //! # #[derive(Debug, PartialEq, Identifiable, Queryable, Associations)]
-//! # #[horme(belongs_to(User))]
+//! # #[diesel(belongs_to(User))]
 //! # pub struct Post {
 //! #     id: i32,
 //! #     user_id: i32,
@@ -138,7 +138,7 @@
 //!
 //! [load-your-entire-database-into-memory-lol]: https://stackoverflow.com/q/97197/1254484
 //!
-//! In Horme, data and its associations are considered to be separate. If you want to pass around
+//! In Diesel, data and its associations are considered to be separate. If you want to pass around
 //! a user and all of its posts, that type is `(User, Vec<Post>)`.
 //!
 //! Next lets look at how to load the children for more than one parent record.
@@ -160,7 +160,7 @@
 //! #
 //! # #[derive(Debug, PartialEq)]
 //! # #[derive(Identifiable, Queryable, Associations)]
-//! # #[horme(belongs_to(User))]
+//! # #[diesel(belongs_to(User))]
 //! # pub struct Post {
 //! #     id: i32,
 //! #     user_id: i32,
@@ -194,7 +194,7 @@
 //!
 //! Typically you will want to group up the children with their parents.
 //! In other ORMs, this is often called a `has_many` relationship.
-//! Horme provides support for doing this grouping, once the data has been
+//! Diesel provides support for doing this grouping, once the data has been
 //! loaded.
 //!
 //! [`grouped_by`] is called on a `Vec<Child>` with a `&[Parent]`.
@@ -214,7 +214,7 @@
 //! #
 //! # #[derive(Debug, PartialEq)]
 //! # #[derive(Identifiable, Queryable, Associations)]
-//! # #[horme(belongs_to(User))]
+//! # #[diesel(belongs_to(User))]
 //! # pub struct Post {
 //! #     id: i32,
 //! #     user_id: i32,
@@ -274,7 +274,7 @@
 //! # }
 //! #
 //! # #[derive(Debug, PartialEq, Identifiable, Queryable, Associations)]
-//! # #[horme(belongs_to(User))]
+//! # #[diesel(belongs_to(User))]
 //! # pub struct Post {
 //! #     id: i32,
 //! #     user_id: i32,
@@ -282,7 +282,7 @@
 //! # }
 //! #
 //! # #[derive(Debug, PartialEq, Identifiable, Queryable, Associations)]
-//! # #[horme(belongs_to(Post))]
+//! # #[diesel(belongs_to(Post))]
 //! # pub struct Comment {
 //! #     id: i32,
 //! #     post_id: i32,
@@ -355,7 +355,7 @@ use crate::query_source::Table;
 pub use self::belongs_to::{BelongsTo, GroupedBy};
 
 #[doc(inline)]
-pub use horme_macros::Associations;
+pub use diesel_derives::Associations;
 
 /// This trait indicates that a struct is associated with a single database table.
 ///
@@ -369,7 +369,7 @@ pub trait HasTable {
     fn table() -> Self::Table;
 }
 
-impl<'a, T: HasTable> HasTable for &'a T {
+impl<T: HasTable> HasTable for &T {
     type Table = T::Table;
 
     fn table() -> Self::Table {
@@ -409,4 +409,4 @@ pub trait Identifiable: HasTable {
 }
 
 #[doc(inline)]
-pub use horme_macros::Identifiable;
+pub use diesel_derives::Identifiable;

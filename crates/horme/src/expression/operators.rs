@@ -1,6 +1,6 @@
 #[macro_export]
 #[doc(hidden)]
-macro_rules! __horme_operator_body {
+macro_rules! __diesel_operator_body {
     (
         notation = $notation:ident,
         struct_name = $name:ident,
@@ -11,7 +11,7 @@ macro_rules! __horme_operator_body {
         backend_ty_params = $backend_ty_params:tt,
         backend_ty = $backend_ty:ty,
     ) => {
-        $crate::__horme_operator_body! {
+        $crate::__diesel_operator_body! {
             notation = $notation,
             struct_name = $name,
             operator = $operator,
@@ -35,7 +35,7 @@ macro_rules! __horme_operator_body {
         backend_ty_params = $backend_ty_params:tt,
         backend_ty = $backend_ty:ty,
     ) => {
-        $crate::__horme_operator_body! {
+        $crate::__diesel_operator_body! {
             notation = $notation,
             struct_name = $name,
             operator = $operator,
@@ -66,7 +66,7 @@ macro_rules! __horme_operator_body {
             Clone,
             Copy,
             $crate::query_builder::QueryId,
-            $crate::sql_types::HormeNumericOps,
+            $crate::sql_types::DieselNumericOps,
             $crate::expression::ValidGrouping
         )]
         #[doc(hidden)]
@@ -98,7 +98,7 @@ macro_rules! __horme_operator_body {
                 mut out: $crate::query_builder::AstPass<'_, 'b, $backend_ty>
             ) -> $crate::result::QueryResult<()>
             {
-                $crate::__horme_operator_to_sql!(
+                $crate::__diesel_operator_to_sql!(
                     notation = $notation,
                     operator_expr = out.push_sql($operator),
                     field_exprs = ($(self.$field_name.walk_ast(out.reborrow())?),+),
@@ -126,7 +126,7 @@ macro_rules! __horme_operator_body {
 
 #[macro_export]
 #[doc(hidden)]
-macro_rules! __horme_operator_to_sql {
+macro_rules! __diesel_operator_to_sql {
     (
         notation = infix,
         operator_expr = $op:expr,
@@ -160,7 +160,7 @@ macro_rules! __horme_operator_to_sql {
 /// need to call this.
 ///
 /// This will create a new type with the given name. It will implement all
-/// methods needed to be used as an expression in Horme, placing the given
+/// methods needed to be used as an expression in Diesel, placing the given
 /// SQL between the two elements. The third argument specifies the SQL type
 /// that the operator returns. If it is not given, the type will be assumed
 /// to be `Bool`.
@@ -175,8 +175,8 @@ macro_rules! __horme_operator_to_sql {
 /// Typically you would not expose the type that this generates directly. You'd
 /// expose a function (or trait) used to construct the expression, and a helper
 /// type which represents the return type of that function. See the source of
-/// `horme::expression::expression_methods` and
-/// `horme::expression::helper_types` for real world examples of this.
+/// `diesel::expression::expression_methods` and
+/// `diesel::expression::helper_types` for real world examples of this.
 ///
 /// # Examples
 ///
@@ -194,7 +194,7 @@ macro_rules! __horme_operator_to_sql {
 /// infix_operator!(Concat, " || ", TsVector);
 ///
 /// // It is perfectly fine to have multiple operators with the same SQL.
-/// // Horme will ensure that the queries are always unambiguous in which
+/// // Diesel will ensure that the queries are always unambiguous in which
 /// // operator applies
 /// infix_operator!(Or, " || ", TsQuery);
 ///
@@ -206,15 +206,15 @@ macro_rules! __horme_operator_to_sql {
 ///
 /// ```rust
 /// # include!("../doctest_setup.rs");
-/// # use horme::sql_types::SqlType;
-/// # use horme::expression::TypedExpressionType;
+/// # use diesel::sql_types::SqlType;
+/// # use diesel::expression::TypedExpressionType;
 /// #
 /// # fn main() {
 /// #     use schema::users::dsl::*;
 /// #     let connection = &mut establish_connection();
-/// horme::infix_operator!(MyEq, " = ");
+/// diesel::infix_operator!(MyEq, " = ");
 ///
-/// use horme::expression::AsExpression;
+/// use diesel::expression::AsExpression;
 ///
 /// // Normally you would put this on a trait instead
 /// fn my_eq<T, U, ST>(left: T, right: U) -> MyEq<T, U::Expression> where
@@ -241,7 +241,7 @@ macro_rules! infix_operator {
     };
 
     ($name:ident, $operator:expr, $($return_ty:tt)::*) => {
-        $crate::__horme_infix_operator!(
+        $crate::__diesel_infix_operator!(
             name = $name,
             operator = $operator,
             return_ty = NullableBasedOnArgs ($($return_ty)::*),
@@ -251,7 +251,7 @@ macro_rules! infix_operator {
     };
 
     ($name:ident, $operator:expr, $($return_ty:tt)::*, backend: $backend:ty) => {
-        $crate::__horme_infix_operator!(
+        $crate::__diesel_infix_operator!(
             name = $name,
             operator = $operator,
             return_ty = NullableBasedOnArgs ($($return_ty)::*),
@@ -263,9 +263,9 @@ macro_rules! infix_operator {
 }
 #[macro_export]
 #[doc(hidden)]
-macro_rules! __horme_infix_operator {
+macro_rules! __diesel_infix_operator {
     ($name:ident, $operator:expr, ConstantNullability $($return_ty:tt)::*) => {
-        $crate::__horme_infix_operator!(
+        $crate::__diesel_infix_operator!(
             name = $name,
             operator = $operator,
             return_ty = ($($return_ty)::*),
@@ -273,8 +273,8 @@ macro_rules! __horme_infix_operator {
             backend_ty = DB,
         );
     };
-    ($name:ident, $operator:expr, __horme_internal_SameResultAsInput, backend: $backend:ty) => {
-        $crate::__horme_infix_operator!(
+    ($name:ident, $operator:expr, __diesel_internal_SameResultAsInput, backend: $backend:ty) => {
+        $crate::__diesel_infix_operator!(
             name = $name,
             operator = $operator,
             return_ty = (<T as $crate::expression::Expression>::SqlType),
@@ -283,7 +283,7 @@ macro_rules! __horme_infix_operator {
         );
     };
     ($name:ident, $operator:expr, ConstantNullability $($return_ty:tt)::*, backend: $backend:ty) => {
-        $crate::__horme_infix_operator!(
+        $crate::__diesel_infix_operator!(
             name = $name,
             operator = $operator,
             return_ty = ($($return_ty)::*),
@@ -299,7 +299,7 @@ macro_rules! __horme_infix_operator {
         backend_ty_params = $backend_ty_params:tt,
         backend_ty = $backend_ty:ty,
     ) => {
-        $crate::__horme_infix_operator!(
+        $crate::__diesel_infix_operator!(
             name = $name,
             operator = $operator,
             return_ty = (
@@ -336,7 +336,7 @@ macro_rules! __horme_infix_operator {
         backend_ty_params = $backend_ty_params:tt,
         backend_ty = $backend_ty:ty,
     ) => {
-        $crate::__horme_infix_operator!(
+        $crate::__diesel_infix_operator!(
             name = $name,
             operator = $operator,
             return_ty = ($($return_ty)+),
@@ -354,7 +354,7 @@ macro_rules! __horme_infix_operator {
         backend_ty_params = $backend_ty_params:tt,
         backend_ty = $backend_ty:ty,
     ) => {
-        $crate::__horme_operator_body!(
+        $crate::__diesel_operator_body!(
             notation = infix,
             struct_name = $name,
             operator = $operator,
@@ -375,6 +375,16 @@ macro_rules! __horme_infix_operator {
     };
 }
 
+#[macro_export]
+#[deprecated(since = "2.0.0", note = "use `diesel::infix_operator!` instead")]
+#[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
+#[doc(hidden)]
+macro_rules! diesel_infix_operator {
+    ($($args:tt)*) => {
+        $crate::infix_operator!($($args)*);
+    }
+}
+
 /// Useful for libraries adding support for new SQL types. Apps should never
 /// need to call this.
 ///
@@ -392,8 +402,82 @@ macro_rules! postfix_operator {
         $crate::postfix_operator!($name, $operator, $crate::sql_types::Bool, backend: $backend);
     };
 
+    ($name:ident, $operator:expr, ConditionalNullability $($return_ty:tt)::*) => {
+        $crate::postfix_operator!(
+            name = $name,
+            operator = $operator,
+            return_ty = NullableBasedOnArgs ($($return_ty)::*),
+        );
+    };
+
+    ($name:ident, $operator:expr, ConditionalNullability $($return_ty:tt)::*, backend: $backend:ty) => {
+        $crate::postfix_operator!(
+            $name,
+            $operator,
+            return_ty = NullableBasedOnArgs ($($return_ty)::*),
+            backend: $backend
+        );
+    };
+
+    ($name:ident, $operator:expr, return_ty = NullableBasedOnArgs($return_ty:ty)) => {
+        $crate::__diesel_operator_body!(
+            notation = postfix,
+            struct_name = $name,
+            operator = $operator,
+            return_ty = (
+                $crate::sql_types::is_nullable::MaybeNullable<
+                    <<Expr as $crate::expression::Expression>::SqlType as $crate::sql_types::SqlType>::IsNull,
+                    $return_ty
+                >
+            ),
+            ty_params = (Expr,),
+            field_names = (expr,),
+            backend_ty_params = (DB,),
+            backend_ty = DB,
+            expression_ty_params = (),
+            expression_bounds = (
+                Expr: $crate::expression::Expression,
+                <Expr as $crate::expression::Expression>::SqlType: $crate::sql_types::SqlType,
+                $crate::sql_types::is_nullable::IsOneNullable<
+                    <Expr as $crate::expression::Expression>::SqlType,
+                    $return_ty
+                >: $crate::sql_types::MaybeNullableType<$return_ty>,
+            ),
+        );
+    };
+
+    ($name:ident, $operator:expr, return_ty = NullableBasedOnArgs($return_ty:ty), backend: $backend:ty) => {
+        $crate::__diesel_operator_body!(
+            notation = postfix,
+            struct_name = $name,
+            operator = $operator,
+            return_ty = (
+                $crate::sql_types::is_nullable::MaybeNullable<
+                    $crate::sql_types::is_nullable::IsOneNullable<
+                        <Expr as $crate::expression::Expression>::SqlType,
+                        $return_ty
+                    >,
+                    $return_ty
+                >
+            ),
+            ty_params = (Expr,),
+            field_names = (expr,),
+            backend_ty_params = (),
+            backend_ty = $backend,
+            expression_ty_params = (),
+            expression_bounds = (
+                Expr: $crate::expression::Expression,
+                <Expr as $crate::expression::Expression>::SqlType: $crate::sql_types::SqlType,
+                $crate::sql_types::is_nullable::IsOneNullable<
+                    <Expr as $crate::expression::Expression>::SqlType,
+                    $return_ty
+                >: $crate::sql_types::MaybeNullableType<$return_ty>,
+            ),
+        );
+    };
+
     ($name:ident, $operator:expr, $return_ty:ty) => {
-        $crate::__horme_operator_body!(
+        $crate::__diesel_operator_body!(
             notation = postfix,
             struct_name = $name,
             operator = $operator,
@@ -406,7 +490,7 @@ macro_rules! postfix_operator {
     };
 
     ($name:ident, $operator:expr, $return_ty:ty, backend: $backend:ty) => {
-        $crate::__horme_operator_body!(
+        $crate::__diesel_operator_body!(
             notation = postfix,
             struct_name = $name,
             operator = $operator,
@@ -417,6 +501,16 @@ macro_rules! postfix_operator {
             backend_ty = $backend,
         );
     };
+}
+
+#[macro_export]
+#[deprecated(since = "2.0.0", note = "use `diesel::postfix_operator!` instead")]
+#[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
+#[doc(hidden)]
+macro_rules! diesel_postfix_operator {
+    ($($args:tt)*) => {
+        $crate::postfix_operator!($($args)*);
+    }
 }
 
 /// Useful for libraries adding support for new SQL types. Apps should never
@@ -437,7 +531,7 @@ macro_rules! prefix_operator {
     };
 
     ($name:ident, $operator:expr, $return_ty:ty) => {
-        $crate::__horme_operator_body!(
+        $crate::__diesel_operator_body!(
             notation = prefix,
             struct_name = $name,
             operator = $operator,
@@ -465,7 +559,7 @@ macro_rules! prefix_operator {
     };
 
     ($name:ident, $operator:expr, $return_ty:ty, backend: $backend:ty) => {
-        $crate::__horme_operator_body!(
+        $crate::__diesel_operator_body!(
             notation = prefix,
             struct_name = $name,
             operator = $operator,
@@ -493,13 +587,22 @@ macro_rules! prefix_operator {
     };
 }
 
+#[macro_export]
+#[deprecated(since = "2.0.0", note = "use `diesel::prefix_operator!` instead")]
+#[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
+#[doc(hidden)]
+macro_rules! diesel_prefix_operator {
+    ($($args:tt)*) => {
+        $crate::prefix_operator!($($args)*);
+    }
+}
+
 infix_operator!(And, " AND ");
 infix_operator!(Or, " OR ");
 infix_operator!(Escape, " ESCAPE ");
 infix_operator!(Eq, " = ");
 infix_operator!(Gt, " > ");
 infix_operator!(GtEq, " >= ");
-infix_operator!(Like, " LIKE ");
 infix_operator!(Lt, " < ");
 infix_operator!(LtEq, " <= ");
 infix_operator!(NotEq, " != ");
@@ -511,12 +614,12 @@ postfix_operator!(IsNull, " IS NULL");
 postfix_operator!(IsNotNull, " IS NOT NULL");
 postfix_operator!(
     Asc,
-    " ASC ",
+    " ASC",
     crate::expression::expression_types::NotSelectable
 );
 postfix_operator!(
     Desc,
-    " DESC ",
+    " DESC",
     crate::expression::expression_types::NotSelectable
 );
 
@@ -527,7 +630,7 @@ use crate::expression::{TypedExpressionType, ValidGrouping};
 use crate::insertable::{ColumnInsertValue, Insertable};
 use crate::query_builder::{QueryFragment, QueryId, ValuesClause};
 use crate::query_source::Column;
-use crate::sql_types::{HormeNumericOps, SqlType};
+use crate::sql_types::{DieselNumericOps, SqlType};
 
 impl<T, U> Insertable<T::Table> for Eq<T, U>
 where
@@ -553,11 +656,11 @@ where
 }
 
 /// This type represents a string concat operator
-#[horme_macros::__horme_public_if(
+#[diesel_derives::__diesel_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
     public_fields(left, right)
 )]
-#[derive(Debug, Clone, Copy, QueryId, HormeNumericOps, ValidGrouping)]
+#[derive(Debug, Clone, Copy, QueryId, DieselNumericOps, ValidGrouping)]
 pub struct Concat<L, R> {
     /// The left side expression of the operator
     pub(crate) left: L,
@@ -614,4 +717,127 @@ where
         out.push_sql(")");
         Ok(())
     }
+}
+
+// need an explicit impl here to control which types are allowed
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    crate::query_builder::QueryId,
+    crate::sql_types::DieselNumericOps,
+    crate::expression::ValidGrouping,
+)]
+#[doc(hidden)]
+pub struct Like<T, U> {
+    pub(crate) left: T,
+    pub(crate) right: U,
+}
+
+impl<T, U> Like<T, U> {
+    pub(crate) fn new(left: T, right: U) -> Self {
+        Like { left, right }
+    }
+}
+
+impl<T, U, QS> crate::expression::SelectableExpression<QS> for Like<T, U>
+where
+    Like<T, U>: crate::expression::AppearsOnTable<QS>,
+    T: crate::expression::SelectableExpression<QS>,
+    U: crate::expression::SelectableExpression<QS>,
+{
+}
+
+impl<T, U, QS> crate::expression::AppearsOnTable<QS> for Like<T, U>
+where
+    Like<T, U>: crate::expression::Expression,
+    T: crate::expression::AppearsOnTable<QS>,
+    U: crate::expression::AppearsOnTable<QS>,
+{
+}
+
+impl<T, U> crate::expression::Expression for Like<T, U>
+where
+    T: crate::expression::Expression,
+    U: crate::expression::Expression,
+    <T as crate::expression::Expression>::SqlType: crate::sql_types::SqlType,
+    <U as crate::expression::Expression>::SqlType: crate::sql_types::SqlType,
+    crate::sql_types::is_nullable::IsSqlTypeNullable<<T as crate::expression::Expression>::SqlType>:
+        crate::sql_types::OneIsNullable<
+            crate::sql_types::is_nullable::IsSqlTypeNullable<
+                <U as crate::expression::Expression>::SqlType,
+            >,
+        >,
+    crate::sql_types::is_nullable::IsOneNullable<
+        <T as crate::expression::Expression>::SqlType,
+        <U as crate::expression::Expression>::SqlType,
+    >: crate::sql_types::MaybeNullableType<crate::sql_types::Bool>,
+{
+    type SqlType = crate::sql_types::is_nullable::MaybeNullable<
+        crate::sql_types::is_nullable::IsOneNullable<
+            <T as crate::expression::Expression>::SqlType,
+            <U as crate::expression::Expression>::SqlType,
+        >,
+        crate::sql_types::Bool,
+    >;
+}
+
+impl<T, U, DB> crate::query_builder::QueryFragment<DB> for Like<T, U>
+where
+    T: crate::query_builder::QueryFragment<DB> + crate::Expression,
+    U: crate::query_builder::QueryFragment<DB>,
+    DB: crate::backend::Backend,
+    DB: LikeIsAllowedForType<T::SqlType>,
+{
+    fn walk_ast<'b>(
+        &'b self,
+        mut out: crate::query_builder::AstPass<'_, 'b, DB>,
+    ) -> crate::result::QueryResult<()> {
+        (self.left.walk_ast(out.reborrow())?);
+        (out.push_sql(" LIKE "));
+        (self.right.walk_ast(out.reborrow())?);
+        Ok(())
+    }
+}
+
+impl<S, T, U> crate::internal::operators_macro::FieldAliasMapper<S> for Like<T, U>
+where
+    S: crate::query_source::AliasSource,
+    T: crate::internal::operators_macro::FieldAliasMapper<S>,
+    U: crate::internal::operators_macro::FieldAliasMapper<S>,
+{
+    type Out = Like<
+        <T as crate::internal::operators_macro::FieldAliasMapper<S>>::Out,
+        <U as crate::internal::operators_macro::FieldAliasMapper<S>>::Out,
+    >;
+    fn map(self, alias: &crate::query_source::Alias<S>) -> Self::Out {
+        Like {
+            left: self.left.map(alias),
+            right: self.right.map(alias),
+        }
+    }
+}
+
+#[diagnostic::on_unimplemented(
+    message = "Cannot use the `LIKE` operator with expressions of the type `{ST}` for the backend `{Self}`",
+    note = "Expressions of the type `diesel::sql_types::Text` and `diesel::sql_types::Nullable<Text>` are \n\
+            allowed for all backends"
+)]
+#[cfg_attr(
+    feature = "postgres_backend",
+    diagnostic::on_unimplemented(
+        note = "Expressions of the type `diesel::sql_types::Binary` and `diesel::sql_types::Nullable<Binary>` are \n\
+            allowed for the PostgreSQL backend"
+    )
+)]
+pub trait LikeIsAllowedForType<ST>: Backend {}
+
+impl<DB> LikeIsAllowedForType<crate::sql_types::Text> for DB where DB: Backend {}
+
+#[cfg(feature = "postgres_backend")]
+impl LikeIsAllowedForType<crate::pg::sql_types::Citext> for crate::pg::Pg {}
+
+impl<T, DB> LikeIsAllowedForType<crate::sql_types::Nullable<T>> for DB where
+    DB: Backend + LikeIsAllowedForType<T>
+{
 }

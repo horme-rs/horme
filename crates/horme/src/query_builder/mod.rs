@@ -1,7 +1,7 @@
 //! Contains traits responsible for the actual construction of SQL statements
 //!
-//! The types in this module are part of Horme's public API, but are generally
-//! only useful for implementing Horme plugins. Applications should generally
+//! The types in this module are part of Diesel's public API, but are generally
+//! only useful for implementing Diesel plugins. Applications should generally
 //! not need to care about the types inside of this module.
 
 #[macro_use]
@@ -11,6 +11,7 @@ mod clause_macro;
 
 pub(crate) mod ast_pass;
 pub mod bind_collector;
+mod collected_query;
 pub(crate) mod combination_clause;
 mod debug_query;
 mod delete_statement;
@@ -37,7 +38,9 @@ pub(crate) mod where_clause;
 #[doc(inline)]
 pub use self::ast_pass::AstPass;
 #[doc(inline)]
-pub use self::bind_collector::BindCollector;
+pub use self::bind_collector::{BindCollector, MoveableBindCollector};
+#[doc(inline)]
+pub use self::collected_query::CollectedQuery;
 #[doc(inline)]
 pub use self::debug_query::DebugQuery;
 #[doc(inline)]
@@ -62,54 +65,60 @@ pub use self::update_statement::target::{IntoUpdateTarget, UpdateTarget};
 pub use self::update_statement::{BoxedUpdateStatement, UpdateStatement};
 
 #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
+pub use self::combination_clause::{
+    All, Distinct, Except, Intersect, ParenthesisWrapper, SupportsCombinationClause, Union,
+};
+#[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 pub use self::limit_clause::{LimitClause, NoLimitClause};
 #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 pub use self::limit_offset_clause::{BoxedLimitOffsetClause, LimitOffsetClause};
 #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 pub use self::offset_clause::{NoOffsetClause, OffsetClause};
+#[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
+pub use self::order_clause::{NoOrderClause, OrderClause};
 
-#[horme_macros::__horme_public_if(
+#[diesel_derives::__diesel_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 #[doc(inline)]
 pub(crate) use self::insert_statement::batch_insert::BatchInsert;
-#[horme_macros::__horme_public_if(
+#[diesel_derives::__diesel_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 pub(crate) use self::insert_statement::{UndecoratedInsertRecord, ValuesClause};
 
 #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 #[doc(inline)]
-pub use self::insert_statement::DefaultValues;
+pub use self::insert_statement::{DefaultValues, InsertOrIgnore, Replace};
 
 #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 #[doc(inline)]
 pub use self::returning_clause::ReturningClause;
 
 #[doc(inline)]
-#[horme_macros::__horme_public_if(
+#[diesel_derives::__diesel_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 pub(crate) use self::ast_pass::AstPassToSqlOptions;
 
 #[doc(inline)]
-#[horme_macros::__horme_public_if(
+#[diesel_derives::__diesel_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 pub(crate) use self::select_clause::SelectClauseExpression;
 
 #[doc(inline)]
-#[horme_macros::__horme_public_if(
+#[diesel_derives::__diesel_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 pub(crate) use self::from_clause::{FromClause, NoFromClause};
-#[horme_macros::__horme_public_if(
+#[diesel_derives::__diesel_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 #[doc(inline)]
 pub(crate) use self::select_statement::BoxedSelectStatement;
 
-#[horme_macros::__horme_public_if(
+#[diesel_derives::__diesel_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 #[doc(inline)]
@@ -120,6 +129,11 @@ pub(crate) use self::insert_statement::ColumnList;
 #[cfg(feature = "postgres_backend")]
 pub use crate::pg::query_builder::only::Only;
 
+#[cfg(feature = "postgres_backend")]
+pub use crate::pg::query_builder::tablesample::{Tablesample, TablesampleMethod};
+
+#[cfg(feature = "postgres_backend")]
+pub(crate) use self::bind_collector::ByteWrapper;
 use crate::backend::Backend;
 use crate::result::QueryResult;
 use std::error::Error;
@@ -129,10 +143,10 @@ pub type Binds = Vec<Option<Vec<u8>>>;
 /// A specialized Result type used with the query builder.
 pub type BuildQueryResult = Result<(), Box<dyn Error + Send + Sync>>;
 
-/// Constructs a SQL query from a Horme AST.
+/// Constructs a SQL query from a Diesel AST.
 ///
 /// The only reason you should ever need to interact with this trait is if you
-/// are extending Horme with support for a new backend. Plugins which extend
+/// are extending Diesel with support for a new backend. Plugins which extend
 /// the query builder with new capabilities will interact with [`AstPass`]
 /// instead.
 ///
@@ -176,7 +190,7 @@ pub trait Query {
     type SqlType;
 }
 
-impl<'a, T: Query> Query for &'a T {
+impl<T: Query> Query for &T {
     type SqlType = T::SqlType;
 }
 
@@ -202,6 +216,11 @@ pub trait SelectQuery {
 ///
 /// [`ExecuteDsl`]: crate::query_dsl::methods::ExecuteDsl
 /// [`LoadQuery`]: crate::query_dsl::methods::LoadQuery
+#[diagnostic::on_unimplemented(
+    message = "`{Self}` is no valid SQL fragment for the `{DB}` backend",
+    note = "this usually means that the `{DB}` database system does not support \n\
+            this SQL syntax"
+)]
 pub trait QueryFragment<DB: Backend, SP = self::private::NotSpecialized> {
     /// Walk over this `QueryFragment` for all passes.
     ///
@@ -214,7 +233,7 @@ pub trait QueryFragment<DB: Backend, SP = self::private::NotSpecialized> {
     /// Converts this `QueryFragment` to its SQL representation.
     ///
     /// This method should only be called by implementations of `Connection`.
-    #[horme_macros::__horme_public_if(
+    #[diesel_derives::__diesel_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     fn to_sql(&self, out: &mut DB::QueryBuilder, backend: &DB) -> QueryResult<()> {
@@ -228,7 +247,7 @@ pub trait QueryFragment<DB: Backend, SP = self::private::NotSpecialized> {
     /// itself. It is represented in SQL with a placeholder such as `?` or `$1`.
     ///
     /// This method should only be called by implementations of `Connection`.
-    #[horme_macros::__horme_public_if(
+    #[diesel_derives::__diesel_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     fn collect_binds<'b>(
@@ -255,7 +274,7 @@ pub trait QueryFragment<DB: Backend, SP = self::private::NotSpecialized> {
     ///   placeholder)
     ///
     /// This method should only be called by implementations of `Connection`.
-    #[horme_macros::__horme_public_if(
+    #[diesel_derives::__diesel_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     fn is_safe_to_cache_prepared(&self, backend: &DB) -> QueryResult<bool> {
@@ -265,7 +284,7 @@ pub trait QueryFragment<DB: Backend, SP = self::private::NotSpecialized> {
     }
 
     /// Does walking this AST have any effect?
-    #[horme_macros::__horme_public_if(
+    #[diesel_derives::__diesel_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     fn is_noop(&self, backend: &DB) -> QueryResult<bool> {
@@ -285,7 +304,7 @@ where
     }
 }
 
-impl<'a, T: ?Sized, DB> QueryFragment<DB> for &'a T
+impl<T: ?Sized, DB> QueryFragment<DB> for &T
 where
     DB: Backend,
     T: QueryFragment<DB>,
@@ -372,7 +391,7 @@ impl<T: Query> AsQuery for T {
 /// ```rust
 /// # include!("../doctest_setup.rs");
 /// #
-/// # use horme::*;
+/// # use diesel::*;
 /// # use schema::*;
 /// #
 /// # fn main() {

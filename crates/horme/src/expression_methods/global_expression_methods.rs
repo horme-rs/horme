@@ -57,7 +57,7 @@ pub trait ExpressionMethods: Expression + Sized {
     ///     .select(species)
     ///     .filter(name.eq::<Option<String>>(None))
     ///     .first::<String>(connection);
-    /// assert_eq!(Err(horme::NotFound), data);
+    /// assert_eq!(Err(diesel::NotFound), data);
     ///
     /// let data = animals
     ///     .select(species)
@@ -107,7 +107,9 @@ pub trait ExpressionMethods: Expression + Sized {
     /// query will use the cache (assuming the subquery
     /// itself is safe to cache).
     /// On PostgreSQL, this method automatically performs a `= ANY()`
-    /// query.
+    /// query if this is possible. For cases where this is not possible
+    /// like for example if values is a vector of arrays we
+    /// generate an ordinary `IN` expression instead.
     ///
     /// # Example
     ///
@@ -118,7 +120,7 @@ pub trait ExpressionMethods: Expression + Sized {
     /// #     use schema::users;
     /// #     use schema::posts;
     /// #     let connection = &mut establish_connection();
-    /// #     horme::sql_query("INSERT INTO users (name) VALUES
+    /// #     diesel::sql_query("INSERT INTO users (name) VALUES
     /// #         ('Jim')").execute(connection).unwrap();
     /// let data = users::table.select(users::id).filter(users::name.eq_any(vec!["Sean", "Jim"]));
     /// assert_eq!(Ok(vec![1, 3]), data.load(connection));
@@ -149,7 +151,10 @@ pub trait ExpressionMethods: Expression + Sized {
     ///
     /// Queries using this method will not be
     /// placed in the prepared statement cache. On PostgreSQL, this
-    /// method automatically performs a `!= ALL()` query.
+    /// method automatically performs a `!= ALL()` query if this is possible.
+    /// For cases where this is not possible
+    /// like for example if values is a vector of arrays we
+    /// generate an ordinary `NOT IN` expression instead.
     ///
     /// # Example
     ///
@@ -159,7 +164,7 @@ pub trait ExpressionMethods: Expression + Sized {
     /// # fn main() {
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection();
-    /// #     horme::sql_query("INSERT INTO users (name) VALUES
+    /// #     diesel::sql_query("INSERT INTO users (name) VALUES
     /// #         ('Jim')").execute(connection).unwrap();
     /// let data = users.select(id).filter(name.ne_all(vec!["Sean", "Jim"]));
     /// assert_eq!(Ok(vec![2]), data.load(connection));
@@ -476,7 +481,7 @@ pub trait ExpressionMethods: Expression + Sized {
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// # use horme::expression::expression_types::NotSelectable;
+    /// # use diesel::expression::expression_types::NotSelectable;
     /// #
     /// # fn main() {
     /// #     use schema::users::dsl::*;
@@ -511,7 +516,7 @@ pub trait NullableExpressionMethods: Expression + Sized {
     /// ```no_run
     /// # #![allow(dead_code)]
     /// # include!("../doctest_setup.rs");
-    /// # use horme::sql_types::*;
+    /// # use diesel::sql_types::*;
     /// # use schema::users;
     /// #
     /// table! {
@@ -555,7 +560,7 @@ pub trait NullableExpressionMethods: Expression + Sized {
     /// ```rust
     /// # #![allow(dead_code)]
     /// # include!("../doctest_setup.rs");
-    /// # use horme::sql_types::*;
+    /// # use diesel::sql_types::*;
     /// #
     /// table! {
     ///     animals {
@@ -582,7 +587,7 @@ pub trait NullableExpressionMethods: Expression + Sized {
     /// ```rust
     /// # #![allow(dead_code)]
     /// # include!("../doctest_setup.rs");
-    /// # use horme::sql_types::*;
+    /// # use diesel::sql_types::*;
     /// #
     /// table! {
     ///     animals {
@@ -594,7 +599,7 @@ pub trait NullableExpressionMethods: Expression + Sized {
     /// }
     ///
     /// fn main() {
-    ///     use horme::result::{Error, UnexpectedNullError};
+    ///     use diesel::result::{Error, UnexpectedNullError};
     ///     use self::animals::dsl::*;
     ///     let connection = &mut establish_connection();
     ///
@@ -617,7 +622,7 @@ pub trait NullableExpressionMethods: Expression + Sized {
     /// ```rust
     /// # #![allow(dead_code)]
     /// # include!("../doctest_setup.rs");
-    /// # use horme::sql_types::*;
+    /// # use diesel::sql_types::*;
     /// # use schema::users;
     /// #
     /// table! {
@@ -636,10 +641,10 @@ pub trait NullableExpressionMethods: Expression + Sized {
     ///     use self::users;
     ///     let connection = &mut establish_connection();
     ///
-    /// #   horme::sql_query("ALTER TABLE posts ADD COLUMN author_name Text")
+    /// #   diesel::sql_query("ALTER TABLE posts ADD COLUMN author_name Text")
     /// #       .execute(connection)
     /// #       .unwrap();
-    /// #   horme::update(posts::table.filter(posts::user_id.eq(1)))
+    /// #   diesel::update(posts::table.filter(posts::user_id.eq(1)))
     /// #       .set(posts::author_name.eq("Sean"))
     /// #       .execute(connection);
     ///

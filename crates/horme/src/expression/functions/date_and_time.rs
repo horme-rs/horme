@@ -1,6 +1,6 @@
 use crate::backend::Backend;
 use crate::expression::coerce::Coerce;
-use crate::expression::functions::sql_function;
+use crate::expression::functions::define_sql_function;
 use crate::expression::{AsExpression, Expression, ValidGrouping};
 use crate::query_builder::*;
 use crate::result::QueryResult;
@@ -27,7 +27,7 @@ impl_selectable_expression!(now);
 
 operator_allowed!(now, Add, add);
 operator_allowed!(now, Sub, sub);
-sql_function! {
+define_sql_function! {
     /// Represents the SQL `DATE` function. The argument should be a Timestamp
     /// expression, and the return value will be an expression of type Date.
     ///
@@ -35,12 +35,12 @@ sql_function! {
     ///
     /// ```
     /// # include!("../../doctest_setup.rs");
-    /// # use horme::dsl::{now, date};
-    /// # use horme::deserialize::Queryable;
+    /// # use diesel::dsl::{now, date};
+    /// # use diesel::deserialize::Queryable;
     /// #
-    /// # fn test<R: Queryable<horme::sql_types::Date, DB> + 'static>() -> QueryResult<R> {
+    /// # fn test<R: Queryable<diesel::sql_types::Date, DB> + 'static>() -> QueryResult<R> {
     /// #     let connection = &mut establish_connection();
-    /// let today = horme::select(date(now)).first(connection)?;
+    /// let today = diesel::select(date(now)).first(connection)?;
     /// #     Ok(today)
     /// # }
     /// # fn main() {

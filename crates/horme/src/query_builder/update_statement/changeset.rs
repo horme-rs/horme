@@ -1,10 +1,9 @@
-use crate::backend::{Backend, HormeReserveSpecialization};
+use crate::backend::DieselReserveSpecialization;
 use crate::expression::grouped::Grouped;
 use crate::expression::operators::Eq;
 use crate::expression::AppearsOnTable;
 use crate::query_builder::*;
 use crate::query_source::{Column, QuerySource};
-use crate::result::QueryResult;
 use crate::Table;
 
 /// Types which can be passed to
@@ -28,7 +27,7 @@ pub trait AsChangeset {
 // This is a false positive, we reexport it later
 #[allow(unreachable_pub)]
 #[doc(inline)]
-pub use horme_macros::AsChangeset;
+pub use diesel_derives::AsChangeset;
 
 impl<T: AsChangeset> AsChangeset for Option<T> {
     type Target = T::Target;
@@ -110,7 +109,7 @@ pub struct ColumnWrapperForUpdate<C>(pub C);
 
 impl<DB, C> QueryFragment<DB> for ColumnWrapperForUpdate<C>
 where
-    DB: Backend + HormeReserveSpecialization,
+    DB: Backend + DieselReserveSpecialization,
     C: Column,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {

@@ -7,8 +7,8 @@ use crate::serialize::{self, IsNull, Output, ToSql};
 use crate::sql_types::Uuid;
 
 #[derive(AsExpression, FromSqlRow)]
-#[horme(foreign_derive)]
-#[horme(sql_type = Uuid)]
+#[diesel(foreign_derive)]
+#[diesel(sql_type = Uuid)]
 #[allow(dead_code)]
 struct UuidProxy(uuid::Uuid);
 

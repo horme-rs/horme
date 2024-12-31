@@ -3,7 +3,7 @@ use clap::ArgMatches;
 use horme::backend::Backend;
 use horme::migration::{Migration, MigrationSource};
 use horme::Connection;
-use horme_migrator::{FileBasedMigrations, HarnessWithOutput, MigrationError, MigrationHarness};
+use horme_migrations::{FileBasedMigrations, HarnessWithOutput, MigrationError, MigrationHarness};
 use std::any::Any;
 use std::collections::{HashMap, HashSet};
 use std::env;
@@ -13,41 +13,47 @@ use std::fs::{self};
 use std::path::{Path, PathBuf};
 
 use crate::database::InferConnection;
-use crate::{config::Config, handle_error, regenerate_schema_if_file_specified};
+use crate::{config::Config, regenerate_schema_if_file_specified};
 
 mod diff_schema;
 
-pub(super) fn run_migration_command(
-    matches: &ArgMatches,
-) -> Result<(), Box<dyn Error + Send + Sync + 'static>> {
-    match matches.subcommand().unwrap() {
+#[tracing::instrument]
+pub(super) fn run_migration_command(matches: &ArgMatches) -> Result<(), crate::errors::Error> {
+    match matches
+        .subcommand()
+        .expect("Clap ensures a subcommand is set")
+    {
         ("run", _) => {
-            let mut conn = InferConnection::from_matches(matches);
-            let dir = migrations_dir(matches).unwrap_or_else(handle_error);
-            let dir = FileBasedMigrations::from_path(dir).unwrap_or_else(handle_error);
+            let mut conn = InferConnection::from_matches(matches)?;
+            let dir = migrations_dir(matches)?;
+            let dir = FileBasedMigrations::from_path(dir)
+                .map_err(|e| crate::errors::Error::MigrationError(Box::new(e)))?;
             run_migrations_with_output(&mut conn, dir)?;
             regenerate_schema_if_file_specified(matches)?;
         }
         ("revert", args) => {
-            let mut conn = InferConnection::from_matches(matches);
-            let dir = migrations_dir(matches).unwrap_or_else(handle_error);
-            let dir = FileBasedMigrations::from_path(dir).unwrap_or_else(handle_error);
+            let mut conn = InferConnection::from_matches(matches)?;
+            let dir = migrations_dir(matches)?;
+            let dir = FileBasedMigrations::from_path(dir)
+                .map_err(|e| crate::errors::Error::MigrationError(Box::new(e)))?;
             if args.get_flag("REVERT_ALL") {
                 revert_all_migrations_with_output(&mut conn, dir)?;
             } else {
-                let number = args.get_one::<u64>("REVERT_NUMBER").unwrap();
+                let number = args
+                    .get_one::<u64>("REVERT_NUMBER")
+                    .expect("Clap ensure this argument is set");
                 for _ in 0..*number {
                     match revert_migration_with_output(&mut conn, dir.clone()) {
                         Ok(_) => {}
                         Err(e) if e.is::<MigrationError>() => {
                             match e.downcast_ref::<MigrationError>() {
-                                // If n is larger then the actual number of migrator,
+                                // If n is larger then the actual number of migrations,
                                 // just stop reverting them
                                 Some(MigrationError::NoMigrationRun) => break,
-                                _ => return Err(e),
+                                _ => return Err(crate::errors::Error::MigrationError(e)),
                             }
                         }
-                        Err(e) => return Err(e),
+                        Err(e) => return Err(crate::errors::Error::MigrationError(e)),
                     }
                 }
             }
@@ -55,39 +61,63 @@ pub(super) fn run_migration_command(
             regenerate_schema_if_file_specified(matches)?;
         }
         ("redo", args) => {
-            let mut conn = InferConnection::from_matches(matches);
-            let dir = migrations_dir(matches).unwrap_or_else(handle_error);
-            let dir = FileBasedMigrations::from_path(dir).unwrap_or_else(handle_error);
-            redo_migrations(&mut conn, dir, args);
+            let mut conn = InferConnection::from_matches(matches)?;
+            let dir = migrations_dir(matches)?;
+            let dir = FileBasedMigrations::from_path(dir)
+                .map_err(|e| crate::errors::Error::MigrationError(Box::new(e)))?;
+            redo_migrations(&mut conn, dir, args)?;
             regenerate_schema_if_file_specified(matches)?;
         }
         ("list", _) => {
-            let mut conn = InferConnection::from_matches(matches);
-            let dir = migrations_dir(matches).unwrap_or_else(handle_error);
-            let dir = FileBasedMigrations::from_path(dir).unwrap_or_else(handle_error);
+            let mut conn = InferConnection::from_matches(matches)?;
+            let dir = migrations_dir(matches)?;
+            let dir = FileBasedMigrations::from_path(dir)
+                .map_err(|e| crate::errors::Error::MigrationError(Box::new(e)))?;
             list_migrations(&mut conn, dir)?;
         }
         ("pending", _) => {
-            let mut conn = InferConnection::from_matches(matches);
-            let dir = migrations_dir(matches).unwrap_or_else(handle_error);
-            let dir = FileBasedMigrations::from_path(dir).unwrap_or_else(handle_error);
-            let result = MigrationHarness::has_pending_migration(&mut conn, dir)?;
+            let mut conn = InferConnection::from_matches(matches)?;
+            let dir = migrations_dir(matches)?;
+            let dir = FileBasedMigrations::from_path(dir)
+                .map_err(|e| crate::errors::Error::MigrationError(Box::new(e)))?;
+            let result = MigrationHarness::has_pending_migration(&mut conn, dir)
+                .map_err(crate::errors::Error::MigrationError)?;
             println!("{result:?}");
         }
         ("generate", args) => {
-            let migration_name = args.get_one::<String>("MIGRATION_NAME").unwrap();
+            let migration_name = args
+                .get_one::<String>("MIGRATION_NAME")
+                .expect("Clap ensure this argument is set");
 
             let (up_sql, down_sql) = if let Some(diff_schema) = args.get_one::<String>("SCHEMA_RS")
             {
                 let config = Config::read(matches)?;
+                let mut print_schema =
+                    if let Some(schema_key) = args.get_one::<String>("schema-key") {
+                        config
+                            .print_schema
+                            .all_configs
+                            .get(schema_key)
+                            .ok_or(crate::errors::Error::NoSchemaKeyFound(schema_key.clone()))?
+                    } else {
+                        config
+                            .print_schema
+                            .all_configs
+                            .get("default")
+                            .ok_or(crate::errors::Error::NoSchemaKeyFound("default".into()))?
+                    }
+                    .clone();
                 let diff_schema = if diff_schema == "NOT_SET" {
-                    config.print_schema.file.clone()
+                    print_schema.file.clone()
                 } else {
                     Some(PathBuf::from(diff_schema))
                 };
+                if args.get_flag("sqlite-integer-primary-key-is-bigint") {
+                    print_schema.sqlite_integer_primary_key_is_bigint = Some(true);
+                }
                 if let Some(diff_schema) = diff_schema {
                     self::diff_schema::generate_sql_based_on_diff_schema(
-                        config,
+                        print_schema,
                         args,
                         &diff_schema,
                     )?
@@ -99,10 +129,9 @@ pub(super) fn run_migration_command(
             };
             let version = migration_version(args);
             let versioned_name = format!("{version}_{migration_name}");
-            let migration_dir = migrations_dir(matches)
-                .unwrap_or_else(handle_error)
-                .join(versioned_name);
-            fs::create_dir(&migration_dir).unwrap();
+            let migration_dir = migrations_dir(matches)?.join(versioned_name);
+            fs::create_dir(&migration_dir)
+                .map_err(|e| crate::errors::Error::IoError(e, Some(migration_dir.clone())))?;
 
             match args
                 .get_one::<String>("MIGRATION_FORMAT")
@@ -113,8 +142,12 @@ pub(super) fn run_migration_command(
                     !args.get_flag("MIGRATION_NO_DOWN_FILE"),
                     up_sql,
                     down_sql,
-                ),
-                Some(x) => return Err(format!("Unrecognized migration format `{x}`").into()),
+                )?,
+                Some(x) => {
+                    return Err(crate::errors::Error::UnsupportedFeature(format!(
+                        "Unrecognized migration format `{x}`"
+                    )))
+                }
                 None => unreachable!("MIGRATION_FORMAT has a default value"),
             }
         }
@@ -124,20 +157,30 @@ pub(super) fn run_migration_command(
     Ok(())
 }
 
-fn generate_sql_migration(path: &Path, with_down: bool, up_sql: String, down_sql: String) {
+fn generate_sql_migration(
+    path: &Path,
+    with_down: bool,
+    up_sql: String,
+    down_sql: String,
+) -> Result<(), crate::errors::Error> {
     use std::io::Write;
 
-    let migration_dir_relative =
-        crate::convert_absolute_path_to_relative(path, &env::current_dir().unwrap());
+    let migration_dir_relative = crate::convert_absolute_path_to_relative(
+        path,
+        &env::current_dir().map_err(|e| crate::errors::Error::IoError(e, None))?,
+    );
 
     let up_path = path.join("up.sql");
     println!(
         "Creating {}",
         migration_dir_relative.join("up.sql").display()
     );
-    let mut up = fs::File::create(up_path).unwrap();
-    up.write_all(b"-- Your SQL goes here\n").unwrap();
-    up.write_all(up_sql.as_bytes()).unwrap();
+    let mut up = fs::File::create(&up_path)
+        .map_err(|e| crate::errors::Error::IoError(e, Some(up_path.clone())))?;
+    up.write_all(b"-- Your SQL goes here\n")
+        .map_err(|e| crate::errors::Error::IoError(e, Some(up_path.clone())))?;
+    up.write_all(up_sql.as_bytes())
+        .map_err(|e| crate::errors::Error::IoError(e, Some(up_path.clone())))?;
 
     if with_down {
         let down_path = path.join("down.sql");
@@ -145,11 +188,14 @@ fn generate_sql_migration(path: &Path, with_down: bool, up_sql: String, down_sql
             "Creating {}",
             migration_dir_relative.join("down.sql").display()
         );
-        let mut down = fs::File::create(down_path).unwrap();
+        let mut down = fs::File::create(&down_path)
+            .map_err(|e| crate::errors::Error::IoError(e, Some(down_path.clone())))?;
         down.write_all(b"-- This file should undo anything in `up.sql`\n")
-            .unwrap();
-        down.write_all(down_sql.as_bytes()).unwrap();
+            .map_err(|e| crate::errors::Error::IoError(e, Some(up_path.clone())))?;
+        down.write_all(down_sql.as_bytes())
+            .map_err(|e| crate::errors::Error::IoError(e, Some(up_path.clone())))?;
     }
+    Ok(())
 }
 
 fn migration_version<'a>(matches: &'a ArgMatches) -> Box<dyn Display + 'a> {
@@ -169,60 +215,64 @@ fn migrations_dir_from_cli(matches: &ArgMatches) -> Option<PathBuf> {
 
 pub fn run_migrations_with_output<Conn, DB>(
     conn: &mut Conn,
-    migrator: FileBasedMigrations,
-) -> Result<(), Box<dyn Error + Send + Sync + 'static>>
+    migrations: FileBasedMigrations,
+) -> Result<(), crate::errors::Error>
 where
     Conn: MigrationHarness<DB> + Connection<Backend = DB> + 'static,
     DB: Backend,
 {
     HarnessWithOutput::write_to_stdout(conn)
-        .run_pending_migrations(migrator)
+        .run_pending_migrations(migrations)
         .map(|_| ())
+        .map_err(crate::errors::Error::MigrationError)
 }
 
 fn revert_all_migrations_with_output<Conn, DB>(
     conn: &mut Conn,
-    migrator: FileBasedMigrations,
-) -> Result<(), Box<dyn Error + Send + Sync + 'static>>
+    migrations: FileBasedMigrations,
+) -> Result<(), crate::errors::Error>
 where
     Conn: MigrationHarness<DB> + Connection<Backend = DB> + 'static,
     DB: Backend,
 {
     HarnessWithOutput::write_to_stdout(conn)
-        .revert_all_migrations(migrator)
+        .revert_all_migrations(migrations)
         .map(|_| ())
+        .map_err(crate::errors::Error::MigrationError)
 }
 
 fn revert_migration_with_output<Conn, DB>(
     conn: &mut Conn,
-    migrator: FileBasedMigrations,
+    migrations: FileBasedMigrations,
 ) -> Result<(), Box<dyn Error + Send + Sync + 'static>>
 where
     Conn: MigrationHarness<DB> + Connection<Backend = DB> + 'static,
     DB: Backend,
 {
     HarnessWithOutput::write_to_stdout(conn)
-        .revert_last_migration(migrator)
+        .revert_last_migration(migrations)
         .map(|_| ())
 }
 
 fn list_migrations<Conn, DB>(
     conn: &mut Conn,
-    migrator: FileBasedMigrations,
-) -> Result<(), Box<dyn Error + Send + Sync + 'static>>
+    migrations: FileBasedMigrations,
+) -> Result<(), crate::errors::Error>
 where
     Conn: MigrationHarness<DB> + Connection<Backend = DB> + 'static,
     DB: Backend,
 {
     let applied_migrations = conn
-        .applied_migrations()?
+        .applied_migrations()
+        .map_err(crate::errors::Error::MigrationError)?
         .into_iter()
         .collect::<HashSet<_>>();
 
-    let mut migrator = MigrationSource::<DB>::migrator(&migrator)?;
-    migrator.sort_unstable_by(|a, b| a.name().version().cmp(&b.name().version()));
+    let mut migrations = MigrationSource::<DB>::migrations(&migrations)
+        .map_err(crate::errors::Error::MigrationError)?;
+    migrations.sort_unstable_by(|a, b| a.name().version().cmp(&b.name().version()));
     println!("Migrations:");
-    for migration in migrator {
+    for migration in migrations {
         let applied = applied_migrations.contains(&migration.name().version());
         let name = migration.name();
         let x = if applied { 'X' } else { ' ' };
@@ -232,65 +282,75 @@ where
     Ok(())
 }
 
-/// Checks for a migrator folder in the following order :
+/// Checks for a migrations folder in the following order :
 /// 1. From the CLI arguments
 /// 2. From the MIGRATION_DIRECTORY environment variable
 /// 3. From `horme.toml` in the `migrations_directory` section
 ///
-/// Else try to find the migrator directory with the
-/// `find_migrations_directory` in the horme_migrator crate.
+/// Else try to find the migrations directory with the
+/// `find_migrations_directory` in the horme_migrations crate.
 ///
 /// Returns a `MigrationError::MigrationDirectoryNotFound` if
 /// no path to the migration directory is found.
-pub fn migrations_dir(matches: &ArgMatches) -> Result<PathBuf, MigrationError> {
+pub fn migrations_dir(matches: &ArgMatches) -> Result<PathBuf, crate::errors::Error> {
     let migrations_dir = migrations_dir_from_cli(matches)
-        .or_else(|| env::var("MIGRATION_DIRECTORY").map(PathBuf::from).ok())
+        .map(Ok)
         .or_else(|| {
-            Some(
-                Config::read(matches)
-                    .unwrap_or_else(handle_error)
-                    .migrations_directory?
-                    .dir,
-            )
+            env::var("MIGRATION_DIRECTORY")
+                .map(PathBuf::from)
+                .ok()
+                .map(Ok)
+        })
+        .or_else(|| {
+            Config::read(matches)
+                .map(|m| Some(m.migrations_directory?.dir))
+                .transpose()
         });
 
     match migrations_dir {
-        Some(dir) => Ok(dir),
-        None => FileBasedMigrations::find_migrations_directory().map(|p| p.path().to_path_buf()),
+        Some(dir) => dir,
+        None => FileBasedMigrations::find_migrations_directory()
+            .map(|p| p.path().to_path_buf())
+            .map_err(|e| crate::errors::Error::MigrationError(Box::new(e))),
     }
 }
 
-/// Reverts all the migrator, and then runs them again, if the `--all`
-/// argument is used. Otherwise it only redoes a specific number of migrator
+/// Reverts all the migrations, and then runs them again, if the `--all`
+/// argument is used. Otherwise it only redoes a specific number of migrations
 /// if the `--number` argument is used.
-/// We try to execute the migrator in a single transaction so that f either part fails,
+/// We try to execute the migrations in a single transaction so that f either part fails,
 /// the transaction is not committed.
-/// If the list of migrator that need to be redone contains a single migration
+/// If the list of migrations that need to be redone contains a single migration
 /// with `run_in_transaction = false` or if the backend is MySQL we cannot use a
 /// transaction.
 fn redo_migrations<Conn, DB>(
     conn: &mut Conn,
     migrations_dir: FileBasedMigrations,
     args: &ArgMatches,
-) where
+) -> Result<(), crate::errors::Error>
+where
     DB: Backend,
     Conn: MigrationHarness<DB> + Connection<Backend = DB> + 'static,
 {
-    let migrator = MigrationSource::<DB>::migrator(&migrations_dir)
-        .unwrap_or_else(handle_error)
+    let migrations = MigrationSource::<DB>::migrations(&migrations_dir)
+        .map_err(crate::errors::Error::MigrationError)?
         .into_iter()
         .map(|m| (m.name().version().as_owned(), m))
         .collect::<HashMap<_, _>>();
-    let applied_migrations = conn.applied_migrations().unwrap_or_else(handle_error);
+    let applied_migrations = conn
+        .applied_migrations()
+        .map_err(crate::errors::Error::MigrationError)?;
     let versions_to_revert = if args.get_flag("REDO_ALL") {
         &applied_migrations
     } else {
-        let number = args.get_one::<u64>("REDO_NUMBER").unwrap();
+        let number = args
+            .get_one::<u64>("REDO_NUMBER")
+            .expect("Clap ensures this value is set");
         let number = std::cmp::min(*number as usize, applied_migrations.len());
         &applied_migrations[..number]
     };
     let should_use_not_use_transaction = versions_to_revert.iter().any(|v| {
-        migrator
+        migrations
             .get(v)
             .map(|m| !m.metadata().run_in_transaction())
             .unwrap_or_default()
@@ -299,18 +359,18 @@ fn redo_migrations<Conn, DB>(
     let migrations_inner =
         |harness: &mut HarnessWithOutput<Conn, _>|
          -> Result<(), Box<dyn Error + Send + Sync + 'static>> {
-            // revert all the migrator
+            // revert all the migrations
             let reverted_versions = if args.get_flag("REDO_ALL") {
                 harness.revert_all_migrations(migrations_dir.clone())?
             } else {
-                let number = args.get_one::<u64>("REDO_NUMBER").unwrap();
+                let number = args.get_one::<u64>("REDO_NUMBER").expect("Clap should ensure this value is set");
                 (0..*number)
                     .filter_map(|_| {
                         match harness.revert_last_migration(migrations_dir.clone()) {
                             Ok(v) => Some(Ok(v)),
                             Err(e) if e.is::<MigrationError>() => {
                                 match e.downcast_ref::<MigrationError>() {
-                                    // If n is larger then the actual number of migrator,
+                                    // If n is larger then the actual number of migrations,
                                     // just stop reverting them
                                     Some(MigrationError::NoMigrationRun) => None,
                                     _ => Some(Err(e)),
@@ -322,38 +382,38 @@ fn redo_migrations<Conn, DB>(
                     .collect::<Result<Vec<_>, _>>()?
             };
 
-            // get a mapping between migrator and migration versions
-             let mut migrator = MigrationSource::<DB>::migrator(&migrations_dir)
-                 .unwrap_or_else(handle_error)
+            // get a mapping between migrations and migration versions
+             let mut migrations = MigrationSource::<DB>::migrations(&migrations_dir)
+                .map_err(crate::errors::Error::MigrationError)?
                  .into_iter()
                  .map(|m| (m.name().version().as_owned(), m))
                  .collect::<HashMap<_, _>>();
 
-            // build a list of migrator that need to be applied
-            let mut migrator = reverted_versions
+            // build a list of migrations that need to be applied
+            let mut migrations = reverted_versions
                 .into_iter()
                 .map(|v| {
-                    migrator
+                    migrations
                         .remove(&v)
                         .ok_or_else(|| MigrationError::UnknownMigrationVersion(v.as_owned()))
                 })
                 .collect::<Result<Vec<_>, _>>()?;
 
-            // Sort the migrator by version to apply them in order.
-            migrator.sort_by_key(|m| m.name().version().as_owned());
+            // Sort the migrations by version to apply them in order.
+            migrations.sort_by_key(|m| m.name().version().as_owned());
 
-            // apply all outstanding migrator
-            harness.run_migrations(&migrator)?;
+            // apply all outstanding migrations
+            harness.run_migrations(&migrations)?;
 
             Ok(())
         };
 
     if !should_use_not_use_transaction && should_redo_migration_in_transaction(conn) {
         conn.transaction(|conn| migrations_inner(&mut HarnessWithOutput::write_to_stdout(conn)))
-            .unwrap_or_else(handle_error);
+            .map_err(crate::errors::Error::MigrationError)
     } else {
         migrations_inner(&mut HarnessWithOutput::write_to_stdout(conn))
-            .unwrap_or_else(handle_error);
+            .map_err(crate::errors::Error::MigrationError)
     }
 }
 

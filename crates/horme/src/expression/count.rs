@@ -1,26 +1,26 @@
 use std::marker::PhantomData;
 
-use super::functions::sql_function;
+use super::functions::define_sql_function;
 use super::{is_aggregate, AsExpression};
 use super::{Expression, ValidGrouping};
 use crate::backend::Backend;
 use crate::query_builder::*;
 use crate::result::QueryResult;
-use crate::sql_types::{BigInt, HormeNumericOps, SingleValue, SqlType};
+use crate::sql_types::{BigInt, DieselNumericOps, SingleValue, SqlType};
 use crate::{AppearsOnTable, SelectableExpression};
 
-sql_function! {
+define_sql_function! {
     /// Creates a SQL `COUNT` expression
     ///
     /// As with most bare functions, this is not exported by default. You can import
-    /// it specifically as `horme::dsl::count`, or glob import
-    /// `horme::dsl::*`
+    /// it specifically as `diesel::dsl::count`, or glob import
+    /// `diesel::dsl::*`
     ///
     /// # Examples
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// # use horme::dsl::*;
+    /// # use diesel::dsl::*;
     /// #
     /// # fn main() {
     /// #     use schema::animals::dsl::*;
@@ -39,14 +39,14 @@ sql_function! {
 /// on the query instead.
 ///
 /// As with most bare functions, this is not exported by default. You can import
-/// it specifically as `horme::dsl::count_star`, or glob import
-/// `horme::dsl::*`
+/// it specifically as `diesel::dsl::count_star`, or glob import
+/// `diesel::dsl::*`
 ///
 /// # Examples
 ///
 /// ```rust
 /// # include!("../doctest_setup.rs");
-/// # use horme::dsl::*;
+/// # use diesel::dsl::*;
 /// #
 /// # fn main() {
 /// #     use schema::users::dsl::*;
@@ -58,8 +58,8 @@ pub fn count_star() -> CountStar {
     CountStar
 }
 
-#[derive(Debug, Clone, Copy, QueryId, HormeNumericOps, ValidGrouping)]
-#[horme(aggregate)]
+#[derive(Debug, Clone, Copy, QueryId, DieselNumericOps, ValidGrouping)]
+#[diesel(aggregate)]
 #[doc(hidden)]
 pub struct CountStar;
 
@@ -79,15 +79,15 @@ impl_selectable_expression!(CountStar);
 /// Creates a SQL `COUNT(DISTINCT ...)` expression
 ///
 /// As with most bare functions, this is not exported by default. You can import
-/// it specifically as `horme::dsl::count_distinct`, or glob import
-/// `horme::dsl::*`
+/// it specifically as `diesel::dsl::count_distinct`, or glob import
+/// `diesel::dsl::*`
 ///
 /// # Examples
 ///
 /// ```rust
-/// # #[macro_use] extern crate horme;
+/// # #[macro_use] extern crate diesel;
 /// # include!("../doctest_setup.rs");
-/// # use horme::dsl::*;
+/// # use diesel::dsl::*;
 /// #
 /// # fn main() {
 /// #     use schema::posts::dsl::*;
@@ -107,7 +107,7 @@ where
     }
 }
 
-#[derive(Debug, Clone, Copy, QueryId, HormeNumericOps)]
+#[derive(Debug, Clone, Copy, QueryId, DieselNumericOps)]
 #[doc(hidden)]
 pub struct CountDistinct<T, E> {
     expr: E,

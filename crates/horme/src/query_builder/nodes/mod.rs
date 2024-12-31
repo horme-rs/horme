@@ -1,6 +1,5 @@
-use crate::backend::{Backend, HormeReserveSpecialization};
+use crate::backend::DieselReserveSpecialization;
 use crate::query_builder::*;
-use crate::result::QueryResult;
 use std::marker::PhantomData;
 
 #[doc(hidden)] // used by the table macro
@@ -22,7 +21,7 @@ impl<T> StaticQueryFragmentInstance<T> {
 
 impl<T, DB> QueryFragment<DB> for StaticQueryFragmentInstance<T>
 where
-    DB: Backend + HormeReserveSpecialization,
+    DB: Backend + DieselReserveSpecialization,
     T: StaticQueryFragment,
     T::Component: QueryFragment<DB>,
 {
@@ -35,7 +34,7 @@ where
 #[doc(hidden)] // used by the table macro
 pub struct Identifier<'a>(pub &'a str);
 
-impl<'a, DB: Backend> QueryFragment<DB> for Identifier<'a> {
+impl<DB: Backend> QueryFragment<DB> for Identifier<'_> {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         out.push_identifier(self.0)
     }
@@ -45,7 +44,7 @@ pub trait MiddleFragment<DB: Backend> {
     fn push_sql(&self, pass: AstPass<'_, '_, DB>);
 }
 
-impl<'a, DB: Backend> MiddleFragment<DB> for &'a str {
+impl<DB: Backend> MiddleFragment<DB> for &str {
     fn push_sql(&self, mut pass: AstPass<'_, '_, DB>) {
         pass.push_sql(self);
     }
@@ -68,7 +67,7 @@ impl<T, U, M> InfixNode<T, U, M> {
 
 impl<T, U, DB, M> QueryFragment<DB> for InfixNode<T, U, M>
 where
-    DB: Backend + HormeReserveSpecialization,
+    DB: Backend + DieselReserveSpecialization,
     T: QueryFragment<DB>,
     U: QueryFragment<DB>,
     M: MiddleFragment<DB>,

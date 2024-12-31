@@ -1,4 +1,4 @@
-use crate::backend::{Backend, HormeReserveSpecialization};
+use crate::backend::DieselReserveSpecialization;
 use crate::dsl::{Filter, IntoBoxed, OrFilter};
 use crate::expression::{AppearsOnTable, SelectableExpression};
 use crate::query_builder::returning_clause::*;
@@ -7,9 +7,6 @@ use crate::query_builder::*;
 use crate::query_dsl::methods::{BoxedDsl, FilterDsl, OrFilterDsl};
 use crate::query_dsl::RunQueryDsl;
 use crate::query_source::{QuerySource, Table};
-use crate::result::QueryResult;
-
-use super::from_clause::FromClause;
 
 #[must_use = "Queries are only executed when calling `load`, `get_result` or similar."]
 /// Represents a SQL `DELETE` statement.
@@ -100,7 +97,7 @@ impl<T: QuerySource, U> DeleteStatement<T, U, NoReturningClause> {
     /// # fn main() {
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection();
-    /// let deleted_rows = horme::delete(users)
+    /// let deleted_rows = diesel::delete(users)
     ///     .filter(name.eq("Sean"))
     ///     .execute(connection);
     /// assert_eq!(Ok(1), deleted_rows);
@@ -133,7 +130,7 @@ impl<T: QuerySource, U> DeleteStatement<T, U, NoReturningClause> {
     /// # fn main() {
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection();
-    /// let deleted_rows = horme::delete(users)
+    /// let deleted_rows = diesel::delete(users)
     ///     .filter(name.eq("Sean"))
     ///     .or_filter(name.eq("Tess"))
     ///     .execute(connection);
@@ -177,7 +174,7 @@ impl<T: QuerySource, U> DeleteStatement<T, U, NoReturningClause> {
     /// #     let connection = &mut establish_connection();
     /// #     let mut params = HashMap::new();
     /// #     params.insert("sean_has_been_a_jerk", true);
-    /// let mut query = horme::delete(users)
+    /// let mut query = diesel::delete(users)
     ///     .into_boxed();
     ///
     /// if params["sean_has_been_a_jerk"] {
@@ -255,14 +252,14 @@ where
 
 impl<T, U, Ret, DB> QueryFragment<DB> for DeleteStatement<T, U, Ret>
 where
-    DB: Backend + HormeReserveSpecialization,
+    DB: Backend + DieselReserveSpecialization,
     T: Table,
     FromClause<T>: QueryFragment<DB>,
     U: QueryFragment<DB>,
     Ret: QueryFragment<DB>,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
-        out.push_sql("DELETE ");
+        out.push_sql("DELETE");
         self.from_clause.walk_ast(out.reborrow())?;
         self.where_clause.walk_ast(out.reborrow())?;
         self.returning.walk_ast(out.reborrow())?;
@@ -308,7 +305,7 @@ impl<T: QuerySource, U> DeleteStatement<T, U, NoReturningClause> {
     /// # fn main() {
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection();
-    /// let deleted_name = horme::delete(users.filter(name.eq("Sean")))
+    /// let deleted_name = diesel::delete(users.filter(name.eq("Sean")))
     ///     .returning(name)
     ///     .get_result(connection);
     /// assert_eq!(Ok("Sean".to_string()), deleted_name);

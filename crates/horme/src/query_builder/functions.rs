@@ -29,7 +29,7 @@ use crate::Table;
 /// # fn main() {
 /// #     use schema::users::dsl::*;
 /// #     let connection = &mut establish_connection();
-/// let updated_row = horme::update(users.filter(id.eq(1)))
+/// let updated_row = diesel::update(users.filter(id.eq(1)))
 ///     .set(name.eq("James"))
 ///     .get_result(connection);
 /// // On backends that support it, you can call `get_result` instead of `execute`
@@ -61,14 +61,14 @@ use crate::Table;
 /// # fn main() {
 /// # use self::users::dsl::*;
 /// # let connection = &mut establish_connection();
-/// # horme::sql_query("DROP TABLE users").execute(connection).unwrap();
-/// # horme::sql_query("CREATE TABLE users (
+/// # diesel::sql_query("DROP TABLE users").execute(connection).unwrap();
+/// # diesel::sql_query("CREATE TABLE users (
 /// #     id SERIAL PRIMARY KEY,
 /// #     name VARCHAR,
 /// #     surname VARCHAR)").execute(connection).unwrap();
-/// # horme::sql_query("INSERT INTO users(name, surname) VALUES('Sage', 'Griffin')").execute(connection).unwrap();
+/// # diesel::sql_query("INSERT INTO users(name, surname) VALUES('Sage', 'Griffin')").execute(connection).unwrap();
 ///
-/// let updated_row = horme::update(users.filter(id.eq(1)))
+/// let updated_row = diesel::update(users.filter(id.eq(1)))
 ///     .set((name.eq("James"), surname.eq("Bond")))
 ///     .get_result(connection);
 ///
@@ -106,7 +106,7 @@ pub fn update<T: IntoUpdateTarget>(source: T) -> UpdateStatement<T::Table, T::Wh
 /// #     use schema::users::dsl::*;
 /// #     let connection = &mut establish_connection();
 /// let old_count = users.count().first::<i64>(connection);
-/// horme::delete(users.filter(id.eq(1))).execute(connection)?;
+/// diesel::delete(users.filter(id.eq(1))).execute(connection)?;
 /// assert_eq!(old_count.map(|count| count - 1), users.count().first(connection));
 /// # Ok(())
 /// # }
@@ -124,7 +124,7 @@ pub fn update<T: IntoUpdateTarget>(source: T) -> UpdateStatement<T::Table, T::Wh
 /// # fn delete() -> QueryResult<()> {
 /// #     use schema::users::dsl::*;
 /// #     let connection = &mut establish_connection();
-/// horme::delete(users).execute(connection)?;
+/// diesel::delete(users).execute(connection)?;
 /// assert_eq!(Ok(0), users.count().first::<i64>(connection));
 /// # Ok(())
 /// # }
@@ -156,7 +156,7 @@ pub fn delete<T: IntoUpdateTarget>(source: T) -> DeleteStatement<T::Table, T::Wh
 /// # fn main() {
 /// #     use schema::users::dsl::*;
 /// #     let connection = &mut establish_connection();
-/// let rows_inserted = horme::insert_into(users)
+/// let rows_inserted = diesel::insert_into(users)
 ///     .values(&name.eq("Sean"))
 ///     .execute(connection);
 ///
@@ -167,7 +167,7 @@ pub fn delete<T: IntoUpdateTarget>(source: T) -> DeleteStatement<T::Table, T::Wh
 ///     name.eq("Jim"),
 /// ];
 ///
-/// let rows_inserted = horme::insert_into(users)
+/// let rows_inserted = diesel::insert_into(users)
 ///     .values(&new_users)
 ///     .execute(connection);
 ///
@@ -183,9 +183,9 @@ pub fn delete<T: IntoUpdateTarget>(source: T) -> DeleteStatement<T::Table, T::Wh
 /// # fn main() {
 /// #     use schema::users::dsl::*;
 /// #     let connection = &mut establish_connection();
-/// #     horme::delete(users).execute(connection).unwrap();
+/// #     diesel::delete(users).execute(connection).unwrap();
 /// let new_user = (id.eq(1), name.eq("Sean"));
-/// let rows_inserted = horme::insert_into(users)
+/// let rows_inserted = diesel::insert_into(users)
 ///     .values(&new_user)
 ///     .execute(connection);
 ///
@@ -196,7 +196,7 @@ pub fn delete<T: IntoUpdateTarget>(source: T) -> DeleteStatement<T::Table, T::Wh
 ///     (id.eq(3), name.eq("Jim")),
 /// ];
 ///
-/// let rows_inserted = horme::insert_into(users)
+/// let rows_inserted = diesel::insert_into(users)
 ///     .values(&new_users)
 ///     .execute(connection);
 ///
@@ -211,7 +211,7 @@ pub fn delete<T: IntoUpdateTarget>(source: T) -> DeleteStatement<T::Table, T::Wh
 /// # use schema::users;
 /// #
 /// #[derive(Insertable)]
-/// #[horme(table_name = users)]
+/// #[diesel(table_name = users)]
 /// struct NewUser<'a> {
 ///     name: &'a str,
 /// }
@@ -223,7 +223,7 @@ pub fn delete<T: IntoUpdateTarget>(source: T) -> DeleteStatement<T::Table, T::Wh
 ///
 /// let new_user = NewUser { name: "Ruby Rhod" };
 ///
-/// horme::insert_into(users)
+/// diesel::insert_into(users)
 ///     .values(&new_user)
 ///     .execute(connection)
 ///     .unwrap();
@@ -235,7 +235,7 @@ pub fn delete<T: IntoUpdateTarget>(source: T) -> DeleteStatement<T::Table, T::Wh
 ///     NewUser { name: "Korben Dallas" },
 /// ];
 ///
-/// let inserted_names = horme::insert_into(users)
+/// let inserted_names = diesel::insert_into(users)
 ///     .values(&new_users)
 ///     .execute(connection)
 ///     .unwrap();
@@ -246,8 +246,8 @@ pub fn delete<T: IntoUpdateTarget>(source: T) -> DeleteStatement<T::Table, T::Wh
 ///
 /// You can use `Option<T>` to allow a column to be set to the default value when needed.
 ///
-/// When the field is set to `None`, horme inserts the default value on supported databases.
-/// When the field is set to `Some(..)`, horme inserts the given value.
+/// When the field is set to `None`, diesel inserts the default value on supported databases.
+/// When the field is set to `Some(..)`, diesel inserts the given value.
 ///
 /// The column `color` in `brands` table is `NOT NULL DEFAULT 'Green'`.
 ///
@@ -258,7 +258,7 @@ pub fn delete<T: IntoUpdateTarget>(source: T) -> DeleteStatement<T::Table, T::Wh
 /// #
 /// # #[cfg(not(feature = "sqlite"))]
 /// #[derive(Insertable)]
-/// #[horme(table_name = brands)]
+/// #[diesel(table_name = brands)]
 /// struct NewBrand {
 ///     color: Option<String>,
 /// }
@@ -270,7 +270,7 @@ pub fn delete<T: IntoUpdateTarget>(source: T) -> DeleteStatement<T::Table, T::Wh
 /// // Insert `Red`
 /// let new_brand = NewBrand { color: Some("Red".into()) };
 ///
-/// horme::insert_into(brands)
+/// diesel::insert_into(brands)
 ///     .values(&new_brand)
 ///     .execute(connection)
 ///     .unwrap();
@@ -278,7 +278,7 @@ pub fn delete<T: IntoUpdateTarget>(source: T) -> DeleteStatement<T::Table, T::Wh
 /// // Insert the default color
 /// let new_brand = NewBrand { color: None };
 ///
-/// horme::insert_into(brands)
+/// diesel::insert_into(brands)
 ///     .values(&new_brand)
 ///     .execute(connection)
 ///     .unwrap();
@@ -293,9 +293,9 @@ pub fn delete<T: IntoUpdateTarget>(source: T) -> DeleteStatement<T::Table, T::Wh
 ///
 /// You can use `Option<Option<T>>` in this case.
 ///
-/// When the field is set to `None`, horme inserts the default value on supported databases.
-/// When the field is set to `Some(None)`, horme inserts `NULL`.
-/// When the field is set to `Some(Some(..))` horme inserts the given value.
+/// When the field is set to `None`, diesel inserts the default value on supported databases.
+/// When the field is set to `Some(None)`, diesel inserts `NULL`.
+/// When the field is set to `Some(Some(..))` diesel inserts the given value.
 ///
 /// ```rust
 /// # include!("../doctest_setup.rs");
@@ -304,7 +304,7 @@ pub fn delete<T: IntoUpdateTarget>(source: T) -> DeleteStatement<T::Table, T::Wh
 /// #
 /// # #[cfg(not(feature = "sqlite"))]
 /// #[derive(Insertable)]
-/// #[horme(table_name = brands)]
+/// #[diesel(table_name = brands)]
 /// struct NewBrand {
 ///     accent: Option<Option<String>>,
 /// }
@@ -316,7 +316,7 @@ pub fn delete<T: IntoUpdateTarget>(source: T) -> DeleteStatement<T::Table, T::Wh
 /// // Insert `Red`
 /// let new_brand = NewBrand { accent: Some(Some("Red".into())) };
 ///
-/// horme::insert_into(brands)
+/// diesel::insert_into(brands)
 ///     .values(&new_brand)
 ///     .execute(connection)
 ///     .unwrap();
@@ -324,7 +324,7 @@ pub fn delete<T: IntoUpdateTarget>(source: T) -> DeleteStatement<T::Table, T::Wh
 /// // Insert the default accent
 /// let new_brand = NewBrand { accent: None };
 ///
-/// horme::insert_into(brands)
+/// diesel::insert_into(brands)
 ///     .values(&new_brand)
 ///     .execute(connection)
 ///     .unwrap();
@@ -332,7 +332,7 @@ pub fn delete<T: IntoUpdateTarget>(source: T) -> DeleteStatement<T::Table, T::Wh
 /// // Insert `NULL`
 /// let new_brand = NewBrand { accent: Some(None) };
 ///
-/// horme::insert_into(brands)
+/// diesel::insert_into(brands)
 ///     .values(&new_brand)
 ///     .execute(connection)
 ///     .unwrap();
@@ -361,13 +361,13 @@ pub fn delete<T: IntoUpdateTarget>(source: T) -> DeleteStatement<T::Table, T::Wh
 /// # fn run_test() -> QueryResult<()> {
 /// #     use schema::{posts, users};
 /// #     let conn = &mut establish_connection();
-/// #     horme::delete(posts::table).execute(conn)?;
+/// #     diesel::delete(posts::table).execute(conn)?;
 /// let new_posts = users::table
 ///     .select((
 ///         users::name.concat("'s First Post"),
 ///         users::id,
 ///     ));
-/// horme::insert_into(posts::table)
+/// diesel::insert_into(posts::table)
 ///     .values(new_posts)
 ///     .into_columns((posts::title, posts::user_id))
 ///     .execute(conn)?;
@@ -390,7 +390,7 @@ pub fn delete<T: IntoUpdateTarget>(source: T) -> DeleteStatement<T::Table, T::Wh
 /// # fn main() {
 /// #     use schema::users::dsl::*;
 /// #     let connection = &mut establish_connection();
-/// let inserted_names = horme::insert_into(users)
+/// let inserted_names = diesel::insert_into(users)
 ///     .values(&vec![
 ///         name.eq("Diva Plavalaguna"),
 ///         name.eq("Father Vito Cornelius"),
@@ -428,10 +428,10 @@ pub fn insert_into<T: Table>(target: T) -> IncompleteInsertStatement<T> {
 /// # #[cfg(not(feature = "postgres"))]
 /// # fn run_test() -> QueryResult<()> {
 /// #     use schema::users::dsl::*;
-/// #     use horme::{delete, insert_or_ignore_into};
+/// #     use diesel::{delete, insert_or_ignore_into};
 /// #
 /// #     let connection = &mut establish_connection();
-/// #     horme::delete(users).execute(connection)?;
+/// #     diesel::delete(users).execute(connection)?;
 /// insert_or_ignore_into(users)
 ///     .values((id.eq(1), name.eq("Jim")))
 ///     .execute(connection)?;
@@ -458,12 +458,12 @@ pub fn insert_or_ignore_into<T: Table>(target: T) -> IncompleteInsertOrIgnoreSta
 }
 
 /// Creates a bare select statement, with no from clause. Primarily used for
-/// testing horme itself, but likely useful for third party crates as well. The
+/// testing diesel itself, but likely useful for third party crates as well. The
 /// given expressions must be selectable from anywhere.
-pub fn select<T>(expression: T) -> crate::dsl::BareSelect<T>
+pub fn select<T>(expression: T) -> crate::dsl::select<T>
 where
     T: Expression,
-    crate::dsl::BareSelect<T>: AsQuery,
+    crate::dsl::select<T>: AsQuery,
 {
     SelectStatement::new(
         SelectClause(expression),
@@ -495,10 +495,10 @@ where
 /// # #[cfg(not(feature = "postgres"))]
 /// # fn main() {
 /// #     use schema::users::dsl::*;
-/// #     use horme::{insert_into, replace_into};
+/// #     use diesel::{insert_into, replace_into};
 /// #
 /// #     let conn = &mut establish_connection();
-/// #     horme::sql_query("DELETE FROM users").execute(conn).unwrap();
+/// #     diesel::sql_query("DELETE FROM users").execute(conn).unwrap();
 /// replace_into(users)
 ///     .values(&vec![
 ///         (id.eq(1), name.eq("Sean")),
@@ -523,7 +523,7 @@ pub fn replace_into<T: Table>(target: T) -> IncompleteReplaceStatement<T> {
 /// Construct a full SQL query using raw SQL.
 ///
 /// This function exists for cases where a query needs to be written that is not
-/// supported by the query builder. Unlike most queries in Horme, `sql_query`
+/// supported by the query builder. Unlike most queries in Diesel, `sql_query`
 /// will deserialize its data by name, not by index. That means that you cannot
 /// deserialize into a tuple, and structs which you deserialize from this
 /// function will need to have `#[derive(QueryableByName)]`.
@@ -560,8 +560,8 @@ pub fn replace_into<T: Table>(target: T) -> IncompleteReplaceStatement<T> {
 /// # }
 /// #
 /// # fn run_test_1() -> QueryResult<()> {
-/// #     use horme::sql_query;
-/// #     use horme::sql_types::{Integer, Text};
+/// #     use diesel::sql_query;
+/// #     use diesel::sql_types::{Integer, Text};
 /// #
 /// #     let connection = &mut establish_connection();
 /// let users = sql_query("SELECT * FROM users ORDER BY id")
@@ -575,11 +575,11 @@ pub fn replace_into<T: Table>(target: T) -> IncompleteReplaceStatement<T> {
 /// # }
 ///
 /// # fn run_test_2() -> QueryResult<()> {
-/// #     use horme::sql_query;
-/// #     use horme::sql_types::{Integer, Text};
+/// #     use diesel::sql_query;
+/// #     use diesel::sql_types::{Integer, Text};
 /// #
 /// #     let connection = &mut establish_connection();
-/// #     horme::insert_into(users::table)
+/// #     diesel::insert_into(users::table)
 /// #         .values(users::name.eq("Jim"))
 /// #         .execute(connection).unwrap();
 /// #     #[cfg(feature = "postgres")]
@@ -603,3 +603,8 @@ pub fn replace_into<T: Table>(target: T) -> IncompleteReplaceStatement<T> {
 pub fn sql_query<T: Into<String>>(query: T) -> SqlQuery {
     SqlQuery::from_sql(query.into())
 }
+
+#[cfg(feature = "postgres_backend")]
+pub use crate::pg::query_builder::copy::copy_from::copy_from;
+#[cfg(feature = "postgres_backend")]
+pub use crate::pg::query_builder::copy::copy_to::copy_to;

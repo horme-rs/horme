@@ -1,4 +1,4 @@
-use super::{HasTable, Identifiable};
+use super::HasTable;
 use crate::dsl::{Eq, EqAny, Filter, FindBy};
 use crate::expression::array_comparison::AsInExpression;
 use crate::expression::AsExpression;
@@ -58,7 +58,7 @@ pub trait BelongsTo<Parent> {
 /// #
 /// # #[derive(Debug, PartialEq)]
 /// # #[derive(Identifiable, Queryable, Associations)]
-/// # #[horme(belongs_to(User))]
+/// # #[diesel(belongs_to(User))]
 /// # pub struct Post {
 /// #     id: i32,
 /// #     user_id: i32,

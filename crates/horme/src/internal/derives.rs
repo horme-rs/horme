@@ -44,7 +44,7 @@ pub mod multiconnection {
         pub use crate::backend::sql_dialect::*;
     }
     #[doc(hidden)]
-    pub use crate::backend::private::{HormeReserveSpecialization, TrustedBackend};
+    pub use crate::backend::private::{DieselReserveSpecialization, TrustedBackend};
     #[doc(hidden)]
     pub mod array_comparison {
         #[doc(hidden)]

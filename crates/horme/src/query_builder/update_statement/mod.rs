@@ -1,9 +1,7 @@
 pub(crate) mod changeset;
 pub(super) mod target;
 
-use self::target::UpdateTarget;
-
-use crate::backend::{Backend, HormeReserveSpecialization};
+use crate::backend::DieselReserveSpecialization;
 use crate::dsl::{Filter, IntoBoxed};
 use crate::expression::{
     is_aggregate, AppearsOnTable, Expression, MixedAggregates, SelectableExpression, ValidGrouping,
@@ -13,9 +11,11 @@ use crate::query_builder::where_clause::*;
 use crate::query_dsl::methods::{BoxedDsl, FilterDsl};
 use crate::query_dsl::RunQueryDsl;
 use crate::query_source::Table;
+use crate::result::EmptyChangeset;
 use crate::result::Error::QueryBuilderError;
-use crate::result::QueryResult;
 use crate::{query_builder::*, QuerySource};
+
+pub(crate) use self::private::UpdateAutoTypeHelper;
 
 impl<T: QuerySource, U> UpdateStatement<T, U, SetNotCalled> {
     pub(crate) fn new(target: UpdateTarget<T, U>) -> Self {
@@ -30,7 +30,7 @@ impl<T: QuerySource, U> UpdateStatement<T, U, SetNotCalled> {
     /// Provides the `SET` clause of the `UPDATE` statement.
     ///
     /// See [`update`](crate::update()) for usage examples, or [the update
-    /// guide](https://horme.rs/guides/all-about-updates/) for a more exhaustive
+    /// guide](https://diesel.rs/guides/all-about-updates/) for a more exhaustive
     /// set of examples.
     pub fn set<V>(self, values: V) -> UpdateStatement<T, U, V::Changeset>
     where
@@ -52,7 +52,7 @@ impl<T: QuerySource, U> UpdateStatement<T, U, SetNotCalled> {
 /// Represents a complete `UPDATE` statement.
 ///
 /// See [`update`](crate::update()) for usage examples, or [the update
-/// guide](https://horme.rs/guides/all-about-updates/) for a more exhaustive
+/// guide](https://diesel.rs/guides/all-about-updates/) for a more exhaustive
 /// set of examples.
 pub struct UpdateStatement<T: QuerySource, U, V = SetNotCalled, Ret = NoReturningClause> {
     from_clause: T::FromClause,
@@ -81,7 +81,7 @@ impl<T: QuerySource, U, V, Ret> UpdateStatement<T, U, V, Ret> {
     /// # fn main() {
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection();
-    /// let updated_rows = horme::update(users)
+    /// let updated_rows = diesel::update(users)
     ///     .set(name.eq("Jim"))
     ///     .filter(name.eq("Sean"))
     ///     .execute(connection);
@@ -126,7 +126,7 @@ impl<T: QuerySource, U, V, Ret> UpdateStatement<T, U, V, Ret> {
     /// #     let connection = &mut establish_connection();
     /// #     let mut params = HashMap::new();
     /// #     params.insert("tess_has_been_a_jerk", false);
-    /// let mut query = horme::update(users)
+    /// let mut query = diesel::update(users)
     ///     .set(name.eq("Jerk"))
     ///     .into_boxed();
     ///
@@ -190,7 +190,7 @@ where
 
 impl<T, U, V, Ret, DB> QueryFragment<DB> for UpdateStatement<T, U, V, Ret>
 where
-    DB: Backend + HormeReserveSpecialization,
+    DB: Backend + DieselReserveSpecialization,
     T: Table,
     T::FromClause: QueryFragment<DB>,
     U: QueryFragment<DB>,
@@ -199,9 +199,7 @@ where
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         if self.values.is_noop(out.backend())? {
-            return Err(QueryBuilderError(
-                "There are no changes to save. This query cannot be built".into(),
-            ));
+            return Err(QueryBuilderError(Box::new(EmptyChangeset)));
         }
 
         out.unsafe_to_cache_prepared();
@@ -264,7 +262,7 @@ impl<T: QuerySource, U, V> UpdateStatement<T, U, V, NoReturningClause> {
     /// # fn main() {
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection();
-    /// let updated_name = horme::update(users.filter(id.eq(1)))
+    /// let updated_name = diesel::update(users.filter(id.eq(1)))
     ///     .set(name.eq("Dean"))
     ///     .returning(name)
     ///     .get_result(connection);
@@ -290,3 +288,20 @@ impl<T: QuerySource, U, V> UpdateStatement<T, U, V, NoReturningClause> {
 /// Indicates that you have not yet called `.set` on an update statement
 #[derive(Debug, Clone, Copy)]
 pub struct SetNotCalled;
+
+mod private {
+    // otherwise rustc complains at a different location that this trait is more private than the other item that uses it
+    #[allow(unreachable_pub)]
+    pub trait UpdateAutoTypeHelper {
+        type Table;
+        type Where;
+    }
+
+    impl<T, W> UpdateAutoTypeHelper for crate::query_builder::UpdateStatement<T, W>
+    where
+        T: crate::QuerySource,
+    {
+        type Table = T;
+        type Where = W;
+    }
+}

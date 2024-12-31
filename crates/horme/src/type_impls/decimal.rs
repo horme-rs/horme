@@ -1,6 +1,6 @@
 #![allow(dead_code)]
 
-#[cfg(feature = "bigdecimal")]
+#[cfg(feature = "numeric")]
 mod bigdecimal {
     extern crate bigdecimal;
     use self::bigdecimal::BigDecimal;
@@ -9,7 +9,7 @@ mod bigdecimal {
     use crate::sql_types::Numeric;
 
     #[derive(AsExpression, FromSqlRow)]
-    #[horme(foreign_derive)]
-    #[horme(sql_type = Numeric)]
+    #[diesel(foreign_derive)]
+    #[diesel(sql_type = Numeric)]
     struct BigDecimalProxy(BigDecimal);
 }

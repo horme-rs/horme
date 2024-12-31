@@ -52,7 +52,7 @@ macro_rules! tuple_impls {
                     if num_bytes == -1 {
                         $T::from_nullable_sql(None)?
                     } else {
-                        let (elem_bytes, new_bytes) = bytes.split_at(num_bytes as usize);
+                        let (elem_bytes, new_bytes) = bytes.split_at(num_bytes.try_into()?);
                         bytes = new_bytes;
                         $T::from_sql(PgValue::new_internal(
                             elem_bytes,
@@ -117,7 +117,7 @@ macro_rules! tuple_impls {
                     };
 
                     if let IsNull::No = is_null {
-                        out.write_i32::<NetworkEndian>(buffer.len() as i32)?;
+                        out.write_i32::<NetworkEndian>(buffer.len().try_into()?)?;
                         out.write_all(&buffer)?;
                         buffer.clear();
                     } else {
@@ -131,7 +131,7 @@ macro_rules! tuple_impls {
     )+}
 }
 
-horme_macros::__horme_for_each_tuple!(tuple_impls);
+diesel_derives::__diesel_for_each_tuple!(tuple_impls);
 
 #[derive(Debug, Clone, Copy, QueryId, ValidGrouping)]
 pub struct PgTuple<T>(T);
@@ -141,7 +141,7 @@ where
     T: QueryFragment<Pg>,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, Pg>) -> QueryResult<()> {
-        out.push_sql("(");
+        out.push_sql("ROW(");
         self.0.walk_ast(out.reborrow())?;
         out.push_sql(")");
         Ok(())
@@ -198,6 +198,9 @@ mod tests {
         >("SELECT ((4, NULL), NULL)")
         .get_result::<((Option<i32>, Option<String>), Option<i32>)>(conn);
         assert_eq!(Ok(((Some(4), None), None)), tup);
+
+        let tup = sql::<Record<(Integer,)>>("SELECT ROW(1)").get_result::<(i32,)>(conn);
+        assert_eq!(Ok((1,)), tup);
     }
 
     #[test]
@@ -210,6 +213,10 @@ mod tests {
 
         let tup = sql::<Record<(Record<(Integer, Text)>, Integer)>>("((2, 'bye'::text), 3)");
         let res = crate::select(tup.eq(((2, "bye"), 3))).get_result(conn);
+        assert_eq!(Ok(true), res);
+
+        let tup = sql::<Record<(Integer,)>>("ROW(3)");
+        let res = crate::select(tup.eq((3,))).get_result(conn);
         assert_eq!(Ok(true), res);
 
         let tup = sql::<
@@ -226,14 +233,14 @@ mod tests {
     #[test]
     fn serializing_named_composite_types() {
         #[derive(SqlType, QueryId, Debug, Clone, Copy)]
-        #[horme(postgres_type(name = "my_type"))]
+        #[diesel(postgres_type(name = "my_type"))]
         struct MyType;
 
         #[derive(Debug, AsExpression)]
-        #[horme(sql_type = MyType)]
+        #[diesel(sql_type = MyType)]
         struct MyStruct<'a>(i32, &'a str);
 
-        impl<'a> ToSql<MyType, Pg> for MyStruct<'a> {
+        impl ToSql<MyType, Pg> for MyStruct<'_> {
             fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Pg>) -> serialize::Result {
                 WriteTuple::<(Integer, Text)>::write_tuple(&(self.0, self.1), out)
             }

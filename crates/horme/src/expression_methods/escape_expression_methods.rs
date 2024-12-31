@@ -17,7 +17,7 @@ use crate::sql_types::VarChar;
 /// #
 /// # fn main() {
 /// #     use schema::users::dsl::*;
-/// #     use horme::insert_into;
+/// #     use diesel::insert_into;
 /// #     let connection = &mut establish_connection();
 /// #     insert_into(users).values(name.eq("Ha%%0r"))
 /// #         .execute(connection).unwrap();

@@ -1,4 +1,6 @@
 mod date_and_time;
+#[cfg(all(feature = "sqlite", feature = "serde_json"))]
+mod json;
 mod numeric;
 
 use super::connection::SqliteValue;
@@ -54,6 +56,7 @@ impl Queryable<sql_types::Binary, Sqlite> for *const [u8] {
 }
 
 #[cfg(feature = "sqlite")]
+#[allow(clippy::cast_possible_truncation)] // we want to truncate here
 impl FromSql<sql_types::SmallInt, Sqlite> for i16 {
     fn from_sql(value: SqliteValue<'_, '_, '_>) -> deserialize::Result<Self> {
         Ok(value.read_integer() as i16)
@@ -82,6 +85,7 @@ impl FromSql<sql_types::BigInt, Sqlite> for i64 {
 }
 
 #[cfg(feature = "sqlite")]
+#[allow(clippy::cast_possible_truncation)] // we want to truncate here
 impl FromSql<sql_types::Float, Sqlite> for f32 {
     fn from_sql(value: SqliteValue<'_, '_, '_>) -> deserialize::Result<Self> {
         Ok(value.read_double() as f32)
@@ -207,6 +211,6 @@ impl ToSql<sql_types::Double, Sqlite> for f64 {
     doc = " [`time::OffsetDateTime`]: https://docs.rs/time/0.3.9/time/struct.OffsetDateTime.html"
 )]
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-#[horme(sqlite_type(name = "Text"))]
+#[diesel(sqlite_type(name = "Text"))]
 #[cfg(feature = "sqlite")]
 pub struct Timestamptz;

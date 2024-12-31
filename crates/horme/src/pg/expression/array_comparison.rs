@@ -5,6 +5,63 @@ use crate::query_builder::*;
 use crate::result::QueryResult;
 use crate::sql_types::{Array, SqlType};
 
+/// Creates a PostgreSQL `ANY` expression.
+///
+/// As with most bare functions, this is not exported by default. You can import
+/// it specifically from `diesel::pg::expression::dsl::any`, or `diesel::dsl::any`.
+///
+/// # Example
+///
+/// ```rust
+/// # include!("../../doctest_setup.rs");
+/// # use diesel::dsl::*;
+/// #
+/// # fn main() {
+/// #     use schema::users::dsl::*;
+/// #     let connection = &mut establish_connection();
+/// #     diesel::sql_query("INSERT INTO users (name) VALUES ('Jim')").execute(connection).unwrap();
+/// let sean = (1, "Sean".to_string());
+/// let jim = (3, "Jim".to_string());
+/// let data = users.filter(name.eq(any(vec!["Sean", "Jim"])));
+/// assert_eq!(Ok(vec![sean, jim]), data.load(connection));
+/// # }
+/// ```
+#[deprecated(since = "2.0.0", note = "Use `ExpressionMethods::eq_any` instead")]
+pub fn any<ST, T>(vals: T) -> Any<T::Expression>
+where
+    T: AsArrayExpression<ST>,
+{
+    Any::new(vals.as_expression())
+}
+
+/// Creates a PostgreSQL `ALL` expression.
+///
+/// As with most bare functions, this is not exported by default. You can import
+/// it specifically as `diesel::pg::expression::dsl::all`, or `diesel::dsl::all`.
+///
+/// # Example
+///
+/// ```rust
+/// # include!("../../doctest_setup.rs");
+/// # use diesel::dsl::*;
+/// #
+/// # fn main() {
+/// #     use schema::users::dsl::*;
+/// #     let connection = &mut establish_connection();
+/// #     diesel::sql_query("INSERT INTO users (name) VALUES ('Jim')").execute(connection).unwrap();
+/// let tess = (2, "Tess".to_string());
+/// let data = users.filter(name.ne(all(vec!["Sean", "Jim"])));
+/// assert_eq!(Ok(vec![tess]), data.load(connection));
+/// # }
+/// ```
+#[deprecated(since = "2.0.0", note = "Use `ExpressionMethods::ne_all` instead")]
+pub fn all<ST, T>(vals: T) -> All<T::Expression>
+where
+    T: AsArrayExpression<ST>,
+{
+    All::new(vals.as_expression())
+}
+
 #[doc(hidden)]
 #[derive(Debug, Copy, Clone, QueryId, ValidGrouping)]
 pub struct Any<Expr> {
@@ -73,6 +130,17 @@ where
 
 impl_selectable_expression!(All<Expr>);
 
+/// Deprecated trait used for implementing `any` and `all` (which are themselves deprecated).
+///
+/// It has several quirks:
+/// - `All<Expr: Expression<SqlType = Array<ST>>>` pretends to be an expression of type `ST`,
+///   but it's in fact some custom that can really be only used in combination with the `=`
+///   operator in some select places.
+/// - Implementations that use Subelect below are lying: they pretend to be expressions of type
+///   `Array<ST>`, but they're actually subselects, which are processed differently by Postgres
+///   and may result in different query plans.
+///   The `IntoArrayExpression` trait represents this more accurately, actually building an
+///   actual expression of type array from a subselect (by wrapping it in `ARRAY(subselect)`).
 pub trait AsArrayExpression<ST: 'static> {
     type Expression: Expression<SqlType = Array<ST>>;
 
@@ -107,7 +175,7 @@ where
     }
 }
 
-impl<'a, ST, QS, DB, GB> AsArrayExpression<ST> for BoxedSelectStatement<'a, ST, QS, DB, GB>
+impl<ST, QS, DB, GB> AsArrayExpression<ST> for BoxedSelectStatement<'_, ST, QS, DB, GB>
 where
     ST: 'static,
     Self: SelectQuery<SqlType = ST>,

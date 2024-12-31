@@ -27,11 +27,17 @@ pub trait LoadQuery<'query, Conn, U, B = DefaultLoadingMode>: RunQueryDsl<Conn> 
         Conn: 'conn;
 
     /// Load this query
-    #[horme_macros::__horme_public_if(
+    #[diesel_derives::__diesel_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     fn internal_load(self, conn: &mut Conn) -> QueryResult<Self::RowIter<'_>>;
 }
+
+#[doc(hidden)]
+#[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
+#[deprecated(note = "Use `LoadQuery::Iter` directly")]
+pub type LoadRet<'conn, 'query, Q, C, U, B = DefaultLoadingMode> =
+    <Q as LoadQuery<'query, C, U, B>>::RowIter<'conn>;
 
 impl<'query, Conn, T, U, DB, B> LoadQuery<'query, Conn, U, B> for T
 where
@@ -43,12 +49,15 @@ where
     U: FromSqlRow<<T::SqlType as CompatibleType<U, DB>>::SqlType, DB> + 'static,
     <T::SqlType as CompatibleType<U, DB>>::SqlType: 'static,
 {
-    type RowIter<'conn> = LoadIter<
+    type RowIter<'conn>
+        = LoadIter<
         U,
         <Conn as LoadConnection<B>>::Cursor<'conn, 'query>,
         <T::SqlType as CompatibleType<U, DB>>::SqlType,
         DB,
-    > where Conn: 'conn;
+    >
+    where
+        Conn: 'conn;
 
     fn internal_load(self, conn: &mut Conn) -> QueryResult<Self::RowIter<'_>> {
         Ok(LoadIter {
@@ -170,16 +179,14 @@ mod private {
     }
 
     #[cfg_attr(
-        doc_cfg,
+        docsrs,
         doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
     )]
-    #[cfg_attr(
-        feature = "nightly-error-messages",
-        diagnostic::on_unimplemented(
-            note = "This is a mismatch between what your query returns and what your type expects the query to return\n\
-                Consider using `#[derive(Selectable)]` + `#[horme(check_for_backend({DB}))]` on your struct `{U}` and \n\
-                in your query `.select({U}::as_select())` to get a better error message",
-        )
+    #[diagnostic::on_unimplemented(
+        note = "this is a mismatch between what your query returns and what your type expects the query to return",
+        note = "the fields in your struct need to match the fields returned by your query in count, order and type",
+        note = "consider using `#[derive(Selectable)]` or #[derive(QueryableByName)] + `#[diesel(check_for_backend({DB}))]` \n\
+                on your struct `{U}` and in your query `.select({U}::as_select())` to get a better error message"
     )]
     pub trait CompatibleType<U, DB> {
         type SqlType;

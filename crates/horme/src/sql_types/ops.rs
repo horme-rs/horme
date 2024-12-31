@@ -16,14 +16,14 @@
 //!
 //! The reason for this is because of the impl of `std::ops::Add` that we need
 //! to be able to write. We want the right hand side to allow Rust values which
-//! should be sent as bind parameters, not just other Horme expressions. That
+//! should be sent as bind parameters, not just other Diesel expressions. That
 //! means the impl would look like this:
 //!
 //! ```ignore
 //! impl<ST, T> std::ops::Add<T> for my_column
 //! where
 //!     T: AsExpression<ST>,
-//!     my_column::SqlType: horme::ops::Add<ST>,
+//!     my_column::SqlType: diesel::ops::Add<ST>,
 //! ```
 //!
 //! This impl is not valid in Rust, as `ST` is not constrained by the trait or

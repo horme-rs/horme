@@ -1,12 +1,10 @@
-use std::marker::PhantomData;
-
-use crate::backend::Backend;
 use crate::expression::*;
 use crate::query_builder::*;
 use crate::result::QueryResult;
-use crate::sql_types::{HormeNumericOps, SqlType};
+use crate::sql_types::DieselNumericOps;
+use std::marker::PhantomData;
 
-#[derive(Debug, Copy, Clone, QueryId, HormeNumericOps)]
+#[derive(Debug, Copy, Clone, QueryId, DieselNumericOps)]
 #[doc(hidden)]
 /// Coerces an expression to be another type. No checks are performed to ensure
 /// that the new type is valid in all positions that the previous type was.

@@ -10,32 +10,32 @@ use crate::result::QueryResult;
 /// # Example
 ///
 /// ```rust
-/// # extern crate horme;
+/// # extern crate diesel;
 /// # include!("../../upsert/on_conflict_docs_setup.rs");
 /// #
 /// # fn main() {
 /// #     use self::users::dsl::*;
-/// use horme::upsert::*;
+/// use diesel::upsert::*;
 ///
 /// #     let conn = &mut establish_connection();
-/// #     horme::sql_query("TRUNCATE TABLE users").execute(conn).unwrap();
-/// horme::sql_query("ALTER TABLE users ADD CONSTRAINT users_name UNIQUE (name)")
+/// #     diesel::sql_query("TRUNCATE TABLE users").execute(conn).unwrap();
+/// diesel::sql_query("ALTER TABLE users ADD CONSTRAINT users_name UNIQUE (name)")
 ///     .execute(conn)
 ///     .unwrap();
 /// let user = User { id: 1, name: "Sean" };
 /// let same_name_different_id = User { id: 2, name: "Sean" };
 /// let same_id_different_name = User { id: 1, name: "Pascal" };
 ///
-/// assert_eq!(Ok(1), horme::insert_into(users).values(&user).execute(conn));
+/// assert_eq!(Ok(1), diesel::insert_into(users).values(&user).execute(conn));
 ///
-/// let inserted_row_count = horme::insert_into(users)
+/// let inserted_row_count = diesel::insert_into(users)
 ///     .values(&same_name_different_id)
 ///     .on_conflict(on_constraint("users_name"))
 ///     .do_nothing()
 ///     .execute(conn);
 /// assert_eq!(Ok(0), inserted_row_count);
 ///
-/// let pk_conflict_result = horme::insert_into(users)
+/// let pk_conflict_result = diesel::insert_into(users)
 ///     .values(&same_id_different_name)
 ///     .on_conflict(on_constraint("users_name"))
 ///     .do_nothing()
@@ -53,14 +53,14 @@ pub struct OnConstraint<'a> {
     constraint_name: &'a str,
 }
 
-impl<'a> QueryId for OnConstraint<'a> {
+impl QueryId for OnConstraint<'_> {
     type QueryId = ();
 
     const HAS_STATIC_QUERY_ID: bool = false;
 }
 
-impl<'a> QueryFragment<Pg, crate::pg::backend::PgOnConflictClause>
-    for ConflictTarget<OnConstraint<'a>>
+impl QueryFragment<Pg, crate::pg::backend::PgOnConflictClause>
+    for ConflictTarget<OnConstraint<'_>>
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, Pg>) -> QueryResult<()> {
         out.unsafe_to_cache_prepared();
@@ -70,4 +70,4 @@ impl<'a> QueryFragment<Pg, crate::pg::backend::PgOnConflictClause>
     }
 }
 
-impl<'a, Table> OnConflictTarget<Table> for ConflictTarget<OnConstraint<'a>> {}
+impl<Table> OnConflictTarget<Table> for ConflictTarget<OnConstraint<'_>> {}

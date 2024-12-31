@@ -13,7 +13,7 @@
 
 pub(crate) mod boxed;
 mod dsl_impls;
-#[horme_macros::__horme_public_if(
+#[diesel_derives::__diesel_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 pub(crate) use self::boxed::BoxedSelectStatement;
@@ -45,7 +45,7 @@ use crate::result::QueryResult;
 ///
 /// Using this type directly is only meaningful for custom backends
 /// that need to provide a custom [`QueryFragment`] implementation
-#[horme_macros::__horme_public_if(
+#[diesel_derives::__diesel_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
     public_fields(
         select,

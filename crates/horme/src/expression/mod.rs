@@ -53,7 +53,7 @@ pub(crate) mod dsl {
     use crate::dsl::SqlTypeOf;
 
     #[doc(inline)]
-    pub use super::case_when::*;
+    pub use super::case_when::case_when;
     #[doc(inline)]
     pub use super::count::*;
     #[doc(inline)]
@@ -65,6 +65,8 @@ pub(crate) mod dsl {
     #[doc(inline)]
     pub use super::functions::date_and_time::*;
     #[doc(inline)]
+    pub use super::helper_types::{case_when, IntoSql, Otherwise, When};
+    #[doc(inline)]
     pub use super::not::not;
     #[doc(inline)]
     pub use super::sql_literal::sql;
@@ -72,8 +74,11 @@ pub(crate) mod dsl {
     #[cfg(feature = "postgres_backend")]
     pub use crate::pg::expression::dsl::*;
 
+    #[cfg(feature = "sqlite")]
+    pub use crate::sqlite::expression::dsl::*;
+
     /// The return type of [`count(expr)`](crate::dsl::count())
-    pub type count<Expr> = super::count::count::HelperType<SqlTypeOf<Expr>, Expr>;
+    pub type count<Expr> = super::count::count<SqlTypeOf<Expr>, Expr>;
 
     /// The return type of [`count_star()`](crate::dsl::count_star())
     pub type count_star = super::count::CountStar;
@@ -82,12 +87,14 @@ pub(crate) mod dsl {
     pub type count_distinct<Expr> = super::count::CountDistinct<SqlTypeOf<Expr>, Expr>;
 
     /// The return type of [`date(expr)`](crate::dsl::date())
-    pub type date<Expr> = super::functions::date_and_time::date::HelperType<Expr>;
+    pub type date<Expr> = super::functions::date_and_time::date<Expr>;
 
     #[cfg(feature = "mysql_backend")]
     pub use crate::mysql::query_builder::DuplicatedKeys;
 }
 
+#[doc(inline)]
+pub use self::case_when::CaseWhen;
 #[doc(inline)]
 pub use self::sql_literal::{SqlLiteral, UncheckedBind};
 
@@ -121,7 +128,7 @@ pub mod expression_types {
     /// Query nodes with this expression type do not have a statically at compile
     /// time known expression type.
     ///
-    /// An example for such a query node in horme itself, is `sql_query` as
+    /// An example for such a query node in diesel itself, is `sql_query` as
     /// we do not know which fields are returned from such a query at compile time.
     ///
     /// For loading values from queries returning a type of this expression, consider
@@ -131,10 +138,13 @@ pub mod expression_types {
     #[derive(Clone, Copy, Debug)]
     pub struct Untyped;
 
-    /// Query nodes witch cannot be part of a select clause.
+    /// Query nodes which cannot be part of a select clause.
     ///
     /// If you see an error message containing `FromSqlRow` and this type
     /// recheck that you have written a valid select clause
+    ///
+    /// These may notably be used as intermediate Expression nodes of the query builder
+    /// which do not map to actual SQL expressions (for implementation simplicity).
     #[derive(Debug, Clone, Copy)]
     pub struct NotSelectable;
 
@@ -154,7 +164,7 @@ impl<T: Expression + ?Sized> Expression for Box<T> {
     type SqlType = T::SqlType;
 }
 
-impl<'a, T: Expression + ?Sized> Expression for &'a T {
+impl<T: Expression + ?Sized> Expression for &T {
     type SqlType = T::SqlType;
 }
 
@@ -180,13 +190,13 @@ where
     }
 }
 
-/// Converts a type to its representation for use in Horme's query builder.
+/// Converts a type to its representation for use in Diesel's query builder.
 ///
 /// This trait is used directly. Apps should typically use [`IntoSql`] instead.
 ///
 /// Implementations of this trait will generally do one of 3 things:
 ///
-/// - Return `self` for types which are already parts of Horme's query builder
+/// - Return `self` for types which are already parts of Diesel's query builder
 /// - Perform some implicit coercion (for example, allowing [`now`] to be used as
 ///   both [`Timestamp`] and [`Timestamptz`].
 /// - Indicate that the type has data which will be sent separately from the
@@ -214,7 +224,7 @@ where
 }
 
 #[doc(inline)]
-pub use horme_macros::AsExpression;
+pub use diesel_derives::AsExpression;
 
 impl<T, ST> AsExpression<ST> for T
 where
@@ -228,7 +238,7 @@ where
     }
 }
 
-/// Converts a type to its representation for use in Horme's query builder.
+/// Converts a type to its representation for use in Diesel's query builder.
 ///
 /// This trait only exists to make usage of `AsExpression` more ergonomic when
 /// the `SqlType` cannot be inferred. It is generally used when you need to use
@@ -242,7 +252,7 @@ where
 /// # use schema::users;
 /// #
 /// # fn main() {
-/// use horme::sql_types::Text;
+/// use diesel::sql_types::Text;
 /// #   let conn = &mut establish_connection();
 /// let names = users::table
 ///     .select("The Amazing ".into_sql::<Text>().concat(users::name))
@@ -255,7 +265,7 @@ where
 /// # }
 /// ```
 pub trait IntoSql {
-    /// Convert `self` to an expression for Horme's query builder.
+    /// Convert `self` to an expression for Diesel's query builder.
     ///
     /// There is no difference in behavior between `x.into_sql::<Y>()` and
     /// `AsExpression::<Y>::as_expression(x)`.
@@ -267,7 +277,7 @@ pub trait IntoSql {
         self.as_expression()
     }
 
-    /// Convert `&self` to an expression for Horme's query builder.
+    /// Convert `&self` to an expression for Diesel's query builder.
     ///
     /// There is no difference in behavior between `x.as_sql::<Y>()` and
     /// `AsExpression::<Y>::as_expression(&x)`.
@@ -314,12 +324,9 @@ where
 /// Notably, columns will not implement this trait for the right side of a left
 /// join. To select a column or expression using a column from the right side of
 /// a left join, you must call `.nullable()` on it.
-#[cfg_attr(
-    feature = "nightly-error-messages",
-    diagnostic::on_unimplemented(
-        message = "Cannot select `{Self}` from `{QS}`",
-        note = "`{Self}` is no valid selection for `{QS}`"
-    )
+#[diagnostic::on_unimplemented(
+    message = "Cannot select `{Self}` from `{QS}`",
+    note = "`{Self}` is no valid selection for `{QS}`"
 )]
 pub trait SelectableExpression<QS: ?Sized>: AppearsOnTable<QS> {}
 
@@ -385,8 +392,8 @@ where
 /// # include!("../doctest_setup.rs");
 /// #
 /// use schema::users;
-/// use horme::prelude::{Queryable, Selectable};
-/// use horme::backend::Backend;
+/// use diesel::prelude::{Queryable, Selectable};
+/// use diesel::backend::Backend;
 ///
 /// #[derive(Queryable, PartialEq, Debug)]
 /// struct User {
@@ -472,7 +479,7 @@ where
 /// }
 ///
 /// #[derive(Debug, PartialEq, Queryable, Selectable)]
-/// #[horme(table_name = posts)]
+/// #[diesel(table_name = posts)]
 /// struct PostTitle {
 ///     title: String,
 /// }
@@ -511,16 +518,16 @@ where
 /// }
 ///
 /// #[derive(Debug, PartialEq, Queryable, Selectable)]
-/// #[horme(table_name = posts)]
+/// #[diesel(table_name = posts)]
 /// struct PostTitle {
 ///     title: String,
 /// }
 ///
 /// #[derive(Debug, PartialEq, Queryable, Selectable)]
 /// struct UserPost {
-///     #[horme(embed)]
+///     #[diesel(embed)]
 ///     user: User,
-///     #[horme(embed)]
+///     #[diesel(embed)]
 ///     post_title: PostTitle,
 /// }
 ///
@@ -547,16 +554,32 @@ where
 /// # }
 /// ```
 ///
-/// If you want to avoid nesting types, you can use the
-/// [`Selectable`](derive@Selectable) derive macro's
-/// `select_expression` and `select_expression_type` attributes to
-/// flatten the fields. If the `select_expression` is simple enough,
-/// it is not necessary to specify `select_expression_type`
-/// (most query fragments are supported for this).
+/// It is also possible to specify an entirely custom select expression
+/// for fields when deriving [`Selectable`](derive@Selectable).
+/// This is useful for example to
+///
+///  * avoid nesting types, or to
+///  * populate fields with values other than table columns, such as
+///    the result of an SQL function like `CURRENT_TIMESTAMP()`
+///    or a custom SQL function.
+///
+/// The select expression is specified via the `select_expression` parameter.
+///
+/// Query fragments created using [`dsl::auto_type`](crate::dsl::auto_type) are supported, which
+/// may be useful as the select expression gets large: it may not be practical to inline it in
+/// the attribute then.
+///
+/// The type of the expression is usually inferred. If it can't be fully inferred automatically,
+/// one may either:
+/// - Put type annotations in inline blocks in the query fragment itself
+/// - Use a dedicated [`dsl::auto_type`](crate::dsl::auto_type) function as `select_expression`
+///   and use [`dsl::auto_type`'s type annotation features](crate::dsl::auto_type)
+/// - Specify the type of the expression using the `select_expression_type` attribute
 ///
 /// ```rust
 /// # include!("../doctest_setup.rs");
 /// use schema::{users, posts};
+/// use diesel::dsl;
 ///
 /// #[derive(Debug, PartialEq, Queryable, Selectable)]
 /// struct User {
@@ -565,20 +588,31 @@ where
 /// }
 ///
 /// #[derive(Debug, PartialEq, Queryable, Selectable)]
-/// #[horme(table_name = posts)]
+/// #[diesel(table_name = posts)]
 /// struct PostTitle {
 ///     title: String,
 /// }
 ///
 /// #[derive(Debug, PartialEq, Queryable, Selectable)]
 /// struct UserPost {
-///     #[horme(select_expression = users::columns::id)]
-///     #[horme(select_expression_type = users::columns::id)]
+///     #[diesel(select_expression = users::columns::id)]
+///     #[diesel(select_expression_type = users::columns::id)]
 ///     id: i32,
-///     #[horme(select_expression = users::columns::name)]
+///     #[diesel(select_expression = users::columns::name)]
 ///     name: String,
-///     #[horme(select_expression = posts::columns::title)]
+///     #[diesel(select_expression = complex_fragment_for_title())]
 ///     title: String,
+/// #   #[cfg(feature = "chrono")]
+///     #[diesel(select_expression = diesel::dsl::now)]
+///     access_time: chrono::NaiveDateTime,
+///     #[diesel(select_expression = users::columns::id.eq({let id: i32 = FOO; id}))]
+///     user_id_is_foo: bool,
+/// }
+/// const FOO: i32 = 42; // Type of FOO can't be inferred automatically in the select_expression
+/// #[dsl::auto_type]
+/// fn complex_fragment_for_title() -> _ {
+///     // See the `#[dsl::auto_type]` documentation for examples of more complex usage
+///     posts::columns::title
 /// }
 ///
 /// # fn main() -> QueryResult<()> {
@@ -593,6 +627,9 @@ where
 ///     id: 1,
 ///     name: "Sean".into(),
 ///     title: "My first post".into(),
+/// #   #[cfg(feature = "chrono")]
+///     access_time: first_user_post.access_time,
+///     user_id_is_foo: false,
 /// };
 /// assert_eq!(expected_user_post, first_user_post);
 /// #
@@ -611,7 +648,7 @@ pub trait Selectable<DB: Backend> {
 }
 
 #[doc(inline)]
-pub use horme_macros::Selectable;
+pub use diesel_derives::Selectable;
 
 /// This helper trait provides several methods for
 /// constructing a select or returning clause based on a
@@ -667,12 +704,12 @@ impl<T: ValidGrouping<GB> + ?Sized, GB> ValidGrouping<GB> for Box<T> {
     type IsAggregate = T::IsAggregate;
 }
 
-impl<'a, T: ValidGrouping<GB> + ?Sized, GB> ValidGrouping<GB> for &'a T {
+impl<T: ValidGrouping<GB> + ?Sized, GB> ValidGrouping<GB> for &T {
     type IsAggregate = T::IsAggregate;
 }
 
 #[doc(inline)]
-pub use horme_macros::ValidGrouping;
+pub use diesel_derives::ValidGrouping;
 
 #[doc(hidden)]
 pub trait IsContainedInGroupBy<T> {
@@ -822,7 +859,7 @@ use crate::query_builder::{QueryFragment, QueryId};
 /// ```rust
 /// # include!("../doctest_setup.rs");
 /// # use schema::users;
-/// use horme::sql_types::Bool;
+/// use diesel::sql_types::Bool;
 ///
 /// # fn main() {
 /// #     run_test().unwrap();
@@ -836,7 +873,7 @@ use crate::query_builder::{QueryFragment, QueryId};
 /// }
 ///
 /// # /*
-/// type DB = horme::sqlite::Sqlite;
+/// type DB = diesel::sqlite::Sqlite;
 /// # */
 ///
 /// fn find_user(search: Search) -> Box<dyn BoxableExpression<users::table, DB, SqlType = Bool>> {
@@ -865,9 +902,9 @@ use crate::query_builder::{QueryFragment, QueryId};
 /// # include!("../doctest_setup.rs");
 ///
 /// # use schema::users;
-/// use horme::sql_types::Text;
-/// use horme::dsl;
-/// use horme::expression::ValidGrouping;
+/// use diesel::sql_types::Text;
+/// use diesel::dsl;
+/// use diesel::expression::ValidGrouping;
 ///
 /// # fn main() {
 /// #     run_test().unwrap();
@@ -881,7 +918,7 @@ use crate::query_builder::{QueryFragment, QueryId};
 /// }
 ///
 /// # /*
-/// type DB = horme::sqlite::Sqlite;
+/// type DB = diesel::sqlite::Sqlite;
 /// # */
 ///
 /// fn selection<GB>(
@@ -933,8 +970,8 @@ use crate::query_builder::{QueryFragment, QueryId};
 /// ```rust
 /// # include!("../doctest_setup.rs");
 /// # use schema::{users, posts};
-/// use horme::sql_types::Bool;
-/// use horme::dsl::InnerJoinQuerySource;
+/// use diesel::sql_types::Bool;
+/// use diesel::dsl::InnerJoinQuerySource;
 ///
 /// # fn main() {
 /// #     run_test().unwrap();
@@ -948,7 +985,7 @@ use crate::query_builder::{QueryFragment, QueryId};
 /// }
 ///
 /// # /*
-/// type DB = horme::sqlite::Sqlite;
+/// type DB = diesel::sqlite::Sqlite;
 /// # */
 ///
 /// fn filter_user_posts(
@@ -996,32 +1033,26 @@ where
 {
 }
 
-impl<'a, QS, ST, DB, GB, IsAggregate> QueryId
-    for dyn BoxableExpression<QS, DB, GB, IsAggregate, SqlType = ST> + 'a
+impl<QS, ST, DB, GB, IsAggregate> QueryId
+    for dyn BoxableExpression<QS, DB, GB, IsAggregate, SqlType = ST> + '_
 {
     type QueryId = ();
 
     const HAS_STATIC_QUERY_ID: bool = false;
 }
 
-impl<'a, QS, ST, DB, GB, IsAggregate> ValidGrouping<GB>
-    for dyn BoxableExpression<QS, DB, GB, IsAggregate, SqlType = ST> + 'a
+impl<QS, ST, DB, GB, IsAggregate> ValidGrouping<GB>
+    for dyn BoxableExpression<QS, DB, GB, IsAggregate, SqlType = ST> + '_
 {
     type IsAggregate = IsAggregate;
 }
 
-/// Converts a tuple of values into a tuple of Horme expressions.
-///
-/// This trait is similar to [`AsExpression`], but it operates on tuples.
-/// The expressions must all be of the same SQL type.
-///
-pub trait AsExpressionList<ST> {
-    /// The final output expression
-    type Expression;
-
-    /// Perform the conversion
-    // That's public API, we cannot change
-    // that to appease clippy
-    #[allow(clippy::wrong_self_convention)]
-    fn as_expression_list(self) -> Self::Expression;
-}
+// Some amount of backwards-compat
+// We used to require `AsExpressionList` on the `array` function.
+// Now we require `IntoArrayExpression` instead, which means something very different.
+// However for most people just checking this bound to call `array`, this won't break.
+// Only people who directly implement `AsExpressionList` would break, but I expect that to be
+// nobody.
+#[doc(hidden)]
+#[cfg(feature = "postgres_backend")]
+pub use crate::pg::expression::array::IntoArrayExpression as AsExpressionList;

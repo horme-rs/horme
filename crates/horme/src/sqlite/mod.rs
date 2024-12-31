@@ -1,12 +1,12 @@
 //! Provides types and functions related to working with SQLite
 //!
 //! Much of this module is re-exported from database agnostic locations.
-//! However, if you are writing code specifically to extend Horme on
+//! However, if you are writing code specifically to extend Diesel on
 //! SQLite, you may need to work with this module directly.
 
 pub(crate) mod backend;
 mod connection;
-pub(crate) mod expression;
+pub mod expression;
 
 pub mod query_builder;
 
@@ -21,9 +21,9 @@ pub use self::query_builder::SqliteQueryBuilder;
 
 /// Trait for the implementation of a SQLite aggregate function
 ///
-/// This trait is to be used in conjunction with the `sql_function!`
+/// This trait is to be used in conjunction with the `define_sql_function!`
 /// macro for defining a custom SQLite aggregate function. See
-/// the documentation [there](super::prelude::sql_function!) for details.
+/// the documentation [there](super::prelude::define_sql_function!) for details.
 pub trait SqliteAggregateFunction<Args>: Default {
     /// The result type of the SQLite aggregate function
     type Output;

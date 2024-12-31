@@ -24,10 +24,10 @@ pub trait TextExpressionMethods: Expression + Sized {
     /// #
     /// # fn main() {
     /// #     use self::users::dsl::*;
-    /// #     use horme::insert_into;
+    /// #     use diesel::insert_into;
     /// #
     /// #     let connection = &mut connection_no_data();
-    /// #     horme::sql_query("CREATE TABLE users (
+    /// #     diesel::sql_query("CREATE TEMPORARY TABLE users (
     /// #         id INTEGER PRIMARY KEY,
     /// #         name VARCHAR(255) NOT NULL,
     /// #         hair_color VARCHAR(255)
@@ -155,4 +155,9 @@ mod private {
 
     impl TextOrNullableText for Text {}
     impl TextOrNullableText for Nullable<Text> {}
+
+    #[cfg(feature = "postgres_backend")]
+    impl TextOrNullableText for crate::pg::sql_types::Citext {}
+    #[cfg(feature = "postgres_backend")]
+    impl TextOrNullableText for Nullable<crate::pg::sql_types::Citext> {}
 }

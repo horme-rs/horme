@@ -1,4 +1,4 @@
-use crate::backend::{Backend, HormeReserveSpecialization};
+use crate::backend::{Backend, DieselReserveSpecialization};
 use crate::query_builder::{AstPass, QueryFragment, QueryId};
 use crate::result::QueryResult;
 
@@ -7,7 +7,7 @@ pub struct NoLockingClause;
 
 impl<DB> QueryFragment<DB> for NoLockingClause
 where
-    DB: Backend + HormeReserveSpecialization,
+    DB: Backend + DieselReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, _: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         Ok(())
@@ -31,7 +31,7 @@ impl<LockMode, Modifier> LockingClause<LockMode, Modifier> {
 
 impl<DB, L, M> QueryFragment<DB> for LockingClause<L, M>
 where
-    DB: Backend + HormeReserveSpecialization,
+    DB: Backend + DieselReserveSpecialization,
     L: QueryFragment<DB>,
     M: QueryFragment<DB>,
 {

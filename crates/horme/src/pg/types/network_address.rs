@@ -17,6 +17,8 @@ const AF_INET: u8 = 2;
 // Maybe not used, but defining to follow Rust's libstd/net/sys
 #[cfg(target_os = "redox")]
 const AF_INET: u8 = 1;
+
+#[allow(clippy::cast_possible_truncation)] // it's 2
 #[cfg(not(any(windows, target_os = "redox")))]
 const AF_INET: u8 = libc::AF_INET as u8;
 
@@ -29,9 +31,9 @@ mod foreign_derives {
     use crate::expression::AsExpression;
 
     #[derive(AsExpression, FromSqlRow)]
-    #[horme(foreign_derive)]
-    #[horme(sql_type = Inet)]
-    #[horme(sql_type = Cidr)]
+    #[diesel(foreign_derive)]
+    #[diesel(sql_type = Inet)]
+    #[diesel(sql_type = Cidr)]
     struct IpNetworkProxy(IpNetwork);
 }
 

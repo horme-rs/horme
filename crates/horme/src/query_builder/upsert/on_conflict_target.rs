@@ -1,8 +1,7 @@
-use crate::backend::{sql_dialect, Backend};
+use crate::backend::sql_dialect;
 use crate::expression::SqlLiteral;
 use crate::query_builder::*;
 use crate::query_source::Column;
-use crate::result::QueryResult;
 
 #[doc(hidden)]
 pub trait OnConflictTarget<Table> {}
@@ -119,4 +118,4 @@ macro_rules! on_conflict_tuples {
     }
 }
 
-horme_macros::__horme_for_each_tuple!(on_conflict_tuples);
+diesel_derives::__diesel_for_each_tuple!(on_conflict_tuples);
