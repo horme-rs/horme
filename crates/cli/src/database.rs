@@ -5,7 +5,7 @@ use horme::connection::InstrumentationEvent;
 use horme::dsl::sql;
 use horme::sql_types::Bool;
 use horme::*;
-use horme_migrations::FileBasedMigrations;
+use horme_migrator::FileBasedMigrations;
 
 use std::env;
 #[cfg(feature = "postgres")]

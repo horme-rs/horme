@@ -75,12 +75,6 @@ pub mod methods {
     pub use super::order_dsl::{OrderDsl, ThenOrderDsl};
     pub use super::select_dsl::SelectDsl;
     pub use super::single_value_dsl::SingleValueDsl;
-
-    #[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
-    #[doc(hidden)]
-    #[allow(deprecated)]
-    #[deprecated(note = "Use `LoadQuery::RowIter` directly")]
-    pub use super::load_dsl::LoadRet;
 }
 
 /// Methods used to construct select statements.

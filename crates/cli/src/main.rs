@@ -29,7 +29,7 @@ use clap_complete::{generate, Shell};
 use database::InferConnection;
 use horme::backend::Backend;
 use horme::Connection;
-use horme_migrations::{FileBasedMigrations, HarnessWithOutput, MigrationHarness};
+use horme_migrator::{FileBasedMigrations, HarnessWithOutput, MigrationHarness};
 use similar_asserts::SimpleDiff;
 use std::error::Error;
 use std::io::stdout;

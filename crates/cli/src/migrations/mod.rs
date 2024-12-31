@@ -3,7 +3,7 @@ use clap::ArgMatches;
 use horme::backend::Backend;
 use horme::migration::{Migration, MigrationSource};
 use horme::Connection;
-use horme_migrations::{FileBasedMigrations, HarnessWithOutput, MigrationError, MigrationHarness};
+use horme_migrator::{FileBasedMigrations, HarnessWithOutput, MigrationError, MigrationHarness};
 use std::any::Any;
 use std::collections::{HashMap, HashSet};
 use std::env;
@@ -288,7 +288,7 @@ where
 /// 3. From `horme.toml` in the `migrations_directory` section
 ///
 /// Else try to find the migrations directory with the
-/// `find_migrations_directory` in the horme_migrations crate.
+/// `find_migrations_directory` in the horme_migrator crate.
 ///
 /// Returns a `MigrationError::MigrationDirectoryNotFound` if
 /// no path to the migration directory is found.

@@ -1,5 +1,5 @@
 extern crate horme;
-extern crate horme_migrations as migrations;
+extern crate horme_migrator as migrator;
 extern crate dotenvy;
 use self::horme::*;
 use self::dotenvy::dotenv;
@@ -52,7 +52,7 @@ fn database_url_from_env(backend_specific_env_var: &str) -> String {
 }
 
 fn main() {
-    use migrations::MigrationHarness;
+    use migrator::MigrationHarness;
     use std::path::PathBuf;
 
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
@@ -60,7 +60,7 @@ fn main() {
         .join("..")
         .join("migrations")
         .join(MIGRATION_SUBDIR);
-    let migrations = migrations::FileBasedMigrations::from_path(&migrations_dir).unwrap();
+    let migrations = migrator::FileBasedMigrations::from_path(&migrations_dir).unwrap();
 
     println!("cargo:rerun-if-changed={}", migrations_dir.display());
 

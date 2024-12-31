@@ -217,11 +217,6 @@ jobs:
         shell: bash
         run: cargo +${{ matrix.rust }} test --manifest-path horme/Cargo.toml --no-default-features --features "${{ matrix.backend }} extras r2d2"
 
-      - name: Test horme (with-deprecated)
-        if: matrix.rust == 'beta'
-        shell: bash
-        run: cargo +${{ matrix.rust }} test --manifest-path horme/Cargo.toml --no-default-features --features "${{ matrix.backend }} extras"
-
       - name: Test horme-macros (nightly)
         if: matrix.rust == 'nightly'
         shell: bash
@@ -288,11 +283,6 @@ jobs:
 
       - name: Run rustdoc
         if: matrix.rust == 'stable'
-        shell: bash
-        run: cargo +${{ matrix.rust }} doc --manifest-path horme/Cargo.toml --no-deps --no-default-features --features "${{ matrix.backend }}"
-
-      - name: Run rustdoc (with-deprecated)
-        if: matrix.rust == 'beta'
         shell: bash
         run: cargo +${{ matrix.rust }} doc --manifest-path horme/Cargo.toml --no-deps --no-default-features --features "${{ matrix.backend }}"
 
@@ -454,7 +444,7 @@ jobs:
           sudo apt-get update
           sudo apt-get -y install libsqlite3-dev libpq-dev libmysqlclient-dev
       - name: Check horme_macros
-        run: cargo +1.66.0 minimal-versions check -p horme_macros --features "postgres sqlite mysql 32-column-tables 64-column-tables 128-column-tables without-deprecated with-deprecated r2d2"
+        run: cargo +1.66.0 minimal-versions check -p horme_macros --features "postgres sqlite mysql 32-column-tables 64-column-tables 128-column-tables r2d2"
       - name: Check horme
         run: cargo +1.66.0 minimal-versions check -p horme --features "postgres mysql sqlite extras"
       - name: Check horme_dynamic_schema

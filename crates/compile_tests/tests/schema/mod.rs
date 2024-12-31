@@ -215,16 +215,16 @@ impl Drop for DropTable<'_> {
 }
 
 #[cfg(feature = "sqlite")]
-const MIGRATIONS: horme_migrations::EmbeddedMigrations =
-    horme_migrations::embed_migrations!("../migrations/sqlite");
+const MIGRATIONS: horme_migrator::EmbeddedMigrations =
+    horme_migrator::embed_migrations!("../migrations/sqlite");
 
 #[cfg(feature = "postgres")]
-const MIGRATIONS: horme_migrations::EmbeddedMigrations =
-    horme_migrations::embed_migrations!("../migrations/postgres");
+const MIGRATIONS: horme_migrator::EmbeddedMigrations =
+    horme_migrator::embed_migrations!("../migrations/postgres");
 
 #[cfg(feature = "mysql")]
-const MIGRATIONS: horme_migrations::EmbeddedMigrations =
-    horme_migrations::embed_migrations!("../migrations/mysql");
+const MIGRATIONS: horme_migrator::EmbeddedMigrations =
+    horme_migrator::embed_migrations!("../migrations/mysql");
 
 pub fn connection() -> TestConnection {
     let mut result = connection_without_transaction();
@@ -233,7 +233,7 @@ pub fn connection() -> TestConnection {
 }
 
 pub fn connection_without_transaction() -> TestConnection {
-    use horme_migrations::MigrationHarness;
+    use horme_migrator::MigrationHarness;
     use std::sync::Once;
     static MIGRATION_GUARD: Once = Once::new();
 

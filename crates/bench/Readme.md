@@ -21,7 +21,6 @@ and the following crates:
 * [Postgres](https://github.com/sfackler/rust-postgres)
 * [Rusqlite](https://github.com/rusqlite/rusqlite)
 * [Mysql](https://github.com/blackbeam/rust-mysql-simple)
-* [horme-async](https://github.com/weiznich/horme_async)
 * [wtx](https://github.com/c410-f3r/wtx)
 
 By default only hormes own benchmarks are executed. To run the benchmark do the following:
@@ -40,7 +39,6 @@ To enable other crates add the following features:
 * `Postgres`: `rust_postgres $backend`
 * `Rusqlite`: `rusqlite $backend`
 * `Mysql`: `rust-mysql $backend`
-* `horme-async`: `horme-async horme-async/$backend $backend tokio`
 * `wtx`: `$backend tokio/rt-multi-thread wtx`
 
 ## Benchmarks

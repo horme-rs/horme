@@ -1,5 +1,4 @@
-#[cfg(feature = "horme-async")]
-mod horme_async_benches;
+
 mod horme_benches;
 #[cfg(all(feature = "mysql", feature = "rust_mysql"))]
 mod mysql_benches;
@@ -76,12 +75,10 @@ fn bench_trivial_query(c: &mut CriterionType) {
             |b, i| crate::horme_benches::bench_trivial_query_raw(b, *i),
         );
 
-        #[cfg(all(feature = "horme-async"))]
         group.bench_with_input(BenchmarkId::new("horme_async", size), size, |b, i| {
             crate::horme_async_benches::bench_trivial_query(b, *i);
         });
 
-        #[cfg(all(feature = "horme-async"))]
         group.bench_with_input(
             BenchmarkId::new("horme_async_boxed", size),
             size,
@@ -90,7 +87,6 @@ fn bench_trivial_query(c: &mut CriterionType) {
             },
         );
 
-        #[cfg(all(feature = "horme-async"))]
         group.bench_with_input(
             BenchmarkId::new("horme_async_queryable_by_name", size),
             size,
@@ -202,17 +198,14 @@ fn bench_medium_complex_query(c: &mut CriterionType) {
             |b, i| crate::horme_benches::bench_medium_complex_query_queryable_by_name(b, *i),
         );
 
-        #[cfg(all(feature = "horme-async"))]
         group.bench_with_input(BenchmarkId::new("horme_async", size), size, |b, i| {
             crate::horme_async_benches::bench_medium_complex_query(b, *i)
         });
-        #[cfg(all(feature = "horme-async"))]
         group.bench_with_input(
             BenchmarkId::new("horme_async_boxed", size),
             size,
             |b, i| crate::horme_async_benches::bench_medium_complex_query_boxed(b, *i),
         );
-        #[cfg(all(feature = "horme-async"))]
         group.bench_with_input(
             BenchmarkId::new("horme_async_queryable_by_name", size),
             size,
@@ -314,7 +307,6 @@ fn bench_loading_associations_sequentially(c: &mut CriterionType) {
         crate::horme_benches::loading_associations_sequentially(b)
     });
 
-    #[cfg(all(feature = "horme-async"))]
     group.bench_function(
         "horme_async/bench_loading_associations_sequentially",
         |b| crate::horme_async_benches::loading_associations_sequentially(b),
@@ -376,7 +368,6 @@ fn bench_insert(c: &mut CriterionType) {
             crate::horme_benches::bench_insert(b, *i);
         });
 
-        #[cfg(all(feature = "horme-async"))]
         group.bench_with_input(BenchmarkId::new("horme_async", size), size, |b, i| {
             crate::horme_async_benches::bench_insert(b, *i);
         });

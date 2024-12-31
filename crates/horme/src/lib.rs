@@ -213,17 +213,10 @@
 //!   provided by `bigdecimal`
 //! - `r2d2`: This feature flag enables support for the `r2d2` connection pool implementation.
 //! - `extras`: This feature enables the feature flagged support for any third party crate. This implies the
-//!   following feature flags: `serde_json`, `chrono`, `uuid`, `network-address`, `numeric`, `r2d2`
-//! - `with-deprecated`: This feature enables items marked as `#[deprecated]`. It is enabled by default.
-//!   disabling this feature explicitly opts out diesels stability guarantee.
-//! - `without-deprecated`: This feature disables any item marked as `#[deprecated]`. Enabling this feature
-//!   explicitly opts out the stability guarantee given by diesel. This feature overrides the `with-deprecated`.
-//!   Note that this may also remove items that are not shown as `#[deprecated]` in our documentation, due to
-//!   various bugs in rustdoc. It can be used to check if you depend on any such hidden `#[deprecated]` item.
+//!   following feature flags: `serde_json`, `chrono`, `uuid`, `network-address`, `numeric`, `r2d2`.
 //!
 //! By default the following features are enabled:
 //!
-//! - `with-deprecated`
 //! - `32-column-tables`
 
 #![cfg_attr(feature = "unstable", feature(trait_alias))]
@@ -310,14 +303,6 @@ pub mod sqlite;
 
 mod type_impls;
 mod util;
-
-#[doc(hidden)]
-#[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
-#[deprecated(since = "2.0.0", note = "Use explicit macro imports instead")]
-pub use diesel_derives::{
-    AsChangeset, AsExpression, Associations, DieselNumericOps, FromSqlRow, Identifiable,
-    Insertable, QueryId, Queryable, QueryableByName, SqlType,
-};
 
 pub use diesel_derives::MultiConnection;
 
@@ -646,12 +631,6 @@ pub mod helper_types {
     /// This also works with tuples and some expressions.
     pub type AliasedFields<S, F> = <F as aliasing::FieldAliasMapper<S>>::Out;
 
-    #[doc(hidden)]
-    #[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
-    #[deprecated(note = "Use `LoadQuery::RowIter` directly")]
-    pub type LoadIter<'conn, 'query, Q, Conn, U, B = crate::connection::DefaultLoadingMode> =
-        <Q as load_dsl::LoadQuery<'query, Conn, U, B>>::RowIter<'conn>;
-
     /// Represents the return type of [`diesel::delete`]
     #[allow(non_camel_case_types)] // required for `#[auto_type]`
     pub type delete<T> = crate::query_builder::DeleteStatement<
@@ -726,8 +705,6 @@ pub mod prelude {
 
     #[doc(inline)]
     pub use crate::expression::functions::define_sql_function;
-    #[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
-    pub use crate::expression::functions::sql_function;
 
     #[doc(inline)]
     pub use crate::expression::SelectableHelper;
