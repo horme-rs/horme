@@ -249,14 +249,14 @@ pub enum ConnectionError {
 
 /// A specialized result type for queries.
 ///
-/// This type is exported by `diesel::prelude`, and is generally used by any
+/// This type is exported by `horme::prelude`, and is generally used by any
 /// code which is interacting with Diesel. This type exists to avoid writing out
-/// `diesel::result::Error`, and is otherwise a direct mapping to `Result`.
+/// `horme::result::Error`, and is otherwise a direct mapping to `Result`.
 pub type QueryResult<T> = Result<T, Error>;
 
 /// A specialized result type for establishing connections.
 ///
-/// This type exists to avoid writing out `diesel::result::ConnectionError`, and
+/// This type exists to avoid writing out `horme::result::ConnectionError`, and
 /// is otherwise a direct mapping to `Result`.
 pub type ConnectionResult<T> = Result<T, ConnectionError>;
 
@@ -274,7 +274,7 @@ pub trait OptionalExtension<T> {
     /// # Example
     ///
     /// ```rust
-    /// use diesel::{QueryResult, NotFound, OptionalExtension};
+    /// use horme::{QueryResult, NotFound, OptionalExtension};
     ///
     /// let result: QueryResult<i32> = Ok(1);
     /// assert_eq!(Ok(Some(1)), result.optional());
@@ -303,7 +303,7 @@ pub trait OptionalEmptyChangesetExtension<T> {
     /// # Example
     ///
     /// ```rust
-    /// use diesel::{QueryResult, OptionalEmptyChangesetExtension, result::Error::QueryBuilderError, result::EmptyChangeset};
+    /// use horme::{QueryResult, OptionalEmptyChangesetExtension, result::Error::QueryBuilderError, result::EmptyChangeset};
     /// let result: QueryResult<i32> = Err(QueryBuilderError(Box::new(EmptyChangeset)));
     /// assert_eq!(Ok(None), result.optional_empty_changeset());
     /// ```
@@ -354,7 +354,7 @@ impl Display for Error {
                 Ok(())
             }
             Error::RollbackTransaction => {
-                write!(f, "You have asked diesel to rollback the transaction")
+                write!(f, "You have asked horme to rollback the transaction")
             }
             Error::BrokenTransactionManager => write!(f, "The transaction manager is broken"),
             Error::AlreadyInTransaction => write!(

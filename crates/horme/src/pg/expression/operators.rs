@@ -10,8 +10,8 @@ use crate::sql_types::{
 };
 use crate::{Column, QueryResult};
 
-__diesel_infix_operator!(IsDistinctFrom, " IS DISTINCT FROM ", ConstantNullability Bool, backend: Pg);
-__diesel_infix_operator!(IsNotDistinctFrom, " IS NOT DISTINCT FROM ", ConstantNullability Bool, backend: Pg);
+__horme_infix_operator!(IsDistinctFrom, " IS DISTINCT FROM ", ConstantNullability Bool, backend: Pg);
+__horme_infix_operator!(IsNotDistinctFrom, " IS NOT DISTINCT FROM ", ConstantNullability Bool, backend: Pg);
 infix_operator!(OverlapsWith, " && ", backend: Pg);
 infix_operator!(Contains, " @> ", backend: Pg);
 infix_operator!(IsContainedBy, " <@ ", backend: Pg);
@@ -43,40 +43,40 @@ infix_operator!(HasAnyKeyJsonb, " ?| ", backend: Pg);
 infix_operator!(HasAllKeysJsonb, " ?& ", backend: Pg);
 infix_operator!(RangeAdjacent, " -|- ", backend: Pg);
 infix_operator!(RemoveFromJsonb, " - ", Jsonb, backend: Pg);
-__diesel_infix_operator!(
+__horme_infix_operator!(
     RetrieveAsObjectJson,
     " -> ",
-    __diesel_internal_SameResultAsInput,
+    __horme_internal_SameResultAsInput,
     backend: Pg
 );
 infix_operator!(RetrieveAsTextJson, " ->> ", Text, backend: Pg);
-__diesel_infix_operator!(
+__horme_infix_operator!(
     RetrieveByPathAsObjectJson,
     " #> ",
-    __diesel_internal_SameResultAsInput,
+    __horme_internal_SameResultAsInput,
     backend: Pg
 );
 infix_operator!(RetrieveByPathAsTextJson, " #>> ", Text, backend: Pg);
 infix_operator!(RemoveByPathFromJsonb, " #-", Jsonb, backend: Pg);
 
-__diesel_infix_operator!(
+__horme_infix_operator!(
     UnionsRange,
     " + ",
-    __diesel_internal_SameResultAsInput,
+    __horme_internal_SameResultAsInput,
     backend: Pg
 );
 
-__diesel_infix_operator!(
+__horme_infix_operator!(
     DifferenceRange,
     " - ",
-    __diesel_internal_SameResultAsInput,
+    __horme_internal_SameResultAsInput,
     backend: Pg
 );
 
-__diesel_infix_operator!(
+__horme_infix_operator!(
     IntersectionRange,
     " * ",
-    __diesel_internal_SameResultAsInput,
+    __horme_internal_SameResultAsInput,
     backend: Pg
 );
 

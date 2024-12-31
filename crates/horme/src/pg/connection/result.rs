@@ -162,7 +162,7 @@ impl PgResult {
         let type_oid = unsafe { PQftype(self.internal_result.as_ptr(), col_idx) };
         NonZeroU32::new(type_oid).expect(
             "Got a zero oid from postgres. If you see this error message \
-             please report it as issue on the diesel github bug tracker.",
+             please report it as issue on the horme github bug tracker.",
         )
     }
 

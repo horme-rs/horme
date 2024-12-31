@@ -77,12 +77,12 @@ pub use self::offset_clause::{NoOffsetClause, OffsetClause};
 #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 pub use self::order_clause::{NoOrderClause, OrderClause};
 
-#[diesel_derives::__diesel_public_if(
+#[horme_derives::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 #[doc(inline)]
 pub(crate) use self::insert_statement::batch_insert::BatchInsert;
-#[diesel_derives::__diesel_public_if(
+#[horme_derives::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 pub(crate) use self::insert_statement::{UndecoratedInsertRecord, ValuesClause};
@@ -96,29 +96,29 @@ pub use self::insert_statement::{DefaultValues, InsertOrIgnore, Replace};
 pub use self::returning_clause::ReturningClause;
 
 #[doc(inline)]
-#[diesel_derives::__diesel_public_if(
+#[horme_derives::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 pub(crate) use self::ast_pass::AstPassToSqlOptions;
 
 #[doc(inline)]
-#[diesel_derives::__diesel_public_if(
+#[horme_derives::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 pub(crate) use self::select_clause::SelectClauseExpression;
 
 #[doc(inline)]
-#[diesel_derives::__diesel_public_if(
+#[horme_derives::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 pub(crate) use self::from_clause::{FromClause, NoFromClause};
-#[diesel_derives::__diesel_public_if(
+#[horme_derives::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 #[doc(inline)]
 pub(crate) use self::select_statement::BoxedSelectStatement;
 
-#[diesel_derives::__diesel_public_if(
+#[horme_derives::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 #[doc(inline)]
@@ -233,7 +233,7 @@ pub trait QueryFragment<DB: Backend, SP = self::private::NotSpecialized> {
     /// Converts this `QueryFragment` to its SQL representation.
     ///
     /// This method should only be called by implementations of `Connection`.
-    #[diesel_derives::__diesel_public_if(
+    #[horme_derives::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     fn to_sql(&self, out: &mut DB::QueryBuilder, backend: &DB) -> QueryResult<()> {
@@ -247,7 +247,7 @@ pub trait QueryFragment<DB: Backend, SP = self::private::NotSpecialized> {
     /// itself. It is represented in SQL with a placeholder such as `?` or `$1`.
     ///
     /// This method should only be called by implementations of `Connection`.
-    #[diesel_derives::__diesel_public_if(
+    #[horme_derives::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     fn collect_binds<'b>(
@@ -274,7 +274,7 @@ pub trait QueryFragment<DB: Backend, SP = self::private::NotSpecialized> {
     ///   placeholder)
     ///
     /// This method should only be called by implementations of `Connection`.
-    #[diesel_derives::__diesel_public_if(
+    #[horme_derives::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     fn is_safe_to_cache_prepared(&self, backend: &DB) -> QueryResult<bool> {
@@ -284,7 +284,7 @@ pub trait QueryFragment<DB: Backend, SP = self::private::NotSpecialized> {
     }
 
     /// Does walking this AST have any effect?
-    #[diesel_derives::__diesel_public_if(
+    #[horme_derives::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     fn is_noop(&self, backend: &DB) -> QueryResult<bool> {
@@ -391,7 +391,7 @@ impl<T: Query> AsQuery for T {
 /// ```rust
 /// # include!("../doctest_setup.rs");
 /// #
-/// # use diesel::*;
+/// # use horme::*;
 /// # use schema::*;
 /// #
 /// # fn main() {

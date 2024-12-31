@@ -1,4 +1,4 @@
-#[cfg(any(feature = "postgres", feature = "mysql"))]
+#[cfg(any(feature = "postgres"))]
 use super::query_helper;
 use clap::ArgMatches;
 use horme::connection::InstrumentationEvent;
@@ -16,10 +16,6 @@ use std::path::Path;
 pub enum Backend {
     #[cfg(feature = "postgres")]
     Pg,
-    #[cfg(feature = "sqlite")]
-    Sqlite,
-    #[cfg(feature = "mysql")]
-    Mysql,
 }
 
 impl Backend {
@@ -40,50 +36,7 @@ impl Backend {
                     );
                 }
             }
-            _ if database_url.starts_with("mysql://") =>
-            {
-                #[cfg(feature = "mysql")]
-                {
-                    Backend::Mysql
-                }
-                #[cfg(not(feature = "mysql"))]
-                {
-                    panic!(
-                        "Database url `{}` requires the `mysql` feature but it's not enabled.",
-                        database_url
-                    );
-                }
-            }
-            #[cfg(feature = "sqlite")]
-            _ => Backend::Sqlite,
-            #[cfg(not(feature = "sqlite"))]
-            _ => {
-                if database_url.starts_with("sqlite://") {
-                    panic!(
-                        "Database url `{}` requires the `sqlite` feature but it's not enabled.",
-                        database_url
-                    );
-                }
-
-                let mut available_schemes: Vec<&str> = Vec::new();
-
-                // One of these will always be true, or you are compiling
-                // horme_cli without a backend. And why would you ever want to
-                // do that?
-                if cfg!(feature = "postgres") {
-                    available_schemes.push("`postgres://`");
-                }
-                if cfg!(feature = "mysql") {
-                    available_schemes.push("`mysql://`");
-                }
-
-                panic!(
-                    "`{}` is not a valid database URL. It should start with {}, or maybe you meant to use the `sqlite` feature which is not enabled.",
-                    database_url,
-                    available_schemes.join(" or ")
-                );
-            }
-            #[cfg(not(any(feature = "mysql", feature = "sqlite", feature = "postgres")))]
+            #[cfg(not(any(feature = "postgres")))]
             _ => compile_error!(
                 "At least one backend must be specified for use with this crate. \
                  You may omit the unneeded dependencies in the following command. \n\n \
@@ -96,10 +49,6 @@ impl Backend {
         match connection {
             #[cfg(feature = "postgres")]
             InferConnection::Pg(_) => Self::Pg,
-            #[cfg(feature = "sqlite")]
-            InferConnection::Sqlite(_) => Self::Sqlite,
-            #[cfg(feature = "mysql")]
-            InferConnection::Mysql(_) => Self::Mysql,
         }
     }
 }
@@ -108,10 +57,6 @@ impl Backend {
 pub enum InferConnection {
     #[cfg(feature = "postgres")]
     Pg(PgConnection),
-    #[cfg(feature = "sqlite")]
-    Sqlite(SqliteConnection),
-    #[cfg(feature = "mysql")]
-    Mysql(MysqlConnection),
 }
 
 impl InferConnection {
@@ -128,10 +73,6 @@ impl InferConnection {
         let result = match Backend::for_url(&database_url) {
             #[cfg(feature = "postgres")]
             Backend::Pg => PgConnection::establish(&database_url).map(Self::Pg),
-            #[cfg(feature = "mysql")]
-            Backend::Mysql => MysqlConnection::establish(&database_url).map(Self::Mysql),
-            #[cfg(feature = "sqlite")]
-            Backend::Sqlite => SqliteConnection::establish(&database_url).map(Self::Sqlite),
         };
 
         let mut conn = result.map_err(|err| crate::errors::Error::ConnectionError {
@@ -195,34 +136,6 @@ fn create_database_if_needed(database_url: &str) -> Result<(), crate::errors::Er
                     crate::errors::Error::ConnectionError {
                         error,
                         url: postgres_url,
-                    }
-                })?;
-                query_helper::create_database(&database).execute(&mut conn)?;
-            }
-        }
-        #[cfg(feature = "sqlite")]
-        Backend::Sqlite => {
-            let path = path_from_sqlite_url(database_url)?;
-            if !path.exists() {
-                println!("Creating database: {database_url}");
-                SqliteConnection::establish(database_url).map_err(|error| {
-                    crate::errors::Error::ConnectionError {
-                        error,
-                        url: database_url.to_owned(),
-                    }
-                })?;
-            }
-        }
-        #[cfg(feature = "mysql")]
-        Backend::Mysql => {
-            if MysqlConnection::establish(database_url).is_err() {
-                let (database, mysql_url) =
-                    change_database_of_url(database_url, "information_schema")?;
-                println!("Creating database: {database}");
-                let mut conn = MysqlConnection::establish(&mysql_url).map_err(|error| {
-                    crate::errors::Error::ConnectionError {
-                        error,
-                        url: mysql_url,
                     }
                 })?;
                 query_helper::create_database(&database).execute(&mut conn)?;
@@ -312,31 +225,6 @@ fn drop_database(database_url: &str) -> Result<(), crate::errors::Error> {
                     .execute(&mut conn)?;
             }
         }
-        #[cfg(feature = "sqlite")]
-        Backend::Sqlite => {
-            if Path::new(database_url).exists() {
-                println!("Dropping database: {database_url}");
-                std::fs::remove_file(database_url).map_err(|e| {
-                    crate::errors::Error::IoError(e, Some(std::path::PathBuf::from(database_url)))
-                })?;
-            }
-        }
-        #[cfg(feature = "mysql")]
-        Backend::Mysql => {
-            let (database, mysql_url) = change_database_of_url(database_url, "information_schema")?;
-            let mut conn = MysqlConnection::establish(&mysql_url).map_err(|e| {
-                crate::errors::Error::ConnectionError {
-                    error: e,
-                    url: mysql_url,
-                }
-            })?;
-            if mysql_database_exists(&mut conn, &database)? {
-                println!("Dropping database: {database}");
-                query_helper::drop_database(&database)
-                    .if_exists()
-                    .execute(&mut conn)?;
-            }
-        }
     }
     Ok(())
 }
@@ -362,25 +250,6 @@ fn pg_database_exists(conn: &mut PgConnection, database_name: &str) -> QueryResu
         .map(|x| x.is_some())
 }
 
-#[cfg(feature = "mysql")]
-table! {
-    information_schema.schemata (schema_name) {
-        schema_name -> Text,
-    }
-}
-
-#[cfg(feature = "mysql")]
-fn mysql_database_exists(conn: &mut MysqlConnection, database_name: &str) -> QueryResult<bool> {
-    use self::schemata::dsl::*;
-
-    schemata
-        .select(schema_name)
-        .filter(schema_name.eq(database_name))
-        .get_result::<String>(conn)
-        .optional()
-        .map(|x| x.is_some())
-}
-
 /// Returns true if the `__horme_schema_migrations` table exists in the
 /// database we connect to, returns false if it does not.
 pub fn schema_table_exists(database_url: &str) -> Result<bool, crate::errors::Error> {
@@ -391,24 +260,6 @@ pub fn schema_table_exists(database_url: &str) -> Result<bool, crate::errors::Er
              (SELECT 1 \
              FROM information_schema.tables \
              WHERE table_name = '__horme_schema_migrations')",
-        ))
-        .get_result(&mut conn),
-        #[cfg(feature = "sqlite")]
-        InferConnection::Sqlite(mut conn) => select(sql::<Bool>(
-            "EXISTS \
-             (SELECT 1 \
-             FROM sqlite_master \
-             WHERE type = 'table' \
-             AND name = '__horme_schema_migrations')",
-        ))
-        .get_result(&mut conn),
-        #[cfg(feature = "mysql")]
-        InferConnection::Mysql(mut conn) => select(sql::<Bool>(
-            "EXISTS \
-                    (SELECT 1 \
-                     FROM information_schema.tables \
-                     WHERE table_name = '__horme_schema_migrations'
-                     AND table_schema = DATABASE())",
         ))
         .get_result(&mut conn),
     }
@@ -423,7 +274,7 @@ pub fn database_url(matches: &ArgMatches) -> Result<String, crate::errors::Error
         .ok_or(crate::errors::Error::DatabaseUrlMissing)
 }
 
-#[cfg(any(feature = "postgres", feature = "mysql"))]
+#[cfg(any(feature = "postgres"))]
 fn change_database_of_url(
     database_url: &str,
     default_database: &str,
@@ -436,7 +287,7 @@ fn change_database_of_url(
     Ok((database, new_url.into()))
 }
 
-#[cfg(any(feature = "postgres", feature = "mysql"))]
+#[cfg(any(feature = "postgres"))]
 fn get_database_and_url(database_url: &str) -> Result<(String, url::Url), crate::errors::Error> {
     let base = url::Url::parse(database_url)?;
     let database = base
@@ -448,40 +299,7 @@ fn get_database_and_url(database_url: &str) -> Result<(String, url::Url), crate:
     Ok((database, base))
 }
 
-#[cfg(feature = "sqlite")]
-/// sqlite accepts either file: URLs, or bare paths (the latter of which may be relative).
-/// Check for which case we're in and return the path if we can retrieve it.
-fn path_from_sqlite_url(database_url: &str) -> Result<std::path::PathBuf, crate::errors::Error> {
-    if database_url.starts_with("file:/") {
-        // looks like a file URL
-        match ::url::Url::parse(database_url) {
-            Ok(url) if url.scheme() == "file" => {
-                Ok(url
-                    .to_file_path()
-                    .map_err(|_err| crate::errors::Error::ConnectionError {
-                        error: result::ConnectionError::InvalidConnectionUrl(String::from(
-                            database_url,
-                        )),
-                        url: database_url.into(),
-                    })?)
-            }
-            _ => {
-                // invalid URL or scheme
-                Err(crate::errors::Error::ConnectionError {
-                    error: result::ConnectionError::InvalidConnectionUrl(String::from(
-                        database_url,
-                    )),
-                    url: database_url.into(),
-                })
-            }
-        }
-    } else {
-        // assume it's a bare path
-        Ok(::std::path::PathBuf::from(database_url))
-    }
-}
-
-#[cfg(all(test, any(feature = "postgres", feature = "mysql")))]
+#[cfg(all(test, any(feature = "postgres")))]
 mod tests {
     use super::change_database_of_url;
 

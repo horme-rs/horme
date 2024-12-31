@@ -113,14 +113,8 @@ pub fn load_table_names(
     schema_name: Option<&str>,
 ) -> Result<Vec<TableName>, crate::errors::Error> {
     let tables = match connection {
-        #[cfg(feature = "sqlite")]
-        InferConnection::Sqlite(ref mut c) => super::sqlite::load_table_names(c, schema_name),
         #[cfg(feature = "postgres")]
         InferConnection::Pg(ref mut c) => {
-            super::information_schema::load_table_names(c, schema_name)
-        }
-        #[cfg(feature = "mysql")]
-        InferConnection::Mysql(ref mut c) => {
             super::information_schema::load_table_names(c, schema_name)
         }
     }?;
@@ -142,12 +136,8 @@ fn get_table_comment(
     table: &TableName,
 ) -> Result<Option<String>, crate::errors::Error> {
     let table_comment = match *conn {
-        #[cfg(feature = "sqlite")]
-        InferConnection::Sqlite(_) => Ok(None),
         #[cfg(feature = "postgres")]
         InferConnection::Pg(ref mut c) => super::pg::get_table_comment(c, table),
-        #[cfg(feature = "mysql")]
-        InferConnection::Mysql(ref mut c) => super::mysql::get_table_comment(c, table),
     };
     if let Err(NotFound) = table_comment {
         Err(crate::errors::Error::NoTableFound(table.clone()))
@@ -164,14 +154,8 @@ fn get_column_information(
     column_sorting: &ColumnSorting,
 ) -> Result<Vec<ColumnInformation>, crate::errors::Error> {
     let column_info = match *conn {
-        #[cfg(feature = "sqlite")]
-        InferConnection::Sqlite(ref mut c) => {
-            super::sqlite::get_table_data(c, table, column_sorting)
-        }
         #[cfg(feature = "postgres")]
         InferConnection::Pg(ref mut c) => super::pg::get_table_data(c, table, column_sorting),
-        #[cfg(feature = "mysql")]
-        InferConnection::Mysql(ref mut c) => super::mysql::get_table_data(c, table, column_sorting),
     };
     if let Err(NotFound) = column_info {
         Err(crate::errors::Error::NoTableFound(table.clone()))
@@ -190,18 +174,12 @@ fn determine_column_type(
     #[allow(unused_variables)] config: &PrintSchema,
 ) -> Result<ColumnType, crate::errors::Error> {
     match *conn {
-        #[cfg(feature = "sqlite")]
-        InferConnection::Sqlite(ref mut conn) => {
-            super::sqlite::determine_column_type(conn, attr, table, primary_keys, config)
-        }
         #[cfg(feature = "postgres")]
         InferConnection::Pg(ref mut conn) => {
             use crate::infer_schema_internals::information_schema::DefaultSchema;
 
             super::pg::determine_column_type(attr, horme::pg::Pg::default_schema(conn)?)
         }
-        #[cfg(feature = "mysql")]
-        InferConnection::Mysql(_) => super::mysql::determine_column_type(attr),
     }
 }
 
@@ -211,12 +189,8 @@ pub(crate) fn get_primary_keys(
     table: &TableName,
 ) -> Result<Vec<String>, crate::errors::Error> {
     let primary_keys: Vec<String> = match *conn {
-        #[cfg(feature = "sqlite")]
-        InferConnection::Sqlite(ref mut c) => super::sqlite::get_primary_keys(c, table),
         #[cfg(feature = "postgres")]
         InferConnection::Pg(ref mut c) => super::information_schema::get_primary_keys(c, table),
-        #[cfg(feature = "mysql")]
-        InferConnection::Mysql(ref mut c) => super::information_schema::get_primary_keys(c, table),
     }?;
     if primary_keys.is_empty() {
         Err(crate::errors::Error::NoPrimaryKeyFound(table.clone()))
@@ -232,17 +206,9 @@ pub fn load_foreign_key_constraints(
     schema_name: Option<&str>,
 ) -> Result<Vec<ForeignKeyConstraint>, crate::errors::Error> {
     let constraints = match connection {
-        #[cfg(feature = "sqlite")]
-        InferConnection::Sqlite(ref mut c) => {
-            super::sqlite::load_foreign_key_constraints(c, schema_name)
-        }
         #[cfg(feature = "postgres")]
         InferConnection::Pg(ref mut c) => {
             super::pg::load_foreign_key_constraints(c, schema_name).map_err(Into::into)
-        }
-        #[cfg(feature = "mysql")]
-        InferConnection::Mysql(ref mut c) => {
-            super::mysql::load_foreign_key_constraints(c, schema_name).map_err(Into::into)
         }
     };
 

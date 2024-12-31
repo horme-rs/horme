@@ -21,7 +21,7 @@ pub trait BoolExpressionMethods: Expression + Sized {
     /// #     use schema::animals::dsl::*;
     /// #     let connection = &mut establish_connection();
     /// #
-    /// diesel::insert_into(animals)
+    /// horme::insert_into(animals)
     ///     .values(&vec![
     ///         (species.eq("ferret"), legs.eq(4), name.eq("Freddy")),
     ///         (species.eq("ferret"), legs.eq(4), name.eq("Jack")),
@@ -67,7 +67,7 @@ pub trait BoolExpressionMethods: Expression + Sized {
     /// #     use schema::animals::dsl::*;
     /// #     let connection = &mut establish_connection();
     /// #
-    /// diesel::insert_into(animals)
+    /// horme::insert_into(animals)
     ///     .values(&vec![
     ///         (species.eq("ferret"), legs.eq(4), name.eq("Freddy")),
     ///         (species.eq("ferret"), legs.eq(4), name.eq("Jack")),
@@ -135,7 +135,7 @@ where
 }
 
 /// This impl has to live in Diesel because otherwise it would conflict with the blanket impl above
-/// because "diesel might add an implementation of Expression for bool"
+/// because "horme might add an implementation of Expression for bool"
 impl PreferredBoolSqlType for bool {
     type PreferredSqlType = sql_types::Bool;
 }

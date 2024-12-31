@@ -15,10 +15,10 @@ pub trait CombineDsl {
     ///
     /// # Examples
     /// ```rust
-    /// # extern crate diesel;
+    /// # extern crate horme;
     /// # include!("../doctest_setup.rs");
     /// # use schema::{users, animals};
-    /// # use crate::diesel::query_dsl::positional_order_dsl::PositionalOrderDsl;
+    /// # use crate::horme::query_dsl::positional_order_dsl::PositionalOrderDsl;
     /// #
     /// # fn main() {
     /// #     use self::users::dsl::{users, name as user_name};

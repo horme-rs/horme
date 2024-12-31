@@ -14,10 +14,10 @@ macro_rules! operator_allowed {
         {
             type Output = $crate::internal::table_macro::ops::$op<Self, Rhs::Expression>;
 
-            fn $fn_name(self, __diesel_internal_rhs: Rhs) -> Self::Output {
+            fn $fn_name(self, __horme_internal_rhs: Rhs) -> Self::Output {
                 $crate::internal::table_macro::ops::$op::new(
                     self,
-                    __diesel_internal_rhs.as_expression(),
+                    __horme_internal_rhs.as_expression(),
                 )
             }
         }
@@ -40,10 +40,10 @@ macro_rules! numeric_expr {
 
 #[macro_export]
 #[doc(hidden)]
-macro_rules! __diesel_generate_ops_impls_if_numeric {
-    ($column_name:ident, Nullable<$($inner:tt)::*>) => { $crate::__diesel_generate_ops_impls_if_numeric!($column_name, $($inner)::*); };
+macro_rules! __horme_generate_ops_impls_if_numeric {
+    ($column_name:ident, Nullable<$($inner:tt)::*>) => { $crate::__horme_generate_ops_impls_if_numeric!($column_name, $($inner)::*); };
 
-    ($column_name:ident, Unsigned<$($inner:tt)::*>) => { $crate::__diesel_generate_ops_impls_if_numeric!($column_name, $($inner)::*); };
+    ($column_name:ident, Unsigned<$($inner:tt)::*>) => { $crate::__horme_generate_ops_impls_if_numeric!($column_name, $($inner)::*); };
 
     ($column_name:ident, SmallInt) => { $crate::numeric_expr!($column_name); };
     ($column_name:ident, Int2) => { $crate::numeric_expr!($column_name); };
@@ -81,8 +81,8 @@ macro_rules! date_time_expr {
 
 #[macro_export]
 #[doc(hidden)]
-macro_rules! __diesel_generate_ops_impls_if_date_time {
-    ($column_name:ident, Nullable<$($inner:tt)::*>) => { $crate::__diesel_generate_ops_impls_if_date_time!($column_name, $($inner)::*); };
+macro_rules! __horme_generate_ops_impls_if_date_time {
+    ($column_name:ident, Nullable<$($inner:tt)::*>) => { $crate::__horme_generate_ops_impls_if_date_time!($column_name, $($inner)::*); };
     ($column_name:ident, Time) => { $crate::date_time_expr!($column_name); };
     ($column_name:ident, Date) => { $crate::date_time_expr!($column_name); };
     ($column_name:ident, Timestamp) => { $crate::date_time_expr!($column_name); };
@@ -101,8 +101,8 @@ macro_rules! network_expr {
 
 #[macro_export(local_inner_macros)]
 #[doc(hidden)]
-macro_rules! __diesel_generate_ops_impls_if_network {
-    ($column_name:ident, Nullable<$($inner:tt)::*>) => { __diesel_generate_ops_impls_if_network!($column_name, $($inner)::*); };
+macro_rules! __horme_generate_ops_impls_if_network {
+    ($column_name:ident, Nullable<$($inner:tt)::*>) => { __horme_generate_ops_impls_if_network!($column_name, $($inner)::*); };
     ($column_name:ident, Cidr) => { network_expr!($column_name); };
     ($column_name:ident, Inet) => { network_expr!($column_name); };
     ($column_name:ident, $non_network_type:ty) => {};

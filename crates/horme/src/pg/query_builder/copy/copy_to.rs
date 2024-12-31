@@ -496,7 +496,7 @@ where
 ///
 /// This function accepts a target selection (table name or list of columns) as argument.
 ///
-/// There are two ways to use a `COPY TO` statement with diesel:
+/// There are two ways to use a `COPY TO` statement with horme:
 ///
 /// * By using [`CopyToQuery::load`] directly to load the deserialized result
 ///   directly into a specified type
@@ -531,15 +531,15 @@ where
 /// # use crate::schema::users;
 ///
 /// #[derive(Queryable, Selectable, PartialEq, Debug)]
-/// #[diesel(table_name = users)]
-/// #[diesel(check_for_backend(diesel::pg::Pg))]
+/// #[horme(table_name = users)]
+/// #[horme(check_for_backend(horme::pg::Pg))]
 /// struct User {
 ///     name: String,
 /// }
 ///
 /// # fn run_test() -> QueryResult<()> {
 /// # let connection = &mut establish_connection();
-/// let out = diesel::copy_to(users::table)
+/// let out = horme::copy_to(users::table)
 ///     .load::<User, _>(connection)?
 ///     .collect::<Result<Vec<_>, _>>()?;
 ///
@@ -557,11 +557,11 @@ where
 /// # include!("../../../doctest_setup.rs");
 /// # fn run_test() -> QueryResult<()> {
 /// # use crate::schema::users;
-/// use diesel::pg::CopyFormat;
+/// use horme::pg::CopyFormat;
 /// use std::io::Read;
 /// # let connection = &mut establish_connection();
 ///
-/// let mut copy = diesel::copy_to(users::table)
+/// let mut copy = horme::copy_to(users::table)
 ///     .with_format(CopyFormat::Csv)
 ///     .load_raw(connection)?;
 ///

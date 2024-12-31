@@ -112,9 +112,6 @@ pub(super) fn run_migration_command(matches: &ArgMatches) -> Result<(), crate::e
                 } else {
                     Some(PathBuf::from(diff_schema))
                 };
-                if args.get_flag("sqlite-integer-primary-key-is-bigint") {
-                    print_schema.sqlite_integer_primary_key_is_bigint = Some(true);
-                }
                 if let Some(diff_schema) = diff_schema {
                     self::diff_schema::generate_sql_based_on_diff_schema(
                         print_schema,
@@ -415,17 +412,4 @@ where
         migrations_inner(&mut HarnessWithOutput::write_to_stdout(conn))
             .map_err(crate::errors::Error::MigrationError)
     }
-}
-
-#[cfg(feature = "mysql")]
-fn should_redo_migration_in_transaction(t: &dyn Any) -> bool {
-    !matches!(
-        t.downcast_ref::<InferConnection>(),
-        Some(InferConnection::Mysql(_))
-    )
-}
-
-#[cfg(not(feature = "mysql"))]
-fn should_redo_migration_in_transaction(_t: &dyn Any) -> bool {
-    true
 }

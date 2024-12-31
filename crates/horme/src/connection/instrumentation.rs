@@ -20,7 +20,7 @@ impl<T, DB> DebugQuery for crate::query_builder::DebugQuery<'_, T, DB> where Sel
 /// to cast from a reference of a unsized type like `&str`
 /// to a reference of a trait object even if that
 /// type implements all necessary traits
-#[diesel_derives::__diesel_public_if(
+#[horme_derives::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 pub(crate) struct StrQueryHelper<'query> {
@@ -29,13 +29,11 @@ pub(crate) struct StrQueryHelper<'query> {
 
 impl<'query> StrQueryHelper<'query> {
     /// Construct a new `StrQueryHelper`
-    #[diesel_derives::__diesel_public_if(
+    #[horme_derives::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     #[cfg(any(
         feature = "postgres",
-        feature = "sqlite",
-        feature = "mysql",
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     ))]
     pub(crate) fn new(s: &'query str) -> Self {
@@ -233,7 +231,7 @@ impl<'a> InstrumentationEvent<'a> {
 /// A type that provides an connection `Instrumentation`
 ///
 /// This trait is the basic building block for logging or
-/// otherwise instrumenting diesel connection types. It
+/// otherwise instrumenting horme connection types. It
 /// acts as callback that receives information about certain
 /// important connection states
 ///
@@ -264,7 +262,7 @@ pub fn get_default_instrumentation() -> Option<Box<dyn Instrumentation>> {
 /// used by new connections
 ///
 /// ```rust
-/// use diesel::connection::{set_default_instrumentation, Instrumentation, InstrumentationEvent};
+/// use horme::connection::{set_default_instrumentation, Instrumentation, InstrumentationEvent};
 ///
 /// // a simple logger that prints all events to stdout
 /// fn simple_logger() -> Option<Box<dyn Instrumentation>> {
@@ -318,7 +316,7 @@ where
     }
 }
 
-#[diesel_derives::__diesel_public_if(
+#[horme_derives::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 /// An optional dyn instrumentation.
@@ -353,7 +351,7 @@ impl DerefMut for DynInstrumentation {
 
 impl DynInstrumentation {
     /// Create a instance of the default instrumentation provider
-    #[diesel_derives::__diesel_public_if(
+    #[horme_derives::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub(crate) fn default_instrumentation() -> Self {
@@ -364,7 +362,7 @@ impl DynInstrumentation {
     }
 
     /// Create a noop instrumentation provider instance
-    #[diesel_derives::__diesel_public_if(
+    #[horme_derives::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub(crate) fn none() -> Self {
@@ -375,7 +373,7 @@ impl DynInstrumentation {
     }
 
     /// register an event with the given instrumentation implementation
-    #[diesel_derives::__diesel_public_if(
+    #[horme_derives::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub(crate) fn on_connection_event(&mut self, event: InstrumentationEvent<'_>) {

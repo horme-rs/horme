@@ -24,11 +24,7 @@ mod project_builder;
 pub mod database;
 
 #[cfg(rustfmt)]
-mod mysql_database;
-#[cfg(rustfmt)]
 mod postgres_database;
-#[cfg(rustfmt)]
-mod sqlite_database;
 
 pub use self::project_builder::{project, Project};
 

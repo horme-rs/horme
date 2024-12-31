@@ -30,9 +30,9 @@ mod foreign_derives {
     use crate::expression::AsExpression;
 
     #[derive(AsExpression, FromSqlRow)]
-    #[diesel(foreign_derive)]
-    #[diesel(sql_type = Inet)]
-    #[diesel(sql_type = Cidr)]
+    #[horme(foreign_derive)]
+    #[horme(sql_type = Inet)]
+    #[horme(sql_type = Cidr)]
     struct IpNetworkProxy(IpNet);
 }
 

@@ -131,7 +131,7 @@ macro_rules! tuple_impls {
     )+}
 }
 
-diesel_derives::__diesel_for_each_tuple!(tuple_impls);
+horme_derives::__horme_for_each_tuple!(tuple_impls);
 
 #[derive(Debug, Clone, Copy, QueryId, ValidGrouping)]
 pub struct PgTuple<T>(T);
@@ -233,11 +233,11 @@ mod tests {
     #[test]
     fn serializing_named_composite_types() {
         #[derive(SqlType, QueryId, Debug, Clone, Copy)]
-        #[diesel(postgres_type(name = "my_type"))]
+        #[horme(postgres_type(name = "my_type"))]
         struct MyType;
 
         #[derive(Debug, AsExpression)]
-        #[diesel(sql_type = MyType)]
+        #[horme(sql_type = MyType)]
         struct MyStruct<'a>(i32, &'a str);
 
         impl ToSql<MyType, Pg> for MyStruct<'_> {

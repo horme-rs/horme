@@ -72,10 +72,6 @@ use proc_macro::TokenStream;
 /// #
 /// # #[cfg(feature = "postgres")]
 /// pub const MIGRATIONS: EmbeddedMigrations = embed_migrations!("../../migrator/postgresql");
-/// # #[cfg(all(feature = "mysql", not(feature = "postgres")))]
-/// # pub const MIGRATIONS: EmbeddedMigrations = embed_migrations!("../../migrator/mysql");
-/// # #[cfg(all(feature = "sqlite", not(any(feature = "postgres", feature = "mysql"))))]
-/// # pub const MIGRATIONS: EmbeddedMigrations = embed_migrations!("../../migrator/sqlite");
 ///
 /// # fn main() {
 /// #     let connection = &mut migration_connection();

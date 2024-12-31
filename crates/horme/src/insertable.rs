@@ -21,7 +21,7 @@ pub trait Insertable<T> {
     /// The types used here are generally internal to Diesel.
     /// Implementations of this trait should use the `Values`
     /// type of other `Insertable` types.
-    /// For example `<diesel::dsl::Eq<column, &str> as Insertable<table>>::Values`.
+    /// For example `<horme::dsl::Eq<column, &str> as Insertable<table>>::Values`.
     type Values;
 
     /// Construct `Self::Values`
@@ -48,7 +48,7 @@ pub trait Insertable<T> {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use schema::{posts, users};
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::delete(posts::table).execute(conn)?;
+    /// #     horme::delete(posts::table).execute(conn)?;
     /// users::table
     ///     .select((
     ///         users::name.concat("'s First Post"),
@@ -76,7 +76,7 @@ pub trait Insertable<T> {
 }
 
 #[doc(inline)]
-pub use diesel_derives::Insertable;
+pub use horme_derives::Insertable;
 
 pub trait CanInsertInSingleQuery<DB: Backend> {
     /// How many rows will this query insert?
@@ -214,39 +214,6 @@ where
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         self.expr.walk_ast(pass)
-    }
-}
-
-#[cfg(feature = "sqlite")]
-impl<Col, Expr> InsertValues<crate::sqlite::Sqlite, Col::Table>
-    for DefaultableColumnInsertValue<ColumnInsertValue<Col, Expr>>
-where
-    Col: Column,
-    Expr: Expression<SqlType = Col::SqlType> + AppearsOnTable<NoFromClause>,
-    Self: QueryFragment<crate::sqlite::Sqlite>,
-{
-    fn column_names(&self, mut out: AstPass<'_, '_, crate::sqlite::Sqlite>) -> QueryResult<()> {
-        if let Self::Expression(..) = *self {
-            out.push_identifier(Col::NAME)?;
-        }
-        Ok(())
-    }
-}
-
-#[cfg(feature = "sqlite")]
-impl<Col, Expr>
-    QueryFragment<
-        crate::sqlite::Sqlite,
-        crate::backend::sql_dialect::default_keyword_for_insert::DoesNotSupportDefaultKeyword,
-    > for DefaultableColumnInsertValue<ColumnInsertValue<Col, Expr>>
-where
-    Expr: QueryFragment<crate::sqlite::Sqlite>,
-{
-    fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, crate::sqlite::Sqlite>) -> QueryResult<()> {
-        if let Self::Expression(ref inner) = *self {
-            inner.walk_ast(out.reborrow())?;
-        }
-        Ok(())
     }
 }
 

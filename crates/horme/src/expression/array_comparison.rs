@@ -205,7 +205,7 @@ pub trait AsInExpression<T: SqlType> {
     /// Type of the expression returned by [AsInExpression::as_in_expression]
     type InExpression: InExpression<SqlType = T>;
 
-    /// Construct the diesel query dsl representation of
+    /// Construct the horme query dsl representation of
     /// the `IN (values)` clause for the given type
     #[allow(clippy::wrong_self_convention)]
     // That's a public api, we cannot just change it to

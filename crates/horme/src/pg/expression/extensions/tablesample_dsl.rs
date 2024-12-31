@@ -12,7 +12,7 @@ use crate::Table;
 ///
 /// Calling this function on a table (`mytable.tablesample(...)`) will result in the SQL
 /// `FROM mytable TABLESAMPLE ...` --
-/// `mytable.tablesample(...)` can be used just like any table in diesel since it implements
+/// `mytable.tablesample(...)` can be used just like any table in horme since it implements
 /// [Table](crate::Table).
 ///
 /// The `BernoulliMethod` and `SystemMethod` types can be used to indicate the sampling method for
@@ -27,7 +27,7 @@ use crate::Table;
 /// ```rust
 /// # include!("../../../doctest_setup.rs");
 /// # use schema::{posts, users};
-/// # use diesel::dsl::*;
+/// # use horme::dsl::*;
 /// # fn main() {
 /// # let connection = &mut establish_connection();
 /// let random_user_ids = users::table
@@ -43,7 +43,7 @@ use crate::Table;
 /// ```rust
 /// # include!("../../../doctest_setup.rs");
 /// # use schema::{posts, users};
-/// # use diesel::dsl::*;
+/// # use horme::dsl::*;
 /// # fn main() {
 /// # let connection = &mut establish_connection();
 /// # let _ =

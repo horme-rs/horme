@@ -16,7 +16,7 @@ mod date_and_time;
 /// PostgreSQL specific expression DSL methods.
 ///
 /// This module will be glob imported by
-/// [`diesel::dsl`](crate::dsl) when compiled with the `feature =
+/// [`horme::dsl`](crate::dsl) when compiled with the `feature =
 /// "postgres"` flag.
 pub mod dsl {
     #[doc(inline)]

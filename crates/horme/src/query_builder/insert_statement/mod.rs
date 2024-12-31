@@ -6,7 +6,7 @@ pub(crate) use self::batch_insert::BatchInsert;
 pub(crate) use self::column_list::ColumnList;
 pub(crate) use self::insert_from_select::InsertFromSelect;
 pub(crate) use self::private::Insert;
-#[diesel_derives::__diesel_public_if(
+#[horme_derives::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 pub(crate) use self::private::{InsertOrIgnore, Replace};
@@ -24,9 +24,6 @@ use std::marker::PhantomData;
 
 pub(crate) use self::private::InsertAutoTypeHelper;
 
-#[cfg(feature = "sqlite")]
-mod insert_with_default_for_sqlite;
-
 /// The structure returned by [`insert_into`].
 ///
 /// The provided methods [`values`] and [`default_values`] will insert
@@ -42,14 +39,14 @@ pub struct IncompleteInsertStatement<T, Op = Insert> {
     operator: Op,
 }
 
-/// Represents the return type of [`diesel::insert_or_ignore_into`](crate::insert_or_ignore_into)
+/// Represents the return type of [`horme::insert_or_ignore_into`](crate::insert_or_ignore_into)
 pub type IncompleteInsertOrIgnoreStatement<T> = IncompleteInsertStatement<T, InsertOrIgnore>;
 
 /// Represents a complete `INSERT OR IGNORE` statement.
 pub type InsertOrIgnoreStatement<T, U, Ret = NoReturningClause> =
     InsertStatement<T, U, InsertOrIgnore, Ret>;
 
-/// Represents the return type of [`diesel::replace_into`](crate::replace_into)
+/// Represents the return type of [`horme::replace_into`](crate::replace_into)
 pub type IncompleteReplaceStatement<T> = IncompleteInsertStatement<T, Replace>;
 
 /// Represents a complete `INSERT OR REPLACE` statement.
@@ -80,10 +77,10 @@ where
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::insert_into;
+    /// #     use horme::insert_into;
     /// #     use self::users::dsl::*;
     /// #     let connection = &mut connection_no_data();
-    /// diesel::sql_query("CREATE TABLE users (
+    /// horme::sql_query("CREATE TABLE users (
     ///     name VARCHAR(255) NOT NULL DEFAULT 'Sean',
     ///     hair_color VARCHAR(255) NOT NULL DEFAULT 'Green'
     /// )").execute(connection)?;
@@ -139,7 +136,7 @@ where
 /// - `Ret`: The `RETURNING` clause of the query. The specific types used to
 ///   represent this are private. You can safely rely on the default type
 ///   representing a query without a `RETURNING` clause.
-#[diesel_derives::__diesel_public_if(
+#[horme_derives::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
     public_fields(operator, target, records, returning)
 )]
@@ -176,7 +173,7 @@ where
 
 impl<T: QuerySource, U, Op, Ret> InsertStatement<T, U, Op, Ret> {
     /// Create a new InsertStatement instance
-    #[diesel_derives::__diesel_public_if(
+    #[horme_derives::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub(crate) fn new(target: T, records: U, operator: Op, returning: Ret) -> Self {
@@ -283,7 +280,7 @@ impl<T: QuerySource, U, Op> InsertStatement<T, U, Op> {
     /// # fn main() {
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection();
-    /// let inserted_names = diesel::insert_into(users)
+    /// let inserted_names = horme::insert_into(users)
     ///     .values(&vec![name.eq("Timmy"), name.eq("Jimmy")])
     ///     .returning(name)
     ///     .get_results(connection)
@@ -495,53 +492,9 @@ mod private {
     #[derive(Debug, Copy, Clone, QueryId)]
     pub struct InsertOrIgnore;
 
-    #[cfg(feature = "sqlite")]
-    impl QueryFragment<crate::sqlite::Sqlite> for InsertOrIgnore {
-        fn walk_ast<'b>(
-            &'b self,
-            mut out: AstPass<'_, 'b, crate::sqlite::Sqlite>,
-        ) -> QueryResult<()> {
-            out.push_sql("INSERT OR IGNORE");
-            Ok(())
-        }
-    }
-
-    #[cfg(feature = "mysql_backend")]
-    impl QueryFragment<crate::mysql::Mysql> for InsertOrIgnore {
-        fn walk_ast<'b>(
-            &'b self,
-            mut out: AstPass<'_, 'b, crate::mysql::Mysql>,
-        ) -> QueryResult<()> {
-            out.push_sql("INSERT IGNORE");
-            Ok(())
-        }
-    }
-
     /// A marker type for replace statements
     #[derive(Debug, Copy, Clone, QueryId)]
     pub struct Replace;
-
-    #[cfg(feature = "sqlite")]
-    impl QueryFragment<crate::sqlite::Sqlite> for Replace {
-        fn walk_ast<'b>(
-            &'b self,
-            mut out: AstPass<'_, 'b, crate::sqlite::Sqlite>,
-        ) -> QueryResult<()> {
-            out.push_sql("REPLACE");
-            Ok(())
-        }
-    }
-
-    #[cfg(feature = "mysql_backend")]
-    impl QueryFragment<crate::mysql::Mysql> for Replace {
-        fn walk_ast<'b>(
-            &'b self,
-            mut out: AstPass<'_, 'b, crate::mysql::Mysql>,
-        ) -> QueryResult<()> {
-            out.push_sql("REPLACE");
-            Ok(())
-        }
-    }
 
     // otherwise rustc complains at a different location that this trait is more private than the other item that uses it
     #[allow(unreachable_pub)]

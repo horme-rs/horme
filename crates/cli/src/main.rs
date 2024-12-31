@@ -21,7 +21,7 @@ mod errors;
 mod infer_schema_internals;
 mod migrations;
 mod print_schema;
-#[cfg(any(feature = "postgres", feature = "mysql"))]
+#[cfg(any(feature = "postgres"))]
 mod query_helper;
 
 use clap::ArgMatches;
@@ -306,10 +306,6 @@ fn supported_backends() -> String {
     let features = &[
         #[cfg(feature = "postgres")]
         "postgres",
-        #[cfg(feature = "mysql")]
-        "mysql",
-        #[cfg(feature = "sqlite")]
-        "sqlite",
     ];
 
     features.join(" ")

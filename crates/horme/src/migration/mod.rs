@@ -21,7 +21,7 @@ pub type Result<T> = std::result::Result<T, Box<dyn Error + Send + Sync>>;
 /// in order, therefore two different instances of this type
 /// must be sortable
 #[derive(Debug, Hash, PartialEq, Eq, PartialOrd, Ord, FromSqlRow, AsExpression)]
-#[diesel(sql_type = Text)]
+#[horme(sql_type = Text)]
 pub struct MigrationVersion<'a>(Cow<'a, str>);
 
 impl MigrationVersion<'_> {
@@ -91,7 +91,7 @@ pub trait MigrationName: Display {
     fn version(&self) -> MigrationVersion<'_>;
 }
 
-/// Represents a migration that interacts with diesel
+/// Represents a migration that interacts with horme
 pub trait Migration<DB: Backend> {
     /// Apply this migration
     fn run(&self, conn: &mut dyn BoxableConnection<DB>) -> Result<()>;
@@ -112,7 +112,7 @@ pub trait Migration<DB: Backend> {
 }
 
 /// This trait is designed to customize the behaviour
-/// of the default migration harness of diesel
+/// of the default migration harness of horme
 ///
 /// Any new customization option will be added
 /// as new function here. Each new function
@@ -176,7 +176,7 @@ impl<DB: Backend> Migration<DB> for &dyn Migration<DB> {
     }
 }
 
-/// Create table statement for the `__diesel_schema_migrations` used
+/// Create table statement for the `__horme_schema_migrations` used
 /// used by the postgresql, sqlite and mysql backend
 pub const CREATE_MIGRATIONS_TABLE: &str = include_str!("setup_migration_table.sql");
 
@@ -187,8 +187,8 @@ pub trait MigrationConnection: Connection {
     /// Setup the following table:
     ///
     /// ```rust
-    /// diesel::table! {
-    ///      __diesel_schema_migrations(version) {
+    /// horme::table! {
+    ///      __horme_schema_migrations(version) {
     ///          version -> Text,
     ///          /// defaults to `CURRENT_TIMESTAMP`
     ///          run_on -> Timestamp,
@@ -200,22 +200,6 @@ pub trait MigrationConnection: Connection {
 
 #[cfg(feature = "postgres")]
 impl MigrationConnection for crate::pg::PgConnection {
-    fn setup(&mut self) -> QueryResult<usize> {
-        use crate::RunQueryDsl;
-        crate::sql_query(CREATE_MIGRATIONS_TABLE).execute(self)
-    }
-}
-
-#[cfg(feature = "mysql")]
-impl MigrationConnection for crate::mysql::MysqlConnection {
-    fn setup(&mut self) -> QueryResult<usize> {
-        use crate::RunQueryDsl;
-        crate::sql_query(CREATE_MIGRATIONS_TABLE).execute(self)
-    }
-}
-
-#[cfg(feature = "sqlite")]
-impl MigrationConnection for crate::sqlite::SqliteConnection {
     fn setup(&mut self) -> QueryResult<usize> {
         use crate::RunQueryDsl;
         crate::sql_query(CREATE_MIGRATIONS_TABLE).execute(self)

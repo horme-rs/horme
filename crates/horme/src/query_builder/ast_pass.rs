@@ -90,13 +90,12 @@ where
         }
     }
 
-    /// Register an internal flag whether or not diesel should
+    /// Register an internal flag whether or not horme should
     /// generate explicitly qualified column names
-    #[diesel_derives::__diesel_public_if(
+    #[horme_derives::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     #[cfg(any(
-        feature = "sqlite",
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     ))]
     pub(crate) fn skip_from(&mut self, value: bool) {
@@ -170,9 +169,9 @@ where
     /// # Example
     ///
     /// ```rust
-    /// # use diesel::query_builder::{QueryFragment, AstPass};
-    /// # use diesel::backend::Backend;
-    /// # use diesel::QueryResult;
+    /// # use horme::query_builder::{QueryFragment, AstPass};
+    /// # use horme::backend::Backend;
+    /// # use horme::QueryResult;
     /// # struct And<Left, Right> { left: Left, right: Right }
     /// impl<Left, Right, DB> QueryFragment<DB> for And<Left, Right>
     /// where
@@ -240,7 +239,7 @@ where
     /// This method affects multiple AST passes. It should be called at the
     /// point in the raw SQL is inserted. This assumes the parameter placeholder
     /// (`$1` on PG, `?` on other backends) is already inserted.
-    #[diesel_derives::__diesel_public_if(
+    #[horme_derives::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub(crate) fn push_bind_param_value_only<T, U>(&mut self, bind: &'b U) -> QueryResult<()>
@@ -265,7 +264,7 @@ where
     /// This method works with [MoveableBindCollector] data [MoveableBindCollector::BindData]
     /// and is used with already collected query meaning its SQL is already built and its
     /// bind data already collected.
-    #[diesel_derives::__diesel_public_if(
+    #[horme_derives::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub(crate) fn push_bind_collector_data<MD>(
@@ -306,7 +305,7 @@ where
     #[cfg_attr(
         not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"),
         doc(hidden)
-    )] // This is used by the `__diesel_column` macro
+    )] // This is used by the `__horme_column` macro
     #[cfg_attr(
         docsrs,
         doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
@@ -342,7 +341,7 @@ where
     IsNoop(&'a mut bool),
 }
 
-#[diesel_derives::__diesel_public_if(
+#[horme_derives::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 #[allow(missing_debug_implementations)]

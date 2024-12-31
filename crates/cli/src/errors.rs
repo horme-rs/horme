@@ -26,14 +26,8 @@ pub enum Error {
     MigrationError(Box<dyn std::error::Error + Send + Sync + 'static>),
     #[error("Failed to parse schema: {0}")]
     SynError(#[from] syn::Error),
-    #[error("sqlite cannot infer schema for databases other than the main database")]
-    #[cfg(feature = "sqlite")]
-    InvalidSqliteSchema,
     #[error("No table with the name `{0}` exists")]
     NoTableFound(TableName),
-    #[error("Unsupported type: `{0}`")]
-    #[cfg(any(feature = "sqlite", feature = "mysql"))]
-    UnsupportedType(String),
     #[error(
         "Diesel only supports tables with primary keys. \
              Table `{0}` has no primary key"

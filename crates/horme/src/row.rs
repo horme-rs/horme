@@ -145,7 +145,7 @@ where
 }
 
 /// A row that can be turned into an owned version
-#[diesel_derives::__diesel_public_if(
+#[horme_derives::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 pub trait IntoOwnedRow<'a, DB: Backend>: Row<'a, DB> {
@@ -177,7 +177,7 @@ pub(crate) mod private {
     /// A row type that wraps an inner row
     ///
     /// This type only allows to access fields of the inner row, whose index is
-    /// part of `range`. This type is used by diesel internally to implement
+    /// part of `range`. This type is used by horme internally to implement
     /// [`FromStaticSqlRow`](crate::deserialize::FromStaticSqlRow).
     ///
     /// Indexing via `usize` starts with 0 for this row type. The index is then shifted

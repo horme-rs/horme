@@ -35,12 +35,12 @@ define_sql_function! {
     ///
     /// ```
     /// # include!("../../doctest_setup.rs");
-    /// # use diesel::dsl::{now, date};
-    /// # use diesel::deserialize::Queryable;
+    /// # use horme::dsl::{now, date};
+    /// # use horme::deserialize::Queryable;
     /// #
-    /// # fn test<R: Queryable<diesel::sql_types::Date, DB> + 'static>() -> QueryResult<R> {
+    /// # fn test<R: Queryable<horme::sql_types::Date, DB> + 'static>() -> QueryResult<R> {
     /// #     let connection = &mut establish_connection();
-    /// let today = diesel::select(date(now)).first(connection)?;
+    /// let today = horme::select(date(now)).first(connection)?;
     /// #     Ok(today)
     /// # }
     /// # fn main() {
@@ -70,24 +70,6 @@ impl AsExpression<Timestamptz> for now {
 #[cfg(feature = "postgres_backend")]
 impl AsExpression<Nullable<Timestamptz>> for now {
     type Expression = Coerce<now, Nullable<Timestamptz>>;
-
-    fn as_expression(self) -> Self::Expression {
-        Coerce::new(self)
-    }
-}
-
-#[cfg(feature = "sqlite")]
-impl AsExpression<TimestamptzSqlite> for now {
-    type Expression = Coerce<now, TimestamptzSqlite>;
-
-    fn as_expression(self) -> Self::Expression {
-        Coerce::new(self)
-    }
-}
-
-#[cfg(feature = "sqlite")]
-impl AsExpression<Nullable<TimestamptzSqlite>> for now {
-    type Expression = Coerce<now, Nullable<TimestamptzSqlite>>;
 
     fn as_expression(self) -> Self::Expression {
         Coerce::new(self)

@@ -1,7 +1,7 @@
 use crate::expression::grouped::Grouped;
 use crate::expression::{helper_types, Expression};
 use crate::sql_types::{BoolOrNullableBool, SqlType};
-use diesel_derives::{DieselNumericOps, QueryId, ValidGrouping};
+use horme_derives::{DieselNumericOps, QueryId, ValidGrouping};
 
 use super::{AsExpression, TypedExpressionType};
 
@@ -15,7 +15,7 @@ use super::{AsExpression, TypedExpressionType};
 /// # fn main() {
 /// #     use schema::users::dsl::*;
 /// #     let connection = &mut establish_connection();
-/// use diesel::dsl::case_when;
+/// use horme::dsl::case_when;
 ///
 /// let users_with_name: Vec<(i32, Option<i32>)> = users
 ///     .select((id, case_when(name.eq("Sean"), id)))
@@ -33,7 +33,7 @@ use super::{AsExpression, TypedExpressionType};
 /// # fn main() {
 /// #     use schema::users::dsl::*;
 /// #     let connection = &mut establish_connection();
-/// use diesel::dsl::case_when;
+/// use horme::dsl::case_when;
 ///
 /// let users_with_name: Vec<(i32, i32)> = users
 ///     .select((id, case_when(name.eq("Sean"), id).otherwise(0)))
@@ -57,7 +57,7 @@ use super::{AsExpression, TypedExpressionType};
 /// # fn main() {
 /// #     use schema::users::dsl::*;
 /// #     let connection = &mut establish_connection();
-/// use diesel::dsl::case_when;
+/// use horme::dsl::case_when;
 ///
 /// let users_with_name: Vec<(i32, Option<i32>)> = users
 ///     .select((id, case_when(name.eq("Sean"), id).when(name.eq("Tess"), 2)))
@@ -138,7 +138,7 @@ pub(crate) use non_public_types::*;
 mod non_public_types {
     use super::CaseWhen;
 
-    use diesel_derives::{QueryId, ValidGrouping};
+    use horme_derives::{QueryId, ValidGrouping};
 
     use crate::expression::{
         AppearsOnTable, Expression, SelectableExpression, TypedExpressionType,

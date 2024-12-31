@@ -114,7 +114,7 @@ where
     // so we use a wrapper type to just skip the check and forward other more relevant
     // trait implementations to the inner type
     //
-    // See https://github.com/diesel-rs/diesel/issues/3223 for details
+    // See https://github.com/horme-rs/horme/issues/3223 for details
     type DefaultSelection = self::private::SkipSelectableExpressionBoundCheckWrapper<Left::Output>;
 
     fn from_clause(&self) -> Self::FromClause {
@@ -144,7 +144,7 @@ where
     // so we use a wrapper type to just skip the check and forward other more relevant
     // trait implementations to the inner type
     //
-    // See https://github.com/diesel-rs/diesel/issues/3223 for details
+    // See https://github.com/horme-rs/horme/issues/3223 for details
     type DefaultSelection = self::private::SkipSelectableExpressionBoundCheckWrapper<Left::Output>;
 
     fn from_clause(&self) -> Self::FromClause {

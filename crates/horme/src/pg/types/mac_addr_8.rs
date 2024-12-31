@@ -12,8 +12,8 @@ mod foreign_derives {
     use crate::expression::AsExpression;
 
     #[derive(AsExpression, FromSqlRow)]
-    #[diesel(foreign_derive)]
-    #[diesel(sql_type = MacAddr8)]
+    #[horme(foreign_derive)]
+    #[horme(sql_type = MacAddr8)]
     struct ByteArrayProxy([u8; 8]);
 }
 

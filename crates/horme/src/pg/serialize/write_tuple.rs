@@ -15,13 +15,13 @@ use crate::serialize::{self, Output};
 /// ```
 /// # #[cfg(feature = "postgres")]
 /// # mod the_impl {
-/// #     use diesel::prelude::*;
-/// #     use diesel::pg::Pg;
-/// #     use diesel::serialize::{self, ToSql, Output, WriteTuple};
-/// #     use diesel::sql_types::{Integer, Text, SqlType};
+/// #     use horme::prelude::*;
+/// #     use horme::pg::Pg;
+/// #     use horme::serialize::{self, ToSql, Output, WriteTuple};
+/// #     use horme::sql_types::{Integer, Text, SqlType};
 /// #
 ///     #[derive(SqlType)]
-///     #[diesel(postgres_type(name = "my_type"))]
+///     #[horme(postgres_type(name = "my_type"))]
 ///     struct MyType;
 ///
 ///     #[derive(Debug)]

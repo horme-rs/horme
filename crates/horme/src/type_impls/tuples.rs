@@ -516,4 +516,4 @@ macro_rules! impl_sql_type {
     }
 }
 
-diesel_derives::__diesel_for_each_tuple!(tuple_impls);
+horme_derives::__horme_for_each_tuple!(tuple_impls);

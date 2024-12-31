@@ -5,7 +5,6 @@ use crate::prelude::*;
 use crate::query_builder::{AstPass, QueryId, ValuesClause};
 use crate::query_builder::{DebugQuery, QueryFragment};
 use crate::query_dsl::methods::ExecuteDsl;
-use crate::sqlite::Sqlite;
 use std::fmt::{self, Debug, Display};
 
 pub trait DebugQueryHelper<ContainsDefaultableValue> {
@@ -406,4 +405,4 @@ macro_rules! impl_contains_defaultable_value {
     }
 }
 
-diesel_derives::__diesel_for_each_tuple!(tuple_impls);
+horme_derives::__horme_for_each_tuple!(tuple_impls);

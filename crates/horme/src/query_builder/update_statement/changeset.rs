@@ -27,7 +27,7 @@ pub trait AsChangeset {
 // This is a false positive, we reexport it later
 #[allow(unreachable_pub)]
 #[doc(inline)]
-pub use diesel_derives::AsChangeset;
+pub use horme_derives::AsChangeset;
 
 impl<T: AsChangeset> AsChangeset for Option<T> {
     type Target = T::Target;

@@ -176,11 +176,6 @@ impl Config {
                     get_values_with_indices::<bool>(matches, "generate-custom-type-definitions")?;
                 let custom_type_derives_with_indices =
                     get_values_with_indices::<String>(matches, "custom-type-derives")?;
-                let sqlite_integer_primary_key_is_bigint_with_indices =
-                    get_values_with_indices::<bool>(
-                        matches,
-                        "sqlite-integer-primary-key-is-bigint",
-                    )?;
                 let except_custom_type_definitions_with_indices =
                     get_values_with_indices::<Vec<Regex>>(
                         matches,
@@ -294,16 +289,6 @@ impl Config {
                     if !custom_type_derives.is_empty() {
                         print_schema.custom_type_derives = Some(custom_type_derives);
                     }
-                    if let Some(sqlite_integer_primary_key_is_bigint) =
-                        sqlite_integer_primary_key_is_bigint_with_indices
-                            .clone()
-                            .and_then(|with_docs_with_indices| {
-                                with_docs_with_indices.range(boundary).nth(0).map(|v| *v.1)
-                            })
-                    {
-                        print_schema.sqlite_integer_primary_key_is_bigint =
-                            Some(sqlite_integer_primary_key_is_bigint);
-                    }
                 }
             }
         } else {
@@ -361,9 +346,6 @@ impl Config {
             if let Some(derives) = matches.get_many("custom-type-derives") {
                 let derives = derives.cloned().collect();
                 config.custom_type_derives = Some(derives);
-            }
-            if matches.get_flag("sqlite-integer-primary-key-is-bigint") {
-                config.sqlite_integer_primary_key_is_bigint = Some(true);
             }
         }
         Ok(self)
@@ -441,8 +423,6 @@ pub struct PrintSchema {
     pub except_custom_type_definitions: Vec<Regex>,
     #[serde(default)]
     pub custom_type_derives: Option<Vec<String>>,
-    #[serde(default)]
-    pub sqlite_integer_primary_key_is_bigint: Option<bool>,
 }
 
 impl PrintSchema {
@@ -475,7 +455,7 @@ impl PrintSchema {
         }
     }
 
-    #[cfg(any(feature = "postgres", feature = "mysql"))]
+    #[cfg(any(feature = "postgres"))]
     pub fn custom_type_derives(&self) -> Vec<String> {
         let mut derives = self
             .custom_type_derives

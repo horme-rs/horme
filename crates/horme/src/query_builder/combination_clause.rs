@@ -357,7 +357,7 @@ pub trait SupportsCombinationClause<Combinator, Rule> {}
 
 #[derive(Debug, Copy, Clone, QueryId)]
 /// Wrapper used to wrap rhs sql in parenthesis when supported by backend
-#[diesel_derives::__diesel_public_if(
+#[horme_derives::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
     public_fields(inner)
 )]
@@ -387,45 +387,4 @@ mod postgres {
     impl SupportsCombinationClause<Intersect, All> for Pg {}
     impl SupportsCombinationClause<Except, Distinct> for Pg {}
     impl SupportsCombinationClause<Except, All> for Pg {}
-}
-
-#[cfg(feature = "mysql_backend")]
-mod mysql {
-    use super::*;
-    use crate::mysql::Mysql;
-
-    impl<T: QueryFragment<Mysql>> QueryFragment<Mysql> for ParenthesisWrapper<T> {
-        fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, Mysql>) -> QueryResult<()> {
-            out.push_sql("(");
-            self.inner.walk_ast(out.reborrow())?;
-            out.push_sql(")");
-            Ok(())
-        }
-    }
-
-    impl SupportsCombinationClause<Union, Distinct> for Mysql {}
-    impl SupportsCombinationClause<Union, All> for Mysql {}
-}
-
-#[cfg(feature = "sqlite")]
-mod sqlite {
-    use super::*;
-    use crate::sqlite::Sqlite;
-
-    impl<T: QueryFragment<Sqlite>> QueryFragment<Sqlite> for ParenthesisWrapper<T> {
-        fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, Sqlite>) -> QueryResult<()> {
-            // SQLite does not support parenthesis around this clause
-            // we can emulate this by construct a fake outer
-            // SELECT * FROM (inner_query) statement
-            out.push_sql("SELECT * FROM (");
-            self.inner.walk_ast(out.reborrow())?;
-            out.push_sql(")");
-            Ok(())
-        }
-    }
-
-    impl SupportsCombinationClause<Union, Distinct> for Sqlite {}
-    impl SupportsCombinationClause<Union, All> for Sqlite {}
-    impl SupportsCombinationClause<Intersect, Distinct> for Sqlite {}
-    impl SupportsCombinationClause<Except, Distinct> for Sqlite {}
 }

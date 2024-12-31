@@ -21,15 +21,11 @@ ipnet = { workspace = true }
 ipnetwork = { workspace = true }
 bigdecimal = { workspace = true }
 rand = { workspace = true }
-libsqlite3-sys = { workspace = true, optional = true }
 
 [features]
 default = []
 unstable = ["horme/unstable"]
 postgres = ["horme/postgres"]
-sqlite = ["horme/sqlite"]
-mysql = ["horme/mysql"]
-returning_clauses_for_sqlite_3_35 = ["horme/returning_clauses_for_sqlite_3_35"]
 
 [[test]]
 name = "integration_tests"

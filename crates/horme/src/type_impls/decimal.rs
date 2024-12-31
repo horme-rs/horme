@@ -9,7 +9,7 @@ mod bigdecimal {
     use crate::sql_types::Numeric;
 
     #[derive(AsExpression, FromSqlRow)]
-    #[diesel(foreign_derive)]
-    #[diesel(sql_type = Numeric)]
+    #[horme(foreign_derive)]
+    #[horme(sql_type = Numeric)]
     struct BigDecimalProxy(BigDecimal);
 }

@@ -4,8 +4,6 @@ mod decimal;
     feature = "serde_json",
     any(
         feature = "postgres_backend",
-        feature = "mysql_backend",
-        feature = "sqlite"
     )
 ))]
 mod json;

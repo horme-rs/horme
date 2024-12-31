@@ -29,10 +29,10 @@ use std::marker::PhantomData;
 /// #
 /// # fn run_test() -> QueryResult<()> {
 /// #     use schema::users::dsl::*;
-/// #     use diesel::dsl::array;
-/// #     use diesel::sql_types::Integer;
+/// #     use horme::dsl::array;
+/// #     use horme::sql_types::Integer;
 /// #     let connection = &mut establish_connection();
-/// let ints = diesel::select(array::<Integer, _>((1, 2)))
+/// let ints = horme::select(array::<Integer, _>((1, 2)))
 ///     .get_result::<Vec<i32>>(connection)?;
 /// assert_eq!(vec![1, 2], ints);
 ///
@@ -44,7 +44,7 @@ use std::marker::PhantomData;
 /// ];
 /// assert_eq!(expected, ids);
 ///
-/// let ids = diesel::select(array(users.select(id)))
+/// let ids = horme::select(array(users.select(id)))
 ///     .first::<Vec<i32>>(connection)?;
 /// assert_eq!(vec![1, 2], ids);
 /// #     Ok(())
@@ -75,7 +75,7 @@ pub trait IntoArrayExpression<ST: SqlType + TypedExpressionType> {
     /// Type of the expression returned by [AsArrayExpression::as_in_expression]
     type ArrayExpression: Expression<SqlType = sql_types::Array<ST>>;
 
-    /// Construct the diesel query dsl representation of
+    /// Construct the horme query dsl representation of
     /// the `ARRAY (values)` clause for the given type
     fn into_array_expression(self) -> Self::ArrayExpression;
 }
@@ -122,7 +122,7 @@ macro_rules! tuple_impls {
     }
 }
 
-diesel_derives::__diesel_for_each_tuple!(tuple_impls);
+horme_derives::__horme_for_each_tuple!(tuple_impls);
 
 /// An ARRAY[...] literal.
 #[derive(Debug, Clone, Copy, QueryId)]

@@ -9,11 +9,11 @@ use syn::spanned::Spanned;
 use syn::token::Comma;
 use syn::{Attribute, Expr, Ident, LitBool, LitStr, Path, Type, TypePath};
 
-use crate::parsers::{BelongsTo, MysqlType, PostgresType, SqliteType};
+use crate::parsers::{BelongsTo, PostgresType};
 use crate::util::{
     parse_eq, parse_paren, unknown_attribute, BELONGS_TO_NOTE, COLUMN_NAME_NOTE,
-    DESERIALIZE_AS_NOTE, MYSQL_TYPE_NOTE, POSTGRES_TYPE_NOTE, SELECT_EXPRESSION_NOTE,
-    SELECT_EXPRESSION_TYPE_NOTE, SERIALIZE_AS_NOTE, SQLITE_TYPE_NOTE, SQL_TYPE_NOTE,
+    DESERIALIZE_AS_NOTE, POSTGRES_TYPE_NOTE, SELECT_EXPRESSION_NOTE,
+    SELECT_EXPRESSION_TYPE_NOTE, SERIALIZE_AS_NOTE, SQL_TYPE_NOTE,
     TABLE_NAME_NOTE, TREAT_NONE_AS_DEFAULT_VALUE_NOTE, TREAT_NONE_AS_NULL_NOTE,
 };
 
@@ -199,8 +199,6 @@ pub enum StructAttr {
     TreatNoneAsNull(Ident, LitBool),
 
     BelongsTo(Ident, BelongsTo),
-    MysqlType(Ident, MysqlType),
-    SqliteType(Ident, SqliteType),
     PostgresType(Ident, PostgresType),
     PrimaryKey(Ident, Punctuated<Ident, Comma>),
     CheckForBackend(Ident, syn::punctuated::Punctuated<TypePath, syn::Token![,]>),
@@ -234,14 +232,6 @@ impl Parse for StructAttr {
                 name,
                 parse_paren(input, BELONGS_TO_NOTE)?,
             )),
-            "mysql_type" => Ok(StructAttr::MysqlType(
-                name,
-                parse_paren(input, MYSQL_TYPE_NOTE)?,
-            )),
-            "sqlite_type" => Ok(StructAttr::SqliteType(
-                name,
-                parse_paren(input, SQLITE_TYPE_NOTE)?,
-            )),
             "postgres_type" => Ok(StructAttr::PostgresType(
                 name,
                 parse_paren(input, POSTGRES_TYPE_NOTE)?,
@@ -266,8 +256,6 @@ impl Parse for StructAttr {
                     "treat_none_as_default_value",
                     "treat_none_as_null",
                     "belongs_to",
-                    "mysql_type",
-                    "sqlite_type",
                     "postgres_type",
                     "primary_key",
                     "check_for_backend",
@@ -288,8 +276,6 @@ impl MySpanned for StructAttr {
             | StructAttr::TreatNoneAsDefaultValue(ident, _)
             | StructAttr::TreatNoneAsNull(ident, _)
             | StructAttr::BelongsTo(ident, _)
-            | StructAttr::MysqlType(ident, _)
-            | StructAttr::SqliteType(ident, _)
             | StructAttr::PostgresType(ident, _)
             | StructAttr::CheckForBackend(ident, _)
             | StructAttr::PrimaryKey(ident, _) => ident.span(),

@@ -156,18 +156,6 @@ pub fn build_cli() -> Command {
                         .require_equals(true),
                 )
                 .arg(
-                    Arg::new("sqlite-integer-primary-key-is-bigint")
-                        .long("sqlite-integer-primary-key-is-bigint")
-                        .requires("SCHEMA_RS")
-                        .action(ArgAction::SetTrue)
-                        .help(
-                            "For SQLite 3.37 and above, detect `INTEGER PRIMARY KEY` columns as `BigInt`, \
-                             when the table isn't declared with `WITHOUT ROWID`.\n\
-                             See https://www.sqlite.org/lang_createtable.html#rowid for more information.\n\
-                             Only used with the `--diff-schema` argument."
-                        ),
-                )
-                .arg(
                     Arg::new("table-name")
                         .index(2)
                         .num_args(1..)
@@ -333,15 +321,7 @@ pub fn build_cli() -> Command {
                 .action(ArgAction::Append)
                 .default_values(["default"])
                 .help("select schema key from horme.toml, use 'default' for print_schema without key."),
-        ).arg(
-        position_sensitive_flag(Arg::new("sqlite-integer-primary-key-is-bigint"))
-            .long("sqlite-integer-primary-key-is-bigint")
-            .action(ArgAction::Append)
-            .help(
-                "For SQLite 3.37 and above, detect `INTEGER PRIMARY KEY` columns as `BigInt`, \
-                     when the table isn't declared with `WITHOUT ROWID`.\n\
-                     See https://www.sqlite.org/lang_createtable.html#rowid for more information."
-            ),
+        ),
     );
 
     let config_arg = Arg::new("CONFIG_FILE")

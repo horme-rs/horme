@@ -96,7 +96,7 @@ impl Project {
         fs::remove_file(file).unwrap();
     }
 
-    #[cfg(any(feature = "postgres", feature = "mysql"))]
+    #[cfg(any(feature = "postgres"))]
     fn database_url_from_env(&self, var: &str) -> url::Url {
         use self::dotenvy::dotenv;
         use std::env;
@@ -113,28 +113,6 @@ impl Project {
         self.database_url_from_env("PG_DATABASE_URL").to_string()
     }
 
-    #[cfg(feature = "mysql")]
-    pub fn database_url(&self) -> String {
-        use std::env;
-
-        let mut db_url = self.database_url_from_env("MYSQL_DATABASE_URL");
-        if env::var_os("APPVEYOR").is_some() {
-            db_url
-                .set_password(Some(&env::var("MYSQL_PWD").unwrap()))
-                .unwrap();
-        }
-        db_url.to_string()
-    }
-
-    #[cfg(feature = "sqlite")]
-    pub fn database_url(&self) -> String {
-        self.directory
-            .path()
-            .join(&self.name)
-            .into_os_string()
-            .into_string()
-            .unwrap()
-    }
 
     pub fn has_file<P: AsRef<Path>>(&self, path: P) -> bool {
         self.directory.path().join(path).exists()

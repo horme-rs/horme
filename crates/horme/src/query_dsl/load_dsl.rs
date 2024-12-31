@@ -8,10 +8,10 @@ use crate::query_builder::{AsQuery, QueryFragment, QueryId};
 use crate::result::QueryResult;
 
 use crate::AsyncConnection;
-use diesel::associations::HasTable;
-use diesel::query_builder::IntoUpdateTarget;
-use diesel::result::QueryResult;
-use diesel::AsChangeset;
+use horme::associations::HasTable;
+use horme::query_builder::IntoUpdateTarget;
+use horme::result::QueryResult;
+use horme::AsChangeset;
 use futures_util::{future, stream, FutureExt, Stream, StreamExt, TryFutureExt, TryStreamExt};
 use std::pin::Pin;
 
@@ -23,11 +23,11 @@ use std::pin::Pin;
 /// these traits.
 pub mod methods {
     use super::*;
-    use diesel::backend::Backend;
-    use diesel::deserialize::FromSqlRow;
-    use diesel::expression::QueryMetadata;
-    use diesel::query_builder::{AsQuery, QueryFragment, QueryId};
-    use diesel::query_dsl::CompatibleType;
+    use horme::backend::Backend;
+    use horme::deserialize::FromSqlRow;
+    use horme::expression::QueryMetadata;
+    use horme::query_builder::{AsQuery, QueryFragment, QueryId};
+    use horme::query_dsl::CompatibleType;
     use futures_util::{Future, Stream, TryFutureExt};
 
     /// The `execute` method
@@ -79,7 +79,7 @@ pub mod methods {
 #[allow(type_alias_bounds)] // we need these bounds otherwise we cannot use GAT's
 pub mod return_futures {
     use super::methods::LoadQuery;
-    use diesel::QueryResult;
+    use horme::QueryResult;
     use futures_util::{future, stream};
     use std::pin::Pin;
 
@@ -115,8 +115,8 @@ pub mod return_futures {
 pub trait RunQueryDsl<Conn>: Sized {
     /// Executes the given command, returning the number of rows affected.
     ///
-    /// `execute` is usually used in conjunction with [`insert_into`](diesel::insert_into()),
-    /// [`update`](diesel::update()) and [`delete`](diesel::delete()) where the number of
+    /// `execute` is usually used in conjunction with [`insert_into`](horme::insert_into()),
+    /// [`update`](horme::update()) and [`delete`](horme::delete()) where the number of
     /// affected rows is often enough information.
     ///
     /// When asking the database to return data from a query, [`load`](crate::run_query_dsl::RunQueryDsl::load()) should
@@ -127,7 +127,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// ```rust
     /// # include!("../doctest_setup.rs");
     /// #
-    /// use diesel_async::RunQueryDsl;
+    /// use horme_async::RunQueryDsl;
     ///
     /// # #[tokio::main(flavor = "current_thread")]
     /// # async fn main() {
@@ -135,7 +135,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// # }
     /// #
     /// # async fn run_test() -> QueryResult<()> {
-    /// #     use diesel::insert_into;
+    /// #     use horme::insert_into;
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection().await;
     /// let inserted_rows = insert_into(users)
@@ -173,10 +173,10 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// For insert, update, and delete operations where only a count of affected is needed,
     /// [`execute`] should be used instead.
     ///
-    /// [`Queryable`]: diesel::deserialize::Queryable
-    /// [`QueryableByName`]: diesel::deserialize::QueryableByName
+    /// [`Queryable`]: horme::deserialize::Queryable
+    /// [`QueryableByName`]: horme::deserialize::QueryableByName
     /// [`execute`]: crate::run_query_dsl::RunQueryDsl::execute()
-    /// [`sql_query`]: diesel::sql_query()
+    /// [`sql_query`]: horme::sql_query()
     ///
     /// # Examples
     ///
@@ -185,7 +185,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// ```rust
     /// # include!("../doctest_setup.rs");
     /// #
-    /// use diesel_async::{RunQueryDsl, AsyncConnection};
+    /// use horme_async::{RunQueryDsl, AsyncConnection};
     ///
     /// #
     /// # #[tokio::main(flavor = "current_thread")]
@@ -194,7 +194,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// # }
     /// #
     /// # async fn run_test() -> QueryResult<()> {
-    /// #     use diesel::insert_into;
+    /// #     use horme::insert_into;
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection().await;
     /// let data = users.select(name)
@@ -209,7 +209,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// use diesel_async::RunQueryDsl;
+    /// use horme_async::RunQueryDsl;
     ///
     /// #
     /// # #[tokio::main(flavor = "current_thread")]
@@ -218,7 +218,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// # }
     /// #
     /// # async fn run_test() -> QueryResult<()> {
-    /// #     use diesel::insert_into;
+    /// #     use horme::insert_into;
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection().await;
     /// let data = users
@@ -237,7 +237,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// use diesel_async::RunQueryDsl;
+    /// use horme_async::RunQueryDsl;
     ///
     /// #
     /// #[derive(Queryable, PartialEq, Debug)]
@@ -252,7 +252,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// # }
     /// #
     /// # async fn run_test() -> QueryResult<()> {
-    /// #     use diesel::insert_into;
+    /// #     use horme::insert_into;
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection().await;
     /// let data = users
@@ -299,10 +299,10 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// For insert, update, and delete operations where only a count of affected is needed,
     /// [`execute`] should be used instead.
     ///
-    /// [`Queryable`]: diesel::deserialize::Queryable
-    /// [`QueryableByName`]: diesel::deserialize::QueryableByName
+    /// [`Queryable`]: horme::deserialize::Queryable
+    /// [`QueryableByName`]: horme::deserialize::QueryableByName
     /// [`execute`]: crate::run_query_dsl::RunQueryDsl::execute()
-    /// [`sql_query`]: diesel::sql_query()
+    /// [`sql_query`]: horme::sql_query()
     ///
     /// # Examples
     ///
@@ -311,7 +311,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// ```rust
     /// # include!("../doctest_setup.rs");
     /// #
-    /// use diesel_async::RunQueryDsl;
+    /// use horme_async::RunQueryDsl;
     ///
     /// # #[tokio::main(flavor = "current_thread")]
     /// # async fn main() {
@@ -319,7 +319,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// # }
     /// #
     /// # async fn run_test() -> QueryResult<()> {
-    /// #     use diesel::insert_into;
+    /// #     use horme::insert_into;
     /// #     use schema::users::dsl::*;
     /// #     use futures_util::stream::TryStreamExt;
     /// #     let connection = &mut establish_connection().await;
@@ -340,7 +340,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// use diesel_async::RunQueryDsl;
+    /// use horme_async::RunQueryDsl;
     /// #
     /// # #[tokio::main(flavor = "current_thread")]
     /// # async fn main() {
@@ -348,7 +348,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// # }
     /// #
     /// # async fn run_test() -> QueryResult<()> {
-    /// #     use diesel::insert_into;
+    /// #     use horme::insert_into;
     /// #     use schema::users::dsl::*;
     /// #     use futures_util::stream::TryStreamExt;
     /// #     let connection = &mut establish_connection().await;
@@ -374,7 +374,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// ```rust
     /// # include!("../doctest_setup.rs");
     /// #
-    /// use diesel_async::RunQueryDsl;
+    /// use horme_async::RunQueryDsl;
     ///
     /// #[derive(Queryable, PartialEq, Debug)]
     /// struct User {
@@ -388,7 +388,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// # }
     /// #
     /// # async fn run_test() -> QueryResult<()> {
-    /// #     use diesel::insert_into;
+    /// #     use horme::insert_into;
     /// #     use schema::users::dsl::*;
     /// #     use futures_util::stream::TryStreamExt;
     /// #     let connection = &mut establish_connection().await;
@@ -434,7 +434,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// use diesel_async::RunQueryDsl;
+    /// use horme_async::RunQueryDsl;
     ///
     /// #
     /// # #[tokio::main(flavor = "current_thread")]
@@ -444,7 +444,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// #
     /// # #[cfg(feature = "postgres")]
     /// # async fn run_test() -> QueryResult<()> {
-    /// #     use diesel::{insert_into, update};
+    /// #     use horme::{insert_into, update};
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection().await;
     /// let inserted_row = insert_into(users)
@@ -458,7 +458,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     ///     .set(name.eq("Jim"))
     ///     .get_result::<(i32, String)>(connection)
     ///     .await;
-    /// assert_eq!(Err(diesel::NotFound), update_result);
+    /// assert_eq!(Err(horme::NotFound), update_result);
     /// #     Ok(())
     /// # }
     /// #
@@ -491,7 +491,7 @@ pub trait RunQueryDsl<Conn>: Sized {
             ) -> QueryResult<U> {
                 match o {
                     Some(s) => s,
-                    None => Err(diesel::result::Error::NotFound),
+                    None => Err(horme::result::Error::NotFound),
                 }
             }
 
@@ -531,7 +531,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// use diesel_async::RunQueryDsl;
+    /// use horme_async::RunQueryDsl;
     ///
     /// #
     /// # #[tokio::main(flavor = "current_thread")]
@@ -543,7 +543,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection().await;
     /// for n in &["Sean", "Pascal"] {
-    ///     diesel::insert_into(users)
+    ///     horme::insert_into(users)
     ///         .values(name.eq(n))
     ///         .execute(connection)
     ///         .await?;
@@ -559,21 +559,21 @@ pub trait RunQueryDsl<Conn>: Sized {
     ///     .filter(name.eq("Foo"))
     ///     .first::<(i32, String)>(connection)
     ///     .await;
-    /// assert_eq!(Err(diesel::NotFound), not_found);
+    /// assert_eq!(Err(horme::NotFound), not_found);
     /// #     Ok(())
     /// # }
     /// ```
     fn first<'query, 'conn, U>(
         self,
         conn: &'conn mut Conn,
-    ) -> return_futures::GetResult<'conn, 'query, diesel::dsl::Limit<Self>, Conn, U>
+    ) -> return_futures::GetResult<'conn, 'query, horme::dsl::Limit<Self>, Conn, U>
     where
         U: Send + 'conn,
         Conn: AsyncConnection,
-        Self: diesel::query_dsl::methods::LimitDsl,
-        diesel::dsl::Limit<Self>: methods::LoadQuery<'query, Conn, U> + Send + 'query,
+        Self: horme::query_dsl::methods::LimitDsl,
+        horme::dsl::Limit<Self>: methods::LoadQuery<'query, Conn, U> + Send + 'query,
     {
-        diesel::query_dsl::methods::LimitDsl::limit(self, 1).get_result(conn)
+        horme::query_dsl::methods::LimitDsl::limit(self, 1).get_result(conn)
     }
 }
 
@@ -592,7 +592,7 @@ impl<T, Conn> RunQueryDsl<Conn> for T {}
 /// # include!("../doctest_setup.rs");
 /// # use schema::animals;
 /// #
-/// use diesel_async::{SaveChangesDsl, AsyncConnection};
+/// use horme_async::{SaveChangesDsl, AsyncConnection};
 ///
 /// #[derive(Queryable, Debug, PartialEq)]
 /// struct Animal {
@@ -603,7 +603,7 @@ impl<T, Conn> RunQueryDsl<Conn> for T {}
 /// }
 ///
 /// #[derive(AsChangeset, Identifiable)]
-/// #[diesel(table_name = animals)]
+/// #[horme(table_name = animals)]
 /// struct AnimalForm<'a> {
 ///     id: i32,
 ///     name: &'a str,
@@ -636,7 +636,7 @@ pub trait SaveChangesDsl<Conn> {
     /// See the trait documentation
     async fn save_changes<T>(self, connection: &mut Conn) -> QueryResult<T>
     where
-        Self: Sized + diesel::prelude::Identifiable,
+        Self: Sized + horme::prelude::Identifiable,
         Conn: UpdateAndFetchResults<Self, T>,
     {
         connection.update_and_fetch(self).await
@@ -661,47 +661,12 @@ impl<T, Conn> SaveChangesDsl<Conn> for T where
 #[async_trait::async_trait]
 pub trait UpdateAndFetchResults<Changes, Output>: AsyncConnection
 where
-    Changes: diesel::prelude::Identifiable + HasTable,
+    Changes: horme::prelude::Identifiable + HasTable,
 {
     /// See the traits documentation.
     async fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output>
     where
         Changes: 'async_trait;
-}
-
-#[cfg(feature = "mysql")]
-#[async_trait::async_trait]
-impl<'b, Changes, Output> UpdateAndFetchResults<Changes, Output> for crate::AsyncMysqlConnection
-where
-    Output: Send,
-    Changes: Copy + diesel::Identifiable + Send,
-    Changes: AsChangeset<Target = <Changes as HasTable>::Table> + IntoUpdateTarget,
-    Changes::Table: diesel::query_dsl::methods::FindDsl<Changes::Id> + Send,
-    Changes::WhereClause: Send,
-    Changes::Changeset: Send,
-    Changes::Id: Send,
-    diesel::dsl::Update<Changes, Changes>: methods::ExecuteDsl<crate::AsyncMysqlConnection>,
-    diesel::dsl::Find<Changes::Table, Changes::Id>:
-        methods::LoadQuery<'b, crate::AsyncMysqlConnection, Output> + Send + 'b,
-    <Changes::Table as diesel::Table>::AllColumns: diesel::expression::ValidGrouping<()>,
-    <<Changes::Table as diesel::Table>::AllColumns as diesel::expression::ValidGrouping<()>>::IsAggregate: diesel::expression::MixedAggregates<
-        diesel::expression::is_aggregate::No,
-        Output = diesel::expression::is_aggregate::No,
-    >,
-    <Changes::Table as diesel::query_source::QuerySource>::FromClause: Send,
-{
-    async fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output>
-    where
-        Changes: 'async_trait,
-    {
-        use diesel::query_dsl::methods::FindDsl;
-
-        diesel::update(changeset)
-            .set(changeset)
-            .execute(self)
-            .await?;
-        Changes::table().find(changeset.id()).get_result(self).await
-    }
 }
 
 #[cfg(feature = "postgres")]
@@ -711,12 +676,12 @@ impl<'b, Changes, Output, Tab, V> UpdateAndFetchResults<Changes, Output>
 where
     Output: Send,
     Changes:
-        Copy + AsChangeset<Target = Tab> + Send + diesel::associations::Identifiable<Table = Tab>,
-    Tab: diesel::Table + diesel::query_dsl::methods::FindDsl<Changes::Id> + 'b,
-    diesel::dsl::Find<Tab, Changes::Id>: IntoUpdateTarget<Table = Tab, WhereClause = V>,
-    diesel::query_builder::UpdateStatement<Tab, V, Changes::Changeset>:
-        diesel::query_builder::AsQuery,
-    diesel::dsl::Update<Changes, Changes>: methods::LoadQuery<'b, Self, Output>,
+        Copy + AsChangeset<Target = Tab> + Send + horme::associations::Identifiable<Table = Tab>,
+    Tab: horme::Table + horme::query_dsl::methods::FindDsl<Changes::Id> + 'b,
+    horme::dsl::Find<Tab, Changes::Id>: IntoUpdateTarget<Table = Tab, WhereClause = V>,
+    horme::query_builder::UpdateStatement<Tab, V, Changes::Changeset>:
+        horme::query_builder::AsQuery,
+    horme::dsl::Update<Changes, Changes>: methods::LoadQuery<'b, Self, Output>,
     V: Send + 'b,
     Changes::Changeset: Send + 'b,
     Tab::FromClause: Send,
@@ -726,7 +691,7 @@ where
         Changes: 'async_trait,
         Changes::Changeset: 'async_trait,
     {
-        diesel::update(changeset)
+        horme::update(changeset)
             .set(changeset)
             .get_result(self)
             .await
@@ -754,7 +719,7 @@ pub trait LoadQuery<'query, Conn, U, B = DefaultLoadingMode>: RunQueryDsl<Conn> 
         Conn: 'conn;
 
     /// Load this query
-    #[diesel_derives::__diesel_public_if(
+    #[horme_derives::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     fn internal_load(self, conn: &mut Conn) -> QueryResult<Self::RowIter<'_>>;
@@ -906,7 +871,7 @@ mod private {
     #[diagnostic::on_unimplemented(
         note = "this is a mismatch between what your query returns and what your type expects the query to return",
         note = "the fields in your struct need to match the fields returned by your query in count, order and type",
-        note = "consider using `#[derive(Selectable)]` or #[derive(QueryableByName)] + `#[diesel(check_for_backend({DB}))]` \n\
+        note = "consider using `#[derive(Selectable)]` or #[derive(QueryableByName)] + `#[horme(check_for_backend({DB}))]` \n\
                 on your struct `{U}` and in your query `.select({U}::as_select())` to get a better error message"
     )]
     pub trait CompatibleType<U, DB> {

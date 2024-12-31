@@ -5,8 +5,8 @@ use crate::expression::AsExpression;
 use std::time::SystemTime;
 
 #[derive(AsExpression, FromSqlRow)]
-#[diesel(foreign_derive)]
-#[diesel(sql_type = crate::sql_types::Timestamp)]
+#[horme(foreign_derive)]
+#[horme(sql_type = crate::sql_types::Timestamp)]
 struct SystemTimeProxy(SystemTime);
 
 #[cfg(feature = "chrono")]
@@ -18,41 +18,41 @@ mod chrono {
     use crate::sql_types::{Date, Interval, Time, Timestamp};
 
     #[derive(AsExpression, FromSqlRow)]
-    #[diesel(foreign_derive)]
-    #[diesel(sql_type = Date)]
+    #[horme(foreign_derive)]
+    #[horme(sql_type = Date)]
     struct NaiveDateProxy(NaiveDate);
 
     #[derive(AsExpression, FromSqlRow)]
-    #[diesel(foreign_derive)]
-    #[diesel(sql_type = Time)]
+    #[horme(foreign_derive)]
+    #[horme(sql_type = Time)]
     struct NaiveTimeProxy(NaiveTime);
 
     #[derive(AsExpression, FromSqlRow)]
-    #[diesel(foreign_derive)]
-    #[diesel(sql_type = Timestamp)]
+    #[horme(foreign_derive)]
+    #[horme(sql_type = Timestamp)]
     #[cfg_attr(
         feature = "postgres_backend",
-        diesel(sql_type = crate::sql_types::Timestamptz)
+        horme(sql_type = crate::sql_types::Timestamptz)
     )]
-    #[cfg_attr(feature = "mysql_backend", diesel(sql_type = crate::sql_types::Datetime))]
+    #[cfg_attr(horme(sql_type = crate::sql_types::Datetime))]
     struct NaiveDateTimeProxy(NaiveDateTime);
 
     #[derive(FromSqlRow)]
-    #[diesel(foreign_derive)]
+    #[horme(foreign_derive)]
     #[cfg_attr(
-        any(feature = "postgres_backend", feature = "sqlite"),
+        any(feature = "postgres_backend"),
         derive(AsExpression)
     )]
     #[cfg_attr(
         feature = "postgres_backend",
-        diesel(sql_type = crate::sql_types::Timestamptz)
+        horme(sql_type = crate::sql_types::Timestamptz)
     )]
-    #[cfg_attr(feature = "sqlite", diesel(sql_type = crate::sql_types::TimestamptzSqlite))]
+    #[cfg_attr(horme(sql_type = crate::sql_types::TimestamptzSqlite))]
     struct DateTimeProxy<Tz: TimeZone>(DateTime<Tz>);
 
     #[derive(AsExpression, FromSqlRow)]
-    #[diesel(foreign_derive)]
-    #[diesel(sql_type = Interval)]
+    #[horme(foreign_derive)]
+    #[horme(sql_type = Interval)]
     struct DurationProxy(Duration);
 }
 
@@ -65,40 +65,36 @@ mod time {
     use crate::sql_types::{Date, Time, Timestamp};
 
     #[derive(AsExpression, FromSqlRow)]
-    #[diesel(foreign_derive)]
-    #[diesel(sql_type = Date)]
+    #[horme(foreign_derive)]
+    #[horme(sql_type = Date)]
     struct NaiveDateProxy(NaiveDate);
 
     #[derive(AsExpression, FromSqlRow)]
-    #[diesel(foreign_derive)]
-    #[diesel(sql_type = Time)]
+    #[horme(foreign_derive)]
+    #[horme(sql_type = Time)]
     struct NaiveTimeProxy(NaiveTime);
 
     #[derive(AsExpression, FromSqlRow)]
-    #[diesel(foreign_derive)]
-    #[diesel(sql_type = Timestamp)]
+    #[horme(foreign_derive)]
+    #[horme(sql_type = Timestamp)]
     #[cfg_attr(
         feature = "postgres_backend",
-        diesel(sql_type = crate::sql_types::Timestamptz)
+        horme(sql_type = crate::sql_types::Timestamptz)
     )]
-    #[cfg_attr(feature = "mysql_backend", diesel(sql_type = crate::sql_types::Datetime))]
+    #[cfg_attr(horme(sql_type = crate::sql_types::Datetime))]
     struct NaiveDateTimeProxy(PrimitiveDateTime);
 
     #[derive(FromSqlRow)]
-    #[diesel(foreign_derive)]
+    #[horme(foreign_derive)]
     #[cfg_attr(
         any(
             feature = "postgres_backend",
-            feature = "sqlite",
-            feature = "mysql_backend"
         ),
         derive(AsExpression)
     )]
     #[cfg_attr(
         feature = "postgres_backend",
-        diesel(sql_type = crate::sql_types::Timestamptz)
+        horme(sql_type = crate::sql_types::Timestamptz)
     )]
-    #[cfg_attr(feature = "sqlite", diesel(sql_type = crate::sql_types::TimestamptzSqlite))]
-    #[cfg_attr(feature = "mysql_backend", diesel(sql_type = crate::sql_types::Datetime))]
     struct DateTimeProxy(OffsetDateTime);
 }

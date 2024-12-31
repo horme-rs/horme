@@ -51,8 +51,8 @@ where
     /// #
     /// # fn main() {
     /// #     use self::users::dsl::*;
-    /// #     use diesel::dsl::sql;
-    /// #     use diesel::sql_types::{Integer, Text, Bool};
+    /// #     use horme::dsl::sql;
+    /// #     use horme::sql_types::{Integer, Text, Bool};
     /// #     let connection = &mut establish_connection();
     /// let seans_id = users
     ///     .select(id)
@@ -81,10 +81,10 @@ where
     /// #
     /// # fn main() {
     /// #     use self::users::dsl::*;
-    /// #     use diesel::dsl::sql;
-    /// #     use diesel::sql_types::{Integer, Text, Bool};
+    /// #     use horme::dsl::sql;
+    /// #     use horme::sql_types::{Integer, Text, Bool};
     /// #     let connection = &mut establish_connection();
-    /// #     diesel::insert_into(users).values(name.eq("Ryan"))
+    /// #     horme::insert_into(users).values(name.eq("Ryan"))
     /// #           .execute(connection).unwrap();
     /// let query = users
     ///     .select(name)
@@ -133,10 +133,10 @@ where
     /// #
     /// # fn main() {
     /// #     use self::users::dsl::*;
-    /// #     use diesel::dsl::sql;
-    /// #     use diesel::sql_types::Bool;
+    /// #     use horme::dsl::sql;
+    /// #     use horme::sql_types::Bool;
     /// #     let connection = &mut establish_connection();
-    /// #     diesel::insert_into(users).values(name.eq("Ryan"))
+    /// #     horme::insert_into(users).values(name.eq("Ryan"))
     /// #           .execute(connection).unwrap();
     /// let query = users
     ///     .select(name)
@@ -226,8 +226,8 @@ impl<ST, T, GB> ValidGrouping<GB> for SqlLiteral<ST, T> {
 /// #
 /// # fn run_test_1() -> QueryResult<()> {
 /// #     use schema::users::dsl::*;
-/// #     use diesel::sql_types::Bool;
-/// use diesel::dsl::sql;
+/// #     use horme::sql_types::Bool;
+/// use horme::dsl::sql;
 /// #     let connection = &mut establish_connection();
 /// let user = users.filter(sql::<Bool>("name = 'Sean'")).first(connection)?;
 /// let expected = (1, String::from("Sean"));
@@ -237,10 +237,10 @@ impl<ST, T, GB> ValidGrouping<GB> for SqlLiteral<ST, T> {
 /// #
 /// # fn run_test_2() -> QueryResult<()> {
 /// #     use crate::schema::users::dsl::*;
-/// #     use diesel::dsl::sql;
-/// #     use diesel::sql_types::{Bool, Integer, Text};
+/// #     use horme::dsl::sql;
+/// #     use horme::sql_types::{Bool, Integer, Text};
 /// #     let connection = &mut establish_connection();
-/// #     diesel::insert_into(users)
+/// #     horme::insert_into(users)
 /// #         .values(name.eq("Ryan"))
 /// #         .execute(connection).unwrap();
 /// let query = users
@@ -308,10 +308,10 @@ where
     /// #
     /// # fn main() {
     /// #     use self::users::dsl::*;
-    /// #     use diesel::dsl::sql;
-    /// #     use diesel::sql_types::{Integer, Bool};
+    /// #     use horme::dsl::sql;
+    /// #     use horme::sql_types::{Integer, Bool};
     /// #     let connection = &mut establish_connection();
-    /// #     diesel::insert_into(users).values(name.eq("Ryan"))
+    /// #     horme::insert_into(users).values(name.eq("Ryan"))
     /// #           .execute(connection).unwrap();
     /// let query = users
     ///     .select(name)

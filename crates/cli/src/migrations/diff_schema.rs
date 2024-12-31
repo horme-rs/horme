@@ -84,18 +84,6 @@ pub fn generate_sql_based_on_diff_schema(
     config.with_docs = DocConfig::NoDocComments;
     config.column_sorting = ColumnSorting::OrdinalPosition;
 
-    // Parameter `sqlite_integer_primary_key_is_bigint` is only used for a SQLite connection
-    match conn {
-        #[cfg(feature = "postgres")]
-        InferConnection::Pg(_) => config.sqlite_integer_primary_key_is_bigint = None,
-        #[cfg(feature = "sqlite")]
-        InferConnection::Sqlite(_) => (),
-        #[cfg(feature = "mysql")]
-        InferConnection::Mysql(_) => {
-            config.sqlite_integer_primary_key_is_bigint = None;
-        }
-    }
-
     let mut schema_diff = Vec::new();
     let table_names = load_table_names(&mut conn, None)?;
     let tables_from_database = filter_table_names(table_names.clone(), &config.filter);
@@ -216,36 +204,12 @@ pub fn generate_sql_based_on_diff_schema(
                 diff.generate_up_sql(&mut qb, &config)?;
                 qb.finish()
             }
-            #[cfg(feature = "sqlite")]
-            InferConnection::Sqlite(_) => {
-                let mut qb = horme::sqlite::SqliteQueryBuilder::default();
-                diff.generate_up_sql(&mut qb, &config)?;
-                qb.finish()
-            }
-            #[cfg(feature = "mysql")]
-            InferConnection::Mysql(_) => {
-                let mut qb = horme::mysql::MysqlQueryBuilder::default();
-                diff.generate_up_sql(&mut qb, &config)?;
-                qb.finish()
-            }
         };
 
         let down = match conn {
             #[cfg(feature = "postgres")]
             InferConnection::Pg(_) => {
                 let mut qb = horme::pg::PgQueryBuilder::default();
-                diff.generate_down_sql(&mut qb, &config)?;
-                qb.finish()
-            }
-            #[cfg(feature = "sqlite")]
-            InferConnection::Sqlite(_) => {
-                let mut qb = horme::sqlite::SqliteQueryBuilder::default();
-                diff.generate_down_sql(&mut qb, &config)?;
-                qb.finish()
-            }
-            #[cfg(feature = "mysql")]
-            InferConnection::Mysql(_) => {
-                let mut qb = horme::mysql::MysqlQueryBuilder::default();
                 diff.generate_down_sql(&mut qb, &config)?;
                 qb.finish()
             }
@@ -359,17 +323,12 @@ impl SchemaDiff {
                     })
                     .collect::<Vec<_>>();
 
-                let sqlite_integer_primary_key_is_bigint = config
-                    .sqlite_integer_primary_key_is_bigint
-                    .unwrap_or_default();
-
                 generate_create_table(
                     query_builder,
                     table,
                     &column_data,
                     &primary_keys,
                     &foreign_keys,
-                    sqlite_integer_primary_key_is_bigint,
                 )?;
             }
             SchemaDiff::ChangeTable {
@@ -427,17 +386,12 @@ impl SchemaDiff {
                     })
                     .collect::<Vec<_>>();
 
-                let sqlite_integer_primary_key_is_bigint = config
-                    .sqlite_integer_primary_key_is_bigint
-                    .unwrap_or_default();
-
                 generate_create_table(
                     query_builder,
                     &table.sql_name.to_lowercase(),
                     &columns.column_data,
                     &columns.primary_key,
                     &fk,
-                    sqlite_integer_primary_key_is_bigint,
                 )?;
             }
             SchemaDiff::CreateTable { to_create, .. } => {

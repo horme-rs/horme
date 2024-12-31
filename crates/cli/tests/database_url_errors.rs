@@ -56,27 +56,11 @@ fn missing_postgres_panic_postgresql() {
         .contains("Database url `postgresql://localhost` requires the `postgres` feature but it's not enabled."));
 }
 
-#[test]
-#[cfg(not(feature = "mysql"))]
-fn missing_mysql_panic() {
-    let p = project("missing_mysql_panic").build();
-    let result = p
-        .command_without_database_url("setup")
-        .env("DATABASE_URL", "mysql://localhost")
-        .run();
-    assert!(result.stderr().contains(
-        "Database url `mysql://localhost` requires the `mysql` feature but it's not enabled."
-    ));
-}
 
 #[test]
 fn broken_dotenv_file_results_in_error() {
     #[cfg(feature = "postgres")]
     let url = "postgres://localhost";
-    #[cfg(feature = "mysql")]
-    let url = "mysql://localhost";
-    #[cfg(feature = "sqlite")]
-    let url = ":memory:";
 
     let mut p = project("broken_dotenv_file_results_in_error")
         .file(".env", &format!("DATABASE_URL={url}\n;foo\n#bar"))

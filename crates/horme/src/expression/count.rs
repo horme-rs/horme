@@ -13,14 +13,14 @@ define_sql_function! {
     /// Creates a SQL `COUNT` expression
     ///
     /// As with most bare functions, this is not exported by default. You can import
-    /// it specifically as `diesel::dsl::count`, or glob import
-    /// `diesel::dsl::*`
+    /// it specifically as `horme::dsl::count`, or glob import
+    /// `horme::dsl::*`
     ///
     /// # Examples
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// # use diesel::dsl::*;
+    /// # use horme::dsl::*;
     /// #
     /// # fn main() {
     /// #     use schema::animals::dsl::*;
@@ -39,14 +39,14 @@ define_sql_function! {
 /// on the query instead.
 ///
 /// As with most bare functions, this is not exported by default. You can import
-/// it specifically as `diesel::dsl::count_star`, or glob import
-/// `diesel::dsl::*`
+/// it specifically as `horme::dsl::count_star`, or glob import
+/// `horme::dsl::*`
 ///
 /// # Examples
 ///
 /// ```rust
 /// # include!("../doctest_setup.rs");
-/// # use diesel::dsl::*;
+/// # use horme::dsl::*;
 /// #
 /// # fn main() {
 /// #     use schema::users::dsl::*;
@@ -59,7 +59,7 @@ pub fn count_star() -> CountStar {
 }
 
 #[derive(Debug, Clone, Copy, QueryId, DieselNumericOps, ValidGrouping)]
-#[diesel(aggregate)]
+#[horme(aggregate)]
 #[doc(hidden)]
 pub struct CountStar;
 
@@ -79,15 +79,15 @@ impl_selectable_expression!(CountStar);
 /// Creates a SQL `COUNT(DISTINCT ...)` expression
 ///
 /// As with most bare functions, this is not exported by default. You can import
-/// it specifically as `diesel::dsl::count_distinct`, or glob import
-/// `diesel::dsl::*`
+/// it specifically as `horme::dsl::count_distinct`, or glob import
+/// `horme::dsl::*`
 ///
 /// # Examples
 ///
 /// ```rust
-/// # #[macro_use] extern crate diesel;
+/// # #[macro_use] extern crate horme;
 /// # include!("../doctest_setup.rs");
-/// # use diesel::dsl::*;
+/// # use horme::dsl::*;
 /// #
 /// # fn main() {
 /// #     use schema::posts::dsl::*;

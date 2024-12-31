@@ -1,6 +1,6 @@
 #[macro_export]
 #[doc(hidden)]
-macro_rules! __diesel_operator_body {
+macro_rules! __horme_operator_body {
     (
         notation = $notation:ident,
         struct_name = $name:ident,
@@ -11,7 +11,7 @@ macro_rules! __diesel_operator_body {
         backend_ty_params = $backend_ty_params:tt,
         backend_ty = $backend_ty:ty,
     ) => {
-        $crate::__diesel_operator_body! {
+        $crate::__horme_operator_body! {
             notation = $notation,
             struct_name = $name,
             operator = $operator,
@@ -35,7 +35,7 @@ macro_rules! __diesel_operator_body {
         backend_ty_params = $backend_ty_params:tt,
         backend_ty = $backend_ty:ty,
     ) => {
-        $crate::__diesel_operator_body! {
+        $crate::__horme_operator_body! {
             notation = $notation,
             struct_name = $name,
             operator = $operator,
@@ -98,7 +98,7 @@ macro_rules! __diesel_operator_body {
                 mut out: $crate::query_builder::AstPass<'_, 'b, $backend_ty>
             ) -> $crate::result::QueryResult<()>
             {
-                $crate::__diesel_operator_to_sql!(
+                $crate::__horme_operator_to_sql!(
                     notation = $notation,
                     operator_expr = out.push_sql($operator),
                     field_exprs = ($(self.$field_name.walk_ast(out.reborrow())?),+),
@@ -126,7 +126,7 @@ macro_rules! __diesel_operator_body {
 
 #[macro_export]
 #[doc(hidden)]
-macro_rules! __diesel_operator_to_sql {
+macro_rules! __horme_operator_to_sql {
     (
         notation = infix,
         operator_expr = $op:expr,
@@ -175,8 +175,8 @@ macro_rules! __diesel_operator_to_sql {
 /// Typically you would not expose the type that this generates directly. You'd
 /// expose a function (or trait) used to construct the expression, and a helper
 /// type which represents the return type of that function. See the source of
-/// `diesel::expression::expression_methods` and
-/// `diesel::expression::helper_types` for real world examples of this.
+/// `horme::expression::expression_methods` and
+/// `horme::expression::helper_types` for real world examples of this.
 ///
 /// # Examples
 ///
@@ -206,15 +206,15 @@ macro_rules! __diesel_operator_to_sql {
 ///
 /// ```rust
 /// # include!("../doctest_setup.rs");
-/// # use diesel::sql_types::SqlType;
-/// # use diesel::expression::TypedExpressionType;
+/// # use horme::sql_types::SqlType;
+/// # use horme::expression::TypedExpressionType;
 /// #
 /// # fn main() {
 /// #     use schema::users::dsl::*;
 /// #     let connection = &mut establish_connection();
-/// diesel::infix_operator!(MyEq, " = ");
+/// horme::infix_operator!(MyEq, " = ");
 ///
-/// use diesel::expression::AsExpression;
+/// use horme::expression::AsExpression;
 ///
 /// // Normally you would put this on a trait instead
 /// fn my_eq<T, U, ST>(left: T, right: U) -> MyEq<T, U::Expression> where
@@ -241,7 +241,7 @@ macro_rules! infix_operator {
     };
 
     ($name:ident, $operator:expr, $($return_ty:tt)::*) => {
-        $crate::__diesel_infix_operator!(
+        $crate::__horme_infix_operator!(
             name = $name,
             operator = $operator,
             return_ty = NullableBasedOnArgs ($($return_ty)::*),
@@ -251,7 +251,7 @@ macro_rules! infix_operator {
     };
 
     ($name:ident, $operator:expr, $($return_ty:tt)::*, backend: $backend:ty) => {
-        $crate::__diesel_infix_operator!(
+        $crate::__horme_infix_operator!(
             name = $name,
             operator = $operator,
             return_ty = NullableBasedOnArgs ($($return_ty)::*),
@@ -263,9 +263,9 @@ macro_rules! infix_operator {
 }
 #[macro_export]
 #[doc(hidden)]
-macro_rules! __diesel_infix_operator {
+macro_rules! __horme_infix_operator {
     ($name:ident, $operator:expr, ConstantNullability $($return_ty:tt)::*) => {
-        $crate::__diesel_infix_operator!(
+        $crate::__horme_infix_operator!(
             name = $name,
             operator = $operator,
             return_ty = ($($return_ty)::*),
@@ -273,8 +273,8 @@ macro_rules! __diesel_infix_operator {
             backend_ty = DB,
         );
     };
-    ($name:ident, $operator:expr, __diesel_internal_SameResultAsInput, backend: $backend:ty) => {
-        $crate::__diesel_infix_operator!(
+    ($name:ident, $operator:expr, __horme_internal_SameResultAsInput, backend: $backend:ty) => {
+        $crate::__horme_infix_operator!(
             name = $name,
             operator = $operator,
             return_ty = (<T as $crate::expression::Expression>::SqlType),
@@ -283,7 +283,7 @@ macro_rules! __diesel_infix_operator {
         );
     };
     ($name:ident, $operator:expr, ConstantNullability $($return_ty:tt)::*, backend: $backend:ty) => {
-        $crate::__diesel_infix_operator!(
+        $crate::__horme_infix_operator!(
             name = $name,
             operator = $operator,
             return_ty = ($($return_ty)::*),
@@ -299,7 +299,7 @@ macro_rules! __diesel_infix_operator {
         backend_ty_params = $backend_ty_params:tt,
         backend_ty = $backend_ty:ty,
     ) => {
-        $crate::__diesel_infix_operator!(
+        $crate::__horme_infix_operator!(
             name = $name,
             operator = $operator,
             return_ty = (
@@ -336,7 +336,7 @@ macro_rules! __diesel_infix_operator {
         backend_ty_params = $backend_ty_params:tt,
         backend_ty = $backend_ty:ty,
     ) => {
-        $crate::__diesel_infix_operator!(
+        $crate::__horme_infix_operator!(
             name = $name,
             operator = $operator,
             return_ty = ($($return_ty)+),
@@ -354,7 +354,7 @@ macro_rules! __diesel_infix_operator {
         backend_ty_params = $backend_ty_params:tt,
         backend_ty = $backend_ty:ty,
     ) => {
-        $crate::__diesel_operator_body!(
+        $crate::__horme_operator_body!(
             notation = infix,
             struct_name = $name,
             operator = $operator,
@@ -410,7 +410,7 @@ macro_rules! postfix_operator {
     };
 
     ($name:ident, $operator:expr, return_ty = NullableBasedOnArgs($return_ty:ty)) => {
-        $crate::__diesel_operator_body!(
+        $crate::__horme_operator_body!(
             notation = postfix,
             struct_name = $name,
             operator = $operator,
@@ -437,7 +437,7 @@ macro_rules! postfix_operator {
     };
 
     ($name:ident, $operator:expr, return_ty = NullableBasedOnArgs($return_ty:ty), backend: $backend:ty) => {
-        $crate::__diesel_operator_body!(
+        $crate::__horme_operator_body!(
             notation = postfix,
             struct_name = $name,
             operator = $operator,
@@ -467,7 +467,7 @@ macro_rules! postfix_operator {
     };
 
     ($name:ident, $operator:expr, $return_ty:ty) => {
-        $crate::__diesel_operator_body!(
+        $crate::__horme_operator_body!(
             notation = postfix,
             struct_name = $name,
             operator = $operator,
@@ -480,7 +480,7 @@ macro_rules! postfix_operator {
     };
 
     ($name:ident, $operator:expr, $return_ty:ty, backend: $backend:ty) => {
-        $crate::__diesel_operator_body!(
+        $crate::__horme_operator_body!(
             notation = postfix,
             struct_name = $name,
             operator = $operator,
@@ -511,7 +511,7 @@ macro_rules! prefix_operator {
     };
 
     ($name:ident, $operator:expr, $return_ty:ty) => {
-        $crate::__diesel_operator_body!(
+        $crate::__horme_operator_body!(
             notation = prefix,
             struct_name = $name,
             operator = $operator,
@@ -539,7 +539,7 @@ macro_rules! prefix_operator {
     };
 
     ($name:ident, $operator:expr, $return_ty:ty, backend: $backend:ty) => {
-        $crate::__diesel_operator_body!(
+        $crate::__horme_operator_body!(
             notation = prefix,
             struct_name = $name,
             operator = $operator,
@@ -627,7 +627,7 @@ where
 }
 
 /// This type represents a string concat operator
-#[diesel_derives::__diesel_public_if(
+#[horme_derives::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
     public_fields(left, right)
 )]
@@ -791,13 +791,13 @@ where
 
 #[diagnostic::on_unimplemented(
     message = "Cannot use the `LIKE` operator with expressions of the type `{ST}` for the backend `{Self}`",
-    note = "Expressions of the type `diesel::sql_types::Text` and `diesel::sql_types::Nullable<Text>` are \n\
+    note = "Expressions of the type `horme::sql_types::Text` and `horme::sql_types::Nullable<Text>` are \n\
             allowed for all backends"
 )]
 #[cfg_attr(
     feature = "postgres_backend",
     diagnostic::on_unimplemented(
-        note = "Expressions of the type `diesel::sql_types::Binary` and `diesel::sql_types::Nullable<Binary>` are \n\
+        note = "Expressions of the type `horme::sql_types::Binary` and `horme::sql_types::Nullable<Binary>` are \n\
             allowed for the PostgreSQL backend"
     )
 )]

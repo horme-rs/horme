@@ -29,7 +29,7 @@ pub type Result<T> = result::Result<T, Box<dyn Error + Send + Sync>>;
 /// In case you getting uncomprehensable compiler errors while loading data
 /// from the database you might want to consider using
 /// [`#[derive(Selectable)]`](derive@crate::prelude::Selectable) +
-/// `#[diesel(check_for_backend(YourBackendType))]` to check for mismatching fields at compile
+/// `#[horme(check_for_backend(YourBackendType))]` to check for mismatching fields at compile
 /// time. This drastically improves the quality of the generated error messages by pointing
 /// to concrete mismatches at field level. You need to specify the concrete database backend
 /// this specific struct is indented to be used with, as otherwise rustc cannot correctly
@@ -79,7 +79,7 @@ pub type Result<T> = result::Result<T, Box<dyn Error + Send + Sync>>;
 /// ### Single field
 /// ```rust
 /// # include!("doctest_setup.rs");
-/// # use diesel::sql_types::*;
+/// # use horme::sql_types::*;
 /// #
 /// table! {
 ///     animals {
@@ -132,7 +132,7 @@ pub type Result<T> = result::Result<T, Box<dyn Error + Send + Sync>>;
 /// # fn run_test() -> QueryResult<()> {
 /// #     use schema::{posts, users};
 /// #     let connection = &mut establish_connection();
-/// #     diesel::insert_into(users::table)
+/// #     horme::insert_into(users::table)
 /// #         .values(users::name.eq("Ruby"))
 /// #         .execute(connection)?;
 /// let all_posts = users::table
@@ -163,9 +163,9 @@ pub type Result<T> = result::Result<T, Box<dyn Error + Send + Sync>>;
 /// # include!("doctest_setup.rs");
 /// #
 /// # use schema::users;
-/// # use diesel::backend::{self, Backend};
-/// # use diesel::deserialize::{self, Queryable, FromSql};
-/// # use diesel::sql_types::Text;
+/// # use horme::backend::{self, Backend};
+/// # use horme::deserialize::{self, Queryable, FromSql};
+/// # use horme::sql_types::Text;
 /// #
 /// struct LowercaseString(String);
 ///
@@ -190,7 +190,7 @@ pub type Result<T> = result::Result<T, Box<dyn Error + Send + Sync>>;
 /// #[derive(Queryable, PartialEq, Debug)]
 /// struct User {
 ///     id: i32,
-///     #[diesel(deserialize_as = LowercaseString)]
+///     #[horme(deserialize_as = LowercaseString)]
 ///     name: String,
 /// }
 ///
@@ -216,10 +216,10 @@ pub type Result<T> = result::Result<T, Box<dyn Error + Send + Sync>>;
 /// # include!("doctest_setup.rs");
 /// #
 /// use schema::users;
-/// use diesel::deserialize::{self, Queryable};
+/// use horme::deserialize::{self, Queryable};
 ///
 /// # /*
-/// type DB = diesel::sqlite::Sqlite;
+/// type DB = horme::sqlite::Sqlite;
 /// # */
 ///
 /// #[derive(PartialEq, Debug)]
@@ -266,7 +266,7 @@ where
 }
 
 #[doc(inline)]
-pub use diesel_derives::Queryable;
+pub use horme_derives::Queryable;
 
 /// Deserializes the result of a query constructed with [`sql_query`].
 ///
@@ -281,7 +281,7 @@ pub use diesel_derives::Queryable;
 /// ```rust
 /// # include!("doctest_setup.rs");
 /// # use schema::users;
-/// # use diesel::sql_query;
+/// # use horme::sql_query;
 /// #
 /// #[derive(QueryableByName, PartialEq, Debug)]
 /// struct User {
@@ -308,10 +308,10 @@ pub use diesel_derives::Queryable;
 ///
 /// ```rust
 /// # include!("doctest_setup.rs");
-/// # use diesel::sql_query;
+/// # use horme::sql_query;
 /// # use schema::users;
-/// # use diesel::backend::{self, Backend};
-/// # use diesel::deserialize::{self, FromSql};
+/// # use horme::backend::{self, Backend};
+/// # use horme::deserialize::{self, FromSql};
 /// #
 /// struct LowercaseString(String);
 ///
@@ -335,7 +335,7 @@ pub use diesel_derives::Queryable;
 /// #[derive(QueryableByName, PartialEq, Debug)]
 /// struct User {
 ///     id: i32,
-///     #[diesel(deserialize_as = LowercaseString)]
+///     #[horme(deserialize_as = LowercaseString)]
 ///     name: String,
 /// }
 ///
@@ -362,7 +362,7 @@ where
 }
 
 #[doc(inline)]
-pub use diesel_derives::QueryableByName;
+pub use horme_derives::QueryableByName;
 
 /// Deserialize a single field of a given SQL type.
 ///
@@ -393,9 +393,9 @@ pub use diesel_derives::QueryableByName;
 /// implementation.
 ///
 /// ```rust
-/// # use diesel::backend::{self, Backend};
-/// # use diesel::sql_types::*;
-/// # use diesel::deserialize::{self, FromSql, FromSqlRow};
+/// # use horme::backend::{self, Backend};
+/// # use horme::sql_types::*;
+/// # use horme::deserialize::{self, FromSql, FromSqlRow};
 /// #
 /// #[repr(i32)]
 /// #[derive(Debug, Clone, Copy, FromSqlRow)]
@@ -450,8 +450,8 @@ pub trait FromSql<A, DB: Backend>: Sized {
 ///    * [`QueryableByName`]
 #[diagnostic::on_unimplemented(
     note = "double check your type mappings via the documentation of `{ST}`",
-    note = "`diesel::sql_query` requires the loading target to column names for loading values.\n\
-             You need to provide a type that explicitly derives `diesel::deserialize::QueryableByName`"
+    note = "`horme::sql_query` requires the loading target to column names for loading values.\n\
+             You need to provide a type that explicitly derives `horme::deserialize::QueryableByName`"
 )]
 pub trait FromSqlRow<ST, DB: Backend>: Sized {
     /// See the trait documentation.
@@ -459,7 +459,7 @@ pub trait FromSqlRow<ST, DB: Backend>: Sized {
 }
 
 #[doc(inline)]
-pub use diesel_derives::FromSqlRow;
+pub use horme_derives::FromSqlRow;
 
 /// A marker trait indicating that the corresponding type consumes a static at
 /// compile time known number of field
@@ -552,7 +552,7 @@ where
 
 // We cannot have this impl because rustc
 // then complains in third party crates that
-// diesel may implement `SingleValue` for tuples
+// horme may implement `SingleValue` for tuples
 // in the future. While that is theoretically true,
 // that will likely not happen in practice.
 // If we get negative trait impls at some point in time
@@ -592,7 +592,7 @@ pub(crate) trait Defaultable {
 
 // We cannot have this impl because rustc
 // then complains in third party crates that
-// diesel may implement `Default`in the future.
+// horme may implement `Default`in the future.
 // If we get negative trait impls at some point in time
 // it should be possible to make this work.
 //// Defaultable for types that has Default

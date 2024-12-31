@@ -38,15 +38,13 @@ use crate::query_builder::QueryId;
 ///
 /// [bool]: https://doc.rust-lang.org/nightly/std/primitive.bool.html
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-#[diesel(postgres_type(oid = 16, array_oid = 1000))]
-#[diesel(sqlite_type(name = "Integer"))]
-#[diesel(mysql_type(name = "Tiny"))]
+#[horme(postgres_type(oid = 16, array_oid = 1000))]
 pub struct Bool;
 
 /// The tiny integer SQL type.
 ///
 /// This is only available on MySQL.
-/// Keep in mind that `diesel print-schema` will see `TINYINT(1)` as `Bool`,
+/// Keep in mind that `horme print-schema` will see `TINYINT(1)` as `Bool`,
 /// not `TinyInt`.
 ///
 /// ### [`ToSql`](crate::serialize::ToSql) impls
@@ -59,7 +57,6 @@ pub struct Bool;
 ///
 /// [i8]: https://doc.rust-lang.org/nightly/std/primitive.i8.html
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-#[diesel(mysql_type(name = "Tiny"))]
 pub struct TinyInt;
 #[doc(hidden)]
 pub type Tinyint = TinyInt;
@@ -76,9 +73,7 @@ pub type Tinyint = TinyInt;
 ///
 /// [i16]: https://doc.rust-lang.org/nightly/std/primitive.i16.html
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-#[diesel(postgres_type(oid = 21, array_oid = 1005))]
-#[diesel(sqlite_type(name = "SmallInt"))]
-#[diesel(mysql_type(name = "Short"))]
+#[horme(postgres_type(oid = 21, array_oid = 1005))]
 pub struct SmallInt;
 #[doc(hidden)]
 pub type Int2 = SmallInt;
@@ -97,9 +92,7 @@ pub type Smallint = SmallInt;
 ///
 /// [i32]: https://doc.rust-lang.org/nightly/std/primitive.i32.html
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-#[diesel(postgres_type(oid = 23, array_oid = 1007))]
-#[diesel(sqlite_type(name = "Integer"))]
-#[diesel(mysql_type(name = "Long"))]
+#[horme(postgres_type(oid = 23, array_oid = 1007))]
 pub struct Integer;
 #[doc(hidden)]
 pub type Int4 = Integer;
@@ -116,9 +109,7 @@ pub type Int4 = Integer;
 ///
 /// [i64]: https://doc.rust-lang.org/nightly/std/primitive.i64.html
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-#[diesel(postgres_type(oid = 20, array_oid = 1016))]
-#[diesel(sqlite_type(name = "Long"))]
-#[diesel(mysql_type(name = "LongLong"))]
+#[horme(postgres_type(oid = 20, array_oid = 1016))]
 pub struct BigInt;
 #[doc(hidden)]
 pub type Int8 = BigInt;
@@ -137,9 +128,7 @@ pub type Bigint = BigInt;
 ///
 /// [f32]: https://doc.rust-lang.org/nightly/std/primitive.f32.html
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-#[diesel(postgres_type(oid = 700, array_oid = 1021))]
-#[diesel(sqlite_type(name = "Float"))]
-#[diesel(mysql_type(name = "Float"))]
+#[horme(postgres_type(oid = 700, array_oid = 1021))]
 pub struct Float;
 #[doc(hidden)]
 pub type Float4 = Float;
@@ -156,9 +145,7 @@ pub type Float4 = Float;
 ///
 /// [f64]: https://doc.rust-lang.org/nightly/std/primitive.f64.html
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-#[diesel(postgres_type(oid = 701, array_oid = 1022))]
-#[diesel(sqlite_type(name = "Double"))]
-#[diesel(mysql_type(name = "Double"))]
+#[horme(postgres_type(oid = 701, array_oid = 1022))]
 pub struct Double;
 #[doc(hidden)]
 pub type Float8 = Double;
@@ -178,9 +165,7 @@ pub type Float8 = Double;
 ///
 /// [`bigdecimal::BigDecimal`]: /bigdecimal/struct.BigDecimal.html
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-#[diesel(postgres_type(oid = 1700, array_oid = 1231))]
-#[diesel(mysql_type(name = "Numeric"))]
-#[diesel(sqlite_type(name = "Double"))]
+#[horme(postgres_type(oid = 1700, array_oid = 1231))]
 pub struct Numeric;
 
 /// Alias for `Numeric`
@@ -205,9 +190,7 @@ pub type Decimal = Numeric;
 ///
 /// [str]: https://doc.rust-lang.org/nightly/std/primitive.str.html
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-#[diesel(postgres_type(oid = 25, array_oid = 1009))]
-#[diesel(sqlite_type(name = "Text"))]
-#[diesel(mysql_type(name = "String"))]
+#[horme(postgres_type(oid = 25, array_oid = 1009))]
 pub struct Text;
 
 /// The SQL `VARCHAR` type
@@ -248,9 +231,7 @@ pub type Longtext = Text;
 /// [Vec]: std::vec::Vec
 /// [slice]: https://doc.rust-lang.org/nightly/std/primitive.slice.html
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-#[diesel(postgres_type(oid = 17, array_oid = 1001))]
-#[diesel(sqlite_type(name = "Binary"))]
-#[diesel(mysql_type(name = "Blob"))]
+#[horme(postgres_type(oid = 17, array_oid = 1001))]
 pub struct Binary;
 
 #[doc(hidden)]
@@ -281,9 +262,7 @@ pub type Bit = Binary;
 /// [NaiveDate]: https://docs.rs/chrono/*/chrono/naive/struct.NaiveDate.html
 /// [Date]: https://docs.rs/time/0.3.9/time/struct.Date.html
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-#[diesel(postgres_type(oid = 1082, array_oid = 1182))]
-#[diesel(sqlite_type(name = "Text"))]
-#[diesel(mysql_type(name = "Date"))]
+#[horme(postgres_type(oid = 1082, array_oid = 1182))]
 pub struct Date;
 
 /// The interval SQL type.
@@ -307,7 +286,7 @@ pub struct Date;
 /// [Duration]: https://docs.rs/chrono/*/chrono/type.Duration.html
 /// [PostgreSQL Interval]: https://www.postgresql.org/docs/current/datatype-datetime.html#DATATYPE-INTERVAL-INPUT
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-#[diesel(postgres_type(oid = 1186, array_oid = 1187))]
+#[horme(postgres_type(oid = 1186, array_oid = 1187))]
 pub struct Interval;
 
 /// The time SQL type.
@@ -325,9 +304,7 @@ pub struct Interval;
 /// [NaiveTime]: /chrono/naive/time/struct.NaiveTime.html
 /// [Time]: /time/struct.Time.html
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-#[diesel(postgres_type(oid = 1083, array_oid = 1183))]
-#[diesel(sqlite_type(name = "Text"))]
-#[diesel(mysql_type(name = "Time"))]
+#[horme(postgres_type(oid = 1083, array_oid = 1183))]
 pub struct Time;
 
 /// The timestamp SQL type.
@@ -373,9 +350,7 @@ pub struct Time;
 )]
 /// [Timespec]: /time/struct.Timespec.html
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-#[diesel(postgres_type(oid = 1114, array_oid = 1115))]
-#[diesel(sqlite_type(name = "Text"))]
-#[diesel(mysql_type(name = "Timestamp"))]
+#[horme(postgres_type(oid = 1114, array_oid = 1115))]
 pub struct Timestamp;
 
 /// The JSON SQL type.  This type can only be used with `feature =
@@ -396,9 +371,7 @@ pub struct Timestamp;
 /// [`FromSql`]: /deserialize/trait.FromSql.html
 /// [`serde_json::Value`]: /../serde_json/value/enum.Value.html
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-#[diesel(postgres_type(oid = 114, array_oid = 199))]
-#[diesel(mysql_type(name = "String"))]
-#[diesel(sqlite_type(name = "Text"))]
+#[horme(postgres_type(oid = 114, array_oid = 199))]
 pub struct Json;
 
 /// The [`jsonb`] SQL type.  This type can only be used with `feature =
@@ -416,7 +389,7 @@ pub struct Json;
 /// <div class="warning">
 /// In SQLite, JSONB is intended for internal use by SQLite only. Thus, future
 /// SQLite updates might break our JSONB implementation. And one might have to
-/// wait and then upgrade <code>diesel</code> for those changes to be  accounted
+/// wait and then upgrade <code>horme</code> for those changes to be  accounted
 /// for. If you do not want this, prefer the regular
 /// <a href="./struct.Json.html"><code>Json</code></a> type.
 /// </div>
@@ -482,17 +455,17 @@ pub struct Json;
 /// #   )
 /// # ))]
 /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
-/// #     use diesel::insert_into;
+/// #     use horme::insert_into;
 /// #     use self::contacts::dsl::*;
 /// #     let connection = &mut connection_no_data();
 /// # #[cfg(feature = "postgres_backend")]
-/// #     diesel::sql_query("CREATE TABLE contacts (
+/// #     horme::sql_query("CREATE TABLE contacts (
 /// #         id SERIAL PRIMARY KEY,
 /// #         name VARCHAR NOT NULL,
 /// #         address JSONB NOT NULL
 /// #     )").execute(connection)?;
 /// # #[cfg(feature = "sqlite")]
-/// #     diesel::sql_query("CREATE TABLE contacts (
+/// #     horme::sql_query("CREATE TABLE contacts (
 /// #         id INT PRIMARY KEY,
 /// #         name TEXT NOT NULL,
 /// #         address BLOB NOT NULL
@@ -520,8 +493,7 @@ pub struct Json;
 /// # fn main() {}
 /// ```
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-#[diesel(postgres_type(oid = 3802, array_oid = 3807))]
-#[diesel(sqlite_type(name = "Binary"))]
+#[horme(postgres_type(oid = 3802, array_oid = 3807))]
 pub struct Jsonb;
 
 /// The nullable SQL type.
@@ -551,14 +523,6 @@ where
 #[cfg(feature = "postgres_backend")]
 pub use crate::pg::sql_types::*;
 
-#[doc(inline)]
-#[cfg(feature = "mysql_backend")]
-pub use crate::mysql::sql_types::{Datetime, Unsigned};
-
-#[doc(inline)]
-#[cfg(feature = "sqlite")]
-pub use crate::sqlite::sql_types::Timestamptz as TimestamptzSqlite;
-
 /// Indicates that a SQL type exists for a backend.
 ///
 /// This trait can be derived using the [`SqlType` derive](derive@SqlType)
@@ -566,10 +530,10 @@ pub use crate::sqlite::sql_types::Timestamptz as TimestamptzSqlite;
 /// # Example
 ///
 /// ```rust
-/// #[derive(diesel::sql_types::SqlType)]
-/// #[diesel(postgres_type(oid = 23, array_oid = 1007))]
-/// #[diesel(sqlite_type(name = "Integer"))]
-/// #[diesel(mysql_type(name = "Long"))]
+/// #[derive(horme::sql_types::SqlType)]
+/// #[horme(postgres_type(oid = 23, array_oid = 1007))]
+/// #[horme(sqlite_type(name = "Integer"))]
+/// #[horme(mysql_type(name = "Long"))]
 /// pub struct Integer;
 /// ```
 pub trait HasSqlType<ST>: TypeMetadata {
@@ -657,9 +621,9 @@ pub trait SingleValue: SqlType {}
 impl<T: SqlType + SingleValue> SingleValue for Nullable<T> {}
 
 #[doc(inline)]
-pub use diesel_derives::DieselNumericOps;
+pub use horme_derives::DieselNumericOps;
 #[doc(inline)]
-pub use diesel_derives::SqlType;
+pub use horme_derives::SqlType;
 
 /// A marker trait for SQL types
 ///
@@ -717,7 +681,7 @@ pub mod is_nullable {
 
     /// Yes, this type can be null
     ///
-    /// The only diesel provided `SqlType` that uses this value is [`Nullable<T>`]
+    /// The only horme provided `SqlType` that uses this value is [`Nullable<T>`]
     ///
     /// [`Nullable<T>`]: Nullable
     #[derive(Debug, Clone, Copy)]
@@ -790,7 +754,7 @@ pub mod is_nullable {
 /// A marker trait for accepting expressions of the type `Bool` and
 /// `Nullable<Bool>` in the same place
 #[diagnostic::on_unimplemented(
-    message = "`{Self}` is neither `diesel::sql_types::Bool` nor `diesel::sql_types::Nullable<Bool>`",
+    message = "`{Self}` is neither `horme::sql_types::Bool` nor `horme::sql_types::Nullable<Bool>`",
     note = "try to provide an expression that produces one of the expected sql types"
 )]
 pub trait BoolOrNullableBool {}

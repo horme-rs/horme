@@ -2,13 +2,13 @@ use crate::connection::Connection;
 use crate::result::{Error, QueryResult};
 use std::borrow::Cow;
 use std::num::NonZeroU32;
-use diesel::connection::InstrumentationEvent;
-use diesel::connection::TransactionManagerStatus;
-use diesel::connection::{
+use horme::connection::InstrumentationEvent;
+use horme::connection::TransactionManagerStatus;
+use horme::connection::{
     InTransactionStatus, TransactionDepthChange, ValidTransactionManagerStatus,
 };
-use diesel::result::Error;
-use diesel::QueryResult;
+use horme::result::Error;
+use horme::QueryResult;
 use scoped_futures::ScopedBoxFuture;
 use std::borrow::Cow;
 use std::num::NonZeroU32;
@@ -16,7 +16,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
 use crate::AsyncConnection;
-// TODO: refactor this to share more code with diesel
+// TODO: refactor this to share more code with horme
 
 /// Manages the internal transaction state for a connection.
 ///
@@ -139,7 +139,7 @@ pub struct AnsiTransactionManager {
     // into `AnsiTransactionManager::critical_transaction_block`
     // below
     //
-    // See https://github.com/weiznich/diesel_async/issues/198 for
+    // See https://github.com/weiznich/horme_async/issues/198 for
     // details
     pub(crate) is_broken: Arc<AtomicBool>,
 }
@@ -209,7 +209,7 @@ where
         let start_transaction_sql = match transaction_state.transaction_depth() {
             None => Cow::from("BEGIN"),
             Some(transaction_depth) => {
-                Cow::from(format!("SAVEPOINT diesel_savepoint_{transaction_depth}"))
+                Cow::from(format!("SAVEPOINT horme_savepoint_{transaction_depth}"))
             }
         };
         let depth = transaction_state
@@ -241,7 +241,7 @@ where
                     1 => (Cow::Borrowed("ROLLBACK"), true),
                     depth_gt1 => (
                         Cow::Owned(format!(
-                            "ROLLBACK TO SAVEPOINT diesel_savepoint_{}",
+                            "ROLLBACK TO SAVEPOINT horme_savepoint_{}",
                             depth_gt1 - 1
                         )),
                         false,
@@ -334,7 +334,7 @@ where
             }
             Some(transaction_depth) => (
                 Cow::Owned(format!(
-                    "RELEASE SAVEPOINT diesel_savepoint_{}",
+                    "RELEASE SAVEPOINT horme_savepoint_{}",
                     transaction_depth.get() - 1
                 )),
                 false,
@@ -438,7 +438,7 @@ pub trait TransactionManager<Conn: Connection> {
     /// Used to ensure that `begin_test_transaction` is not called when already
     /// inside of a transaction, and that operations are not run in a `InError`
     /// transaction manager.
-    #[diesel_derives::__diesel_public_if(
+    #[horme_derives::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     fn transaction_manager_status_mut(conn: &mut Conn) -> &mut TransactionManagerStatus;
@@ -477,7 +477,7 @@ pub trait TransactionManager<Conn: Connection> {
     /// contains an open transaction (because you don't want to have connections
     /// with open transactions in your pool) or when the transaction manager is
     /// in an error state.
-    #[diesel_derives::__diesel_public_if(
+    #[horme_derives::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     fn is_broken_transaction_manager(conn: &mut Conn) -> bool {
@@ -508,7 +508,7 @@ pub struct AnsiTransactionManager {
 }
 
 /// Status of the transaction manager
-#[diesel_derives::__diesel_public_if(
+#[horme_derives::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 #[derive(Debug)]
@@ -538,10 +538,9 @@ impl TransactionManagerStatus {
     #[cfg(any(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
         feature = "postgres",
-        feature = "mysql",
         test
     ))]
-    #[diesel_derives::__diesel_public_if(
+    #[horme_derives::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     /// If in transaction and transaction manager is not broken, registers that it's possible that
@@ -574,7 +573,7 @@ impl TransactionManagerStatus {
     ///
     /// This function returns an error if the Transaction manager is in a broken
     /// state
-    #[diesel_derives::__diesel_public_if(
+    #[horme_derives::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub(self) fn transaction_state(&mut self) -> QueryResult<&mut ValidTransactionManagerStatus> {
@@ -590,7 +589,7 @@ impl TransactionManagerStatus {
     /// This will disable some checks in regards to open transactions
     /// to allow `Connection::begin_test_transaction` to work with
     /// pooled connections as well
-    #[diesel_derives::__diesel_public_if(
+    #[horme_derives::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub(crate) fn set_test_transaction_flag(&mut self) {
@@ -606,7 +605,7 @@ impl TransactionManagerStatus {
 /// Valid transaction status for the manager. Can return the current transaction depth
 #[allow(missing_copy_implementations)]
 #[derive(Debug, Default)]
-#[diesel_derives::__diesel_public_if(
+#[horme_derives::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
     public_fields(in_transaction)
 )]
@@ -619,7 +618,7 @@ pub struct ValidTransactionManagerStatus {
 /// a transaction manager with a started transaction
 #[allow(missing_copy_implementations)]
 #[derive(Debug)]
-#[diesel_derives::__diesel_public_if(
+#[horme_derives::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
     public_fields(
         test_transaction,
@@ -747,7 +746,7 @@ where
         let start_transaction_sql = match transaction_depth {
             None => Cow::from("BEGIN"),
             Some(transaction_depth) => {
-                Cow::from(format!("SAVEPOINT diesel_savepoint_{transaction_depth}"))
+                Cow::from(format!("SAVEPOINT horme_savepoint_{transaction_depth}"))
             }
         };
         let instrumentation_depth =
@@ -779,7 +778,7 @@ where
                     1 => (Cow::Borrowed("ROLLBACK"), true),
                     depth_gt1 => (
                         Cow::Owned(format!(
-                            "ROLLBACK TO SAVEPOINT diesel_savepoint_{}",
+                            "ROLLBACK TO SAVEPOINT horme_savepoint_{}",
                             depth_gt1 - 1
                         )),
                         false,
@@ -867,7 +866,7 @@ where
             }
             Some(transaction_depth) => (
                 Cow::Owned(format!(
-                    "RELEASE SAVEPOINT diesel_savepoint_{}",
+                    "RELEASE SAVEPOINT horme_savepoint_{}",
                     transaction_depth.get() - 1
                 )),
                 false,
@@ -1100,381 +1099,6 @@ mod test {
         // Ensure the transaction manager is unusable
         let result = conn.transaction(|_conn| Ok(()));
         assert!(matches!(result, Err(Error::BrokenTransactionManager)))
-    }
-
-    #[test]
-    #[cfg(feature = "mysql")]
-    fn mysql_transaction_is_rolled_back_upon_syntax_error() {
-        use crate::connection::transaction_manager::AnsiTransactionManager;
-        use crate::connection::transaction_manager::TransactionManager;
-        use crate::*;
-        use std::num::NonZeroU32;
-
-        let conn = &mut crate::test_helpers::connection_no_transaction();
-        assert_eq!(
-            None,
-            <AnsiTransactionManager as TransactionManager<MysqlConnection>>::transaction_manager_status_mut(
-                conn
-            ).transaction_depth().expect("Transaction depth")
-        );
-        let _result = conn.transaction(|conn| {
-            assert_eq!(
-                NonZeroU32::new(1),
-                <AnsiTransactionManager as TransactionManager<MysqlConnection>>::transaction_manager_status_mut(
-                    conn
-            ).transaction_depth().expect("Transaction depth")
-            );
-            // In MySQL, a syntax error does not break the transaction block
-            let query_result = sql_query("SELECT_SYNTAX_ERROR 1").execute(conn);
-            assert!(query_result.is_err());
-            query_result
-        });
-        assert_eq!(
-            None,
-            <AnsiTransactionManager as TransactionManager<MysqlConnection>>::transaction_manager_status_mut(
-                conn
-            ).transaction_depth().expect("Transaction depth")
-        );
-    }
-
-    #[test]
-    #[cfg(feature = "sqlite")]
-    fn sqlite_transaction_is_rolled_back_upon_syntax_error() {
-        use crate::connection::transaction_manager::AnsiTransactionManager;
-        use crate::connection::transaction_manager::TransactionManager;
-        use crate::*;
-        use std::num::NonZeroU32;
-
-        let conn = &mut crate::test_helpers::connection();
-        assert_eq!(
-            None,
-            <AnsiTransactionManager as TransactionManager<SqliteConnection>>::transaction_manager_status_mut(
-                conn
-            ).transaction_depth().expect("Transaction depth")
-        );
-        let _result = conn.transaction(|conn| {
-            assert_eq!(
-                NonZeroU32::new(1),
-                <AnsiTransactionManager as TransactionManager<SqliteConnection>>::transaction_manager_status_mut(
-                    conn
-            ).transaction_depth().expect("Transaction depth")
-            );
-            // In Sqlite, a syntax error does not break the transaction block
-            let query_result = sql_query("SELECT_SYNTAX_ERROR 1").execute(conn);
-            assert!(query_result.is_err());
-            query_result
-        });
-        assert_eq!(
-            None,
-            <AnsiTransactionManager as TransactionManager<SqliteConnection>>::transaction_manager_status_mut(
-                conn
-            ).transaction_depth().expect("Transaction depth")
-        );
-    }
-
-    #[test]
-    #[cfg(feature = "mysql")]
-    fn nested_mysql_transaction_is_rolled_back_upon_syntax_error() {
-        use crate::connection::transaction_manager::AnsiTransactionManager;
-        use crate::connection::transaction_manager::TransactionManager;
-        use crate::*;
-        use std::num::NonZeroU32;
-
-        let conn = &mut crate::test_helpers::connection_no_transaction();
-        assert_eq!(
-            None,
-            <AnsiTransactionManager as TransactionManager<MysqlConnection>>::transaction_manager_status_mut(
-                conn
-            ).transaction_depth().expect("Transaction depth")
-        );
-        let result = conn.transaction(|conn| {
-            assert_eq!(
-                NonZeroU32::new(1),
-                <AnsiTransactionManager as TransactionManager<MysqlConnection>>::transaction_manager_status_mut(
-                    conn
-            ).transaction_depth().expect("Transaction depth")
-            );
-            let result = conn.transaction(|conn| {
-                assert_eq!(
-                    NonZeroU32::new(2),
-                    <AnsiTransactionManager as TransactionManager<MysqlConnection>>::transaction_manager_status_mut(
-                        conn
-            ).transaction_depth().expect("Transaction depth")
-                );
-                // In MySQL, a syntax error does not break the transaction block
-                sql_query("SELECT_SYNTAX_ERROR 1").execute(conn)
-            });
-            assert!(result.is_err());
-            assert_eq!(
-                NonZeroU32::new(1),
-                <AnsiTransactionManager as TransactionManager<MysqlConnection>>::transaction_manager_status_mut(
-                    conn
-            ).transaction_depth().expect("Transaction depth")
-            );
-            let query_result = sql_query("SELECT 1").execute(conn);
-            assert!(query_result.is_ok());
-            query_result
-        });
-        assert!(result.is_ok());
-        assert_eq!(
-            None,
-            <AnsiTransactionManager as TransactionManager<MysqlConnection>>::transaction_manager_status_mut(
-                conn
-            ).transaction_depth().expect("Transaction depth")
-        );
-    }
-
-    #[test]
-    #[cfg(feature = "mysql")]
-    // This function uses a collect with side effects (spawning threads)
-    // so clippy is wrong here
-    #[allow(clippy::needless_collect)]
-    fn mysql_transaction_depth_commits_tracked_properly_on_serialization_failure() {
-        use crate::result::DatabaseErrorKind::SerializationFailure;
-        use crate::result::Error::DatabaseError;
-        use crate::*;
-        use std::num::NonZeroU32;
-        use std::sync::{Arc, Barrier};
-        use std::thread;
-
-        table! {
-            #[sql_name = "mysql_transaction_depth_is_tracked_properly_on_commit_failure"]
-            serialization_example {
-                id -> Integer,
-                class -> Integer,
-            }
-        }
-
-        let conn = &mut crate::test_helpers::connection_no_transaction();
-
-        sql_query(
-            "DROP TABLE IF EXISTS mysql_transaction_depth_is_tracked_properly_on_commit_failure;",
-        )
-        .execute(conn)
-        .unwrap();
-        sql_query(
-            r#"
-            CREATE TABLE mysql_transaction_depth_is_tracked_properly_on_commit_failure (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                class INTEGER NOT NULL
-            )
-        "#,
-        )
-        .execute(conn)
-        .unwrap();
-
-        insert_into(serialization_example::table)
-            .values(&vec![
-                serialization_example::class.eq(1),
-                serialization_example::class.eq(2),
-            ])
-            .execute(conn)
-            .unwrap();
-
-        let before_barrier = Arc::new(Barrier::new(2));
-        let after_barrier = Arc::new(Barrier::new(2));
-
-        let threads = (1..3)
-            .map(|i| {
-                let before_barrier = before_barrier.clone();
-                let after_barrier = after_barrier.clone();
-                thread::spawn(move || {
-                    use crate::connection::transaction_manager::AnsiTransactionManager;
-                    use crate::connection::transaction_manager::TransactionManager;
-                    let conn = &mut crate::test_helpers::connection_no_transaction();
-                    assert_eq!(None, <AnsiTransactionManager as TransactionManager<MysqlConnection>>::transaction_manager_status_mut(conn).transaction_depth().expect("Transaction depth"));
-                    crate::sql_query("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE").execute(conn)?;
-
-                    let result =
-                    conn.transaction(|conn| {
-                        assert_eq!(NonZeroU32::new(1), <AnsiTransactionManager as TransactionManager<MysqlConnection>>::transaction_manager_status_mut(conn).transaction_depth().expect("Transaction depth"));
-                        let _ = serialization_example::table
-                            .filter(serialization_example::class.eq(i))
-                            .count()
-                            .execute(conn)?;
-
-                        let other_i = if i == 1 { 2 } else { 1 };
-                        let q = insert_into(serialization_example::table)
-                            .values(serialization_example::class.eq(other_i));
-                        before_barrier.wait();
-
-                        let r = q.execute(conn);
-                        after_barrier.wait();
-                        r
-                    });
-
-                    assert_eq!(None, <AnsiTransactionManager as TransactionManager<MysqlConnection>>::transaction_manager_status_mut(conn).transaction_depth().expect("Transaction depth"));
-
-                    let second_trans_result = conn.transaction(|conn| crate::sql_query("SELECT 1").execute(conn));
-                    assert!(second_trans_result.is_ok(), "Expected the thread connections to have been rolled back or committed, but second transaction exited with {:?}", second_trans_result);
-                    result
-                })
-            })
-            .collect::<Vec<_>>();
-        let second_trans_result =
-            conn.transaction(|conn| crate::sql_query("SELECT 1").execute(conn));
-        assert!(second_trans_result.is_ok(), "Expected the main connection to have been rolled back or committed, but second transaction exited with {:?}", second_trans_result);
-
-        let mut results = threads
-            .into_iter()
-            .map(|t| t.join().unwrap())
-            .collect::<Vec<_>>();
-
-        results.sort_by_key(|r| r.is_err());
-        assert!(results[0].is_ok(), "Got {:?} instead", results);
-        // Note that contrary to Postgres, this is not a commit failure
-        assert!(
-            matches!(&results[1], Err(DatabaseError(SerializationFailure, _))),
-            "Got {:?} instead",
-            results
-        );
-    }
-
-    #[test]
-    #[cfg(feature = "mysql")]
-    // This function uses a collect with side effects (spawning threads)
-    // so clippy is wrong here
-    #[allow(clippy::needless_collect)]
-    fn mysql_nested_transaction_depth_commits_tracked_properly_on_serialization_failure() {
-        use crate::result::DatabaseErrorKind::SerializationFailure;
-        use crate::result::Error::DatabaseError;
-        use crate::*;
-        use std::num::NonZeroU32;
-        use std::sync::{Arc, Barrier};
-        use std::thread;
-
-        table! {
-            #[sql_name = "mysql_nested_trans_depth_is_tracked_properly_on_commit_failure"]
-            serialization_example {
-                id -> Integer,
-                class -> Integer,
-            }
-        }
-
-        let conn = &mut crate::test_helpers::connection_no_transaction();
-
-        sql_query(
-            "DROP TABLE IF EXISTS mysql_nested_trans_depth_is_tracked_properly_on_commit_failure;",
-        )
-        .execute(conn)
-        .unwrap();
-        sql_query(
-            r#"
-            CREATE TABLE mysql_nested_trans_depth_is_tracked_properly_on_commit_failure (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                class INTEGER NOT NULL
-            )
-        "#,
-        )
-        .execute(conn)
-        .unwrap();
-
-        insert_into(serialization_example::table)
-            .values(&vec![
-                serialization_example::class.eq(1),
-                serialization_example::class.eq(2),
-            ])
-            .execute(conn)
-            .unwrap();
-
-        let before_barrier = Arc::new(Barrier::new(2));
-        let after_barrier = Arc::new(Barrier::new(2));
-
-        let threads = (1..3)
-            .map(|i| {
-                let before_barrier = before_barrier.clone();
-                let after_barrier = after_barrier.clone();
-                thread::spawn(move || {
-                    use crate::connection::transaction_manager::AnsiTransactionManager;
-                    use crate::connection::transaction_manager::TransactionManager;
-                    let conn = &mut crate::test_helpers::connection_no_transaction();
-                    assert_eq!(None, <AnsiTransactionManager as TransactionManager<MysqlConnection>>::transaction_manager_status_mut(conn).transaction_depth().expect("Transaction depth"));
-                    crate::sql_query("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE").execute(conn)?;
-
-                    let result =
-                    conn.transaction(|conn| {
-                        assert_eq!(NonZeroU32::new(1), <AnsiTransactionManager as TransactionManager<MysqlConnection>>::transaction_manager_status_mut(conn).transaction_depth().expect("Transaction depth"));
-                       conn.transaction(|conn| {
-                            assert_eq!(NonZeroU32::new(2), <AnsiTransactionManager as TransactionManager<MysqlConnection>>::transaction_manager_status_mut(conn).transaction_depth().expect("Transaction depth"));
-                            let _ = serialization_example::table
-                                .filter(serialization_example::class.eq(i))
-                                .count()
-                                .execute(conn)?;
-
-                            let other_i = if i == 1 { 2 } else { 1 };
-                            let q = insert_into(serialization_example::table)
-                                .values(serialization_example::class.eq(other_i));
-                            before_barrier.wait();
-
-                            let r = q.execute(conn);
-                            after_barrier.wait();
-                            r
-                        })
-                    });
-
-                    assert_eq!(None, <AnsiTransactionManager as TransactionManager<MysqlConnection>>::transaction_manager_status_mut(conn).transaction_depth().expect("Transaction depth"));
-
-                    let second_trans_result = conn.transaction(|conn| crate::sql_query("SELECT 1").execute(conn));
-                    assert!(second_trans_result.is_ok(), "Expected the thread connections to have been rolled back or committed, but second transaction exited with {:?}", second_trans_result);
-                    result
-                })
-            })
-            .collect::<Vec<_>>();
-        let second_trans_result =
-            conn.transaction(|conn| crate::sql_query("SELECT 1").execute(conn));
-        assert!(second_trans_result.is_ok(), "Expected the main connection to have been rolled back or committed, but second transaction exited with {:?}", second_trans_result);
-
-        let mut results = threads
-            .into_iter()
-            .map(|t| t.join().unwrap())
-            .collect::<Vec<_>>();
-
-        results.sort_by_key(|r| r.is_err());
-        assert!(results[0].is_ok(), "Got {:?} instead", results);
-        assert!(
-            matches!(&results[1], Err(DatabaseError(SerializationFailure, _))),
-            "Got {:?} instead",
-            results
-        );
-    }
-
-    #[test]
-    #[cfg(feature = "sqlite")]
-    fn sqlite_transaction_is_rolled_back_upon_deferred_constraint_failure() {
-        use crate::connection::transaction_manager::AnsiTransactionManager;
-        use crate::connection::transaction_manager::TransactionManager;
-        use crate::result::Error;
-        use crate::*;
-        use std::num::NonZeroU32;
-
-        let conn = &mut crate::test_helpers::connection();
-        assert_eq!(
-            None,
-            <AnsiTransactionManager as TransactionManager<SqliteConnection>>::transaction_manager_status_mut(
-                conn
-            ).transaction_depth().expect("Transaction depth")
-        );
-        let result: Result<_, Error> = conn.transaction(|conn| {
-            assert_eq!(
-                NonZeroU32::new(1),
-                <AnsiTransactionManager as TransactionManager<SqliteConnection>>::transaction_manager_status_mut(
-                    conn
-            ).transaction_depth().expect("Transaction depth")
-            );
-            sql_query("DROP TABLE IF EXISTS deferred_commit").execute(conn)?;
-            sql_query("CREATE TABLE deferred_commit(id INT UNIQUE INITIALLY DEFERRED)").execute(conn)?;
-            sql_query("INSERT INTO deferred_commit VALUES(1)").execute(conn)?;
-            let result = sql_query("INSERT INTO deferred_commit VALUES(1)").execute(conn);
-            assert!(result.is_ok());
-            Ok(())
-        });
-        assert!(result.is_err());
-        assert_eq!(
-            None,
-            <AnsiTransactionManager as TransactionManager<SqliteConnection>>::transaction_manager_status_mut(
-                conn
-            ).transaction_depth().expect("Transaction depth")
-        );
     }
 
     // regression test for #3470

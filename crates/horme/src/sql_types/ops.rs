@@ -23,7 +23,7 @@
 //! impl<ST, T> std::ops::Add<T> for my_column
 //! where
 //!     T: AsExpression<ST>,
-//!     my_column::SqlType: diesel::ops::Add<ST>,
+//!     my_column::SqlType: horme::ops::Add<ST>,
 //! ```
 //!
 //! This impl is not valid in Rust, as `ST` is not constrained by the trait or

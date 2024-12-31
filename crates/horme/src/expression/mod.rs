@@ -74,9 +74,6 @@ pub(crate) mod dsl {
     #[cfg(feature = "postgres_backend")]
     pub use crate::pg::expression::dsl::*;
 
-    #[cfg(feature = "sqlite")]
-    pub use crate::sqlite::expression::dsl::*;
-
     /// The return type of [`count(expr)`](crate::dsl::count())
     pub type count<Expr> = super::count::count<SqlTypeOf<Expr>, Expr>;
 
@@ -88,9 +85,6 @@ pub(crate) mod dsl {
 
     /// The return type of [`date(expr)`](crate::dsl::date())
     pub type date<Expr> = super::functions::date_and_time::date<Expr>;
-
-    #[cfg(feature = "mysql_backend")]
-    pub use crate::mysql::query_builder::DuplicatedKeys;
 }
 
 #[doc(inline)]
@@ -128,7 +122,7 @@ pub mod expression_types {
     /// Query nodes with this expression type do not have a statically at compile
     /// time known expression type.
     ///
-    /// An example for such a query node in diesel itself, is `sql_query` as
+    /// An example for such a query node in horme itself, is `sql_query` as
     /// we do not know which fields are returned from such a query at compile time.
     ///
     /// For loading values from queries returning a type of this expression, consider
@@ -224,7 +218,7 @@ where
 }
 
 #[doc(inline)]
-pub use diesel_derives::AsExpression;
+pub use horme_derives::AsExpression;
 
 impl<T, ST> AsExpression<ST> for T
 where
@@ -252,7 +246,7 @@ where
 /// # use schema::users;
 /// #
 /// # fn main() {
-/// use diesel::sql_types::Text;
+/// use horme::sql_types::Text;
 /// #   let conn = &mut establish_connection();
 /// let names = users::table
 ///     .select("The Amazing ".into_sql::<Text>().concat(users::name))
@@ -392,8 +386,8 @@ where
 /// # include!("../doctest_setup.rs");
 /// #
 /// use schema::users;
-/// use diesel::prelude::{Queryable, Selectable};
-/// use diesel::backend::Backend;
+/// use horme::prelude::{Queryable, Selectable};
+/// use horme::backend::Backend;
 ///
 /// #[derive(Queryable, PartialEq, Debug)]
 /// struct User {
@@ -479,7 +473,7 @@ where
 /// }
 ///
 /// #[derive(Debug, PartialEq, Queryable, Selectable)]
-/// #[diesel(table_name = posts)]
+/// #[horme(table_name = posts)]
 /// struct PostTitle {
 ///     title: String,
 /// }
@@ -518,16 +512,16 @@ where
 /// }
 ///
 /// #[derive(Debug, PartialEq, Queryable, Selectable)]
-/// #[diesel(table_name = posts)]
+/// #[horme(table_name = posts)]
 /// struct PostTitle {
 ///     title: String,
 /// }
 ///
 /// #[derive(Debug, PartialEq, Queryable, Selectable)]
 /// struct UserPost {
-///     #[diesel(embed)]
+///     #[horme(embed)]
 ///     user: User,
-///     #[diesel(embed)]
+///     #[horme(embed)]
 ///     post_title: PostTitle,
 /// }
 ///
@@ -579,7 +573,7 @@ where
 /// ```rust
 /// # include!("../doctest_setup.rs");
 /// use schema::{users, posts};
-/// use diesel::dsl;
+/// use horme::dsl;
 ///
 /// #[derive(Debug, PartialEq, Queryable, Selectable)]
 /// struct User {
@@ -588,24 +582,24 @@ where
 /// }
 ///
 /// #[derive(Debug, PartialEq, Queryable, Selectable)]
-/// #[diesel(table_name = posts)]
+/// #[horme(table_name = posts)]
 /// struct PostTitle {
 ///     title: String,
 /// }
 ///
 /// #[derive(Debug, PartialEq, Queryable, Selectable)]
 /// struct UserPost {
-///     #[diesel(select_expression = users::columns::id)]
-///     #[diesel(select_expression_type = users::columns::id)]
+///     #[horme(select_expression = users::columns::id)]
+///     #[horme(select_expression_type = users::columns::id)]
 ///     id: i32,
-///     #[diesel(select_expression = users::columns::name)]
+///     #[horme(select_expression = users::columns::name)]
 ///     name: String,
-///     #[diesel(select_expression = complex_fragment_for_title())]
+///     #[horme(select_expression = complex_fragment_for_title())]
 ///     title: String,
 /// #   #[cfg(feature = "chrono")]
-///     #[diesel(select_expression = diesel::dsl::now)]
+///     #[horme(select_expression = horme::dsl::now)]
 ///     access_time: chrono::NaiveDateTime,
-///     #[diesel(select_expression = users::columns::id.eq({let id: i32 = FOO; id}))]
+///     #[horme(select_expression = users::columns::id.eq({let id: i32 = FOO; id}))]
 ///     user_id_is_foo: bool,
 /// }
 /// const FOO: i32 = 42; // Type of FOO can't be inferred automatically in the select_expression
@@ -648,7 +642,7 @@ pub trait Selectable<DB: Backend> {
 }
 
 #[doc(inline)]
-pub use diesel_derives::Selectable;
+pub use horme_derives::Selectable;
 
 /// This helper trait provides several methods for
 /// constructing a select or returning clause based on a
@@ -709,7 +703,7 @@ impl<T: ValidGrouping<GB> + ?Sized, GB> ValidGrouping<GB> for &T {
 }
 
 #[doc(inline)]
-pub use diesel_derives::ValidGrouping;
+pub use horme_derives::ValidGrouping;
 
 #[doc(hidden)]
 pub trait IsContainedInGroupBy<T> {
@@ -859,7 +853,7 @@ use crate::query_builder::{QueryFragment, QueryId};
 /// ```rust
 /// # include!("../doctest_setup.rs");
 /// # use schema::users;
-/// use diesel::sql_types::Bool;
+/// use horme::sql_types::Bool;
 ///
 /// # fn main() {
 /// #     run_test().unwrap();
@@ -873,7 +867,7 @@ use crate::query_builder::{QueryFragment, QueryId};
 /// }
 ///
 /// # /*
-/// type DB = diesel::sqlite::Sqlite;
+/// type DB = horme::sqlite::Sqlite;
 /// # */
 ///
 /// fn find_user(search: Search) -> Box<dyn BoxableExpression<users::table, DB, SqlType = Bool>> {
@@ -902,9 +896,9 @@ use crate::query_builder::{QueryFragment, QueryId};
 /// # include!("../doctest_setup.rs");
 ///
 /// # use schema::users;
-/// use diesel::sql_types::Text;
-/// use diesel::dsl;
-/// use diesel::expression::ValidGrouping;
+/// use horme::sql_types::Text;
+/// use horme::dsl;
+/// use horme::expression::ValidGrouping;
 ///
 /// # fn main() {
 /// #     run_test().unwrap();
@@ -918,7 +912,7 @@ use crate::query_builder::{QueryFragment, QueryId};
 /// }
 ///
 /// # /*
-/// type DB = diesel::sqlite::Sqlite;
+/// type DB = horme::sqlite::Sqlite;
 /// # */
 ///
 /// fn selection<GB>(
@@ -970,8 +964,8 @@ use crate::query_builder::{QueryFragment, QueryId};
 /// ```rust
 /// # include!("../doctest_setup.rs");
 /// # use schema::{users, posts};
-/// use diesel::sql_types::Bool;
-/// use diesel::dsl::InnerJoinQuerySource;
+/// use horme::sql_types::Bool;
+/// use horme::dsl::InnerJoinQuerySource;
 ///
 /// # fn main() {
 /// #     run_test().unwrap();
@@ -985,7 +979,7 @@ use crate::query_builder::{QueryFragment, QueryId};
 /// }
 ///
 /// # /*
-/// type DB = diesel::sqlite::Sqlite;
+/// type DB = horme::sqlite::Sqlite;
 /// # */
 ///
 /// fn filter_user_posts(

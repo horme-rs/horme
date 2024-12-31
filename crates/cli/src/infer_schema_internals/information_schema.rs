@@ -5,8 +5,6 @@ use horme::connection::LoadConnection;
 use horme::deserialize::FromSql;
 use horme::dsl::*;
 use horme::expression::QueryMetadata;
-#[cfg(feature = "mysql")]
-use horme::mysql::Mysql;
 #[cfg(feature = "postgres")]
 use horme::pg::Pg;
 use horme::query_builder::QueryFragment;
@@ -27,20 +25,6 @@ pub trait DefaultSchema: Backend {
 impl DefaultSchema for Pg {
     fn default_schema<C>(_conn: &mut C) -> QueryResult<String> {
         Ok("public".into())
-    }
-}
-
-#[cfg(feature = "mysql")]
-define_sql_function!(fn database() -> VarChar);
-
-#[cfg(feature = "mysql")]
-impl DefaultSchema for Mysql {
-    fn default_schema<C>(conn: &mut C) -> QueryResult<String>
-    where
-        C: LoadConnection<Backend = Self>,
-        String: FromSql<sql_types::Text, C::Backend>,
-    {
-        select(database()).get_result(conn)
     }
 }
 

@@ -1,7 +1,7 @@
 //! Helper macros to define custom sql functions
 
 #[doc(inline)]
-pub use diesel_derives::define_sql_function;
+pub use horme_derives::define_sql_function;
 
 pub(crate) mod aggregate_folding;
 pub(crate) mod aggregate_ordering;

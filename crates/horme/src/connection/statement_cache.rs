@@ -107,11 +107,11 @@ use super::Instrumentation;
 use std::collections::HashMap;
 use std::hash::Hash;
 
-use diesel::backend::Backend;
-use diesel::connection::statement_cache::{MaybeCached, PrepareForCache, StatementCacheKey};
-use diesel::connection::Instrumentation;
-use diesel::connection::InstrumentationEvent;
-use diesel::QueryResult;
+use horme::backend::Backend;
+use horme::connection::statement_cache::{MaybeCached, PrepareForCache, StatementCacheKey};
+use horme::connection::Instrumentation;
+use horme::connection::InstrumentationEvent;
+use horme::QueryResult;
 use futures_util::{future, FutureExt};
 
 #[derive(Default)]
@@ -250,7 +250,6 @@ where
     #[cfg(any(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
         feature = "postgres",
-        all(feature = "sqlite", test)
     ))]
     #[cfg_attr(
         doc_cfg,

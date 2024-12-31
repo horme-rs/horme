@@ -54,11 +54,11 @@ impl<Inner> SqlQuery<Inner> {
     /// # }
     /// #
     /// # fn main() {
-    /// #     use diesel::sql_query;
-    /// #     use diesel::sql_types::{Integer, Text};
+    /// #     use horme::sql_query;
+    /// #     use horme::sql_types::{Integer, Text};
     /// #
     /// #     let connection = &mut establish_connection();
-    /// #     diesel::insert_into(users::table)
+    /// #     horme::insert_into(users::table)
     /// #         .values(users::name.eq("Jim"))
     /// #         .execute(connection).unwrap();
     /// # #[cfg(feature = "postgres")]
@@ -192,11 +192,11 @@ impl<Query, Value, ST> UncheckedBind<Query, Value, ST> {
     /// # }
     /// #
     /// # fn main() {
-    /// #     use diesel::sql_query;
-    /// #     use diesel::sql_types::{Integer, Text};
+    /// #     use horme::sql_query;
+    /// #     use horme::sql_types::{Integer, Text};
     /// #
     /// #     let connection = &mut establish_connection();
-    /// #     diesel::insert_into(users::table)
+    /// #     horme::insert_into(users::table)
     /// #         .values(users::name.eq("Jim"))
     /// #         .execute(connection).unwrap();
     /// # #[cfg(feature = "postgres")]

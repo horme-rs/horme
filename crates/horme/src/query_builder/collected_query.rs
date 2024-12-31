@@ -6,7 +6,7 @@ use crate::sql_types::Untyped;
 #[derive(Debug)]
 #[must_use = "Queries are only executed when calling `load`, `get_result` or similar."]
 /// A SQL query variant with already collected bind data which can be moved
-#[diesel_derives::__diesel_public_if(
+#[horme_derives::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 pub struct CollectedQuery<T> {
