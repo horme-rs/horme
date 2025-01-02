@@ -66,7 +66,7 @@ pub trait QueryId {
 }
 
 #[doc(inline)]
-pub use horme_derives::QueryId;
+pub use horme_macros::QueryId;
 
 impl QueryId for () {
     type QueryId = ();

@@ -266,7 +266,7 @@ where
 }
 
 #[doc(inline)]
-pub use horme_derives::Queryable;
+pub use horme_macros::Queryable;
 
 /// Deserializes the result of a query constructed with [`sql_query`].
 ///
@@ -362,7 +362,7 @@ where
 }
 
 #[doc(inline)]
-pub use horme_derives::QueryableByName;
+pub use horme_macros::QueryableByName;
 
 /// Deserialize a single field of a given SQL type.
 ///
@@ -459,7 +459,7 @@ pub trait FromSqlRow<ST, DB: Backend>: Sized {
 }
 
 #[doc(inline)]
-pub use horme_derives::FromSqlRow;
+pub use horme_macros::FromSqlRow;
 
 /// A marker trait indicating that the corresponding type consumes a static at
 /// compile time known number of field

@@ -102,4 +102,4 @@ macro_rules! impl_positional_order_expr_for_all_tuples {
     };
 }
 
-horme_derives::__horme_for_each_tuple!(impl_positional_order_expr_for_all_tuples);
+horme_macros::__horme_for_each_tuple!(impl_positional_order_expr_for_all_tuples);

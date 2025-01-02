@@ -171,4 +171,4 @@ macro_rules! copy_target_for_columns {
     }
 }
 
-horme_derives::__horme_for_each_tuple!(copy_target_for_columns);
+horme_macros::__horme_for_each_tuple!(copy_target_for_columns);

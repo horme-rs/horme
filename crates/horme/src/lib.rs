@@ -256,7 +256,7 @@
 #![deny(unsafe_code)]
 #![cfg_attr(test, allow(clippy::map_unwrap_or, clippy::unwrap_used))]
 
-extern crate horme_derives;
+extern crate horme_macros;
 
 #[macro_use]
 #[doc(hidden)]
@@ -300,7 +300,7 @@ pub mod pg;
 mod type_impls;
 mod util;
 
-pub use horme_derives::MultiConnection;
+pub use horme_macros::MultiConnection;
 
 #[allow(unknown_lints, ambiguous_glob_reexports)]
 pub mod dsl {
@@ -323,7 +323,7 @@ pub mod dsl {
     pub use crate::query_builder::functions::{copy_from, copy_to};
 
     #[doc(inline)]
-    pub use horme_derives::auto_type;
+    pub use horme_macros::auto_type;
 
     #[cfg(feature = "postgres_backend")]
     #[doc(inline)]
@@ -727,7 +727,7 @@ pub mod prelude {
         QueryResult,
     };
     #[doc(inline)]
-    pub use horme_derives::table_proc as table;
+    pub use horme_macros::table_proc as table;
 
     #[doc(inline)]
     #[cfg(feature = "postgres_backend")]

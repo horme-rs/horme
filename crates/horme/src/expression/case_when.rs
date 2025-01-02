@@ -1,7 +1,7 @@
 use crate::expression::grouped::Grouped;
 use crate::expression::{helper_types, Expression};
 use crate::sql_types::{BoolOrNullableBool, SqlType};
-use horme_derives::{DieselNumericOps, QueryId, ValidGrouping};
+use horme_macros::{DieselNumericOps, QueryId, ValidGrouping};
 
 use super::{AsExpression, TypedExpressionType};
 
@@ -138,7 +138,7 @@ pub(crate) use non_public_types::*;
 mod non_public_types {
     use super::CaseWhen;
 
-    use horme_derives::{QueryId, ValidGrouping};
+    use horme_macros::{QueryId, ValidGrouping};
 
     use crate::expression::{
         AppearsOnTable, Expression, SelectableExpression, TypedExpressionType,

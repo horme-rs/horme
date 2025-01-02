@@ -357,7 +357,7 @@ pub trait SupportsCombinationClause<Combinator, Rule> {}
 
 #[derive(Debug, Copy, Clone, QueryId)]
 /// Wrapper used to wrap rhs sql in parenthesis when supported by backend
-#[horme_derives::__horme_public_if(
+#[horme_macros::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
     public_fields(inner)
 )]

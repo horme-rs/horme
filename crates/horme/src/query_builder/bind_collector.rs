@@ -7,7 +7,7 @@ use crate::serialize::{IsNull, Output, ToSql};
 use crate::sql_types::{HasSqlType, TypeMetadata};
 
 #[doc(inline)]
-#[horme_derives::__horme_public_if(
+#[horme_macros::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 pub(crate) use self::private::ByteWrapper;
@@ -38,7 +38,7 @@ pub trait BindCollector<'a, DB: TypeMetadata>: Sized {
     // For backward compatibility reasons we provide a default implementation
     // but custom backends that want to support `#[derive(MultiConnection)]`
     // need to provide a customized implementation of this function
-    #[horme_derives::__horme_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     fn push_null_value(&mut self, _metadata: DB::TypeMetadata) -> QueryResult<()> {
@@ -49,7 +49,7 @@ pub trait BindCollector<'a, DB: TypeMetadata>: Sized {
 /// A movable version of the bind collector which allows it to be extracted, moved and refilled.
 ///
 /// This is mostly useful in async context where bind data needs to be moved across threads.
-#[horme_derives::__horme_public_if(
+#[horme_macros::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 pub trait MoveableBindCollector<DB: TypeMetadata> {
@@ -69,7 +69,7 @@ pub trait MoveableBindCollector<DB: TypeMetadata> {
 ///
 /// For most backends, this is the concrete implementation of `BindCollector`
 /// that should be used.
-#[horme_derives::__horme_public_if(
+#[horme_macros::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
     public_fields(metadata, binds)
 )]

@@ -6,7 +6,7 @@ pub(crate) use self::batch_insert::BatchInsert;
 pub(crate) use self::column_list::ColumnList;
 pub(crate) use self::insert_from_select::InsertFromSelect;
 pub(crate) use self::private::Insert;
-#[horme_derives::__horme_public_if(
+#[horme_macros::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 pub(crate) use self::private::{InsertOrIgnore, Replace};
@@ -136,7 +136,7 @@ where
 /// - `Ret`: The `RETURNING` clause of the query. The specific types used to
 ///   represent this are private. You can safely rely on the default type
 ///   representing a query without a `RETURNING` clause.
-#[horme_derives::__horme_public_if(
+#[horme_macros::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
     public_fields(operator, target, records, returning)
 )]
@@ -173,7 +173,7 @@ where
 
 impl<T: QuerySource, U, Op, Ret> InsertStatement<T, U, Op, Ret> {
     /// Create a new InsertStatement instance
-    #[horme_derives::__horme_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub(crate) fn new(target: T, records: U, operator: Op, returning: Ret) -> Self {

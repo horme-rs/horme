@@ -621,9 +621,9 @@ pub trait SingleValue: SqlType {}
 impl<T: SqlType + SingleValue> SingleValue for Nullable<T> {}
 
 #[doc(inline)]
-pub use horme_derives::DieselNumericOps;
+pub use horme_macros::DieselNumericOps;
 #[doc(inline)]
-pub use horme_derives::SqlType;
+pub use horme_macros::SqlType;
 
 /// A marker trait for SQL types
 ///

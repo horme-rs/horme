@@ -122,7 +122,7 @@ macro_rules! tuple_impls {
     }
 }
 
-horme_derives::__horme_for_each_tuple!(tuple_impls);
+horme_macros::__horme_for_each_tuple!(tuple_impls);
 
 /// An ARRAY[...] literal.
 #[derive(Debug, Clone, Copy, QueryId)]

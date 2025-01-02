@@ -20,7 +20,7 @@ impl<T, DB> DebugQuery for crate::query_builder::DebugQuery<'_, T, DB> where Sel
 /// to cast from a reference of a unsized type like `&str`
 /// to a reference of a trait object even if that
 /// type implements all necessary traits
-#[horme_derives::__horme_public_if(
+#[horme_macros::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 pub(crate) struct StrQueryHelper<'query> {
@@ -29,7 +29,7 @@ pub(crate) struct StrQueryHelper<'query> {
 
 impl<'query> StrQueryHelper<'query> {
     /// Construct a new `StrQueryHelper`
-    #[horme_derives::__horme_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     #[cfg(any(
@@ -316,7 +316,7 @@ where
     }
 }
 
-#[horme_derives::__horme_public_if(
+#[horme_macros::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 /// An optional dyn instrumentation.
@@ -351,7 +351,7 @@ impl DerefMut for DynInstrumentation {
 
 impl DynInstrumentation {
     /// Create a instance of the default instrumentation provider
-    #[horme_derives::__horme_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub(crate) fn default_instrumentation() -> Self {
@@ -362,7 +362,7 @@ impl DynInstrumentation {
     }
 
     /// Create a noop instrumentation provider instance
-    #[horme_derives::__horme_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub(crate) fn none() -> Self {
@@ -373,7 +373,7 @@ impl DynInstrumentation {
     }
 
     /// register an event with the given instrumentation implementation
-    #[horme_derives::__horme_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub(crate) fn on_connection_event(&mut self, event: InstrumentationEvent<'_>) {

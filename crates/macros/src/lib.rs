@@ -30,7 +30,6 @@ mod field;
 mod model;
 mod parsers;
 mod util;
-mod auto_type;
 
 mod as_changeset;
 mod as_expression;
@@ -50,6 +49,7 @@ mod sql_function;
 mod sql_type;
 mod table;
 mod valid_grouping;
+mod auto_type;
 
 /// Implements `AsChangeset`
 ///
@@ -62,15 +62,20 @@ mod valid_grouping;
 /// from the name of the corresponding column, you can annotate the field with
 /// `#[horme(column_name = some_column_name)]`.
 ///
+/// Your struct can also contain fields which implement `AsChangeset`. This is
+/// useful when you want to have one field map to more than one column (for
+/// example, an enum that maps to a label and a value column). Add
+/// `#[horme(embed)]` to any such fields.
+///
 /// To provide custom serialization behavior for a field, you can use
-/// `#[horme(serialize_as = SomeType)]`. If this attribute is present, Horme
+/// `#[horme(serialize_as = SomeType)]`. If this attribute is present, Diesel
 /// will call `.into` on the corresponding field and serialize the instance of `SomeType`,
 /// rather than the actual field on your struct. This can be used to add custom behavior for a
-/// single field, or use types that are otherwise unsupported by Horme.
-/// Normally, Horme produces two implementations of the `AsChangeset` trait for your
+/// single field, or use types that are otherwise unsupported by Diesel.
+/// Normally, Diesel produces two implementations of the `AsChangeset` trait for your
 /// struct using this derive: one for an owned version and one for a borrowed version.
 /// Using `#[horme(serialize_as)]` implies a conversion using `.into` which consumes the underlying value.
-/// Hence, once you use `#[horme(serialize_as)]`, Horme can no longer insert borrowed
+/// Hence, once you use `#[horme(serialize_as)]`, Diesel can no longer insert borrowed
 /// versions of your struct.
 ///
 /// By default, any `Option` fields on the struct are skipped if their value is
@@ -98,12 +103,16 @@ mod valid_grouping;
 /// * `#[horme(column_name = some_column_name)]`, overrides the column name
 ///    of the current field to `some_column_name`. By default, the field
 ///    name is used as column name.
+/// * `#[horme(embed)]`, specifies that the current field maps not only
+///    to a single database field, but is a struct that implements `AsChangeset`.
 /// * `#[horme(serialize_as = SomeType)]`, instead of serializing the actual
-///    field type, Horme will convert the field into `SomeType` using `.into` and
+///    field type, Diesel will convert the field into `SomeType` using `.into` and
 ///    serialize that instead. By default, this derive will serialize directly using
 ///    the actual field type.
 /// * `#[horme(treat_none_as_null = true/false)]`, overrides the container-level
 ///   `treat_none_as_null` attribute for the current field.
+/// * `#[horme(skip_update)]`, skips updating this field. Useful for working with
+///    generated columns.
 #[proc_macro_derive(AsChangeset, attributes(horme))]
 pub fn derive_as_changeset(input: TokenStream) -> TokenStream {
     as_changeset::derive(parse_macro_input!(input))
@@ -126,6 +135,8 @@ pub fn derive_as_changeset(input: TokenStream) -> TokenStream {
 /// you can specify this by adding the annotation `#[horme(not_sized)]`
 /// as attribute on the type. This will skip the impls for non-reference types.
 ///
+/// Using this derive requires implementing the `ToSql` trait for your type.
+///
 /// # Attributes:
 ///
 /// ## Required container attributes
@@ -138,7 +149,7 @@ pub fn derive_as_changeset(input: TokenStream) -> TokenStream {
 ///
 /// * `#[horme(not_sized)]`, to skip generating impls that require
 ///    that the type is `Sized`
-#[proc_macro_derive(AsExpression, attributes(horme))]
+#[ proc_macro_derive(AsExpression, attributes(horme))]
 pub fn derive_as_expression(input: TokenStream) -> TokenStream {
     as_expression::derive(parse_macro_input!(input))
         .unwrap_or_else(syn::Error::into_compile_error)
@@ -147,7 +158,7 @@ pub fn derive_as_expression(input: TokenStream) -> TokenStream {
 
 /// Implement required traits for the associations API
 ///
-/// This derive implements support for Horme's associations api. Check the
+/// This derive implements support for Diesel's associations api. Check the
 /// module level documentation of the `horme::associations` module for details.
 ///
 /// This derive generates the following impls:
@@ -187,15 +198,15 @@ pub fn derive_associations(input: TokenStream) -> TokenStream {
 }
 
 /// Implement numeric operators for the current query node
-#[proc_macro_derive(HormeNumericOps)]
+#[proc_macro_derive(DieselNumericOps)]
 pub fn derive_horme_numeric_ops(input: TokenStream) -> TokenStream {
     horme_numeric_ops::derive(parse_macro_input!(input)).into()
 }
 
-/// Implements `Queryable` for primitive types
+/// Implements `Queryable` for types that correspond to a single SQL type. The type must implement `FromSql`.
 ///
 /// This derive is mostly useful to implement support deserializing
-/// into rust types not supported by Horme itself.
+/// into rust types not supported by Diesel itself.
 ///
 /// There are no options or special considerations needed for this derive.
 #[proc_macro_derive(FromSqlRow, attributes(horme))]
@@ -213,7 +224,7 @@ pub fn derive_from_sql_row(input: TokenStream) -> TokenStream {
 ///
 /// By default, `#[derive(Identifiable)]` will assume that your table is
 /// in scope and its name is the plural form of your struct name.
-/// Horme uses basic pluralization rules.
+/// Diesel uses basic pluralization rules.
 /// It only adds an `s` to the end, and converts `CamelCase` to `snake_case`.
 /// If your table name doesn't follow this convention or is not in scope,
 /// you can specify a path to the table with `#[horme(table_name = path::to::table)]`.
@@ -266,15 +277,15 @@ pub fn derive_identifiable(input: TokenStream) -> TokenStream {
 /// `#[horme(embed)]` to any such fields.
 ///
 /// To provide custom serialization behavior for a field, you can use
-/// `#[horme(serialize_as = SomeType)]`. If this attribute is present, Horme
+/// `#[horme(serialize_as = SomeType)]`. If this attribute is present, Diesel
 /// will call `.into` on the corresponding field and serialize the instance of `SomeType`,
 /// rather than the actual field on your struct. This can be used to add custom behavior for a
-/// single field, or use types that are otherwise unsupported by Horme.
+/// single field, or use types that are otherwise unsupported by Diesel.
 /// Using `#[horme(serialize_as)]` is **incompatible** with `#[horme(embed)]`.
-/// Normally, Horme produces two implementations of the `Insertable` trait for your
+/// Normally, Diesel produces two implementations of the `Insertable` trait for your
 /// struct using this derive: one for an owned version and one for a borrowed version.
 /// Using `#[horme(serialize_as)]` implies a conversion using `.into` which consumes the underlying value.
-/// Hence, once you use `#[horme(serialize_as)]`, Horme can no longer insert borrowed
+/// Hence, once you use `#[horme(serialize_as)]`, Diesel can no longer insert borrowed
 /// versions of your struct.
 ///
 /// # Attributes
@@ -298,7 +309,7 @@ pub fn derive_identifiable(input: TokenStream) -> TokenStream {
 /// * `#[horme(embed)]`, specifies that the current field maps not only
 ///    to a single database field, but is a struct that implements `Insertable`
 /// * `#[horme(serialize_as = SomeType)]`, instead of serializing the actual
-///    field type, Horme will convert the field into `SomeType` using `.into` and
+///    field type, Diesel will convert the field into `SomeType` using `.into` and
 ///    serialize that instead. By default, this derive will serialize directly using
 ///    the actual field type.
 /// * `#[horme(treat_none_as_default_value = true/false)]`, overrides the container-level
@@ -353,7 +364,7 @@ pub fn derive_identifiable(input: TokenStream) -> TokenStream {
 /// # fn run_test() -> QueryResult<()> {
 /// #     use schema::users::dsl::*;
 /// #     let connection = &mut connection_no_data();
-/// #     horme::sql_query("CREATE TABLE users (id INTEGER PRIMARY KEY, name VARCHAR(255) NOT NULL)")
+/// #     horme::sql_query("CREATE TEMPORARY TABLE users (id INTEGER PRIMARY KEY, name VARCHAR(255) NOT NULL)")
 /// #         .execute(connection)
 /// #         .unwrap();
 /// let user = InsertableUser {
@@ -427,17 +438,17 @@ pub fn derive_query_id(input: TokenStream) -> TokenStream {
 /// your struct__ matches __all fields in the query__, including the order and
 /// count. This means that field order is significant if you're using
 /// `#[derive(Queryable)]`. __Field name has no effect__. If you see errors while
-/// loading data into a struct that derives `Queryable`: Consider using [`#[derive(Selectable)]`]
-/// + `#[horme(check_for_backend(YourBackendType))]` to check for mismatching fields at
-/// compile-time.
+/// loading data into a struct that derives `Queryable`: Consider using
+/// [`#[derive(Selectable)]`] + `#[horme(check_for_backend(YourBackendType))]`
+/// to check for mismatching fields at compile-time.
 ///
 /// To provide custom deserialization behavior for a field, you can use
-/// `#[horme(deserialize_as = SomeType)]`. If this attribute is present, Horme
+/// `#[horme(deserialize_as = SomeType)]`. If this attribute is present, Diesel
 /// will deserialize the corresponding field into `SomeType`, rather than the
 /// actual field type on your struct and then call
 /// [`.try_into`](https://doc.rust-lang.org/stable/std/convert/trait.TryInto.html#tymethod.try_into)
 /// to convert it to the actual field type. This can be used to add custom behavior for a
-/// single field, or use types that are otherwise unsupported by Horme.
+/// single field, or use types that are otherwise unsupported by Diesel.
 /// (Note: all types that have `Into<T>` automatically implement `TryInto<T>`,
 /// for cases where your conversion is not fallible.)
 ///
@@ -590,7 +601,7 @@ pub fn derive_queryable(input: TokenStream) -> TokenStream {
 /// Implements `QueryableByName` for untyped sql queries, such as that one generated
 /// by `sql_query`
 ///
-/// To derive this trait, Horme needs to know the SQL type of each field.
+/// To derive this trait, Diesel needs to know the SQL type of each field.
 /// It can get the data from the corresponding table type.
 /// It uses the `snake_case` type name with an added `s`.
 /// It is possible to change this default by using `#[horme(table_name = something)]`.
@@ -608,11 +619,11 @@ pub fn derive_queryable(input: TokenStream) -> TokenStream {
 /// Then all fields contained by that inner struct are loaded into the embedded struct.
 ///
 /// To provide custom deserialization behavior for a field, you can use
-/// `#[horme(deserialize_as = SomeType)]`. If this attribute is present, Horme
+/// `#[horme(deserialize_as = SomeType)]`. If this attribute is present, Diesel
 /// will deserialize the corresponding field into `SomeType`, rather than the
 /// actual field type on your struct and then call `.into` to convert it to the
 /// actual field type. This can be used to add custom behavior for a
-/// single field, or use types that are otherwise unsupported by Horme.
+/// single field, or use types that are otherwise unsupported by Diesel.
 ///
 /// # Attributes
 ///
@@ -876,7 +887,7 @@ pub fn derive_selectable(input: TokenStream) -> TokenStream {
 /// * `#[horme(postgres_type(name = "TypeName", schema = "public"))]` specifies support for
 ///    a postgresql type with the name `TypeName` in the schema `public`. Prefer this variant
 ///    for types with no stable OID (== everything but the builtin types). It is possible to leaf
-///    of the `schema` part. In that case, Horme defaults to the default postgres search path.
+///    of the `schema` part. In that case, Diesel defaults to the default postgres search path.
 /// * `#[horme(postgres_type(oid = 42, array_oid = 142))]`, specifies support for a
 ///    postgresql type with the given `oid` and `array_oid`. This variant
 ///    should only be used with types that have a stable OID.
@@ -885,7 +896,7 @@ pub fn derive_selectable(input: TokenStream) -> TokenStream {
 ///    in `SqliteType`
 /// * `#[horme(mysql_type(name = "TypeName"))]`, specifies support for a mysql type
 ///    with the given name. `TypeName` needs to be one of the possible values
-///    in `MysqlType`.
+///    in `MysqlType`
 #[proc_macro_derive(SqlType, attributes(horme))]
 pub fn derive_sql_type(input: TokenStream) -> TokenStream {
     sql_type::derive(parse_macro_input!(input))
@@ -941,7 +952,7 @@ pub fn derive_valid_grouping(input: TokenStream) -> TokenStream {
 
 /// Declare a sql function for use in your code.
 ///
-/// Horme only provides support for a very small number of SQL functions.
+/// Diesel only provides support for a very small number of SQL functions.
 /// This macro enables you to add additional functions from the SQL standard,
 /// as well as any custom functions your application might have.
 ///
@@ -954,46 +965,17 @@ pub fn derive_valid_grouping(input: TokenStream) -> TokenStream {
 /// function. For example, this invocation:
 ///
 /// ```ignore
-/// sql_function!(fn lower(x: Text) -> Text);
+/// define_sql_function!(fn lower(x: Text) -> Text);
 /// ```
 ///
 /// will generate this code:
 ///
 /// ```ignore
-/// pub fn lower<X>(x: X) -> lower::HelperType<X> {
+/// pub fn lower<X>(x: X) -> lower<X> {
 ///     ...
 /// }
 ///
-/// pub(crate) mod lower {
-///     pub type HelperType<X> = ...;
-/// }
-/// ```
-///
-/// If you are using this macro for part of a library, where the function is
-/// part of your public API, it is highly recommended that you re-export this
-/// helper type with the same name as your function. This is the standard
-/// structure:
-///
-/// ```ignore
-/// pub mod functions {
-///     use super::types::*;
-///     use horme::sql_types::*;
-///
-///     sql_function! {
-///         /// Represents the Pg `LENGTH` function used with `tsvector`s.
-///         fn length(x: TsVector) -> Integer;
-///     }
-/// }
-///
-/// pub mod helper_types {
-///     /// The return type of `length(expr)`
-///     pub type Length<Expr> = functions::length::HelperType<Expr>;
-/// }
-///
-/// pub mod dsl {
-///     pub use functions::*;
-///     pub use helper_types::*;
-/// }
+/// pub type lower<X> = ...;
 /// ```
 ///
 /// Most attributes given to this macro will be put on the generated function
@@ -1009,7 +991,7 @@ pub fn derive_valid_grouping(input: TokenStream) -> TokenStream {
 /// #
 /// use horme::sql_types::Text;
 ///
-/// sql_function! {
+/// define_sql_function! {
 ///     /// Represents the `canon_crate_name` SQL function, created in
 ///     /// migration ....
 ///     fn canon_crate_name(a: Text) -> Text;
@@ -1026,7 +1008,7 @@ pub fn derive_valid_grouping(input: TokenStream) -> TokenStream {
 ///
 /// # Special Attributes
 ///
-/// There are a handful of special attributes that Horme will recognize. They
+/// There are a handful of special attributes that Diesel will recognize. They
 /// are:
 ///
 /// - `#[aggregate]`
@@ -1047,7 +1029,7 @@ pub fn derive_valid_grouping(input: TokenStream) -> TokenStream {
 /// #
 /// use horme::sql_types::Foldable;
 ///
-/// sql_function! {
+/// define_sql_function! {
 ///     #[aggregate]
 ///     #[sql_name = "SUM"]
 ///     fn sum<ST: Foldable>(expr: ST) -> ST::Sum;
@@ -1062,7 +1044,7 @@ pub fn derive_valid_grouping(input: TokenStream) -> TokenStream {
 /// # SQL Functions without Arguments
 ///
 /// A common example is ordering a query using the `RANDOM()` sql function,
-/// which can be implemented using `sql_function!` like this:
+/// which can be implemented using `define_sql_function!` like this:
 ///
 /// ```rust
 /// # extern crate horme;
@@ -1070,7 +1052,7 @@ pub fn derive_valid_grouping(input: TokenStream) -> TokenStream {
 /// #
 /// # table! { crates { id -> Integer, name -> VarChar, } }
 /// #
-/// sql_function!(fn random() -> Text);
+/// define_sql_function!(fn random() -> Text);
 ///
 /// # fn main() {
 /// # use self::crates::dsl::*;
@@ -1083,8 +1065,8 @@ pub fn derive_valid_grouping(input: TokenStream) -> TokenStream {
 /// On most backends, the implementation of the function is defined in a
 /// migration using `CREATE FUNCTION`. On SQLite, the function is implemented in
 /// Rust instead. You must call `register_impl` or
-/// `register_nondeterministic_impl` with every connection before you can use
-/// the function.
+/// `register_nondeterministic_impl` (in the generated function's `_internals`
+/// module) with every connection before you can use the function.
 ///
 /// These functions will only be generated if the `sqlite` feature is enabled,
 /// and the function is not generic.
@@ -1104,13 +1086,13 @@ pub fn derive_valid_grouping(input: TokenStream) -> TokenStream {
 /// # }
 /// #
 /// use horme::sql_types::{Integer, Double};
-/// sql_function!(fn add_mul(x: Integer, y: Integer, z: Double) -> Double);
+/// define_sql_function!(fn add_mul(x: Integer, y: Integer, z: Double) -> Double);
 ///
 /// # #[cfg(feature = "sqlite")]
 /// # fn run_test() -> Result<(), Box<dyn std::error::Error>> {
 /// let connection = &mut SqliteConnection::establish(":memory:")?;
 ///
-/// add_mul::register_impl(connection, |x: i32, y: i32, z: f64| {
+/// add_mul_utils::register_impl(connection, |x: i32, y: i32, z: f64| {
 ///     (x + y) as f64 * z
 /// })?;
 ///
@@ -1132,8 +1114,8 @@ pub fn derive_valid_grouping(input: TokenStream) -> TokenStream {
 /// ## Custom Aggregate Functions
 ///
 /// Custom aggregate functions can be created in SQLite by adding an `#[aggregate]`
-/// attribute inside `sql_function`. `register_impl` needs to be called on
-/// the generated function with a type implementing the
+/// attribute inside `define_sql_function`. `register_impl` (in the generated function's `_utils`
+/// module) needs to be called with a type implementing the
 /// [SqliteAggregateFunction](../horme/sqlite/trait.SqliteAggregateFunction.html)
 /// trait as a type parameter as shown in the examples below.
 ///
@@ -1153,7 +1135,7 @@ pub fn derive_valid_grouping(input: TokenStream) -> TokenStream {
 /// # #[cfg(feature = "sqlite")]
 /// use horme::sqlite::SqliteAggregateFunction;
 ///
-/// sql_function! {
+/// define_sql_function! {
 ///     #[aggregate]
 ///     fn my_sum(x: Integer) -> Integer;
 /// }
@@ -1191,7 +1173,7 @@ pub fn derive_valid_grouping(input: TokenStream) -> TokenStream {
 /// #        .execute(connection)
 /// #        .unwrap();
 ///
-///     my_sum::register_impl::<MySum, _>(connection)?;
+///     my_sum_utils::register_impl::<MySum, _>(connection)?;
 ///
 ///     let total_score = players.select(my_sum(score))
 ///         .get_result::<i32>(connection)?;
@@ -1221,7 +1203,7 @@ pub fn derive_valid_grouping(input: TokenStream) -> TokenStream {
 /// # #[cfg(feature = "sqlite")]
 /// use horme::sqlite::SqliteAggregateFunction;
 ///
-/// sql_function! {
+/// define_sql_function! {
 ///     #[aggregate]
 ///     fn range_max(x0: Float, x1: Float) -> Nullable<Float>;
 /// }
@@ -1271,7 +1253,7 @@ pub fn derive_valid_grouping(input: TokenStream) -> TokenStream {
 /// #        .execute(connection)
 /// #        .unwrap();
 ///
-///     range_max::register_impl::<RangeMax<f32>, _, _>(connection)?;
+///     range_max_utils::register_impl::<RangeMax<f32>, _, _>(connection)?;
 ///
 ///     let result = student_avgs.select(range_max(s1_avg, s2_avg))
 ///         .get_result::<Option<f32>>(connection)?;
@@ -1285,11 +1267,11 @@ pub fn derive_valid_grouping(input: TokenStream) -> TokenStream {
 /// }
 /// ```
 #[proc_macro]
-pub fn sql_function_proc(input: TokenStream) -> TokenStream {
-    sql_function::expand(parse_macro_input!(input)).into()
+pub fn define_sql_function(input: TokenStream) -> TokenStream {
+    sql_function::expand(parse_macro_input!(input), false).into()
 }
 
-/// This is an internal horme macro that
+/// This is an internal horme macro  that
 /// helps to implement all traits for tuples of
 /// various sizes
 #[doc(hidden)]
@@ -1317,9 +1299,9 @@ pub fn __horme_public_if(attrs: TokenStream, input: TokenStream) -> TokenStream 
 /// You can increase it to 128 by enabling the `128-column-tables` feature.
 /// You can decrease it to 16 columns,
 /// which improves compilation time,
-/// by disabling the default features of Horme.
+/// by disabling the default features of Diesel.
 /// Note that enabling 64 column tables or larger will substantially increase
-/// the compile time of Horme.
+/// the compile time of Diesel.
 ///
 /// Example usage
 /// -------------
@@ -1372,7 +1354,7 @@ pub fn __horme_public_if(attrs: TokenStream, input: TokenStream) -> TokenStream 
 /// # }
 /// ```
 ///
-/// If you are using types that aren't from Horme's core types, you can specify
+/// If you are using types that aren't from Diesel's core types, you can specify
 /// which types to import.
 ///
 /// ```
@@ -1486,21 +1468,21 @@ pub fn table_proc(input: TokenStream) -> TokenStream {
     }
 }
 
-/// This derives implements [`horme::Connection`] and related traits for an enum of
+/// This derives implements `horme::Connection` and related traits for an enum of
 /// connections to different databases.
 ///
 /// By applying this derive to such an enum, you can use the enum as a connection type in
 /// any location all the inner connections are valid. This derive supports enum
 /// variants containing a single tuple field. Each tuple field type must implement
-/// `horme::Connection` and a number of related traits. Connection types form Horme itself
+/// `horme::Connection` and a number of related traits. Connection types form Diesel itself
 /// as well as third party connection types are supported by this derive.
 ///
-/// The implementation of [`horme::Connection::establish`] tries to establish
+/// The implementation of `horme::Connection::establish` tries to establish
 /// a new connection with the given connection string in the order the connections
 /// are specified in the enum. If one connection fails, it tries the next one and so on.
 /// That means that as soon as more than one connection type accepts a certain connection
 /// string the first matching type in your enum will always establish the connection. This
-/// is especially important if one of the connection types is [`horme::SqliteConnection`]
+/// is especially important if one of the connection types is `horme::SqliteConnection`
 /// as this connection type accepts arbitrary paths. It should normally place as last entry
 /// in your enum. If you want control of which connection type is created, just construct the
 /// corresponding enum manually by first establishing the connection via the inner type and then
@@ -1571,8 +1553,99 @@ pub fn table_proc(input: TokenStream) -> TokenStream {
 /// * `horme::sql_types::Timestamp`
 ///
 /// Support for additional types can be added by providing manual implementations of
-/// `HasSqlType`, `FromSql` and `ToSql` for the corresponding type + the generated
-/// database backend.
+/// `HasSqlType`, `FromSql` and `ToSql` for the corresponding type, all databases included
+/// in your enum, and the backend generated by this derive called `MultiBackend`.
+/// For example to support a custom enum `MyEnum` with the custom SQL type `MyInteger`:
+/// ```
+/// extern crate horme;
+/// use horme::backend::Backend;
+/// use horme::deserialize::{self, FromSql, FromSqlRow};
+/// use horme::serialize::{self, IsNull, ToSql};
+/// use horme::AsExpression;
+/// use horme::sql_types::{HasSqlType, SqlType};
+/// use horme::prelude::*;
+///
+/// #[derive(horme::MultiConnection)]
+/// pub enum AnyConnection {
+/// #   #[cfg(feature = "postgres")]
+///     Postgresql(horme::PgConnection),
+/// #   #[cfg(feature = "mysql")]
+///     Mysql(horme::MysqlConnection),
+/// #   #[cfg(feature = "sqlite")]
+///     Sqlite(horme::SqliteConnection),
+/// }
+///
+/// // defining an custom SQL type is optional
+/// // you can also use types from `horme::sql_types`
+/// #[derive(Copy, Clone, Debug, SqlType)]
+/// #[horme(postgres_type(name = "Int4"))]
+/// #[horme(mysql_type(name = "Long"))]
+/// #[horme(sqlite_type(name = "Integer"))]
+/// struct MyInteger;
+///
+///
+/// // our custom enum
+/// #[repr(i32)]
+/// #[derive(Debug, Clone, Copy, AsExpression, FromSqlRow)]
+/// #[horme(sql_type = MyInteger)]
+/// pub enum MyEnum {
+///     A = 1,
+///     B = 2,
+/// }
+///
+/// // The `MultiBackend` type is generated by `#[derive(horme::MultiConnection)]`
+/// // This part is only required if you define a custom sql type
+/// impl HasSqlType<MyInteger> for MultiBackend {
+///    fn metadata(lookup: &mut Self::MetadataLookup) -> Self::TypeMetadata {
+///        // The `lookup_sql_type` function is exposed by the `MultiBackend` type
+///        MultiBackend::lookup_sql_type::<MyInteger>(lookup)
+///    }
+/// }
+///
+/// impl FromSql<MyInteger, MultiBackend> for MyEnum {
+///    fn from_sql(bytes: <MultiBackend as Backend>::RawValue<'_>) -> deserialize::Result<Self> {
+///        // The `from_sql` function is exposed by the `RawValue` type of the
+///        // `MultiBackend` type
+///        // This requires a `FromSql` impl for each backend
+///        bytes.from_sql::<MyEnum, MyInteger>()
+///    }
+/// }
+///
+/// impl ToSql<MyInteger, MultiBackend> for MyEnum {
+///    fn to_sql<'b>(&'b self, out: &mut serialize::Output<'b, '_, MultiBackend>) -> serialize::Result {
+///        /// `set_value` expects a tuple consisting of the target SQL type
+///        /// and self for `MultiBackend`
+///        /// This requires a `ToSql` impl for each backend
+///        out.set_value((MyInteger, self));
+///        Ok(IsNull::No)
+///    }
+/// }
+/// # #[cfg(feature = "postgres")]
+/// # impl ToSql<MyInteger, horme::pg::Pg> for MyEnum {
+/// #    fn to_sql<'b>(&'b self, out: &mut serialize::Output<'b, '_, horme::pg::Pg>) -> serialize::Result { todo!() }
+/// # }
+/// # #[cfg(feature = "mysql")]
+/// # impl ToSql<MyInteger, horme::mysql::Mysql> for MyEnum {
+/// #    fn to_sql<'b>(&'b self, out: &mut serialize::Output<'b, '_, horme::mysql::Mysql>) -> serialize::Result { todo!() }
+/// # }
+/// # #[cfg(feature = "sqlite")]
+/// # impl ToSql<MyInteger, horme::sqlite::Sqlite> for MyEnum {
+/// #    fn to_sql<'b>(&'b self, out: &mut serialize::Output<'b, '_, horme::sqlite::Sqlite>) -> serialize::Result { todo!() }
+/// # }
+/// # #[cfg(feature = "postgres")]
+/// # impl FromSql<MyInteger, horme::pg::Pg> for MyEnum {
+/// #    fn from_sql(bytes: <horme::pg::Pg as Backend>::RawValue<'_>) -> deserialize::Result<Self> { todo!() }
+/// # }
+/// # #[cfg(feature = "mysql")]
+/// # impl FromSql<MyInteger, horme::mysql::Mysql> for MyEnum {
+/// #    fn from_sql(bytes: <horme::mysql::Mysql as Backend>::RawValue<'_>) -> deserialize::Result<Self> { todo!() }
+/// # }
+/// # #[cfg(feature = "sqlite")]
+/// # impl FromSql<MyInteger, horme::sqlite::Sqlite> for MyEnum {
+/// #    fn from_sql(bytes: <horme::sqlite::Sqlite as Backend>::RawValue<'_>) -> deserialize::Result<Self> { todo!() }
+/// # }
+/// # fn main() {}
+/// ```
 #[proc_macro_derive(MultiConnection)]
 pub fn derive_multiconnection(input: TokenStream) -> TokenStream {
     multiconnection::derive(syn::parse_macro_input!(input)).into()
@@ -1620,6 +1693,19 @@ pub fn derive_multiconnection(input: TokenStream) -> TokenStream {
 /// #     Ok(())
 /// # }
 /// ```
+/// # Limitations
+///
+/// While this attribute tries to support as much of hormes built-in DSL as possible it's
+/// unfortunately not possible to support everything. Notable unsupported types are:
+///
+/// * Update statements
+/// * Insert from select statements
+/// * Query constructed by `horme::sql_query`
+/// * Expressions using `horme::dsl::sql`
+///
+/// For these cases a manual type annotation is required. See the "Annotating Types" section below
+/// for details.
+///
 ///
 /// # Advanced usage
 ///
@@ -1646,7 +1732,7 @@ pub fn derive_multiconnection(input: TokenStream) -> TokenStream {
 ///   mod dsl {
 ///       /// export all of horme dsl
 ///       pub use horme::dsl::*;
-///
+///    
 ///       /// Export your extension types here
 ///       pub use crate::your_extension::dsl::YourType;
 ///    }
@@ -1697,7 +1783,7 @@ pub fn derive_multiconnection(input: TokenStream) -> TokenStream {
 ///     let filter: user_has_post_with_id_greater_than =
 ///         user_has_post_with_id_greater_than(id_greater_than);
 ///     // The macro inferring that it has to pass generic parameters is still the convention
-///     // because it's the most general case, as well as the common case within Horme itself,
+///     // because it's the most general case, as well as the common case within Diesel itself,
 ///     // and because annotating this way is reasonably simple, while the other way around
 ///     // would be hard.
 ///
@@ -1721,10 +1807,10 @@ pub fn auto_type(
     attr: proc_macro::TokenStream,
     input: proc_macro::TokenStream,
 ) -> proc_macro::TokenStream {
-    crate::auto_type::auto_type_proc_macro_attribute(
+    auto_type::auto_type_proc_macro_attribute(
         proc_macro2::TokenStream::from(attr),
         proc_macro2::TokenStream::from(input),
-        crate::auto_type::DeriveSettings::builder()
+        auto_type::DeriveSettings::builder()
             .default_dsl_path(parse_quote!(horme::dsl))
             .default_generate_type_alias(true)
             .default_method_type_case(AUTO_TYPE_DEFAULT_METHOD_TYPE_CASE)
@@ -1734,5 +1820,5 @@ pub fn auto_type(
     .into()
 }
 
-const AUTO_TYPE_DEFAULT_METHOD_TYPE_CASE: crate::auto_type::Case = crate::auto_type::Case::UpperCamel;
-const AUTO_TYPE_DEFAULT_FUNCTION_TYPE_CASE: crate::auto_type::Case = crate::auto_type::Case::DoNotChange;
+const AUTO_TYPE_DEFAULT_METHOD_TYPE_CASE: auto_type::Case = auto_type::Case::UpperCamel;
+const AUTO_TYPE_DEFAULT_FUNCTION_TYPE_CASE: auto_type::Case = auto_type::Case::DoNotChange;

@@ -240,7 +240,7 @@ macro_rules! valid_ordering {
 // If we would generate these impls up to max_table_column_count tuple elements that
 // would be a really large number for 128 tuple elements (~64k trait impls)
 // It's fine to increase this number at some point in the future gradually
-horme_derives::__horme_for_each_tuple!(valid_ordering, 5);
+horme_macros::__horme_for_each_tuple!(valid_ordering, 5);
 
 /// A decorator trait for `OrderClause`
 /// It helps to have bounds on either Col, Asc<Col> and Desc<Col>.

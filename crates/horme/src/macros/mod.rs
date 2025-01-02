@@ -13,7 +13,7 @@ pub(crate) mod prelude {
 }
 
 #[doc(inline)]
-pub use horme_derives::table_proc as table;
+pub use horme_macros::table_proc as table;
 
 /// Allow two tables to be referenced in a join query without providing an
 /// explicit `ON` clause.

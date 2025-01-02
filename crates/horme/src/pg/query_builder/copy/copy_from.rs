@@ -266,7 +266,7 @@ macro_rules! impl_copy_from_insertable_helper_for_values_clause {
     }
 }
 
-horme_derives::__horme_for_each_tuple!(impl_copy_from_insertable_helper_for_values_clause);
+horme_macros::__horme_for_each_tuple!(impl_copy_from_insertable_helper_for_values_clause);
 
 #[derive(Debug)]
 pub struct InsertableWrapper<I>(Option<I>);

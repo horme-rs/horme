@@ -14,7 +14,7 @@ use std::marker::PhantomData;
 /// Represents an alias within horme's query builder
 ///
 /// See [`alias!`](crate::alias) for more details.
-#[horme_derives::__horme_public_if(
+#[horme_macros::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
     public_fields(source)
 )]

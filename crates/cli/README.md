@@ -135,7 +135,7 @@ $ horme completions bash > /etc/bash_completion.d/horme
 ```
 
 
-#### os x (homebrew)
+#### os x (hormebrew)
 
 ```sh
 $ brew install bash-completion  # you may already have this installed

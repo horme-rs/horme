@@ -3,7 +3,7 @@ name = "horme-migrator-macros"
 version = "0.2.0"
 license = "MIT OR Apache-2.0"
 description = "Codegeneration macros for hormes embedded migrator"
-homepage = "https://horme.rs"
+hormepage = "https://horme.rs"
 edition = "2021"
 rust-version = "1.66.0"
 

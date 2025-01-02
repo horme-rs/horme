@@ -516,4 +516,4 @@ macro_rules! impl_sql_type {
     }
 }
 
-horme_derives::__horme_for_each_tuple!(tuple_impls);
+horme_macros::__horme_for_each_tuple!(tuple_impls);

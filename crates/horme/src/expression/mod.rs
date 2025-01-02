@@ -218,7 +218,7 @@ where
 }
 
 #[doc(inline)]
-pub use horme_derives::AsExpression;
+pub use horme_macros::AsExpression;
 
 impl<T, ST> AsExpression<ST> for T
 where
@@ -642,7 +642,7 @@ pub trait Selectable<DB: Backend> {
 }
 
 #[doc(inline)]
-pub use horme_derives::Selectable;
+pub use horme_macros::Selectable;
 
 /// This helper trait provides several methods for
 /// constructing a select or returning clause based on a
@@ -703,7 +703,7 @@ impl<T: ValidGrouping<GB> + ?Sized, GB> ValidGrouping<GB> for &T {
 }
 
 #[doc(inline)]
-pub use horme_derives::ValidGrouping;
+pub use horme_macros::ValidGrouping;
 
 #[doc(hidden)]
 pub trait IsContainedInGroupBy<T> {

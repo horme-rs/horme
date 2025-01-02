@@ -92,7 +92,7 @@ where
 
     /// Register an internal flag whether or not horme should
     /// generate explicitly qualified column names
-    #[horme_derives::__horme_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     #[cfg(any(
@@ -239,7 +239,7 @@ where
     /// This method affects multiple AST passes. It should be called at the
     /// point in the raw SQL is inserted. This assumes the parameter placeholder
     /// (`$1` on PG, `?` on other backends) is already inserted.
-    #[horme_derives::__horme_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub(crate) fn push_bind_param_value_only<T, U>(&mut self, bind: &'b U) -> QueryResult<()>
@@ -264,7 +264,7 @@ where
     /// This method works with [MoveableBindCollector] data [MoveableBindCollector::BindData]
     /// and is used with already collected query meaning its SQL is already built and its
     /// bind data already collected.
-    #[horme_derives::__horme_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub(crate) fn push_bind_collector_data<MD>(
@@ -341,7 +341,7 @@ where
     IsNoop(&'a mut bool),
 }
 
-#[horme_derives::__horme_public_if(
+#[horme_macros::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 #[allow(missing_debug_implementations)]

@@ -28,7 +28,7 @@ use crate::sql_types::{BigInt, BoolOrNullableBool, IntoNullable};
 /// Using this type directly is only meaningful for custom backends
 /// that need to provide a custom [`QueryFragment`] implementation
 #[allow(missing_debug_implementations)]
-#[horme_derives::__horme_public_if(
+#[horme_macros::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
     public_fields(
         select,

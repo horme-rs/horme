@@ -503,28 +503,28 @@ fn filter_subselect_with_nullable_column() {
         heroes {
             id -> Integer,
             name -> Text,
-            home_world -> Nullable<Integer>,
+            horme_world -> Nullable<Integer>,
         }
     }
     table! {
-        home_worlds {
+        horme_worlds {
             id -> Integer,
             name -> Text,
         }
     }
 
-    allow_tables_to_appear_in_same_query!(heroes, home_worlds);
+    allow_tables_to_appear_in_same_query!(heroes, horme_worlds);
 
     #[derive(Debug, Queryable, PartialEq)]
     struct Hero {
         id: i32,
         name: String,
-        home_world: Option<i32>,
+        horme_world: Option<i32>,
     }
     let connection = &mut connection();
 
     create_table(
-        "home_worlds",
+        "horme_worlds",
         (
             integer("id").primary_key().auto_increment(),
             string("name").not_null(),
@@ -538,27 +538,27 @@ fn filter_subselect_with_nullable_column() {
         (
             integer("id").primary_key().auto_increment(),
             string("name").not_null(),
-            integer("home_world"),
+            integer("horme_world"),
         ),
     )
     .execute(connection)
     .unwrap();
 
-    ::horme::insert_into(home_worlds::table)
-        .values(home_worlds::name.eq("Tatooine"))
+    ::horme::insert_into(horme_worlds::table)
+        .values(horme_worlds::name.eq("Tatooine"))
         .execute(connection)
         .unwrap();
     ::horme::insert_into(heroes::table)
         .values((
             heroes::name.eq("Luke Skywalker"),
-            heroes::home_world.eq(Some(1)),
+            heroes::horme_world.eq(Some(1)),
         ))
         .execute(connection)
         .unwrap();
     ::horme::insert_into(heroes::table)
         .values((
             heroes::name.eq("R2D2"),
-            heroes::home_world.eq::<Option<i32>>(None),
+            heroes::horme_world.eq::<Option<i32>>(None),
         ))
         .execute(connection)
         .unwrap();
@@ -566,11 +566,11 @@ fn filter_subselect_with_nullable_column() {
     let expected = vec![Hero {
         id: 1,
         name: String::from("Luke Skywalker"),
-        home_world: Some(1),
+        horme_world: Some(1),
     }];
 
     let query = heroes::table
-        .filter(heroes::home_world.eq_any(home_worlds::table.select(home_worlds::id).nullable()))
+        .filter(heroes::horme_world.eq_any(horme_worlds::table.select(horme_worlds::id).nullable()))
         .load::<Hero>(connection)
         .unwrap();
 
@@ -578,9 +578,9 @@ fn filter_subselect_with_nullable_column() {
 
     let query = heroes::table
         .filter(
-            heroes::home_world.eq_any(
-                home_worlds::table
-                    .select(home_worlds::id)
+            heroes::horme_world.eq_any(
+                horme_worlds::table
+                    .select(horme_worlds::id)
                     .into_boxed()
                     .nullable(),
             ),
@@ -592,9 +592,9 @@ fn filter_subselect_with_nullable_column() {
 
     let query = heroes::table
         .filter(
-            heroes::home_world.eq_any(
-                home_worlds::table
-                    .select(home_worlds::id)
+            heroes::horme_world.eq_any(
+                horme_worlds::table
+                    .select(horme_worlds::id)
                     .nullable()
                     .into_boxed(),
             ),

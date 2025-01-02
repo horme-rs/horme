@@ -8,7 +8,7 @@ use syn::{
     PathArguments, Token, Type,
 };
 
-pub(crate) fn expand(input: SqlFunctionDecl) -> TokenStream {
+pub(crate) fn expand(input: SqlFunctionDecl, legacy_helper_type_and_module: bool) -> TokenStream {
     let SqlFunctionDecl {
         mut attributes,
         fn_token,
@@ -79,7 +79,7 @@ pub(crate) fn expand(input: SqlFunctionDecl) -> TokenStream {
     let mut generics_with_internal = generics.clone();
     generics_with_internal
         .params
-        .push(parse_quote!(__HormeInternal));
+        .push(parse_quote!(__DieselInternal));
     let (impl_generics_internal, _, _) = generics_with_internal.split_for_impl();
 
     let sql_type;
@@ -91,8 +91,10 @@ pub(crate) fn expand(input: SqlFunctionDecl) -> TokenStream {
         numeric_derive = None;
     } else {
         sql_type = Some(quote!((#(#arg_name),*): Expression,));
-        numeric_derive = Some(quote!(#[derive(horme::sql_types::HormeNumericOps)]));
+        numeric_derive = Some(quote!(#[derive(horme::sql_types::DieselNumericOps)]));
     }
+
+    let helper_type_doc = format!("The return type of [`{fn_name}()`](super::fn_name)");
 
     let args_iter = args.iter();
     let mut tokens = quote! {
@@ -109,6 +111,7 @@ pub(crate) fn expand(input: SqlFunctionDecl) -> TokenStream {
             #(pub(in super) #type_args: ::std::marker::PhantomData<#type_args>,)*
         }
 
+        #[doc = #helper_type_doc]
         pub type HelperType #ty_generics = #fn_name <
             #(#type_args,)*
             #(<#arg_name as AsExpression<#arg_type>>::Expression,)*
@@ -121,33 +124,33 @@ pub(crate) fn expand(input: SqlFunctionDecl) -> TokenStream {
             type SqlType = #return_type;
         }
 
-        // __HormeInternal is what we call QS normally
-        impl #impl_generics_internal SelectableExpression<__HormeInternal>
+        // __DieselInternal is what we call QS normally
+        impl #impl_generics_internal SelectableExpression<__DieselInternal>
             for #fn_name #ty_generics
         #where_clause
-            #(#arg_name: SelectableExpression<__HormeInternal>,)*
-            Self: AppearsOnTable<__HormeInternal>,
+            #(#arg_name: SelectableExpression<__DieselInternal>,)*
+            Self: AppearsOnTable<__DieselInternal>,
         {
         }
 
-        // __HormeInternal is what we call QS normally
-        impl #impl_generics_internal AppearsOnTable<__HormeInternal>
+        // __DieselInternal is what we call QS normally
+        impl #impl_generics_internal AppearsOnTable<__DieselInternal>
             for #fn_name #ty_generics
         #where_clause
-            #(#arg_name: AppearsOnTable<__HormeInternal>,)*
+            #(#arg_name: AppearsOnTable<__DieselInternal>,)*
             Self: Expression,
         {
         }
 
-        // __HormeInternal is what we call DB normally
-        impl #impl_generics_internal QueryFragment<__HormeInternal>
+        // __DieselInternal is what we call DB normally
+        impl #impl_generics_internal QueryFragment<__DieselInternal>
             for #fn_name #ty_generics
         where
-            __HormeInternal: horme::backend::Backend,
-            #(#arg_name: QueryFragment<__HormeInternal>,)*
+            __DieselInternal: horme::backend::Backend,
+            #(#arg_name: QueryFragment<__DieselInternal>,)*
         {
             #[allow(unused_assignments)]
-            fn walk_ast<'__b>(&'__b self, mut out: AstPass<'_, '__b, __HormeInternal>) -> QueryResult<()>{
+            fn walk_ast<'__b>(&'__b self, mut out: AstPass<'_, '__b, __DieselInternal>) -> QueryResult<()>{
                 out.push_sql(concat!(#sql_name, "("));
                 // we unroll the arguments manually here, to prevent borrow check issues
                 let mut needs_comma = false;
@@ -166,12 +169,11 @@ pub(crate) fn expand(input: SqlFunctionDecl) -> TokenStream {
         }
     };
 
-
     if is_aggregate {
         tokens = quote! {
             #tokens
 
-            impl #impl_generics_internal ValidGrouping<__HormeInternal>
+            impl #impl_generics_internal ValidGrouping<__DieselInternal>
                 for #fn_name #ty_generics
             {
                 type IsAggregate = horme::expression::is_aggregate::Yes;
@@ -184,35 +186,56 @@ pub(crate) fn expand(input: SqlFunctionDecl) -> TokenStream {
             #[derive(ValidGrouping)]
             pub struct __Derived<#(#arg_name,)*>(#(#arg_name,)*);
 
-            impl #impl_generics_internal ValidGrouping<__HormeInternal>
+            impl #impl_generics_internal ValidGrouping<__DieselInternal>
                 for #fn_name #ty_generics
             where
-                __Derived<#(#arg_name,)*>: ValidGrouping<__HormeInternal>,
+                __Derived<#(#arg_name,)*>: ValidGrouping<__DieselInternal>,
             {
-                type IsAggregate = <__Derived<#(#arg_name,)*> as ValidGrouping<__HormeInternal>>::IsAggregate;
+                type IsAggregate = <__Derived<#(#arg_name,)*> as ValidGrouping<__DieselInternal>>::IsAggregate;
             }
         };
-}
+    }
 
     let args_iter = args.iter();
+
+    let (outside_of_module_helper_type, return_type_path, internals_module_name) =
+        if legacy_helper_type_and_module {
+            (None, quote! { #fn_name::HelperType }, fn_name.clone())
+        } else {
+            let internals_module_name = Ident::new(&format!("{fn_name}_utils"), fn_name.span());
+            (
+                Some(quote! {
+                    #[allow(non_camel_case_types, non_snake_case)]
+                    #[doc = #helper_type_doc]
+                    pub type #fn_name #ty_generics = #internals_module_name::#fn_name <
+                        #(#type_args,)*
+                        #(<#arg_name as horme::expression::AsExpression<#arg_type>>::Expression,)*
+                    >;
+                }),
+                quote! { #fn_name },
+                internals_module_name,
+            )
+        };
 
     quote! {
         #(#attributes)*
         #[allow(non_camel_case_types)]
         pub #fn_token #fn_name #impl_generics (#(#args_iter,)*)
-            -> #fn_name::HelperType #ty_generics
+            -> #return_type_path #ty_generics
         #where_clause
-            #(#arg_name: ::horme::expression::AsExpression<#arg_type>,)*
+            #(#arg_name: horme::expression::AsExpression<#arg_type>,)*
         {
-            #fn_name::#fn_name {
+            #internals_module_name::#fn_name {
                 #(#arg_struct_assign,)*
                 #(#type_args: ::std::marker::PhantomData,)*
             }
         }
 
+        #outside_of_module_helper_type
+
         #[doc(hidden)]
         #[allow(non_camel_case_types, non_snake_case, unused_imports)]
-        pub(crate) mod #fn_name {
+        pub(crate) mod #internals_module_name {
             #tokens
         }
     }
@@ -280,4 +303,42 @@ impl ToTokens for StrictFnArg {
         self.colon_token.to_tokens(tokens);
         self.name.to_tokens(tokens);
     }
+}
+
+fn is_sqlite_type(ty: &Type) -> bool {
+    let last_segment = if let Type::Path(tp) = ty {
+        if let Some(segment) = tp.path.segments.last() {
+            segment
+        } else {
+            return false;
+        }
+    } else {
+        return false;
+    };
+
+    let ident = last_segment.ident.to_string();
+    if ident == "Nullable" {
+        if let PathArguments::AngleBracketed(ref ab) = last_segment.arguments {
+            if let Some(GenericArgument::Type(ty)) = ab.args.first() {
+                return is_sqlite_type(ty);
+            }
+        }
+        return false;
+    }
+
+    [
+        "BigInt",
+        "Binary",
+        "Bool",
+        "Date",
+        "Double",
+        "Float",
+        "Integer",
+        "Numeric",
+        "SmallInt",
+        "Text",
+        "Time",
+        "Timestamp",
+    ]
+    .contains(&ident.as_str())
 }

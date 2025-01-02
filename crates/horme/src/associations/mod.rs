@@ -355,7 +355,7 @@ use crate::query_source::Table;
 pub use self::belongs_to::{BelongsTo, GroupedBy};
 
 #[doc(inline)]
-pub use horme_derives::Associations;
+pub use horme_macros::Associations;
 
 /// This trait indicates that a struct is associated with a single database table.
 ///
@@ -409,4 +409,4 @@ pub trait Identifiable: HasTable {
 }
 
 #[doc(inline)]
-pub use horme_derives::Identifiable;
+pub use horme_macros::Identifiable;

@@ -1,4 +1,4 @@
-use horme_derives::DieselNumericOps;
+use horme_macros::DieselNumericOps;
 
 use super::{Alias, AliasSource};
 

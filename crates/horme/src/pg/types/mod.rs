@@ -220,7 +220,7 @@ pub mod sql_types {
     /// Represent null_value_treatment for jsonb_seet_lax:
     ///     'raise_exception' 'use_json_null' 'delete_key' 'return_target'
     /// used in functions jsonb_seet_lax.
-    #[derive(Debug, Clone, Copy, horme_derives::AsExpression)]
+    #[derive(Debug, Clone, Copy, horme_macros::AsExpression)]
     #[horme(sql_type = NullValueTreatmentEnum)]
     #[allow(clippy::enum_variant_names)]
     pub enum NullValueTreatment {
@@ -243,7 +243,7 @@ pub mod sql_types {
 
     /// Represent postgres range bounds: '[]', '(]', '[)', '()',
     /// used in functions int4range, int8range, numrange, tsrange, tstzrange, daterange.
-    #[derive(Debug, Clone, Copy, horme_derives::AsExpression)]
+    #[derive(Debug, Clone, Copy, horme_macros::AsExpression)]
     #[horme(sql_type = RangeBoundEnum)]
     #[allow(clippy::enum_variant_names)]
     pub enum RangeBound {

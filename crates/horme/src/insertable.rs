@@ -76,7 +76,7 @@ pub trait Insertable<T> {
 }
 
 #[doc(inline)]
-pub use horme_derives::Insertable;
+pub use horme_macros::Insertable;
 
 pub trait CanInsertInSingleQuery<DB: Backend> {
     /// How many rows will this query insert?

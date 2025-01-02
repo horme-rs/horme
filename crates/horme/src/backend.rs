@@ -11,7 +11,7 @@ use crate::sql_types::{self, HasSqlType, TypeMetadata};
     allow(unused_imports)
 )]
 #[doc(inline)]
-#[horme_derives::__horme_public_if(
+#[horme_macros::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 pub(crate) use self::private::{DieselReserveSpecialization, TrustedBackend};
@@ -317,7 +317,7 @@ pub trait SqlDialect: self::private::TrustedBackend {
 // By not exposing these types publicly we are able to change the exact definitions later on
 // as users cannot write trait bounds that ensure that a specific type is used in place of
 // an existing associated type.
-#[horme_derives::__horme_public_if(
+#[horme_macros::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 pub(crate) mod sql_dialect {
@@ -333,7 +333,7 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all horme provided reusable options to
     /// configure [`SqlDialect::OnConflictClause`]
-    #[horme_derives::__horme_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub mod on_conflict_clause {
@@ -358,7 +358,7 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all reusable options to configure
     /// [`SqlDialect::ReturningClause`]
-    #[horme_derives::__horme_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub mod returning_clause {
@@ -382,7 +382,7 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all reusable options to configure
     /// [`SqlDialect::InsertWithDefaultKeyword`]
-    #[horme_derives::__horme_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub mod default_keyword_for_insert {
@@ -411,7 +411,7 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all reusable options to configure
     /// [`SqlDialect::BatchInsertSupport`]
-    #[horme_derives::__horme_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub mod batch_insert_support {
@@ -436,7 +436,7 @@ pub(crate) mod sql_dialect {
     }
     /// This module contains all reusable options to configure
     /// [`SqlDialect::ConcatClause`]
-    #[horme_derives::__horme_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub mod concat_clause {
@@ -450,7 +450,7 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all reusable options to configure
     /// [`SqlDialect::DefaultValueClauseForInsert`]
-    #[horme_derives::__horme_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub mod default_value_clause {
@@ -465,7 +465,7 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all reusable options to configure
     /// [`SqlDialect::EmptyFromClauseSyntax`]
-    #[horme_derives::__horme_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub(crate) mod from_clause_syntax {
@@ -479,7 +479,7 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all reusable options to configure
     /// [`SqlDialect::ExistsSyntax`]
-    #[horme_derives::__horme_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub mod exists_syntax {
@@ -493,7 +493,7 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all reusable options to configure
     /// [`SqlDialect::ArrayComparison`]
-    #[horme_derives::__horme_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub mod array_comparison {
@@ -506,7 +506,7 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all reusable options to configure
     /// [`SqlDialect::SelectStatementSyntax`]
-    #[horme_derives::__horme_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub mod select_statement_syntax {
@@ -518,7 +518,7 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all reusable options to configure
     /// [`SqlDialect::AliasSyntax`]
-    #[horme_derives::__horme_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub mod alias_syntax {

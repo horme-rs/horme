@@ -145,7 +145,7 @@ where
 }
 
 /// A row that can be turned into an owned version
-#[horme_derives::__horme_public_if(
+#[horme_macros::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 pub trait IntoOwnedRow<'a, DB: Backend>: Row<'a, DB> {

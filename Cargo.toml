@@ -10,7 +10,7 @@ rust-version = "1.70"
 description = """
 A safe, extensible ORM and Query Builder for PostgreSQL, SQLite, and MySQL
 """
-homepage = "https://sonc.ai/horme"
+hormepage = "https://sonc.ai/horme"
 repository = "https://github.com/horme-rs/horme"
 documentation = "https://docs.rs/horme/"
 readme = "README.md"
@@ -55,6 +55,11 @@ byteorder = { version = "1.0" }
 cfg-if = "1.0.0"
 chrono = { version = "0.4.20", default-features = false, features = ["clock", "std"] }
 dotenvy = { version = "0.15", default-features = true }
+downcast-rs = "1.2.1"
+futures-util = { version = "0.3.17", default-features = false, features = [
+  "std",
+  "sink",
+] }
 libc = { version = "0.2.0" }
 ipnet = { version = "2.5.0" }
 ipnetwork = { version = ">=0.12.2, <0.21.0" }
