@@ -212,41 +212,6 @@ fn generate_connection_impl(
         }
     });
 
-    let r2d2_impl = if cfg!(feature = "r2d2") {
-        let impl_ping_r2d2 = connection_types.iter().map(|c| {
-            let ident = c.name;
-            quote::quote! {
-                Self::#ident(conn) => conn.ping()
-            }
-        });
-
-        let impl_is_broken_r2d2 = connection_types.iter().map(|c| {
-            let ident = c.name;
-            quote::quote! {
-                Self::#ident(conn) => conn.is_broken()
-            }
-        });
-        Some(quote::quote! {
-            impl horme::r2d2::R2D2Connection for MultiConnection {
-                fn ping(&mut self) -> horme::QueryResult<()> {
-                    use horme::r2d2::R2D2Connection;
-                    match self {
-                        #(#impl_ping_r2d2,)*
-                    }
-                }
-
-                fn is_broken(&mut self) -> bool {
-                    use horme::r2d2::R2D2Connection;
-                    match self {
-                        #(#impl_is_broken_r2d2,)*
-                    }
-                }
-            }
-        })
-    } else {
-        None
-    };
-
     quote::quote! {
         use horme::connection::*;
         pub(super) use super::#ident as MultiConnection;
@@ -418,8 +383,6 @@ fn generate_connection_impl(
                 }
             }
         }
-
-        #r2d2_impl
     }
 }
 

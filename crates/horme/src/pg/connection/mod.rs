@@ -350,17 +350,6 @@ fn update_transaction_manager_status<T>(
     query_result
 }
 
-#[cfg(feature = "r2d2")]
-impl crate::r2d2::R2D2Connection for PgConnection {
-    fn ping(&mut self) -> QueryResult<()> {
-        crate::r2d2::CheckConnectionQuery.execute(self).map(|_| ())
-    }
-
-    fn is_broken(&mut self) -> bool {
-        AnsiTransactionManager::is_broken_transaction_manager(self)
-    }
-}
-
 impl MultiConnectionHelper for PgConnection {
     fn to_any<'a>(
         lookup: &mut <Self::Backend as crate::sql_types::TypeMetadata>::MetadataLookup,

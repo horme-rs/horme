@@ -528,24 +528,6 @@ where
     }
 }
 
-#[cfg(feature = "r2d2")]
-impl<T, A, C> ExecuteCopyFromDsl<crate::r2d2::PooledConnection<crate::r2d2::ConnectionManager<C>>>
-    for CopyFromQuery<T, A>
-where
-    A: CopyFromExpression<T>,
-    C: crate::r2d2::R2D2Connection<Backend = Pg> + 'static,
-    Self: ExecuteCopyFromDsl<C>,
-{
-    type Error = <Self as ExecuteCopyFromDsl<C>>::Error;
-
-    fn execute(
-        self,
-        conn: &mut crate::r2d2::PooledConnection<crate::r2d2::ConnectionManager<C>>,
-    ) -> Result<usize, Self::Error> {
-        self.execute(&mut **conn)
-    }
-}
-
 #[derive(Debug, Clone, Copy)]
 pub struct NotSet;
 

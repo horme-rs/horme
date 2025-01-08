@@ -211,9 +211,8 @@
 //!   values from the database using types provided by `ipnet`.
 //! - `numeric`: This feature flag enables support for (de)serializing numeric values from the database using types
 //!   provided by `bigdecimal`
-//! - `r2d2`: This feature flag enables support for the `r2d2` connection pool implementation.
 //! - `extras`: This feature enables the feature flagged support for any third party crate. This implies the
-//!   following feature flags: `serde_json`, `chrono`, `uuid`, `network-address`, `numeric`, `r2d2`.
+//!   following feature flags: `serde_json`, `chrono`, `uuid`, `network-address`, `numeric`.
 //!
 //! By default the following features are enabled:
 //!
@@ -284,8 +283,6 @@ pub mod insertable;
 pub mod query_builder;
 pub mod query_dsl;
 pub mod query_source;
-#[cfg(feature = "r2d2")]
-pub mod r2d2;
 pub mod result;
 pub mod serialize;
 pub mod upsert;
