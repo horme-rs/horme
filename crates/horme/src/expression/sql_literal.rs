@@ -163,7 +163,7 @@ where
 
 impl<ST, T, DB> QueryFragment<DB> for SqlLiteral<ST, T>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     T: QueryFragment<DB>,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
@@ -339,7 +339,7 @@ where
 
 impl<Query, Value, DB> QueryFragment<DB> for UncheckedBind<Query, Value>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     Query: QueryFragment<DB>,
     Value: QueryFragment<DB>,
 {
@@ -379,7 +379,7 @@ mod private {
 
     impl<DB> QueryFragment<DB> for Empty
     where
-        DB: Backend + DieselReserveSpecialization,
+        DB: sqlx::Database + DieselReserveSpecialization,
     {
         fn walk_ast<'b>(
             &'b self,

@@ -147,7 +147,7 @@ pub mod expression_types {
 
     impl<ST> TypedExpressionType for ST where ST: SingleValue {}
 
-    impl<DB: Backend> QueryMetadata<Untyped> for DB {
+    impl<DB: sqlx::Database> QueryMetadata<Untyped> for DB {
         fn row_metadata(_: &mut DB::MetadataLookup, row: &mut Vec<Option<DB::TypeMetadata>>) {
             row.push(None)
         }
@@ -176,7 +176,7 @@ pub trait QueryMetadata<T>: Backend {
 
 impl<T, DB> QueryMetadata<T> for DB
 where
-    DB: Backend + HasSqlType<T>,
+    DB: sqlx::Database + HasSqlType<T>,
     T: SingleValue,
 {
     fn row_metadata(lookup: &mut Self::MetadataLookup, out: &mut Vec<Option<Self::TypeMetadata>>) {
@@ -397,7 +397,7 @@ where
 ///
 /// impl<DB> Selectable<DB> for User
 /// where
-///     DB: Backend
+///     DB: sqlx::Database
 /// {
 ///     type SelectExpression = (users::id, users::name);
 ///
@@ -631,7 +631,7 @@ where
 /// # }
 /// ```
 ///
-pub trait Selectable<DB: Backend> {
+pub trait Selectable<DB: sqlx::Database> {
     /// The expression you'd like to select.
     ///
     /// This is typically a tuple of corresponding to the table columns of your struct's fields.
@@ -647,7 +647,7 @@ pub use horme_macros::Selectable;
 /// This helper trait provides several methods for
 /// constructing a select or returning clause based on a
 /// [`Selectable`] implementation.
-pub trait SelectableHelper<DB: Backend>: Selectable<DB> + Sized {
+pub trait SelectableHelper<DB: sqlx::Database>: Selectable<DB> + Sized {
     /// Construct a select clause based on a [`Selectable`] implementation.
     ///
     /// The returned select clause enforces that you use the same type
@@ -663,7 +663,7 @@ pub trait SelectableHelper<DB: Backend>: Selectable<DB> + Sized {
 impl<T, DB> SelectableHelper<DB> for T
 where
     T: Selectable<DB>,
-    DB: Backend,
+    DB: sqlx::Database,
 {
     fn as_select() -> AsSelect<Self, DB> {
         select_by::SelectBy::new()
@@ -1007,7 +1007,7 @@ use crate::query_builder::{QueryFragment, QueryId};
 /// ```
 pub trait BoxableExpression<QS, DB, GB = (), IsAggregate = is_aggregate::No>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     Self: Expression,
     Self: SelectableExpression<QS>,
     Self: QueryFragment<DB>,
@@ -1017,7 +1017,7 @@ where
 
 impl<QS, T, DB, GB, IsAggregate> BoxableExpression<QS, DB, GB, IsAggregate> for T
 where
-    DB: Backend,
+    DB: sqlx::Database,
     T: Expression,
     T: SelectableExpression<QS>,
     T: ValidGrouping<GB>,

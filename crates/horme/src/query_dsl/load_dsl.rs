@@ -39,7 +39,7 @@ where
     T: AsQuery + RunQueryDsl<Conn>,
     T::Query: QueryFragment<DB> + QueryId + 'query,
     T::SqlType: CompatibleType<U, DB>,
-    DB: Backend + QueryMetadata<T::SqlType> + 'static,
+    DB: sqlx::Database + QueryMetadata<T::SqlType> + 'static,
     U: FromSqlRow<<T::SqlType as CompatibleType<U, DB>>::SqlType, DB> + 'static,
     <T::SqlType as CompatibleType<U, DB>>::SqlType: 'static,
 {
@@ -68,7 +68,7 @@ where
 /// to call `execute` from generic code.
 ///
 /// [`RunQueryDsl`]: crate::RunQueryDsl
-pub trait ExecuteDsl<Conn: Connection<Backend = DB>, DB: Backend = <Conn as Connection>::Backend>:
+pub trait ExecuteDsl<Conn: Connection<Backend = DB>, DB: sqlx::Database = <Conn as Connection>::Backend>:
     Sized
 {
     /// Execute this command
@@ -80,7 +80,7 @@ use crate::result::Error;
 impl<Conn, DB, T> ExecuteDsl<Conn, DB> for T
 where
     Conn: Connection<Backend = DB>,
-    DB: Backend,
+    DB: sqlx::Database,
     T: QueryFragment<DB> + QueryId,
 {
     fn execute(query: T, conn: &mut Conn) -> Result<usize, Error> {
@@ -109,7 +109,7 @@ mod private {
 
     impl<'a, C, U, ST, DB, R> LoadIter<U, C, ST, DB>
     where
-        DB: Backend,
+        DB: sqlx::Database,
         C: Iterator<Item = QueryResult<R>>,
         R: crate::row::Row<'a, DB>,
         U: FromSqlRow<ST, DB>,
@@ -126,7 +126,7 @@ mod private {
 
     impl<'a, C, U, ST, DB, R> Iterator for LoadIter<U, C, ST, DB>
     where
-        DB: Backend,
+        DB: sqlx::Database,
         C: Iterator<Item = QueryResult<R>>,
         R: crate::row::Row<'a, DB>,
         U: FromSqlRow<ST, DB>,
@@ -162,7 +162,7 @@ mod private {
 
     impl<'a, C, U, ST, DB, R> ExactSizeIterator for LoadIter<U, C, ST, DB>
     where
-        DB: Backend,
+        DB: sqlx::Database,
         C: ExactSizeIterator + Iterator<Item = QueryResult<R>>,
         R: crate::row::Row<'a, DB>,
         U: FromSqlRow<ST, DB>,
@@ -188,7 +188,7 @@ mod private {
 
     impl<ST, U, DB> CompatibleType<U, DB> for ST
     where
-        DB: Backend,
+        DB: sqlx::Database,
         ST: SqlType + crate::sql_types::SingleValue,
         U: FromSqlRow<ST, DB>,
     {
@@ -198,14 +198,14 @@ mod private {
     impl<U, DB> CompatibleType<U, DB> for Untyped
     where
         U: FromSqlRow<Untyped, DB>,
-        DB: Backend,
+        DB: sqlx::Database,
     {
         type SqlType = Untyped;
     }
 
     impl<U, DB, E, ST> CompatibleType<U, DB> for SelectBy<U, DB>
     where
-        DB: Backend,
+        DB: sqlx::Database,
         ST: SqlType + TypedExpressionType,
         U: Selectable<DB, SelectExpression = E>,
         E: Expression<SqlType = ST>,

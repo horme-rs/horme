@@ -12,7 +12,7 @@ pub struct NoReturningClause;
 
 impl<DB> QueryFragment<DB> for NoReturningClause
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: sqlx::Database + DieselReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, _: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         Ok(())
@@ -33,7 +33,7 @@ pub struct ReturningClause<Expr>(pub Expr);
 
 impl<Expr, DB> QueryFragment<DB> for ReturningClause<Expr>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     Self: QueryFragment<DB, DB::ReturningClause>,
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
@@ -45,7 +45,7 @@ impl<Expr, DB>
     QueryFragment<DB, crate::backend::sql_dialect::returning_clause::PgLikeReturningClause>
     for ReturningClause<Expr>
 where
-    DB: Backend<
+    DB: sqlx::Database<
         ReturningClause = crate::backend::sql_dialect::returning_clause::PgLikeReturningClause,
     >,
     Expr: QueryFragment<DB>,

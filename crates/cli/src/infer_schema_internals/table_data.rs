@@ -56,7 +56,7 @@ impl TableName {
 impl<ST, DB> Queryable<ST, DB> for TableName
 where
     (String, String): FromStaticSqlRow<ST, DB>,
-    DB: Backend,
+    DB: sqlx::Database,
 {
     type Row = (String, String);
 

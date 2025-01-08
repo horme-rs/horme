@@ -59,7 +59,7 @@ impl<T, U, ST> ValidGrouping<()> for Column<T, U, ST> {
 
 impl<T, U, ST, DB> QueryFragment<DB> for Column<T, U, ST>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     T: QueryFragment<DB>,
     U: Borrow<str>,
 {

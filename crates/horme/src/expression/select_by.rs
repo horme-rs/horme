@@ -8,14 +8,14 @@ use crate::query_builder::*;
 use crate::result::QueryResult;
 
 #[derive(Debug)]
-pub struct SelectBy<T: Selectable<DB>, DB: Backend> {
+pub struct SelectBy<T: Selectable<DB>, DB: sqlx::Database> {
     selection: T::SelectExpression,
     p: std::marker::PhantomData<(T, DB)>,
 }
 
 impl<T, DB> Clone for SelectBy<T, DB>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     T: Selectable<DB>,
 {
     fn clone(&self) -> Self {
@@ -29,14 +29,14 @@ where
 impl<T, DB> Copy for SelectBy<T, DB>
 where
     T: Selectable<DB>,
-    DB: Backend,
+    DB: sqlx::Database,
     T::SelectExpression: Copy,
 {
 }
 
 impl<T, E, DB> QueryId for SelectBy<T, DB>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     T: Selectable<DB, SelectExpression = E>,
     E: QueryId + Expression,
 {
@@ -48,7 +48,7 @@ where
 impl<T, DB> SelectBy<T, DB>
 where
     T: Selectable<DB>,
-    DB: Backend,
+    DB: sqlx::Database,
 {
     pub(crate) fn new() -> Self {
         Self {
@@ -60,7 +60,7 @@ where
 
 impl<T, E, DB> Expression for SelectBy<T, DB>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     T: Selectable<DB, SelectExpression = E>,
     E: QueryId + Expression,
 {
@@ -70,13 +70,13 @@ where
 impl<T, DB> TypedExpressionType for SelectBy<T, DB>
 where
     T: Selectable<DB>,
-    DB: Backend,
+    DB: sqlx::Database,
 {
 }
 
 impl<T, GB, E, DB> ValidGrouping<GB> for SelectBy<T, DB>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     T: Selectable<DB, SelectExpression = E>,
     E: Expression + ValidGrouping<GB>,
 {
@@ -85,7 +85,7 @@ where
 
 impl<T, DB> QueryMetadata<SelectBy<T, DB>> for DB
 where
-    DB: Backend,
+    DB: sqlx::Database,
     T: Selectable<DB>,
     DB: QueryMetadata<SqlTypeOf<T::SelectExpression>>,
 {
@@ -100,7 +100,7 @@ impl<T, DB> QueryFragment<DB> for SelectBy<T, DB>
 where
     T: Selectable<DB>,
     T::SelectExpression: QueryFragment<DB>,
-    DB: Backend + DieselReserveSpecialization,
+    DB: sqlx::Database + DieselReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         self.selection.walk_ast(out)
@@ -109,7 +109,7 @@ where
 
 impl<T, QS, DB> SelectableExpression<QS> for SelectBy<T, DB>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     T: Selectable<DB>,
     T::SelectExpression: SelectableExpression<QS>,
     Self: AppearsOnTable<QS>,
@@ -118,7 +118,7 @@ where
 
 impl<T, QS, DB> AppearsOnTable<QS> for SelectBy<T, DB>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     T: Selectable<DB>,
     T::SelectExpression: AppearsOnTable<QS>,
     Self: Expression,

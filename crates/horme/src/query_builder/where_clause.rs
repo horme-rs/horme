@@ -32,7 +32,7 @@ pub struct NoWhereClause;
 
 impl<DB> QueryFragment<DB> for NoWhereClause
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: sqlx::Database + DieselReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, _: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         Ok(())
@@ -75,7 +75,7 @@ pub struct WhereClause<Expr>(Expr);
 
 impl<DB, Expr> QueryFragment<DB> for WhereClause<Expr>
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: sqlx::Database + DieselReserveSpecialization,
     Expr: QueryFragment<DB>,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
@@ -115,7 +115,7 @@ where
 
 impl<'a, DB, Predicate> From<WhereClause<Predicate>> for BoxedWhereClause<'a, DB>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     Predicate: QueryFragment<DB> + Send + 'a,
 {
     fn from(where_clause: WhereClause<Predicate>) -> Self {
@@ -149,7 +149,7 @@ pub enum BoxedWhereClause<'a, DB> {
 
 impl<DB> QueryFragment<DB> for BoxedWhereClause<'_, DB>
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: sqlx::Database + DieselReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         match *self {
@@ -170,7 +170,7 @@ impl<DB> QueryId for BoxedWhereClause<'_, DB> {
 
 impl<'a, DB, Predicate> WhereAnd<Predicate> for BoxedWhereClause<'a, DB>
 where
-    DB: Backend + 'a,
+    DB: sqlx::Database + 'a,
     Predicate: QueryFragment<DB> + Send + 'a,
     Grouped<And<Box<dyn QueryFragment<DB> + Send + 'a>, Predicate>>: QueryFragment<DB>,
 {
@@ -188,7 +188,7 @@ where
 
 impl<'a, DB, Predicate> WhereOr<Predicate> for BoxedWhereClause<'a, DB>
 where
-    DB: Backend + 'a,
+    DB: sqlx::Database + 'a,
     Predicate: QueryFragment<DB> + Send + 'a,
     Grouped<Or<Box<dyn QueryFragment<DB> + Send + 'a>, Predicate>>: QueryFragment<DB>,
 {

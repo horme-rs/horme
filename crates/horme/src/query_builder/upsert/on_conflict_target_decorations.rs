@@ -59,7 +59,7 @@ where
 
 impl<DB, T, U> QueryFragment<DB> for DecoratedConflictTarget<T, U>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     Self: QueryFragment<DB, DB::OnConflictClause>,
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {

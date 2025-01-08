@@ -24,7 +24,7 @@ horme::table! {
 }
 
 /// A migration harness is an entity which applies migration to an existing database
-pub trait MigrationHarness<DB: Backend> {
+pub trait MigrationHarness<DB: sqlx::Database> {
     /// Checks if the database represented by the current harness has unapplied migrator
     fn has_pending_migration<S: MigrationSource<DB>>(&mut self, source: S) -> Result<bool> {
         self.pending_migrations(source).map(|p| !p.is_empty())
@@ -155,7 +155,7 @@ pub trait MigrationHarness<DB: Backend> {
 
 impl<'b, C, DB> MigrationHarness<DB> for C
 where
-    DB: Backend,
+    DB: sqlx::Database,
     C: Connection<Backend = DB> + MigrationConnection + 'static,
     dsl::Order<
         dsl::Select<__horme_schema_migrations::table, __horme_schema_migrations::version>,
@@ -238,7 +238,7 @@ impl<'a, C, W> HarnessWithOutput<'a, C, W> {
     pub fn new<DB>(harness: &'a mut C, output: W) -> Self
     where
         C: MigrationHarness<DB>,
-        DB: Backend,
+        DB: sqlx::Database,
         W: Write,
     {
         Self {
@@ -253,7 +253,7 @@ impl<'a, C> HarnessWithOutput<'a, C, std::io::Stdout> {
     pub fn write_to_stdout<DB>(harness: &'a mut C) -> Self
     where
         C: MigrationHarness<DB>,
-        DB: Backend,
+        DB: sqlx::Database,
     {
         Self {
             connection: harness,
@@ -266,7 +266,7 @@ impl<'a, C, W, DB> MigrationHarness<DB> for HarnessWithOutput<'a, C, W>
 where
     W: Write,
     C: MigrationHarness<DB>,
-    DB: Backend,
+    DB: sqlx::Database,
 {
     fn run_migration(
         &mut self,

@@ -193,7 +193,7 @@ impl<T: QuerySource, U> DeleteStatement<T, U, NoReturningClause> {
     /// ```
     pub fn into_boxed<'a, DB>(self) -> IntoBoxed<'a, Self, DB>
     where
-        DB: Backend,
+        DB: sqlx::Database,
         Self: BoxedDsl<'a, DB>,
     {
         BoxedDsl::internal_into_boxed(self)
@@ -252,7 +252,7 @@ where
 
 impl<T, U, Ret, DB> QueryFragment<DB> for DeleteStatement<T, U, Ret>
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: sqlx::Database + DieselReserveSpecialization,
     T: Table,
     FromClause<T>: QueryFragment<DB>,
     U: QueryFragment<DB>,

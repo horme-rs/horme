@@ -26,7 +26,7 @@ where
 
 impl<T, DB> QueryFragment<DB> for Nullable<T>
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: sqlx::Database + DieselReserveSpecialization,
     T: QueryFragment<DB>,
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {

@@ -283,7 +283,7 @@ impl SchemaDiff {
         config: &PrintSchema,
     ) -> Result<(), crate::errors::Error>
     where
-        DB: Backend,
+        DB: sqlx::Database,
     {
         match self {
             SchemaDiff::DropTable { table, .. } => {
@@ -367,7 +367,7 @@ impl SchemaDiff {
         config: &PrintSchema,
     ) -> QueryResult<()>
     where
-        DB: Backend,
+        DB: sqlx::Database,
     {
         match self {
             SchemaDiff::DropTable {
@@ -442,7 +442,7 @@ fn generate_add_column<DB>(
     ty: &ColumnType,
 ) -> QueryResult<()>
 where
-    DB: Backend,
+    DB: sqlx::Database,
 {
     query_builder.push_sql("ALTER TABLE ");
     query_builder.push_identifier(table)?;
@@ -459,7 +459,7 @@ fn generate_drop_column<DB>(
     column: &str,
 ) -> QueryResult<()>
 where
-    DB: Backend,
+    DB: sqlx::Database,
 {
     query_builder.push_sql("ALTER TABLE ");
     query_builder.push_identifier(table)?;
@@ -479,7 +479,7 @@ fn generate_create_table<DB>(
     sqlite_integer_primary_key_is_bigint: bool,
 ) -> QueryResult<()>
 where
-    DB: Backend,
+    DB: sqlx::Database,
 {
     query_builder.push_sql("CREATE TABLE ");
     query_builder.push_identifier(table)?;
@@ -564,7 +564,7 @@ where
 
 fn generate_column_type_name<DB>(query_builder: &mut impl QueryBuilder<DB>, ty: &ColumnType)
 where
-    DB: Backend,
+    DB: sqlx::Database,
 {
     // TODO: handle schema
     query_builder.push_sql(&format!(" {}", ty.sql_name.to_uppercase()));
@@ -587,7 +587,7 @@ fn generate_drop_table<DB>(
     table: &str,
 ) -> QueryResult<()>
 where
-    DB: Backend,
+    DB: sqlx::Database,
 {
     // TODO: handle schema?
     query_builder.push_sql("DROP TABLE IF EXISTS ");

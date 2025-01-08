@@ -29,7 +29,7 @@ impl<'a, T, DB> DebugQuery<'a, T, DB> {
 
 impl<T, DB> Display for DebugQuery<'_, T, DB>
 where
-    DB: Backend + Default,
+    DB: sqlx::Database + Default,
     DB::QueryBuilder: Default,
     T: QueryFragment<DB>,
 {
@@ -45,7 +45,7 @@ where
 
 impl<T, DB> Debug for DebugQuery<'_, T, DB>
 where
-    DB: Backend + Default,
+    DB: sqlx::Database + Default,
     DB::QueryBuilder: Default,
     T: QueryFragment<DB>,
 {
@@ -80,7 +80,7 @@ impl<'a, T, DB> DebugBinds<'a, T, DB> {
 
 impl<T, DB> Debug for DebugBinds<'_, T, DB>
 where
-    DB: Backend + Default,
+    DB: sqlx::Database + Default,
     T: QueryFragment<DB>,
 {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {

@@ -64,7 +64,7 @@ impl Expression for OrderColumn {
 
 impl<DB> QueryFragment<DB> for OrderColumn
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: sqlx::Database + DieselReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, mut pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         pass.push_sql(&self.0.to_string());

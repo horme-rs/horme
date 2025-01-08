@@ -225,7 +225,7 @@ impl<I> DynamicRow<I> {
     /// support for `horme_dynamic_schema`
     pub fn from_row<'a, DB>(row: &impl Row<'a, DB>) -> deserialize::Result<Self>
     where
-        DB: Backend,
+        DB: sqlx::Database,
         I: FromSql<Any, DB>,
     {
         let data = (0..row.field_count())
@@ -262,7 +262,7 @@ impl<I> DynamicRow<NamedField<Option<I>>> {
     /// support for `horme_dynamic_schema`
     pub fn from_nullable_row<'a, DB>(row: &impl Row<'a, DB>) -> deserialize::Result<Self>
     where
-        DB: Backend,
+        DB: sqlx::Database,
         I: FromSql<Any, DB>,
     {
         let data = (0..row.field_count())
@@ -300,7 +300,7 @@ where
 
 impl<I, DB> QueryableByName<DB> for DynamicRow<Option<I>>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     I: FromSql<Any, DB>,
 {
     fn build<'a>(row: &impl NamedRow<'a, DB>) -> deserialize::Result<Self> {
@@ -322,7 +322,7 @@ where
 
 impl<I, DB> QueryableByName<DB> for DynamicRow<NamedField<I>>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     I: FromSql<Any, DB>,
 {
     fn build<'a>(row: &impl NamedRow<'a, DB>) -> deserialize::Result<Self> {

@@ -34,14 +34,14 @@ pub enum IsNull {
 /// utilities.
 pub struct Output<'a, 'b, DB>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     DB::MetadataLookup: 'a,
 {
     out: <DB::BindCollector<'a> as BindCollector<'a, DB>>::Buffer,
     metadata_lookup: Option<&'b mut DB::MetadataLookup>,
 }
 
-impl<'a, 'b, DB: Backend> Output<'a, 'b, DB> {
+impl<'a, 'b, DB: sqlx::Database> Output<'a, 'b, DB> {
     /// Construct a new `Output`
     pub fn new(
         out: <DB::BindCollector<'a> as BindCollector<'a, DB>>::Buffer,
@@ -79,7 +79,7 @@ impl<'a, 'b, DB: Backend> Output<'a, 'b, DB> {
 }
 
 #[cfg(test)]
-impl<'a, DB: Backend> Output<'a, 'static, DB> {
+impl<'a, DB: sqlx::Database> Output<'a, 'static, DB> {
     /// Returns a `Output` suitable for testing `ToSql` implementations.
     /// Unsafe to use for testing types which perform dynamic metadata lookup.
     pub fn test(buffer: <DB::BindCollector<'a> as BindCollector<'a, DB>>::Buffer) -> Self {
@@ -92,7 +92,7 @@ impl<'a, DB: Backend> Output<'a, 'static, DB> {
 
 impl<DB> Write for Output<'_, '_, DB>
 where
-    for<'c> DB: Backend<BindCollector<'c> = RawBytesBindCollector<DB>>,
+    for<'c> DB: sqlx::Database<BindCollector<'c> = RawBytesBindCollector<DB>>,
 {
     fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
         self.out.0.write(buf)
@@ -113,7 +113,7 @@ where
 
 impl<'a, DB> Output<'a, '_, DB>
 where
-    for<'c> DB: Backend<BindCollector<'c> = RawBytesBindCollector<DB>>,
+    for<'c> DB: sqlx::Database<BindCollector<'c> = RawBytesBindCollector<DB>>,
 {
     /// Call this method whenever you pass an instance of `Output<DB>` by value.
     ///
@@ -141,7 +141,7 @@ where
 impl<'a, DB> fmt::Debug for Output<'a, '_, DB>
 where
     <DB::BindCollector<'a> as BindCollector<'a, DB>>::Buffer: fmt::Debug,
-    DB: Backend,
+    DB: sqlx::Database,
 {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         self.out.fmt(f)
@@ -195,7 +195,7 @@ where
 ///
 /// impl<DB> ToSql<Integer, DB> for MyEnum
 /// where
-///     DB: Backend,
+///     DB: sqlx::Database,
 ///     i32: ToSql<Integer, DB>,
 /// {
 ///     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, DB>) -> serialize::Result {
@@ -312,14 +312,14 @@ where
 ///     }
 /// }
 /// ````
-pub trait ToSql<A, DB: Backend>: fmt::Debug {
+pub trait ToSql<A, DB: sqlx::Database>: fmt::Debug {
     /// See the trait documentation.
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, DB>) -> Result;
 }
 
 impl<A, T, DB> ToSql<A, DB> for &T
 where
-    DB: Backend,
+    DB: sqlx::Database,
     T: ToSql<A, DB> + ?Sized,
 {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, DB>) -> Result {

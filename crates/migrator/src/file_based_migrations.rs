@@ -145,7 +145,7 @@ fn migrations_in_directory(
     Ok(migrations_directories(path)?.map(|entry| SqlFileMigration::from_path(&entry?.path())))
 }
 
-impl<DB: Backend> MigrationSource<DB> for FileBasedMigrations {
+impl<DB: sqlx::Database> MigrationSource<DB> for FileBasedMigrations {
     fn migrator(&self) -> migration::Result<Vec<Box<dyn Migration<DB>>>> {
         migrations_in_directory(&self.base_path)?
             .map(|r| Ok(Box::new(r?) as Box<dyn Migration<DB>>))
@@ -176,7 +176,7 @@ impl SqlFileMigration {
     }
 }
 
-impl<DB: Backend> Migration<DB> for SqlFileMigration {
+impl<DB: sqlx::Database> Migration<DB> for SqlFileMigration {
     fn run(&self, conn: &mut dyn BoxableConnection<DB>) -> migration::Result<()> {
         Ok(run_sql_from_file(
             conn,
@@ -266,7 +266,7 @@ impl MigrationMetadata for TomlMetadataWrapper {
     }
 }
 
-fn run_sql_from_file<DB: Backend>(
+fn run_sql_from_file<DB: sqlx::Database>(
     conn: &mut dyn BoxableConnection<DB>,
     path: &Path,
     name: &HormeMigrationName,

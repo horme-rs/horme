@@ -56,7 +56,7 @@ where
 impl<T, ST, DB> QueryFragment<DB> for Coerce<T, ST>
 where
     T: QueryFragment<DB>,
-    DB: Backend,
+    DB: sqlx::Database,
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         self.expr.walk_ast(pass)

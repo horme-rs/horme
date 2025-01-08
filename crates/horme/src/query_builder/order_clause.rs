@@ -2,7 +2,7 @@ simple_clause!(NoOrderClause, OrderClause, " ORDER BY ");
 
 impl<'a, DB, Expr> From<OrderClause<Expr>> for Option<Box<dyn QueryFragment<DB> + Send + 'a>>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     Expr: QueryFragment<DB> + Send + 'a,
 {
     fn from(order: OrderClause<Expr>) -> Self {
@@ -12,7 +12,7 @@ where
 
 impl<DB> From<NoOrderClause> for Option<Box<dyn QueryFragment<DB> + Send + '_>>
 where
-    DB: Backend,
+    DB: sqlx::Database,
 {
     fn from(_: NoOrderClause) -> Self {
         None

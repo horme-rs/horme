@@ -466,7 +466,7 @@ impl<'a, F, S, D, W, O, LOf, G, H, DB> BoxedDsl<'a, DB>
     for SelectStatement<FromClause<F>, S, D, W, O, LOf, G, H>
 where
     Self: AsQuery,
-    DB: Backend,
+    DB: sqlx::Database,
     F: QuerySource,
     S: SelectClauseExpression<FromClause<F>> + QueryFragment<DB> + Send + 'a,
     S::Selection: ValidGrouping<G::Expressions>,
@@ -498,7 +498,7 @@ impl<'a, S, D, W, O, LOf, G, H, DB> BoxedDsl<'a, DB>
     for SelectStatement<NoFromClause, S, D, W, O, LOf, G, H>
 where
     Self: AsQuery,
-    DB: Backend,
+    DB: sqlx::Database,
     S: SelectClauseExpression<NoFromClause> + QueryFragment<DB> + Send + 'a,
     S::Selection: ValidGrouping<G::Expressions>,
     D: QueryFragment<DB> + Send + 'a,

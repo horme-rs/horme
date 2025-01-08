@@ -341,7 +341,7 @@ pub fn derive_identifiable(input: TokenStream) -> TokenStream {
 ///
 /// impl<DB> ToSql<sql_types::Text, DB> for UppercaseString
 ///     where
-///         DB: Backend,
+///         DB: sqlx::Database,
 ///         String: ToSql<sql_types::Text, DB>,
 /// {
 ///     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, DB>) -> serialize::Result {
@@ -514,7 +514,7 @@ pub fn derive_query_id(input: TokenStream) -> TokenStream {
 ///
 /// impl<DB> Queryable<Text, DB> for LowercaseString
 /// where
-///     DB: Backend,
+///     DB: sqlx::Database,
 ///     String: FromSql<Text, DB>
 /// {
 ///
@@ -711,7 +711,7 @@ pub fn derive_queryable(input: TokenStream) -> TokenStream {
 ///
 /// impl<DB, ST> FromSql<ST, DB> for LowercaseString
 /// where
-///     DB: Backend,
+///     DB: sqlx::Database,
 ///     String: FromSql<ST, DB>,
 /// {
 ///     fn from_sql(bytes: DB::RawValue<'_>) -> deserialize::Result<Self> {
@@ -761,7 +761,7 @@ pub fn derive_queryable(input: TokenStream) -> TokenStream {
 ///
 /// impl<DB> QueryableByName<DB> for User
 /// where
-///     DB: Backend,
+///     DB: sqlx::Database,
 ///     i32: FromSql<horme::dsl::SqlTypeOf<users::id>, DB>,
 ///     String: FromSql<horme::dsl::SqlTypeOf<users::name>, DB>,
 /// {

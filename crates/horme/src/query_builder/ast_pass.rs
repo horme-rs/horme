@@ -23,7 +23,7 @@ use crate::sql_types::HasSqlType;
 /// to the current pass.
 pub struct AstPass<'a, 'b, DB>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     DB::QueryBuilder: 'a,
     DB::MetadataLookup: 'a,
     'b: 'a,
@@ -34,7 +34,7 @@ where
 
 impl<'a, 'b, DB> AstPass<'a, 'b, DB>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     'b: 'a,
 {
     pub(crate) fn to_sql(
@@ -175,7 +175,7 @@ where
     /// # struct And<Left, Right> { left: Left, right: Right }
     /// impl<Left, Right, DB> QueryFragment<DB> for And<Left, Right>
     /// where
-    ///     DB: Backend,
+    ///     DB: sqlx::Database,
     ///     Left: QueryFragment<DB>,
     ///     Right: QueryFragment<DB>,
     /// {
@@ -272,7 +272,7 @@ where
         bind_collector_data: &MD,
     ) -> QueryResult<()>
     where
-        DB: Backend,
+        DB: sqlx::Database,
         for<'bc> DB::BindCollector<'bc>: MoveableBindCollector<DB, BindData = MD>,
     {
         match self.internals {
@@ -326,7 +326,7 @@ where
 /// `AstPass` were a trait.
 enum AstPassInternals<'a, 'b, DB>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     DB::QueryBuilder: 'a,
     DB::MetadataLookup: 'a,
     'b: 'a,
@@ -357,7 +357,7 @@ pub(crate) struct AstPassToSqlOptions {
 /// `#[derive(MultiConnection)]`
 pub trait AstPassHelper<'a, 'b, DB>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     DB::QueryBuilder: 'a,
     DB::MetadataLookup: 'a,
     'b: 'a,
@@ -388,7 +388,7 @@ where
 
 impl<'a, 'b, DB> AstPassHelper<'a, 'b, DB> for AstPass<'a, 'b, DB>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     DB::QueryBuilder: 'a,
     DB::MetadataLookup: 'a,
     'b: 'a,

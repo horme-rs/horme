@@ -58,7 +58,7 @@ impl<Values, Target, Action, WhereClause> OnConflictValues<Values, Target, Actio
 impl<DB, Values, Target, Action, WhereClause> CanInsertInSingleQuery<DB>
     for OnConflictValues<Values, Target, Action, WhereClause>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     DB::OnConflictClause: sql_dialect::on_conflict_clause::SupportsOnConflictClause,
     Values: CanInsertInSingleQuery<DB>,
 {
@@ -70,7 +70,7 @@ where
 impl<DB, Values, Target, Action> QueryFragment<DB>
     for OnConflictValues<Values, Target, Action, NoWhereClause>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     DB::OnConflictClause: sql_dialect::on_conflict_clause::SupportsOnConflictClause,
     Self: QueryFragment<DB, DB::OnConflictClause>,
 {
@@ -82,7 +82,7 @@ where
 impl<DB, Values, Target, Action, SD> QueryFragment<DB, SD>
     for OnConflictValues<Values, Target, Action, NoWhereClause>
 where
-    DB: Backend<OnConflictClause = SD>,
+    DB: sqlx::Database<OnConflictClause = SD>,
     SD: sql_dialect::on_conflict_clause::PgLikeOnConflictClause,
     Values: QueryFragment<DB>,
     Target: QueryFragment<DB>,
@@ -100,7 +100,7 @@ where
 impl<DB, Values, Target, Action, Expr> QueryFragment<DB>
     for OnConflictValues<Values, Target, Action, WhereClause<Expr>>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     DB::OnConflictClause: sql_dialect::on_conflict_clause::SupportsOnConflictClause,
     DB::OnConflictClause: sql_dialect::on_conflict_clause::SupportsOnConflictClauseWhere,
     Values: QueryFragment<DB>,

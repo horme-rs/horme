@@ -256,7 +256,7 @@ where
 impl<F, S, D, W, O, LOf, G, H, LC, DB> QueryFragment<DB>
     for SelectStatement<F, S, D, W, O, LOf, G, H, LC>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     Self: QueryFragment<DB, DB::SelectStatementSyntax>,
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
@@ -268,7 +268,7 @@ impl<F, S, D, W, O, LOf, G, H, LC, DB>
     QueryFragment<DB, sql_dialect::select_statement_syntax::AnsiSqlSelectStatement>
     for SelectStatement<F, S, D, W, O, LOf, G, H, LC>
 where
-    DB: Backend<
+    DB: sqlx::Database<
         SelectStatementSyntax = sql_dialect::select_statement_syntax::AnsiSqlSelectStatement,
     >,
     S: QueryFragment<DB>,

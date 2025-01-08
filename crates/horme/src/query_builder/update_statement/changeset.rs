@@ -75,7 +75,7 @@ pub struct Assign<Target, Expr> {
 
 impl<T, U, DB> QueryFragment<DB> for Assign<T, U>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     T: QueryFragment<DB>,
     U: QueryFragment<DB>,
 {
@@ -109,7 +109,7 @@ pub struct ColumnWrapperForUpdate<C>(pub C);
 
 impl<DB, C> QueryFragment<DB> for ColumnWrapperForUpdate<C>
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: sqlx::Database + DieselReserveSpecialization,
     C: Column,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {

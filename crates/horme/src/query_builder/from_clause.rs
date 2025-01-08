@@ -18,7 +18,7 @@ pub struct NoFromClause;
 impl<DB> QueryFragment<DB> for NoFromClause
 where
     Self: QueryFragment<DB, DB::EmptyFromClauseSyntax>,
-    DB: Backend,
+    DB: sqlx::Database,
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         <Self as QueryFragment<DB, DB::EmptyFromClauseSyntax>>::walk_ast(self, pass)
@@ -28,7 +28,7 @@ where
 impl<DB> QueryFragment<DB, crate::backend::sql_dialect::from_clause_syntax::AnsiSqlFromClauseSyntax>
     for NoFromClause
 where
-    DB: Backend<EmptyFromClauseSyntax = crate::backend::sql_dialect::from_clause_syntax::AnsiSqlFromClauseSyntax>,
+    DB: sqlx::Database<EmptyFromClauseSyntax = crate::backend::sql_dialect::from_clause_syntax::AnsiSqlFromClauseSyntax>,
 {
     fn walk_ast<'b>(&'b self, _pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         Ok(())
@@ -122,7 +122,7 @@ impl<F: QuerySource> FromClause<F> {
 impl<DB, F> QueryFragment<DB> for FromClause<F>
 where
     F: QuerySource,
-    DB: Backend,
+    DB: sqlx::Database,
     F::FromClause: QueryFragment<DB>,
 {
     fn walk_ast<'b>(&'b self, mut pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {

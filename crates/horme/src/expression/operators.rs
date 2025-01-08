@@ -658,7 +658,7 @@ impl_selectable_expression!(Concat<L, R>);
 
 impl<L, R, DB> QueryFragment<DB> for Concat<L, R>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     Self: QueryFragment<DB, DB::ConcatClause>,
 {
     fn walk_ast<'b>(
@@ -673,7 +673,7 @@ impl<L, R, DB> QueryFragment<DB, sql_dialect::concat_clause::ConcatWithPipesClau
 where
     L: QueryFragment<DB>,
     R: QueryFragment<DB>,
-    DB: Backend + SqlDialect<ConcatClause = sql_dialect::concat_clause::ConcatWithPipesClause>,
+    DB: sqlx::Database + SqlDialect<ConcatClause = sql_dialect::concat_clause::ConcatWithPipesClause>,
 {
     fn walk_ast<'b>(
         &'b self,
@@ -803,12 +803,12 @@ where
 )]
 pub trait LikeIsAllowedForType<ST>: Backend {}
 
-impl<DB> LikeIsAllowedForType<crate::sql_types::Text> for DB where DB: Backend {}
+impl<DB> LikeIsAllowedForType<crate::sql_types::Text> for DB where DB: sqlx::Database {}
 
 #[cfg(feature = "postgres_backend")]
 impl LikeIsAllowedForType<crate::pg::sql_types::Citext> for crate::pg::Pg {}
 
 impl<T, DB> LikeIsAllowedForType<crate::sql_types::Nullable<T>> for DB where
-    DB: Backend + LikeIsAllowedForType<T>
+    DB: sqlx::Database + LikeIsAllowedForType<T>
 {
 }

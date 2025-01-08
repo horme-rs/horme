@@ -67,7 +67,7 @@ impl Expression for CountStar {
     type SqlType = BigInt;
 }
 
-impl<DB: Backend> QueryFragment<DB> for CountStar {
+impl<DB: sqlx::Database> QueryFragment<DB> for CountStar {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         out.push_sql("COUNT(*)");
         Ok(())
@@ -146,7 +146,7 @@ where
 impl<T, E, DB> QueryFragment<DB> for CountDistinct<T, E>
 where
     T: SqlType + SingleValue,
-    DB: Backend,
+    DB: sqlx::Database,
     E: QueryFragment<DB>,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {

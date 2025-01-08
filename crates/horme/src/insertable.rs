@@ -78,7 +78,7 @@ pub trait Insertable<T> {
 #[doc(inline)]
 pub use horme_macros::Insertable;
 
-pub trait CanInsertInSingleQuery<DB: Backend> {
+pub trait CanInsertInSingleQuery<DB: sqlx::Database> {
     /// How many rows will this query insert?
     ///
     /// This function should only return `None` when the query is valid on all
@@ -89,7 +89,7 @@ pub trait CanInsertInSingleQuery<DB: Backend> {
 impl<T, DB> CanInsertInSingleQuery<DB> for &T
 where
     T: ?Sized + CanInsertInSingleQuery<DB>,
-    DB: Backend,
+    DB: sqlx::Database,
 {
     fn rows_to_insert(&self) -> Option<usize> {
         (*self).rows_to_insert()
@@ -98,7 +98,7 @@ where
 
 impl<T, U, DB> CanInsertInSingleQuery<DB> for ColumnInsertValue<T, U>
 where
-    DB: Backend,
+    DB: sqlx::Database,
 {
     fn rows_to_insert(&self) -> Option<usize> {
         Some(1)
@@ -107,7 +107,7 @@ where
 
 impl<V, DB> CanInsertInSingleQuery<DB> for DefaultableColumnInsertValue<V>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     V: CanInsertInSingleQuery<DB>,
 {
     fn rows_to_insert(&self) -> Option<usize> {
@@ -115,7 +115,7 @@ where
     }
 }
 
-pub trait InsertValues<DB: Backend, T: Table>: QueryFragment<DB> {
+pub trait InsertValues<DB: sqlx::Database, T: Table>: QueryFragment<DB> {
     fn column_names(&self, out: AstPass<'_, '_, DB>) -> QueryResult<()>;
 }
 
@@ -157,7 +157,7 @@ impl<T> Default for DefaultableColumnInsertValue<T> {
 impl<Col, Expr, DB> InsertValues<DB, Col::Table>
     for DefaultableColumnInsertValue<ColumnInsertValue<Col, Expr>>
 where
-    DB: Backend + SqlDialect<InsertWithDefaultKeyword = sql_dialect::default_keyword_for_insert::IsoSqlDefaultKeyword>,
+    DB: sqlx::Database + SqlDialect<InsertWithDefaultKeyword = sql_dialect::default_keyword_for_insert::IsoSqlDefaultKeyword>,
     Col: Column,
     Expr: Expression<SqlType = Col::SqlType> + AppearsOnTable<NoFromClause>,
     Self: QueryFragment<DB>,
@@ -170,7 +170,7 @@ where
 
 impl<Col, Expr, DB> InsertValues<DB, Col::Table> for ColumnInsertValue<Col, Expr>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     Col: Column,
     Expr: Expression<SqlType = Col::SqlType> + AppearsOnTable<NoFromClause>,
     Self: QueryFragment<DB>,
@@ -183,7 +183,7 @@ where
 
 impl<Expr, DB> QueryFragment<DB> for DefaultableColumnInsertValue<Expr>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     Self: QueryFragment<DB, DB::InsertWithDefaultKeyword>,
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
@@ -193,7 +193,7 @@ where
 
 impl<Expr, DB> QueryFragment<DB, sql_dialect::default_keyword_for_insert::IsoSqlDefaultKeyword> for DefaultableColumnInsertValue<Expr>
 where
-    DB: Backend + SqlDialect<InsertWithDefaultKeyword = sql_dialect::default_keyword_for_insert::IsoSqlDefaultKeyword>,
+    DB: sqlx::Database + SqlDialect<InsertWithDefaultKeyword = sql_dialect::default_keyword_for_insert::IsoSqlDefaultKeyword>,
     Expr: QueryFragment<DB>,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
@@ -209,7 +209,7 @@ where
 
 impl<Col, Expr, DB> QueryFragment<DB> for ColumnInsertValue<Col, Expr>
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: sqlx::Database + DieselReserveSpecialization,
     Expr: QueryFragment<DB>,
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {

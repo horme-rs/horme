@@ -32,7 +32,7 @@ where
 
 impl<T, U, DB> QueryFragment<DB> for Bound<T, U>
 where
-    DB: Backend + HasSqlType<T>,
+    DB: sqlx::Database + HasSqlType<T>,
     U: ToSql<T, DB>,
 {
     fn walk_ast<'b>(&'b self, mut pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {

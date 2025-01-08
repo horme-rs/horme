@@ -35,7 +35,7 @@ impl MigrationVersion<'_> {
 impl<DB> FromSql<Text, DB> for MigrationVersion<'_>
 where
     String: FromSql<Text, DB>,
-    DB: Backend,
+    DB: sqlx::Database,
 {
     fn from_sql(bytes: DB::RawValue<'_>) -> crate::deserialize::Result<Self> {
         let s = String::from_sql(bytes)?;
@@ -46,7 +46,7 @@ where
 impl<'a, DB> ToSql<Text, DB> for MigrationVersion<'a>
 where
     Cow<'a, str>: ToSql<Text, DB>,
-    DB: Backend,
+    DB: sqlx::Database,
 {
     fn to_sql<'b>(
         &'b self,
@@ -92,7 +92,7 @@ pub trait MigrationName: Display {
 }
 
 /// Represents a migration that interacts with horme
-pub trait Migration<DB: Backend> {
+pub trait Migration<DB: sqlx::Database> {
     /// Apply this migration
     fn run(&self, conn: &mut dyn BoxableConnection<DB>) -> Result<()>;
 
@@ -134,13 +134,13 @@ pub trait MigrationMetadata {
 
 /// A migration source is an entity that can be used
 /// to receive a number of migrations from.
-pub trait MigrationSource<DB: Backend> {
+pub trait MigrationSource<DB: sqlx::Database> {
     /// Get a list of migrations associated with this
     /// migration source.
     fn migrations(&self) -> Result<Vec<Box<dyn Migration<DB>>>>;
 }
 
-impl<DB: Backend> Migration<DB> for Box<dyn Migration<DB> + '_> {
+impl<DB: sqlx::Database> Migration<DB> for Box<dyn Migration<DB> + '_> {
     fn run(&self, conn: &mut dyn BoxableConnection<DB>) -> Result<()> {
         (**self).run(conn)
     }
@@ -158,7 +158,7 @@ impl<DB: Backend> Migration<DB> for Box<dyn Migration<DB> + '_> {
     }
 }
 
-impl<DB: Backend> Migration<DB> for &dyn Migration<DB> {
+impl<DB: sqlx::Database> Migration<DB> for &dyn Migration<DB> {
     fn run(&self, conn: &mut dyn BoxableConnection<DB>) -> Result<()> {
         (**self).run(conn)
     }

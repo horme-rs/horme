@@ -30,7 +30,7 @@ pub trait BindCollector<'a, DB: TypeMetadata>: Sized {
         metadata_lookup: &mut DB::MetadataLookup,
     ) -> QueryResult<()>
     where
-        DB: Backend + HasSqlType<T>,
+        DB: sqlx::Database + HasSqlType<T>,
         U: ToSql<T, DB> + ?Sized + 'a;
 
     /// Push a null value with the given type information onto the bind collector
@@ -73,7 +73,7 @@ pub trait MoveableBindCollector<DB: TypeMetadata> {
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
     public_fields(metadata, binds)
 )]
-pub struct RawBytesBindCollector<DB: Backend + TypeMetadata> {
+pub struct RawBytesBindCollector<DB: sqlx::Database + TypeMetadata> {
     /// The metadata associated with each bind parameter.
     ///
     /// This vec is guaranteed to be the same length as `binds`.
@@ -84,14 +84,14 @@ pub struct RawBytesBindCollector<DB: Backend + TypeMetadata> {
     pub(crate) binds: Vec<Option<Vec<u8>>>,
 }
 
-impl<DB: Backend + TypeMetadata> Default for RawBytesBindCollector<DB> {
+impl<DB: sqlx::Database + TypeMetadata> Default for RawBytesBindCollector<DB> {
     fn default() -> Self {
         Self::new()
     }
 }
 
 #[allow(clippy::new_without_default)]
-impl<DB: Backend + TypeMetadata> RawBytesBindCollector<DB> {
+impl<DB: sqlx::Database + TypeMetadata> RawBytesBindCollector<DB> {
     /// Construct an empty `RawBytesBindCollector`
     pub fn new() -> Self {
         RawBytesBindCollector {
@@ -107,7 +107,7 @@ impl<DB: Backend + TypeMetadata> RawBytesBindCollector<DB> {
 
 impl<'a, DB> BindCollector<'a, DB> for RawBytesBindCollector<DB>
 where
-    for<'b> DB: Backend<BindCollector<'b> = Self> + TypeMetadata,
+    for<'b> DB: sqlx::Database<BindCollector<'b> = Self> + TypeMetadata,
 {
     type Buffer = ByteWrapper<'a>;
 
@@ -144,7 +144,7 @@ where
 
 impl<DB> MoveableBindCollector<DB> for RawBytesBindCollector<DB>
 where
-    for<'a> DB: Backend<BindCollector<'a> = Self> + TypeMetadata + 'static,
+    for<'a> DB: sqlx::Database<BindCollector<'a> = Self> + TypeMetadata + 'static,
     <DB as TypeMetadata>::TypeMetadata: Clone + Send,
 {
     type BindData = Self;

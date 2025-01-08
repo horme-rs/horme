@@ -35,7 +35,7 @@ impl<Select, Columns> InsertFromSelect<Select, Columns> {
 
 impl<DB, Select, Columns> CanInsertInSingleQuery<DB> for InsertFromSelect<Select, Columns>
 where
-    DB: Backend,
+    DB: sqlx::Database,
 {
     fn rows_to_insert(&self) -> Option<usize> {
         None
@@ -44,7 +44,7 @@ where
 
 impl<DB, Select, Columns> QueryFragment<DB> for InsertFromSelect<Select, Columns>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     Columns: ColumnList + Expression,
     Select: Query<SqlType = Columns::SqlType> + QueryFragment<DB>,
 {

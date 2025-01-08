@@ -85,7 +85,7 @@ impl<Inner> SqlQuery<Inner> {
     ///
     /// This allows doing things you otherwise couldn't do, e.g. `bind`ing in a
     /// loop.
-    pub fn into_boxed<'f, DB: Backend>(self) -> BoxedSqlQuery<'f, DB, Self> {
+    pub fn into_boxed<'f, DB: sqlx::Database>(self) -> BoxedSqlQuery<'f, DB, Self> {
         BoxedSqlQuery::new(self)
     }
 
@@ -107,7 +107,7 @@ impl SqlQuery {
 
 impl<DB, Inner> QueryFragment<DB> for SqlQuery<Inner>
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: sqlx::Database + DieselReserveSpecialization,
     Inner: QueryFragment<DB>,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
@@ -153,7 +153,7 @@ impl<Query, Value, ST> UncheckedBind<Query, Value, ST> {
         UncheckedBind::new(self, value)
     }
 
-    pub fn into_boxed<'f, DB: Backend>(self) -> BoxedSqlQuery<'f, DB, Self> {
+    pub fn into_boxed<'f, DB: sqlx::Database>(self) -> BoxedSqlQuery<'f, DB, Self> {
         BoxedSqlQuery::new(self)
     }
 
@@ -232,7 +232,7 @@ where
 
 impl<Query, Value, ST, DB> QueryFragment<DB> for UncheckedBind<Query, Value, ST>
 where
-    DB: Backend + HasSqlType<ST> + DieselReserveSpecialization,
+    DB: sqlx::Database + HasSqlType<ST> + DieselReserveSpecialization,
     Query: QueryFragment<DB>,
     Value: ToSql<ST, DB>,
 {
@@ -254,7 +254,7 @@ impl<Conn, Query, Value, ST> RunQueryDsl<Conn> for UncheckedBind<Query, Value, S
 ///
 /// [`SqlQuery::into_boxed`]: SqlQuery::into_boxed()
 #[allow(missing_debug_implementations)]
-pub struct BoxedSqlQuery<'f, DB: Backend, Query> {
+pub struct BoxedSqlQuery<'f, DB: sqlx::Database, Query> {
     query: Query,
     sql: String,
     binds: Vec<Box<dyn QueryFragment<DB> + Send + 'f>>,
@@ -267,7 +267,7 @@ struct RawBind<ST, U> {
 
 impl<ST, U, DB> QueryFragment<DB> for RawBind<ST, U>
 where
-    DB: Backend + HasSqlType<ST>,
+    DB: sqlx::Database + HasSqlType<ST>,
     U: ToSql<ST, DB>,
 {
     fn walk_ast<'b>(&'b self, mut pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
@@ -275,7 +275,7 @@ where
     }
 }
 
-impl<'f, DB: Backend, Query> BoxedSqlQuery<'f, DB, Query> {
+impl<'f, DB: sqlx::Database, Query> BoxedSqlQuery<'f, DB, Query> {
     pub(crate) fn new(query: Query) -> Self {
         BoxedSqlQuery {
             query,
@@ -311,7 +311,7 @@ impl<'f, DB: Backend, Query> BoxedSqlQuery<'f, DB, Query> {
 
 impl<DB, Query> QueryFragment<DB> for BoxedSqlQuery<'_, DB, Query>
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: sqlx::Database + DieselReserveSpecialization,
     Query: QueryFragment<DB>,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
@@ -326,7 +326,7 @@ where
     }
 }
 
-impl<DB: Backend, Query> QueryId for BoxedSqlQuery<'_, DB, Query> {
+impl<DB: sqlx::Database, Query> QueryId for BoxedSqlQuery<'_, DB, Query> {
     type QueryId = ();
 
     const HAS_STATIC_QUERY_ID: bool = false;
@@ -334,7 +334,7 @@ impl<DB: Backend, Query> QueryId for BoxedSqlQuery<'_, DB, Query> {
 
 impl<DB, Q> Query for BoxedSqlQuery<'_, DB, Q>
 where
-    DB: Backend,
+    DB: sqlx::Database,
 {
     type SqlType = Untyped;
 }
@@ -350,7 +350,7 @@ mod private {
 
     impl<DB> QueryFragment<DB> for Empty
     where
-        DB: Backend + DieselReserveSpecialization,
+        DB: sqlx::Database + DieselReserveSpecialization,
     {
         fn walk_ast<'b>(
             &'b self,

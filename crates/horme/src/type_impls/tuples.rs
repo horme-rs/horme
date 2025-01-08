@@ -32,7 +32,7 @@ macro_rules! tuple_impls {
         $(
             impl<$($T),+, __DB> HasSqlType<($($T,)+)> for __DB where
                 $(__DB: HasSqlType<$T>),+,
-                __DB: Backend,
+                __DB: sqlx::Database,
             {
                 fn metadata(_: &mut __DB::MetadataLookup) -> __DB::TypeMetadata {
                     unreachable!("Tuples should never implement `ToSql` directly");
@@ -62,7 +62,7 @@ macro_rules! tuple_impls {
 
             impl<$($T,)+ __DB> Selectable<__DB> for ($($T,)+)
             where
-                __DB: Backend,
+                __DB: sqlx::Database,
                 $($T: Selectable<__DB>),+,
             {
                 type SelectExpression = ($($T::SelectExpression,)+);
@@ -72,7 +72,7 @@ macro_rules! tuple_impls {
                 }
             }
 
-            impl<$($T: QueryFragment<__DB>),+, __DB: Backend> QueryFragment<__DB> for ($($T,)+) {
+            impl<$($T: QueryFragment<__DB>),+, __DB: sqlx::Database> QueryFragment<__DB> for ($($T,)+) {
                 #[allow(unused_assignments)]
                 fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, __DB>) -> QueryResult<()>
                 {
@@ -96,7 +96,7 @@ macro_rules! tuple_impls {
             {
                 type Table = Tab;
 
-                fn walk_ast<__DB: Backend>(&self, mut out: AstPass<'_, '_, __DB>) -> QueryResult<()> {
+                fn walk_ast<__DB: sqlx::Database>(&self, mut out: AstPass<'_, '_, __DB>) -> QueryResult<()> {
                     $(
                         if $idx != 0 {
                             out.push_sql(", ");
@@ -123,7 +123,7 @@ macro_rules! tuple_impls {
 
             impl<$($T,)+ __DB> CanInsertInSingleQuery<__DB> for ($($T,)+)
             where
-                __DB: Backend,
+                __DB: sqlx::Database,
                 $($T: CanInsertInSingleQuery<__DB>,)+
             {
                 fn rows_to_insert(&self) -> Option<usize> {
@@ -158,7 +158,7 @@ macro_rules! tuple_impls {
             impl<$($T,)+ Tab, __DB> InsertValues<__DB, Tab> for ($($T,)+)
             where
                 Tab: Table,
-                __DB: Backend,
+                __DB: sqlx::Database,
                 $($T: InsertValues<__DB, Tab>,)+
             {
                 fn column_names(&self, mut out: AstPass<'_, '_, __DB>) -> QueryResult<()> {
@@ -241,7 +241,7 @@ macro_rules! tuple_impls {
             impl_sql_type!($($T,)*);
 
             impl<$($T,)* __DB, $($ST,)*> Queryable<($($ST,)*), __DB> for ($($T,)*)
-            where __DB: Backend,
+            where __DB: sqlx::Database,
                   Self: FromStaticSqlRow<($($ST,)*), __DB>,
             {
                 type Row = Self;
@@ -252,7 +252,7 @@ macro_rules! tuple_impls {
             }
 
             impl<__T, $($ST,)*  __DB> FromStaticSqlRow<Nullable<($($ST,)*)>, __DB> for Option<__T> where
-                __DB: Backend,
+                __DB: sqlx::Database,
                 ($($ST,)*): SqlType,
                 __T: FromSqlRow<($($ST,)*), __DB>,
             {
@@ -270,7 +270,7 @@ macro_rules! tuple_impls {
             }
 
             impl<__T,  __DB, $($ST,)*> Queryable<Nullable<($($ST,)*)>, __DB> for Option<__T>
-            where __DB: Backend,
+            where __DB: sqlx::Database,
                   Self: FromStaticSqlRow<Nullable<($($ST,)*)>, __DB>,
                   ($($ST,)*): SqlType,
             {
@@ -295,7 +295,7 @@ macro_rules! tuple_impls {
             }
 
             impl<$($T,)* __DB> QueryMetadata<($($T,)*)> for __DB
-            where __DB: Backend,
+            where __DB: sqlx::Database,
                  $(__DB: QueryMetadata<$T>,)*
             {
                 fn row_metadata(lookup: &mut Self::MetadataLookup, row: &mut Vec<Option<__DB::TypeMetadata>>) {
@@ -306,7 +306,7 @@ macro_rules! tuple_impls {
             }
 
             impl<$($T,)* __DB> QueryMetadata<Nullable<($($T,)*)>> for __DB
-            where __DB: Backend,
+            where __DB: sqlx::Database,
                   $(__DB: QueryMetadata<$T>,)*
             {
                 fn row_metadata(lookup: &mut Self::MetadataLookup, row: &mut Vec<Option<__DB::TypeMetadata>>) {
@@ -317,7 +317,7 @@ macro_rules! tuple_impls {
             }
 
             impl<$($T,)* __DB> deserialize::QueryableByName< __DB> for ($($T,)*)
-            where __DB: Backend,
+            where __DB: sqlx::Database,
             $($T: deserialize::QueryableByName<__DB>,)*
             {
                 fn build<'a>(row: &impl NamedRow<'a, __DB>) -> deserialize::Result<Self> {
@@ -329,7 +329,7 @@ macro_rules! tuple_impls {
 
             impl<__T, $($ST,)* __DB> CompatibleType<__T, __DB> for ($($ST,)*)
             where
-                __DB: Backend,
+                __DB: sqlx::Database,
                 __T: FromSqlRow<($($ST,)*), __DB>,
             {
                 type SqlType = Self;
@@ -337,7 +337,7 @@ macro_rules! tuple_impls {
 
             impl<__T, $($ST,)* __DB> CompatibleType<Option<__T>, __DB> for Nullable<($($ST,)*)>
             where
-                __DB: Backend,
+                __DB: sqlx::Database,
                 ($($ST,)*): CompatibleType<__T, __DB>
             {
                 type SqlType = Nullable<<($($ST,)*) as CompatibleType<__T, __DB>>::SqlType>;
@@ -357,7 +357,7 @@ macro_rules! tuple_impls {
 macro_rules! impl_from_sql_row {
     (($T1: ident,), ($ST1: ident,)) => {
         impl<$T1, $ST1, __DB> crate::deserialize::FromStaticSqlRow<($ST1,), __DB> for ($T1,) where
-            __DB: Backend,
+            __DB: sqlx::Database,
             $ST1: CompatibleType<$T1, __DB>,
             $T1: FromSqlRow<<$ST1 as CompatibleType<$T1, __DB>>::SqlType, __DB>,
         {
@@ -372,7 +372,7 @@ macro_rules! impl_from_sql_row {
     };
     (($T1: ident, $($T: ident,)*), ($ST1: ident, $($ST: ident,)*)) => {
         impl<$T1, $($T,)* $($ST,)* __DB> FromSqlRow<($($ST,)* crate::sql_types::Untyped), __DB> for ($($T,)* $T1)
-        where __DB: Backend,
+        where __DB: sqlx::Database,
               $T1: FromSqlRow<crate::sql_types::Untyped, __DB>,
             $(
                 $T: FromSqlRow<$ST, __DB> + StaticallySizedRow<$ST, __DB>,
@@ -398,7 +398,7 @@ macro_rules! impl_from_sql_row {
         }
 
         impl<$T1, $ST1, $($T,)* $($ST,)* __DB> FromStaticSqlRow<($($ST,)* $ST1,), __DB> for ($($T,)* $T1,) where
-            __DB: Backend,
+            __DB: sqlx::Database,
             $ST1: CompatibleType<$T1, __DB>,
             $T1: FromSqlRow<<$ST1 as CompatibleType<$T1, __DB>>::SqlType, __DB>,
             $(

@@ -38,7 +38,7 @@ macro_rules! numeric_operation {
 
         impl<Lhs, Rhs, DB> QueryFragment<DB> for $name<Lhs, Rhs>
         where
-            DB: Backend,
+            DB: sqlx::Database,
             Lhs: QueryFragment<DB>,
             Rhs: QueryFragment<DB>,
         {

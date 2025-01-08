@@ -87,7 +87,7 @@ where
 impl<S, DB> QueryFragment<DB> for Alias<S>
 where
     S: AliasSource,
-    DB: Backend,
+    DB: sqlx::Database,
     Self: QueryFragment<DB, DB::AliasSyntax>,
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
@@ -98,7 +98,7 @@ where
 impl<S, DB> QueryFragment<DB, sql_dialect::alias_syntax::AsAliasSyntax> for Alias<S>
 where
     S: AliasSource,
-    DB: Backend,
+    DB: sqlx::Database,
     S::Target: QueryFragment<DB>,
 {
     fn walk_ast<'b>(&'b self, mut pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {

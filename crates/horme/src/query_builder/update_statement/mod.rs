@@ -146,7 +146,7 @@ impl<T: QuerySource, U, V, Ret> UpdateStatement<T, U, V, Ret> {
     /// ```
     pub fn into_boxed<'a, DB>(self) -> IntoBoxed<'a, Self, DB>
     where
-        DB: Backend,
+        DB: sqlx::Database,
         Self: BoxedDsl<'a, DB>,
     {
         BoxedDsl::internal_into_boxed(self)
@@ -190,7 +190,7 @@ where
 
 impl<T, U, V, Ret, DB> QueryFragment<DB> for UpdateStatement<T, U, V, Ret>
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: sqlx::Database + DieselReserveSpecialization,
     T: Table,
     T::FromClause: QueryFragment<DB>,
     U: QueryFragment<DB>,

@@ -12,7 +12,7 @@ pub struct NoConflictTarget;
 
 impl<DB> QueryFragment<DB> for NoConflictTarget
 where
-    DB: Backend,
+    DB: sqlx::Database,
     DB::OnConflictClause: sql_dialect::on_conflict_clause::SupportsOnConflictClause,
 {
     fn walk_ast<'b>(&'b self, _: AstPass<'_, 'b, DB>) -> QueryResult<()> {
@@ -28,7 +28,7 @@ pub struct ConflictTarget<T>(pub T);
 
 impl<DB, T> QueryFragment<DB> for ConflictTarget<T>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     Self: QueryFragment<DB, DB::OnConflictClause>,
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
@@ -38,7 +38,7 @@ where
 
 impl<DB, T, SP> QueryFragment<DB, SP> for ConflictTarget<T>
 where
-    DB: Backend<OnConflictClause = SP>,
+    DB: sqlx::Database<OnConflictClause = SP>,
     SP: sql_dialect::on_conflict_clause::PgLikeOnConflictClause,
     T: Column,
 {
@@ -54,7 +54,7 @@ impl<T> OnConflictTarget<T::Table> for ConflictTarget<T> where T: Column {}
 
 impl<DB, ST, SP> QueryFragment<DB, SP> for ConflictTarget<SqlLiteral<ST>>
 where
-    DB: Backend<OnConflictClause = SP>,
+    DB: sqlx::Database<OnConflictClause = SP>,
     SP: sql_dialect::on_conflict_clause::PgLikeOnConflictClause,
     SqlLiteral<ST>: QueryFragment<DB>,
 {
@@ -69,7 +69,7 @@ impl<Tab, ST> OnConflictTarget<Tab> for ConflictTarget<SqlLiteral<ST>> {}
 
 impl<DB, T, SP> QueryFragment<DB, SP> for ConflictTarget<(T,)>
 where
-    DB: Backend<OnConflictClause = SP>,
+    DB: sqlx::Database<OnConflictClause = SP>,
     SP: sql_dialect::on_conflict_clause::PgLikeOnConflictClause,
     T: Column,
 {
@@ -91,7 +91,7 @@ macro_rules! on_conflict_tuples {
     )+) => {
         $(
             impl<_DB, _T, _SP, $($T),*> QueryFragment<_DB, _SP> for ConflictTarget<(_T, $($T),*)> where
-                _DB: Backend<OnConflictClause = _SP>,
+                _DB: sqlx::Database<OnConflictClause = _SP>,
                 _SP: sql_dialect::on_conflict_clause::PgLikeOnConflictClause,
                 _T: Column,
                 $($T: Column<Table=_T::Table>,)*

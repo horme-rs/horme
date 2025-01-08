@@ -219,7 +219,7 @@ impl<T: QuerySource, U, C, Op, Ret> InsertStatement<T, InsertFromSelect<U, C>, O
 
 impl<T, U, Op, Ret, DB> QueryFragment<DB> for InsertStatement<T, U, Op, Ret>
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: sqlx::Database + DieselReserveSpecialization,
     T: Table,
     T::FromClause: QueryFragment<DB>,
     U: QueryFragment<DB> + CanInsertInSingleQuery<DB>,
@@ -363,7 +363,7 @@ impl<T, Table> UndecoratedInsertRecord<Table> for ValuesClause<T, Table> where
 #[doc(hidden)]
 pub struct DefaultValues;
 
-impl<DB: Backend> CanInsertInSingleQuery<DB> for DefaultValues {
+impl<DB: sqlx::Database> CanInsertInSingleQuery<DB> for DefaultValues {
     fn rows_to_insert(&self) -> Option<usize> {
         Some(1)
     }
@@ -387,7 +387,7 @@ impl<Tab> Insertable<Tab> for &DefaultValues {
 
 impl<DB> QueryFragment<DB> for DefaultValues
 where
-    DB: Backend,
+    DB: sqlx::Database,
     Self: QueryFragment<DB, DB::DefaultValueClauseForInsert>,
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
@@ -398,7 +398,7 @@ where
 impl<DB> QueryFragment<DB, sql_dialect::default_value_clause::AnsiDefaultValueClause>
     for DefaultValues
 where
-    DB: Backend
+    DB: sqlx::Database
         + SqlDialect<
             DefaultValueClauseForInsert = sql_dialect::default_value_clause::AnsiDefaultValueClause,
         >,
@@ -441,7 +441,7 @@ impl<T, Tab> ValuesClause<T, Tab> {
 
 impl<T, Tab, DB> CanInsertInSingleQuery<DB> for ValuesClause<T, Tab>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     T: CanInsertInSingleQuery<DB>,
 {
     fn rows_to_insert(&self) -> Option<usize> {
@@ -451,7 +451,7 @@ where
 
 impl<T, Tab, DB> QueryFragment<DB> for ValuesClause<T, Tab>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     Tab: Table,
     T: InsertValues<DB, Tab>,
     DefaultValues: QueryFragment<DB>,
@@ -480,7 +480,7 @@ mod private {
 
     impl<DB> QueryFragment<DB> for Insert
     where
-        DB: Backend + DieselReserveSpecialization,
+        DB: sqlx::Database + DieselReserveSpecialization,
     {
         fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
             out.push_sql("INSERT");

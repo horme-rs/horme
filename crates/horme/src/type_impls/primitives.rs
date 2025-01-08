@@ -99,7 +99,7 @@ mod foreign_impls {
 
 impl<ST, DB> FromSql<ST, DB> for String
 where
-    DB: Backend,
+    DB: sqlx::Database,
     *const str: FromSql<ST, DB>,
 {
     #[allow(unsafe_code)] // ptr dereferencing
@@ -113,7 +113,7 @@ where
 
 impl<DB> ToSql<sql_types::Text, DB> for str
 where
-    for<'a> DB: Backend<BindCollector<'a> = RawBytesBindCollector<DB>>,
+    for<'a> DB: sqlx::Database<BindCollector<'a> = RawBytesBindCollector<DB>>,
 {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, DB>) -> serialize::Result {
         out.write_all(self.as_bytes())
@@ -124,7 +124,7 @@ where
 
 impl<DB> ToSql<sql_types::Text, DB> for String
 where
-    DB: Backend,
+    DB: sqlx::Database,
     str: ToSql<sql_types::Text, DB>,
 {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, DB>) -> serialize::Result {
@@ -134,7 +134,7 @@ where
 
 impl<ST, DB> FromSql<ST, DB> for Vec<u8>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     *const [u8]: FromSql<ST, DB>,
 {
     #[allow(unsafe_code)] // ptr dereferencing
@@ -148,7 +148,7 @@ where
 
 impl<DB> ToSql<sql_types::Binary, DB> for Vec<u8>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     [u8]: ToSql<sql_types::Binary, DB>,
 {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, DB>) -> serialize::Result {
@@ -158,7 +158,7 @@ where
 
 impl<DB, const N: usize> ToSql<sql_types::Binary, DB> for [u8; N]
 where
-    DB: Backend,
+    DB: sqlx::Database,
     [u8]: ToSql<sql_types::Binary, DB>,
 {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, DB>) -> serialize::Result {
@@ -168,7 +168,7 @@ where
 
 impl<DB> ToSql<sql_types::Binary, DB> for [u8]
 where
-    for<'a> DB: Backend<BindCollector<'a> = RawBytesBindCollector<DB>>,
+    for<'a> DB: sqlx::Database<BindCollector<'a> = RawBytesBindCollector<DB>>,
 {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, DB>) -> serialize::Result {
         out.write_all(self)
@@ -180,7 +180,7 @@ where
 impl<'a, T: ?Sized, ST, DB> ToSql<ST, DB> for Cow<'a, T>
 where
     T: 'a + ToOwned + ToSql<ST, DB>,
-    DB: Backend,
+    DB: sqlx::Database,
     Self: fmt::Debug,
 {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, DB>) -> serialize::Result {
@@ -191,7 +191,7 @@ where
 impl<'a, T: ?Sized, ST, DB> FromSql<ST, DB> for Cow<'a, T>
 where
     T: 'a + ToOwned,
-    DB: Backend,
+    DB: sqlx::Database,
     T::Owned: FromSql<ST, DB>,
 {
     fn from_sql(bytes: DB::RawValue<'_>) -> deserialize::Result<Self> {
@@ -203,7 +203,7 @@ impl<'a, T: ?Sized, ST, DB> Queryable<ST, DB> for Cow<'a, T>
 where
     T: 'a + ToOwned,
     ST: SingleValue,
-    DB: Backend,
+    DB: sqlx::Database,
     Self: FromSql<ST, DB>,
 {
     type Row = Self;

@@ -74,7 +74,7 @@ impl<'a, ST, QS: QuerySource, DB, GB> BoxedSelectStatement<'a, ST, FromClause<QS
         having: Box<dyn QueryFragment<DB> + Send + 'a>,
     ) -> Self
     where
-        DB: Backend,
+        DB: sqlx::Database,
         G: ValidGroupByClause<Expressions = GB> + QueryFragment<DB> + Send + 'a,
         S: SelectClauseExpression<FromClause<QS>, SelectClauseSqlType = ST>
             + QueryFragment<DB>
@@ -109,7 +109,7 @@ impl<'a, ST, DB, GB> BoxedSelectStatement<'a, ST, NoFromClause, DB, GB> {
         having: Box<dyn QueryFragment<DB> + Send + 'a>,
     ) -> Self
     where
-        DB: Backend,
+        DB: sqlx::Database,
         G: ValidGroupByClause<Expressions = GB> + QueryFragment<DB> + Send + 'a,
         S: SelectClauseExpression<NoFromClause, SelectClauseSqlType = ST>
             + QueryFragment<DB>
@@ -143,7 +143,7 @@ pub trait BoxedQueryHelper<'a, QS, DB> {
         ) -> QueryResult<()>,
     ) -> QueryResult<()>
     where
-        DB: Backend,
+        DB: sqlx::Database,
         QS: QueryFragment<DB>,
         BoxedLimitOffsetClause<'a, DB>: QueryFragment<DB>,
         'b: 'c;
@@ -159,7 +159,7 @@ impl<'a, ST, QS, DB, GB> BoxedQueryHelper<'a, QS, DB> for BoxedSelectStatement<'
         ) -> QueryResult<()>,
     ) -> QueryResult<()>
     where
-        DB: Backend,
+        DB: sqlx::Database,
         QS: QueryFragment<DB>,
         BoxedLimitOffsetClause<'a, DB>: QueryFragment<DB>,
         'b: 'c,
@@ -183,14 +183,14 @@ impl<'a, ST, QS, DB, GB> BoxedQueryHelper<'a, QS, DB> for BoxedSelectStatement<'
 
 impl<ST, QS, DB, GB> Query for BoxedSelectStatement<'_, ST, QS, DB, GB>
 where
-    DB: Backend,
+    DB: sqlx::Database,
 {
     type SqlType = ST;
 }
 
 impl<ST, QS, DB, GB> SelectQuery for BoxedSelectStatement<'_, ST, QS, DB, GB>
 where
-    DB: Backend,
+    DB: sqlx::Database,
 {
     type SqlType = ST;
 }
@@ -202,7 +202,7 @@ impl<ST, QS, QS2, DB, GB> ValidSubselect<QS2> for BoxedSelectStatement<'_, ST, Q
 
 impl<ST, QS, DB, GB> QueryFragment<DB> for BoxedSelectStatement<'_, ST, QS, DB, GB>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     Self: QueryFragment<DB, DB::SelectStatementSyntax>,
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
@@ -214,7 +214,7 @@ impl<'a, ST, QS, DB, GB>
     QueryFragment<DB, sql_dialect::select_statement_syntax::AnsiSqlSelectStatement>
     for BoxedSelectStatement<'a, ST, QS, DB, GB>
 where
-    DB: Backend<
+    DB: sqlx::Database<
             SelectStatementSyntax = sql_dialect::select_statement_syntax::AnsiSqlSelectStatement,
         > + DieselReserveSpecialization,
     QS: QueryFragment<DB>,
@@ -258,7 +258,7 @@ where
 
 impl<ST, QS, DB, GB> DistinctDsl for BoxedSelectStatement<'_, ST, QS, DB, GB>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     DistinctClause: QueryFragment<DB>,
 {
     type Output = Self;
@@ -272,7 +272,7 @@ where
 impl<'a, ST, QS, DB, Selection, GB> SelectDsl<Selection>
     for BoxedSelectStatement<'a, ST, FromClause<QS>, DB, GB>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     QS: QuerySource,
     Selection: SelectableExpression<QS> + QueryFragment<DB> + ValidGrouping<GB> + Send + 'a,
 {
@@ -296,7 +296,7 @@ where
 impl<'a, ST, DB, Selection, GB> SelectDsl<Selection>
     for BoxedSelectStatement<'a, ST, NoFromClause, DB, GB>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     Selection:
         SelectableExpression<NoFromClause> + QueryFragment<DB> + ValidGrouping<GB> + Send + 'a,
 {
@@ -381,7 +381,7 @@ where
 
 impl<ST, QS, DB, GB> LimitDsl for BoxedSelectStatement<'_, ST, QS, DB, GB>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     LimitClause<AsExprOf<i64, BigInt>>: QueryFragment<DB>,
 {
     type Output = Self;
@@ -394,7 +394,7 @@ where
 
 impl<ST, QS, DB, GB> OffsetDsl for BoxedSelectStatement<'_, ST, QS, DB, GB>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     OffsetClause<AsExprOf<i64, BigInt>>: QueryFragment<DB>,
 {
     type Output = Self;
@@ -409,7 +409,7 @@ where
 impl<'a, ST, QS, DB, Order, GB> OrderDsl<Order>
     for BoxedSelectStatement<'a, ST, FromClause<QS>, DB, GB>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     QS: QuerySource,
     Order: QueryFragment<DB> + AppearsOnTable<QS> + Send + 'a,
 {
@@ -424,7 +424,7 @@ where
 impl<'a, ST, QS, DB, Order, GB> ThenOrderDsl<Order>
     for BoxedSelectStatement<'a, ST, FromClause<QS>, DB, GB>
 where
-    DB: Backend + 'a,
+    DB: sqlx::Database + 'a,
     QS: QuerySource,
     Order: QueryFragment<DB> + AppearsOnTable<QS> + Send + 'a,
 {
@@ -508,7 +508,7 @@ impl<'a, ST, QS, DB, GB, Predicate> HavingDsl<Predicate>
     for BoxedSelectStatement<'a, ST, FromClause<QS>, DB, GB>
 where
     QS: QuerySource,
-    DB: Backend,
+    DB: sqlx::Database,
     GB: Expression,
     HavingClause<Predicate>: QueryFragment<DB> + Send + 'a,
     Predicate: AppearsOnTable<QS>,

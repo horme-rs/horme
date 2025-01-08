@@ -9,7 +9,7 @@ use crate::NullableExpressionMethods;
 
 impl<T, DB> HasSqlType<Nullable<T>> for DB
 where
-    DB: Backend + HasSqlType<T>,
+    DB: sqlx::Database + HasSqlType<T>,
     T: SqlType,
 {
     fn metadata(lookup: &mut DB::MetadataLookup) -> DB::TypeMetadata {
@@ -29,7 +29,7 @@ where
 impl<T, ST, DB> FromSql<Nullable<ST>, DB> for Option<T>
 where
     T: FromSql<ST, DB>,
-    DB: Backend,
+    DB: sqlx::Database,
     ST: SqlType<IsNull = is_nullable::NotNull>,
 {
     fn from_sql(bytes: DB::RawValue<'_>) -> deserialize::Result<Self> {
@@ -47,7 +47,7 @@ where
 impl<T, ST, DB> ToSql<Nullable<ST>, DB> for Option<T>
 where
     T: ToSql<ST, DB>,
-    DB: Backend,
+    DB: sqlx::Database,
     ST: SqlType<IsNull = is_nullable::NotNull>,
 {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, DB>) -> serialize::Result {
@@ -85,7 +85,7 @@ where
 
 impl<T, DB> QueryableByName<DB> for Option<T>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     T: QueryableByName<DB>,
 {
     fn build<'a>(row: &impl crate::row::NamedRow<'a, DB>) -> deserialize::Result<Self> {
@@ -100,7 +100,7 @@ where
 impl<ST, T, DB> Queryable<ST, DB> for Option<T>
 where
     ST: SingleValue<IsNull = is_nullable::IsNullable>,
-    DB: Backend,
+    DB: sqlx::Database,
     Self: FromSql<ST, DB>,
 {
     type Row = Self;
@@ -112,7 +112,7 @@ where
 
 impl<T, DB> Selectable<DB> for Option<T>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     T: Selectable<DB>,
     crate::dsl::Nullable<T::SelectExpression>: Expression,
 {

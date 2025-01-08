@@ -150,7 +150,7 @@ pub type BuildQueryResult = Result<(), Box<dyn Error + Send + Sync>>;
 /// the query builder with new capabilities will interact with [`AstPass`]
 /// instead.
 ///
-pub trait QueryBuilder<DB: Backend> {
+pub trait QueryBuilder<DB: sqlx::Database> {
     /// Add `sql` to the end of the query being constructed.
     fn push_sql(&mut self, sql: &str);
 
@@ -221,7 +221,7 @@ pub trait SelectQuery {
     note = "this usually means that the `{DB}` database system does not support \n\
             this SQL syntax"
 )]
-pub trait QueryFragment<DB: Backend, SP = self::private::NotSpecialized> {
+pub trait QueryFragment<DB: sqlx::Database, SP = self::private::NotSpecialized> {
     /// Walk over this `QueryFragment` for all passes.
     ///
     /// This method is where the actual behavior of an AST node is implemented.
@@ -296,7 +296,7 @@ pub trait QueryFragment<DB: Backend, SP = self::private::NotSpecialized> {
 
 impl<T: ?Sized, DB> QueryFragment<DB> for Box<T>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     T: QueryFragment<DB>,
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
@@ -306,7 +306,7 @@ where
 
 impl<T: ?Sized, DB> QueryFragment<DB> for &T
 where
-    DB: Backend,
+    DB: sqlx::Database,
     T: QueryFragment<DB>,
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
@@ -314,7 +314,7 @@ where
     }
 }
 
-impl<DB: Backend> QueryFragment<DB> for () {
+impl<DB: sqlx::Database> QueryFragment<DB> for () {
     fn walk_ast<'b>(&'b self, _: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         Ok(())
     }
@@ -322,7 +322,7 @@ impl<DB: Backend> QueryFragment<DB> for () {
 
 impl<T, DB> QueryFragment<DB> for Option<T>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     T: QueryFragment<DB>,
 {
     fn walk_ast<'b>(&'b self, out: AstPass<'_, 'b, DB>) -> QueryResult<()> {

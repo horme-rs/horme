@@ -91,7 +91,7 @@ where
 
 impl<T, U, DB> QueryFragment<DB> for Table<T, U>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     T: Borrow<str>,
     U: Borrow<str>,
 {

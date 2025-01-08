@@ -177,7 +177,7 @@ pub type Result<T> = result::Result<T, Box<dyn Error + Send + Sync>>;
 ///
 /// impl<DB> Queryable<Text, DB> for LowercaseString
 /// where
-///     DB: Backend,
+///     DB: sqlx::Database,
 ///     String: FromSql<Text, DB>,
 /// {
 ///     type Row = String;
@@ -254,7 +254,7 @@ pub type Result<T> = result::Result<T, Box<dyn Error + Send + Sync>>;
 /// ```
 pub trait Queryable<ST, DB>: Sized
 where
-    DB: Backend,
+    DB: sqlx::Database,
 {
     /// The Rust type you'd like to map from.
     ///
@@ -323,7 +323,7 @@ pub use horme_macros::Queryable;
 ///
 /// impl<DB, ST> FromSql<ST, DB> for LowercaseString
 /// where
-///     DB: Backend,
+///     DB: sqlx::Database,
 ///     String: FromSql<ST, DB>,
 /// {
 ///     fn from_sql(bytes: DB::RawValue<'_>) -> deserialize::Result<Self> {
@@ -355,7 +355,7 @@ pub use horme_macros::Queryable;
 pub trait QueryableByName<DB>
 where
     Self: Sized,
-    DB: Backend,
+    DB: sqlx::Database,
 {
     /// Construct an instance of `Self` from the database row
     fn build<'a>(row: &impl NamedRow<'a, DB>) -> Result<Self>;
@@ -406,7 +406,7 @@ pub use horme_macros::QueryableByName;
 ///
 /// impl<DB> FromSql<Integer, DB> for MyEnum
 /// where
-///     DB: Backend,
+///     DB: sqlx::Database,
 ///     i32: FromSql<Integer, DB>,
 /// {
 ///     fn from_sql(bytes: DB::RawValue<'_>) -> deserialize::Result<Self> {
@@ -422,7 +422,7 @@ pub use horme_macros::QueryableByName;
     message = "cannot deserialize a value of the database type `{A}` as `{Self}`",
     note = "double check your type mappings via the documentation of `{A}`"
 )]
-pub trait FromSql<A, DB: Backend>: Sized {
+pub trait FromSql<A, DB: sqlx::Database>: Sized {
     /// See the trait documentation.
     fn from_sql(bytes: DB::RawValue<'_>) -> Result<Self>;
 
@@ -453,7 +453,7 @@ pub trait FromSql<A, DB: Backend>: Sized {
     note = "`horme::sql_query` requires the loading target to column names for loading values.\n\
              You need to provide a type that explicitly derives `horme::deserialize::QueryableByName`"
 )]
-pub trait FromSqlRow<ST, DB: Backend>: Sized {
+pub trait FromSqlRow<ST, DB: sqlx::Database>: Sized {
     /// See the trait documentation.
     fn build_from_row<'a>(row: &impl Row<'a, DB>) -> Result<Self>;
 }
@@ -467,14 +467,14 @@ pub use horme_macros::FromSqlRow;
 /// There is normally no need to implement this trait. Diesel provides
 /// wild card impls for all types that implement `FromSql<ST, DB>` or `Queryable<ST, DB>`
 /// where the size of `ST` is known
-pub trait StaticallySizedRow<ST, DB: Backend>: FromSqlRow<ST, DB> {
+pub trait StaticallySizedRow<ST, DB: sqlx::Database>: FromSqlRow<ST, DB> {
     /// The number of fields that this type will consume.
     const FIELD_COUNT: usize;
 }
 
 impl<DB, T> FromSqlRow<Untyped, DB> for T
 where
-    DB: Backend,
+    DB: sqlx::Database,
     T: QueryableByName<DB>,
 {
     fn build_from_row<'a>(row: &impl Row<'a, DB>) -> Result<Self> {
@@ -496,7 +496,7 @@ where
 // are getting conflicting implementation errors for our `FromSqlRow`
 // implementation for tuples and our wild card impl for all types
 // implementing `Queryable`
-pub trait FromStaticSqlRow<ST, DB: Backend>: Sized {
+pub trait FromStaticSqlRow<ST, DB: sqlx::Database>: Sized {
     /// See the trait documentation
     fn build_from_row<'a>(row: &impl Row<'a, DB>) -> Result<Self>;
 }
@@ -508,7 +508,7 @@ impl<ST> SqlTypeOrSelectable for ST where ST: SqlType + SingleValue {}
 impl<U, DB> SqlTypeOrSelectable for SelectBy<U, DB>
 where
     U: Selectable<DB>,
-    DB: Backend,
+    DB: sqlx::Database,
 {
 }
 
@@ -516,7 +516,7 @@ impl<T, ST, DB> FromSqlRow<ST, DB> for T
 where
     T: Queryable<ST, DB>,
     ST: SqlTypeOrSelectable,
-    DB: Backend,
+    DB: sqlx::Database,
     T::Row: FromStaticSqlRow<ST, DB>,
 {
     // This inline(always) attribute is here as benchmarks have shown
@@ -532,7 +532,7 @@ where
 
 impl<T, ST, DB> FromStaticSqlRow<ST, DB> for T
 where
-    DB: Backend,
+    DB: sqlx::Database,
     T: FromSql<ST, DB>,
     ST: SingleValue,
 {
@@ -559,7 +559,7 @@ where
 // it should be possible to make this work.
 /*impl<T, ST, DB> Queryable<ST, DB> for T
 where
-    DB: Backend,
+    DB: sqlx::Database,
     T: FromStaticSqlRow<ST, DB>,
     ST: SingleValue,
 {
@@ -574,7 +574,7 @@ impl<T, ST, DB> StaticallySizedRow<ST, DB> for T
 where
     ST: SqlTypeOrSelectable + crate::util::TupleSize,
     T: Queryable<ST, DB>,
-    DB: Backend,
+    DB: sqlx::Database,
 {
     const FIELD_COUNT: usize = <ST as crate::util::TupleSize>::SIZE;
 }

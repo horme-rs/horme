@@ -168,7 +168,7 @@ where
     }
 }
 
-impl<Combinator, Rule, Source, Rhs, O, LOf, DB: Backend> QueryFragment<DB>
+impl<Combinator, Rule, Source, Rhs, O, LOf, DB: sqlx::Database> QueryFragment<DB>
     for CombinationClause<Combinator, Rule, Source, Rhs, O, LOf>
 where
     Combinator: QueryFragment<DB>,
@@ -177,7 +177,7 @@ where
     ParenthesisWrapper<Rhs>: QueryFragment<DB>,
     O: QueryFragment<DB>,
     LOf: QueryFragment<DB>,
-    DB: Backend + SupportsCombinationClause<Combinator, Rule> + DieselReserveSpecialization,
+    DB: sqlx::Database + SupportsCombinationClause<Combinator, Rule> + DieselReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         self.source.walk_ast(out.reborrow())?;
@@ -289,7 +289,7 @@ pub struct Union;
 
 impl<DB> QueryFragment<DB> for Union
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: sqlx::Database + DieselReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         out.push_sql(" UNION ");
@@ -303,7 +303,7 @@ pub struct Intersect;
 
 impl<DB> QueryFragment<DB> for Intersect
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: sqlx::Database + DieselReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         out.push_sql(" INTERSECT ");
@@ -317,7 +317,7 @@ pub struct Except;
 
 impl<DB> QueryFragment<DB> for Except
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: sqlx::Database + DieselReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         out.push_sql(" EXCEPT ");
@@ -331,7 +331,7 @@ pub struct Distinct;
 
 impl<DB> QueryFragment<DB> for Distinct
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: sqlx::Database + DieselReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, _: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         Ok(())
@@ -344,7 +344,7 @@ pub struct All;
 
 impl<DB> QueryFragment<DB> for All
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: sqlx::Database + DieselReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         out.push_sql("ALL ");

@@ -103,7 +103,7 @@ where
 
 impl<T, DB> QueryFragment<DB> for SelectClause<T>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     T: QueryFragment<DB>,
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
@@ -113,7 +113,7 @@ where
 
 impl<QS, DB> QueryFragment<DB> for DefaultSelectClause<QS>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     QS: AsQuerySource,
     <QS::QuerySource as QuerySource>::DefaultSelection: QueryFragment<DB>,
 {

@@ -70,7 +70,7 @@ impl<T, ST, GB> ValidGrouping<GB> for Subselect<T, ST> {
 
 impl<T, ST, DB> QueryFragment<DB> for Subselect<T, ST>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     T: QueryFragment<DB>,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {

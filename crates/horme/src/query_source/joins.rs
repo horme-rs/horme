@@ -163,7 +163,7 @@ where
 #[derive(Debug, Clone, Copy)]
 pub struct OnKeyword;
 
-impl<DB: Backend> nodes::MiddleFragment<DB> for OnKeyword {
+impl<DB: sqlx::Database> nodes::MiddleFragment<DB> for OnKeyword {
     fn push_sql(&self, mut pass: AstPass<'_, '_, DB>) {
         pass.push_sql(" ON ");
     }
@@ -194,7 +194,7 @@ where
 
 impl<Left, Right, Kind, DB> QueryFragment<DB> for Join<Left, Right, Kind>
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: sqlx::Database + DieselReserveSpecialization,
     Left: QuerySource,
     Left::FromClause: QueryFragment<DB>,
     Right: QuerySource,
@@ -282,7 +282,7 @@ pub struct Inner;
 
 impl<DB> QueryFragment<DB> for Inner
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: sqlx::Database + DieselReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         out.push_sql(" INNER");
@@ -296,7 +296,7 @@ pub struct LeftOuter;
 
 impl<DB> QueryFragment<DB> for LeftOuter
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: sqlx::Database + DieselReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         out.push_sql(" LEFT OUTER");
@@ -451,7 +451,7 @@ mod private {
     impl<DB, T> QueryFragment<DB> for SkipSelectableExpressionBoundCheckWrapper<T>
     where
         T: QueryFragment<DB>,
-        DB: Backend,
+        DB: sqlx::Database,
     {
         fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
             self.0.walk_ast(pass)

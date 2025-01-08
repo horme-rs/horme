@@ -1294,7 +1294,7 @@ pub trait QueryDsl: Sized {
     /// ```
     fn into_boxed<'a, DB>(self) -> IntoBoxed<'a, Self, DB>
     where
-        DB: Backend,
+        DB: sqlx::Database,
         Self: methods::BoxedDsl<'a, DB>,
     {
         methods::BoxedDsl::internal_into_boxed(self)

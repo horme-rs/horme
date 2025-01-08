@@ -70,7 +70,7 @@ impl<T, U> In<T, U> {
 
     pub(crate) fn walk_ansi_ast<'b, DB>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()>
     where
-        DB: Backend,
+        DB: sqlx::Database,
         T: QueryFragment<DB>,
         U: QueryFragment<DB> + InExpression,
     {
@@ -93,7 +93,7 @@ impl<T, U> NotIn<T, U> {
 
     pub(crate) fn walk_ansi_ast<'b, DB>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()>
     where
-        DB: Backend,
+        DB: sqlx::Database,
         T: QueryFragment<DB>,
         U: QueryFragment<DB> + InExpression,
     {
@@ -139,7 +139,7 @@ where
 
 impl<T, U, DB> QueryFragment<DB> for In<T, U>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     Self: QueryFragment<DB, DB::ArrayComparison>,
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
@@ -149,7 +149,7 @@ where
 
 impl<T, U, DB> QueryFragment<DB, sql_dialect::array_comparison::AnsiSqlArrayComparison> for In<T, U>
 where
-    DB: Backend
+    DB: sqlx::Database
         + SqlDialect<ArrayComparison = sql_dialect::array_comparison::AnsiSqlArrayComparison>,
     T: QueryFragment<DB>,
     U: QueryFragment<DB> + InExpression,
@@ -161,7 +161,7 @@ where
 
 impl<T, U, DB> QueryFragment<DB> for NotIn<T, U>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     Self: QueryFragment<DB, DB::ArrayComparison>,
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
@@ -172,7 +172,7 @@ where
 impl<T, U, DB> QueryFragment<DB, sql_dialect::array_comparison::AnsiSqlArrayComparison>
     for NotIn<T, U>
 where
-    DB: Backend
+    DB: sqlx::Database
         + SqlDialect<ArrayComparison = sql_dialect::array_comparison::AnsiSqlArrayComparison>,
     T: QueryFragment<DB>,
     U: QueryFragment<DB> + InExpression,
@@ -361,7 +361,7 @@ where
 impl<ST, I, DB> QueryFragment<DB> for Many<ST, I>
 where
     Self: QueryFragment<DB, DB::ArrayComparison>,
-    DB: Backend,
+    DB: sqlx::Database,
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         <Self as QueryFragment<DB, DB::ArrayComparison>>::walk_ast(self, pass)
@@ -371,7 +371,7 @@ where
 impl<ST, I, DB> QueryFragment<DB, sql_dialect::array_comparison::AnsiSqlArrayComparison>
     for Many<ST, I>
 where
-    DB: Backend
+    DB: sqlx::Database
         + HasSqlType<ST>
         + SqlDialect<ArrayComparison = sql_dialect::array_comparison::AnsiSqlArrayComparison>,
     ST: SingleValue,
@@ -385,7 +385,7 @@ where
 impl<ST, I> Many<ST, I> {
     pub(crate) fn walk_ansi_ast<'b, DB>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()>
     where
-        DB: Backend + HasSqlType<ST>,
+        DB: sqlx::Database + HasSqlType<ST>,
         ST: SingleValue,
         I: ToSql<ST, DB>,
     {

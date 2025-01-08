@@ -33,7 +33,7 @@ pub trait RowIndex<I> {
 /// This trait is used as an argument to [`FromSqlRow`].
 ///
 /// [`FromSqlRow`]: crate::deserialize::FromSqlRow
-pub trait Row<'a, DB: Backend>:
+pub trait Row<'a, DB: sqlx::Database>:
     RowIndex<usize> + for<'b> RowIndex<&'b str> + self::private::RowSealed + Sized
 {
     /// Field type returned by a `Row` implementation
@@ -92,7 +92,7 @@ pub trait Row<'a, DB: Backend>:
 ///
 /// This trait allows retrieving information on the name of the column and on the value of the
 /// field.
-pub trait Field<'a, DB: Backend> {
+pub trait Field<'a, DB: sqlx::Database> {
     /// The name of the current field
     ///
     /// Returns `None` if it's an unnamed field
@@ -113,7 +113,7 @@ pub trait Field<'a, DB: Backend> {
 ///
 /// This trait is used by implementations of
 /// [`QueryableByName`](crate::deserialize::QueryableByName)
-pub trait NamedRow<'a, DB: Backend>: Row<'a, DB> {
+pub trait NamedRow<'a, DB: sqlx::Database>: Row<'a, DB> {
     /// Retrieve and deserialize a single value from the query
     ///
     /// Note that `ST` *must* be the exact type of the value with that name in
@@ -131,7 +131,7 @@ pub trait NamedRow<'a, DB: Backend>: Row<'a, DB> {
 impl<'a, R, DB> NamedRow<'a, DB> for R
 where
     R: Row<'a, DB>,
-    DB: Backend,
+    DB: sqlx::Database,
 {
     fn get<ST, T>(&self, column_name: &str) -> deserialize::Result<T>
     where
@@ -148,7 +148,7 @@ where
 #[horme_macros::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
-pub trait IntoOwnedRow<'a, DB: Backend>: Row<'a, DB> {
+pub trait IntoOwnedRow<'a, DB: sqlx::Database>: Row<'a, DB> {
     /// The owned version of the row
     type OwnedRow: Row<'a, DB> + Send + 'static;
 
@@ -201,7 +201,7 @@ pub(crate) mod private {
         pub fn new<'b, DB>(inner: &'a R, range: Range<usize>) -> Self
         where
             R: Row<'b, DB>,
-            DB: Backend,
+            DB: sqlx::Database,
         {
             let range_lower = std::cmp::min(range.start, inner.field_count());
             let range_upper = std::cmp::min(range.end, inner.field_count());
@@ -216,7 +216,7 @@ pub(crate) mod private {
 
     impl<'a, DB, R> Row<'a, DB> for PartialRow<'_, R>
     where
-        DB: Backend,
+        DB: sqlx::Database,
         R: Row<'a, DB>,
     {
         type Field<'f>

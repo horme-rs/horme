@@ -36,7 +36,7 @@ impl<'a, DB, QS> DynamicSelectClause<'a, DB, QS> {
     pub fn add_field<F>(&mut self, field: F)
     where
         F: QueryFragment<DB> + SelectableExpression<QS> + NonAggregate + Send + 'a,
-        DB: Backend,
+        DB: sqlx::Database,
     {
         self.selects.push(Box::new(field))
     }
@@ -55,7 +55,7 @@ impl<'a, QS, DB> Expression for DynamicSelectClause<'a, DB, QS> {
 
 impl<'a, DB, QS> QueryFragment<DB> for DynamicSelectClause<'a, DB, QS>
 where
-    DB: Backend,
+    DB: sqlx::Database,
 {
     fn walk_ast<'b>(&'b self, mut pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         let mut first = true;

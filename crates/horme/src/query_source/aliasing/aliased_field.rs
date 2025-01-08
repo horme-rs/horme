@@ -45,7 +45,7 @@ where
 impl<S, C, DB> QueryFragment<DB> for AliasedField<S, C>
 where
     S: AliasSource,
-    DB: Backend,
+    DB: sqlx::Database,
     C: Column<Table = S::Target>,
 {
     fn walk_ast<'b>(&'b self, mut pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {

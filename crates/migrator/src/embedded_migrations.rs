@@ -22,7 +22,7 @@ impl EmbeddedMigrations {
     }
 }
 
-impl<DB: Backend> MigrationSource<DB> for EmbeddedMigrations {
+impl<DB: sqlx::Database> MigrationSource<DB> for EmbeddedMigrations {
     fn migrator(&self) -> Result<Vec<Box<dyn Migration<DB>>>> {
         Ok(self
             .migrator
@@ -86,7 +86,7 @@ impl Display for EmbeddedName {
     }
 }
 
-impl<'a, DB: Backend> Migration<DB> for &'a EmbeddedMigration {
+impl<'a, DB: sqlx::Database> Migration<DB> for &'a EmbeddedMigration {
     fn run(&self, conn: &mut dyn horme::connection::BoxableConnection<DB>) -> Result<()> {
         Ok(conn.batch_execute(self.up).map_err(|e| {
             let name = HormeMigrationName::from_name(self.name.name)

@@ -24,7 +24,7 @@ where
 
 impl<T, DB> QueryFragment<DB> for AssumeNotNull<T>
 where
-    DB: Backend,
+    DB: sqlx::Database,
     T: QueryFragment<DB>,
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
