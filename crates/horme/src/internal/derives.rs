@@ -19,8 +19,6 @@ pub mod numeric_ops {
 #[doc(hidden)]
 pub mod multiconnection {
     #[doc(hidden)]
-    pub use crate::connection::private::{ConnectionSealed, MultiConnectionHelper};
-    #[doc(hidden)]
     pub use crate::expression::operators::Concat;
     #[doc(hidden)]
     pub use crate::query_builder::ast_pass::AstPassHelper;

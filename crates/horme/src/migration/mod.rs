@@ -1,7 +1,6 @@
 //! Representation of migrations
 
 use crate::backend::Backend;
-use crate::connection::{BoxableConnection, Connection};
 use crate::deserialize::{FromSql, FromSqlRow};
 use crate::expression::AsExpression;
 use crate::result::QueryResult;

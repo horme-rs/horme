@@ -3,7 +3,7 @@ name = "horme-migrator-internals"
 version.workspace = true
 license.workspace = true
 description = "Internal implementation of hormes migration mechanism"
-hormepage.workspace = true
+homepage.workspace = true
 rust-version.workspace = true
 edition.workspace = true
 

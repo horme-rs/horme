@@ -10,7 +10,7 @@ rust-version = "1.70"
 description = """
 A safe, extensible ORM and Query Builder for PostgreSQL, SQLite, and MySQL
 """
-hormepage = "https://sonc.ai/horme"
+homepage = "https://sonc.ai/horme"
 repository = "https://github.com/horme-rs/horme"
 documentation = "https://docs.rs/horme/"
 readme = "README.md"

@@ -1,5 +1,4 @@
 use crate::associations::HasTable;
-use crate::connection::Connection;
 #[cfg(any(feature = "postgres"))]
 use crate::dsl::Update;
 #[cfg(any(feature = "postgres"))]

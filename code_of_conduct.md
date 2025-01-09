@@ -73,8 +73,8 @@ members of the project's leadership.
 
 ## Attribution
 
-This Code of Conduct is adapted from the [Contributor Covenant][hormepage], version 1.4,
+This Code of Conduct is adapted from the [Contributor Covenant][homepage], version 1.4,
 available at [https://contributor-covenant.org/version/1/4][version]
 
-[hormepage]: https://contributor-covenant.org
+[homepage]: https://contributor-covenant.org
 [version]: https://contributor-covenant.org/version/1/4/
