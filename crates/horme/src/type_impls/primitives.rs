@@ -16,7 +16,7 @@ mod foreign_impls {
     use super::*;
     use crate::deserialize::FromSqlRow;
 
-    #[derive(AsExpression, FromSqlRow)]
+    #[derive(AsExpression,  FromSqlRow)]
     #[horme(foreign_derive)]
     #[horme(sql_type = Bool)]
     struct BoolProxy(bool);

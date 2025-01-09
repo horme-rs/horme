@@ -93,10 +93,10 @@ pub trait MigrationName: Display {
 /// Represents a migration that interacts with horme
 pub trait Migration<DB: sqlx::Database> {
     /// Apply this migration
-    fn run(&self, conn: &mut dyn BoxableConnection<DB>) -> Result<()>;
+    async fn run(&self, conn: &mut dyn BoxableConnection<DB>) -> Result<()>;
 
     /// Revert this migration
-    fn revert(&self, conn: &mut dyn BoxableConnection<DB>) -> Result<()>;
+    async fn revert(&self, conn: &mut dyn BoxableConnection<DB>) -> Result<()>;
 
     /// Get a the attached metadata for this migration
     fn metadata(&self) -> &dyn MigrationMetadata;

@@ -296,8 +296,6 @@ pub mod pg;
 mod type_impls;
 mod util;
 
-pub use horme_macros::MultiConnection;
-
 #[allow(unknown_lints, ambiguous_glob_reexports)]
 pub mod dsl {
     //! Includes various helper types and bare functions which are named too
@@ -681,8 +679,6 @@ pub mod prelude {
 
     #[doc(inline)]
     pub use crate::associations::{Associations, GroupedBy, Identifiable};
-    #[doc(inline)]
-    pub use crate::connection::Connection;
     #[doc(inline)]
     pub use crate::deserialize::{Queryable, QueryableByName};
     #[doc(inline)]

@@ -12,7 +12,6 @@
 //! [dsl]: super::dsl
 
 use crate::backend::Backend;
-use crate::connection::Connection;
 use crate::expression::count::CountStar;
 use crate::expression::Expression;
 use crate::helper_types::*;
