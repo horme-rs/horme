@@ -596,7 +596,6 @@ postfix_operator!(
 
 prefix_operator!(Not, " NOT ");
 
-use crate::backend::{sql_dialect, Backend, SqlDialect};
 use crate::expression::{TypedExpressionType, ValidGrouping};
 use crate::insertable::{ColumnInsertValue, Insertable};
 use crate::query_builder::{QueryFragment, QueryId, ValuesClause};
@@ -666,27 +665,6 @@ where
         pass: crate::query_builder::AstPass<'_, 'b, DB>,
     ) -> crate::result::QueryResult<()> {
         <Self as QueryFragment<DB, DB::ConcatClause>>::walk_ast(self, pass)
-    }
-}
-
-impl<L, R, DB> QueryFragment<DB, sql_dialect::concat_clause::ConcatWithPipesClause> for Concat<L, R>
-where
-    L: QueryFragment<DB>,
-    R: QueryFragment<DB>,
-    DB: sqlx::Database + SqlDialect<ConcatClause = sql_dialect::concat_clause::ConcatWithPipesClause>,
-{
-    fn walk_ast<'b>(
-        &'b self,
-        mut out: crate::query_builder::AstPass<'_, 'b, DB>,
-    ) -> crate::result::QueryResult<()> {
-        // Since popular MySQL scalability layer Vitess does not support pipes in query parsing
-        // CONCAT has been implemented separately for MySQL (see MysqlConcatClause)
-        out.push_sql("(");
-        self.left.walk_ast(out.reborrow())?;
-        out.push_sql(" || ");
-        self.right.walk_ast(out.reborrow())?;
-        out.push_sql(")");
-        Ok(())
     }
 }
 

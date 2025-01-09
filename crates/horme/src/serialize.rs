@@ -92,7 +92,7 @@ impl<'a, DB: sqlx::Database> Output<'a, 'static, DB> {
 
 impl<DB> Write for Output<'_, '_, DB>
 where
-    for<'c> DB: sqlx::Database<BindCollector<'c> = RawBytesBindCollector<DB>>,
+    for<'c> DB: sqlx::Database,
 {
     fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
         self.out.0.write(buf)
@@ -113,7 +113,7 @@ where
 
 impl<'a, DB> Output<'a, '_, DB>
 where
-    for<'c> DB: sqlx::Database<BindCollector<'c> = RawBytesBindCollector<DB>>,
+    for<'c> DB: sqlx::Database,
 {
     /// Call this method whenever you pass an instance of `Output<DB>` by value.
     ///
@@ -140,7 +140,6 @@ where
 
 impl<'a, DB> fmt::Debug for Output<'a, '_, DB>
 where
-    <DB::BindCollector<'a> as BindCollector<'a, DB>>::Buffer: fmt::Debug,
     DB: sqlx::Database,
 {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {

@@ -338,7 +338,7 @@ where
     type SqlType = Untyped;
 }
 
-impl<Conn: Connection, Query> RunQueryDsl<Conn> for BoxedSqlQuery<'_, Conn::Backend, Query> {}
+impl<DB: Database, Query> RunQueryDsl<DB> for BoxedSqlQuery<'_, DB, Query> {}
 
 mod private {
     use crate::backend::{Backend, DieselReserveSpecialization};

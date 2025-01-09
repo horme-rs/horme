@@ -12,7 +12,6 @@ pub(crate) use self::private::Insert;
 pub(crate) use self::private::{InsertOrIgnore, Replace};
 
 use super::returning_clause::*;
-use crate::backend::{sql_dialect, DieselReserveSpecialization, SqlDialect};
 use crate::expression::grouped::Grouped;
 use crate::expression::operators::Eq;
 use crate::expression::{Expression, NonAggregate, SelectableExpression};
@@ -392,20 +391,6 @@ where
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         <Self as QueryFragment<DB, DB::DefaultValueClauseForInsert>>::walk_ast(self, pass)
-    }
-}
-
-impl<DB> QueryFragment<DB, sql_dialect::default_value_clause::AnsiDefaultValueClause>
-    for DefaultValues
-where
-    DB: sqlx::Database
-        + SqlDialect<
-            DefaultValueClauseForInsert = sql_dialect::default_value_clause::AnsiDefaultValueClause,
-        >,
-{
-    fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
-        out.push_sql("DEFAULT VALUES");
-        Ok(())
     }
 }
 

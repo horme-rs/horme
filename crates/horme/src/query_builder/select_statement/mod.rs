@@ -268,9 +268,7 @@ impl<F, S, D, W, O, LOf, G, H, LC, DB>
     QueryFragment<DB, sql_dialect::select_statement_syntax::AnsiSqlSelectStatement>
     for SelectStatement<F, S, D, W, O, LOf, G, H, LC>
 where
-    DB: sqlx::Database<
-        SelectStatementSyntax = sql_dialect::select_statement_syntax::AnsiSqlSelectStatement,
-    >,
+    DB: sqlx::Database,
     S: QueryFragment<DB>,
     F: QueryFragment<DB>,
     D: QueryFragment<DB>,

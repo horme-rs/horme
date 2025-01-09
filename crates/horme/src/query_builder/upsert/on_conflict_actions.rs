@@ -27,7 +27,7 @@ where
 
 impl<DB, T, SD> QueryFragment<DB, SD> for DoNothing<T>
 where
-    DB: sqlx::Database<OnConflictClause = SD>,
+    DB: sqlx::Database,
     SD: on_conflict_clause::PgLikeOnConflictClause,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
@@ -64,7 +64,7 @@ where
 
 impl<DB, T, Tab, SD> QueryFragment<DB, SD> for DoUpdate<T, Tab>
 where
-    DB: sqlx::Database<OnConflictClause = SD>,
+    DB: sqlx::Database,
     T: QueryFragment<DB>,
     SD: on_conflict_clause::PgLikeOnConflictClause,
 {
@@ -102,7 +102,7 @@ where
 
 impl<DB, T, SD> QueryFragment<DB, SD> for Excluded<T>
 where
-    DB: sqlx::Database<OnConflictClause = SD>,
+    DB: sqlx::Database,
     T: Column,
     SD: on_conflict_clause::PgLikeOnConflictClause,
 {

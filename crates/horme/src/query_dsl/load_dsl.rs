@@ -87,7 +87,7 @@ where
     where
         E: Executor<'c, Database = DB>,
     {
-        conn.execute_returning_count(&query)
+        db.execute_returning_count(&query)
     }
 }
 

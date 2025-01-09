@@ -2,7 +2,6 @@
 //! for array comparison operations like `IN` and `NOT IN`
 
 use super::expression_types::NotSelectable;
-use crate::backend::{sql_dialect, Backend, SqlDialect};
 use crate::expression::subselect::Subselect;
 use crate::expression::{
     AppearsOnTable, AsExpression, Expression, SelectableExpression, TypedExpressionType,
@@ -146,19 +145,6 @@ where
         <Self as QueryFragment<DB, DB::ArrayComparison>>::walk_ast(self, pass)
     }
 }
-
-impl<T, U, DB> QueryFragment<DB, sql_dialect::array_comparison::AnsiSqlArrayComparison> for In<T, U>
-where
-    DB: sqlx::Database
-        + SqlDialect<ArrayComparison = sql_dialect::array_comparison::AnsiSqlArrayComparison>,
-    T: QueryFragment<DB>,
-    U: QueryFragment<DB> + InExpression,
-{
-    fn walk_ast<'b>(&'b self, out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
-        self.walk_ansi_ast(out)
-    }
-}
-
 impl<T, U, DB> QueryFragment<DB> for NotIn<T, U>
 where
     DB: sqlx::Database,
@@ -166,19 +152,6 @@ where
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         <Self as QueryFragment<DB, DB::ArrayComparison>>::walk_ast(self, pass)
-    }
-}
-
-impl<T, U, DB> QueryFragment<DB, sql_dialect::array_comparison::AnsiSqlArrayComparison>
-    for NotIn<T, U>
-where
-    DB: sqlx::Database
-        + SqlDialect<ArrayComparison = sql_dialect::array_comparison::AnsiSqlArrayComparison>,
-    T: QueryFragment<DB>,
-    U: QueryFragment<DB> + InExpression,
-{
-    fn walk_ast<'b>(&'b self, out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
-        self.walk_ansi_ast(out)
     }
 }
 
@@ -365,20 +338,6 @@ where
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         <Self as QueryFragment<DB, DB::ArrayComparison>>::walk_ast(self, pass)
-    }
-}
-
-impl<ST, I, DB> QueryFragment<DB, sql_dialect::array_comparison::AnsiSqlArrayComparison>
-    for Many<ST, I>
-where
-    DB: sqlx::Database
-        + HasSqlType<ST>
-        + SqlDialect<ArrayComparison = sql_dialect::array_comparison::AnsiSqlArrayComparison>,
-    ST: SingleValue,
-    I: ToSql<ST, DB>,
-{
-    fn walk_ast<'b>(&'b self, out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
-        self.walk_ansi_ast(out)
     }
 }
 

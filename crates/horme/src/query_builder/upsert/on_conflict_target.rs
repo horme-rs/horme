@@ -38,7 +38,7 @@ where
 
 impl<DB, T, SP> QueryFragment<DB, SP> for ConflictTarget<T>
 where
-    DB: sqlx::Database<OnConflictClause = SP>,
+    DB: sqlx::Database,
     SP: sql_dialect::on_conflict_clause::PgLikeOnConflictClause,
     T: Column,
 {
@@ -54,7 +54,7 @@ impl<T> OnConflictTarget<T::Table> for ConflictTarget<T> where T: Column {}
 
 impl<DB, ST, SP> QueryFragment<DB, SP> for ConflictTarget<SqlLiteral<ST>>
 where
-    DB: sqlx::Database<OnConflictClause = SP>,
+    DB: sqlx::Database,
     SP: sql_dialect::on_conflict_clause::PgLikeOnConflictClause,
     SqlLiteral<ST>: QueryFragment<DB>,
 {
@@ -69,7 +69,7 @@ impl<Tab, ST> OnConflictTarget<Tab> for ConflictTarget<SqlLiteral<ST>> {}
 
 impl<DB, T, SP> QueryFragment<DB, SP> for ConflictTarget<(T,)>
 where
-    DB: sqlx::Database<OnConflictClause = SP>,
+    DB: sqlx::Database,
     SP: sql_dialect::on_conflict_clause::PgLikeOnConflictClause,
     T: Column,
 {
@@ -91,7 +91,7 @@ macro_rules! on_conflict_tuples {
     )+) => {
         $(
             impl<_DB, _T, _SP, $($T),*> QueryFragment<_DB, _SP> for ConflictTarget<(_T, $($T),*)> where
-                _DB: sqlx::Database<OnConflictClause = _SP>,
+                _DB: sqlx::Database,
                 _SP: sql_dialect::on_conflict_clause::PgLikeOnConflictClause,
                 _T: Column,
                 $($T: Column<Table=_T::Table>,)*

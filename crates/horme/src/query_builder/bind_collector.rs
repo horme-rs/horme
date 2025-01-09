@@ -106,7 +106,7 @@ impl<DB: sqlx::Database + TypeMetadata> RawBytesBindCollector<DB> {
 
 impl<'a, DB> BindCollector<'a, DB> for RawBytesBindCollector<DB>
 where
-    for<'b> DB: sqlx::Database<BindCollector<'b> = Self> + TypeMetadata,
+    for<'b> DB: sqlx::Database + TypeMetadata,
 {
     type Buffer = ByteWrapper<'a>;
 
@@ -143,7 +143,7 @@ where
 
 impl<DB> MoveableBindCollector<DB> for RawBytesBindCollector<DB>
 where
-    for<'a> DB: sqlx::Database<BindCollector<'a> = Self> + TypeMetadata + 'static,
+    for<'a> DB: sqlx::Database + TypeMetadata + 'static,
     <DB as TypeMetadata>::TypeMetadata: Clone + Send,
 {
     type BindData = Self;

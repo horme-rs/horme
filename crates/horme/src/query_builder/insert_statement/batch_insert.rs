@@ -1,5 +1,4 @@
 use super::ValuesClause;
-use crate::backend::{sql_dialect, Backend, SqlDialect};
 use crate::insertable::CanInsertInSingleQuery;
 use crate::query_builder::{AstPass, QueryFragment, QueryId};
 use crate::QueryResult;
@@ -44,7 +43,7 @@ impl<T, Table, QId, DB, const HAS_STATIC_QUERY_ID: bool> CanInsertInSingleQuery<
     for BatchInsert<T, Table, QId, HAS_STATIC_QUERY_ID>
 where
     T: CanInsertInSingleQuery<DB>,
-DB: sqlx::Database+ SqlDialect<InsertWithDefaultKeyword = sql_dialect::default_keyword_for_insert::IsoSqlDefaultKeyword>
+DB: sqlx::Database
 {
     fn rows_to_insert(&self) -> Option<usize> {
         self.values.rows_to_insert()
@@ -53,7 +52,7 @@ DB: sqlx::Database+ SqlDialect<InsertWithDefaultKeyword = sql_dialect::default_k
 
 impl<T, DB, const N: usize> CanInsertInSingleQuery<DB> for [T; N]
 where
-DB: sqlx::Database+ SqlDialect<InsertWithDefaultKeyword = sql_dialect::default_keyword_for_insert::IsoSqlDefaultKeyword>
+DB: sqlx::Database
 {
     fn rows_to_insert(&self) -> Option<usize> {
         Some(N)
@@ -62,7 +61,7 @@ DB: sqlx::Database+ SqlDialect<InsertWithDefaultKeyword = sql_dialect::default_k
 
 impl<T, DB, const N: usize> CanInsertInSingleQuery<DB> for Box<[T; N]>
 where
-    DB: sqlx::Database+ SqlDialect<InsertWithDefaultKeyword = sql_dialect::default_keyword_for_insert::IsoSqlDefaultKeyword>
+    DB: sqlx::Database
 {
     fn rows_to_insert(&self) -> Option<usize> {
         Some(N)
@@ -71,7 +70,7 @@ where
 
 impl<T, DB> CanInsertInSingleQuery<DB> for [T]
 where
-    DB: sqlx::Database+ SqlDialect<InsertWithDefaultKeyword = sql_dialect::default_keyword_for_insert::IsoSqlDefaultKeyword>
+    DB: sqlx::Database
 {
     fn rows_to_insert(&self) -> Option<usize> {
         Some(self.len())
@@ -80,7 +79,7 @@ where
 
 impl<T, DB> CanInsertInSingleQuery<DB> for Vec<T>
 where
-    DB: sqlx::Database+ SqlDialect<InsertWithDefaultKeyword = sql_dialect::default_keyword_for_insert::IsoSqlDefaultKeyword>,
+    DB: sqlx::Database,
 {
     fn rows_to_insert(&self) -> Option<usize> {
         Some(self.len())
@@ -91,39 +90,9 @@ impl<Tab, DB, V, QId, const HAS_STATIC_QUERY_ID: bool> QueryFragment<DB>
     for BatchInsert<V, Tab, QId, HAS_STATIC_QUERY_ID>
 where
     DB: sqlx::Database,
-    Self: QueryFragment<DB, DB::BatchInsertSupport>,
+    Self: QueryFragment<DB>,
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
-        <Self as QueryFragment<DB, DB::BatchInsertSupport>>::walk_ast(self, pass)
-    }
-}
-
-impl<Tab, DB, V, QId, const HAS_STATIC_QUERY_ID: bool>
-    QueryFragment<DB, sql_dialect::batch_insert_support::PostgresLikeBatchInsertSupport>
-    for BatchInsert<Vec<ValuesClause<V, Tab>>, Tab, QId, HAS_STATIC_QUERY_ID>
-where
-    DB: sqlx::Database
-        + SqlDialect<
-            BatchInsertSupport = sql_dialect::batch_insert_support::PostgresLikeBatchInsertSupport,
-        >,
-    DB::InsertWithDefaultKeyword: sql_dialect::default_keyword_for_insert::SupportsDefaultKeyword,
-    ValuesClause<V, Tab>: QueryFragment<DB>,
-    V: QueryFragment<DB>,
-{
-    fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
-        if !HAS_STATIC_QUERY_ID {
-            out.unsafe_to_cache_prepared();
-        }
-
-        let mut values = self.values.iter();
-        if let Some(value) = values.next() {
-            value.walk_ast(out.reborrow())?;
-        }
-        for value in values {
-            out.push_sql(", (");
-            value.values.walk_ast(out.reborrow())?;
-            out.push_sql(")");
-        }
-        Ok(())
+        <Self as QueryFragment<DB>>::walk_ast(self, pass)
     }
 }

@@ -1,6 +1,5 @@
 use std::marker::PhantomData;
 
-use crate::backend::{sql_dialect, Backend, DieselReserveSpecialization, SqlDialect};
 use crate::expression::grouped::Grouped;
 use crate::expression::{AppearsOnTable, Expression};
 use crate::query_builder::{
@@ -154,20 +153,6 @@ impl<T> Default for DefaultableColumnInsertValue<T> {
     }
 }
 
-impl<Col, Expr, DB> InsertValues<DB, Col::Table>
-    for DefaultableColumnInsertValue<ColumnInsertValue<Col, Expr>>
-where
-    DB: sqlx::Database + SqlDialect<InsertWithDefaultKeyword = sql_dialect::default_keyword_for_insert::IsoSqlDefaultKeyword>,
-    Col: Column,
-    Expr: Expression<SqlType = Col::SqlType> + AppearsOnTable<NoFromClause>,
-    Self: QueryFragment<DB>,
-{
-    fn column_names(&self, mut out: AstPass<'_, '_, DB>) -> QueryResult<()> {
-        out.push_identifier(Col::NAME)?;
-        Ok(())
-    }
-}
-
 impl<Col, Expr, DB> InsertValues<DB, Col::Table> for ColumnInsertValue<Col, Expr>
 where
     DB: sqlx::Database,
@@ -188,22 +173,6 @@ where
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         <Self as QueryFragment<DB, DB::InsertWithDefaultKeyword>>::walk_ast(self, pass)
-    }
-}
-
-impl<Expr, DB> QueryFragment<DB, sql_dialect::default_keyword_for_insert::IsoSqlDefaultKeyword> for DefaultableColumnInsertValue<Expr>
-where
-    DB: sqlx::Database + SqlDialect<InsertWithDefaultKeyword = sql_dialect::default_keyword_for_insert::IsoSqlDefaultKeyword>,
-    Expr: QueryFragment<DB>,
-{
-    fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
-        out.unsafe_to_cache_prepared();
-        if let Self::Expression(ref inner) = *self {
-            inner.walk_ast(out.reborrow())?;
-        } else {
-            out.push_sql("DEFAULT");
-        }
-        Ok(())
     }
 }
 

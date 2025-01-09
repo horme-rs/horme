@@ -82,7 +82,7 @@ where
 impl<DB, Values, Target, Action, SD> QueryFragment<DB, SD>
     for OnConflictValues<Values, Target, Action, NoWhereClause>
 where
-    DB: sqlx::Database<OnConflictClause = SD>,
+    DB: sqlx::Database,
     SD: sql_dialect::on_conflict_clause::PgLikeOnConflictClause,
     Values: QueryFragment<DB>,
     Target: QueryFragment<DB>,
@@ -101,8 +101,6 @@ impl<DB, Values, Target, Action, Expr> QueryFragment<DB>
     for OnConflictValues<Values, Target, Action, WhereClause<Expr>>
 where
     DB: sqlx::Database,
-    DB::OnConflictClause: sql_dialect::on_conflict_clause::SupportsOnConflictClause,
-    DB::OnConflictClause: sql_dialect::on_conflict_clause::SupportsOnConflictClauseWhere,
     Values: QueryFragment<DB>,
     Target: QueryFragment<DB>,
     Action: QueryFragment<DB>,

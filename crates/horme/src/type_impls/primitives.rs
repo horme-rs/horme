@@ -113,7 +113,7 @@ where
 
 impl<DB> ToSql<sql_types::Text, DB> for str
 where
-    for<'a> DB: sqlx::Database<BindCollector<'a> = RawBytesBindCollector<DB>>,
+    for<'a> DB: sqlx::Database,
 {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, DB>) -> serialize::Result {
         out.write_all(self.as_bytes())
@@ -168,7 +168,7 @@ where
 
 impl<DB> ToSql<sql_types::Binary, DB> for [u8]
 where
-    for<'a> DB: sqlx::Database<BindCollector<'a> = RawBytesBindCollector<DB>>,
+    for<'a> DB: sqlx::Database,
 {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, DB>) -> serialize::Result {
         out.write_all(self)
