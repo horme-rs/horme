@@ -19,3 +19,8 @@ members = [
     "sqlite/getting_started_step_2",
     "sqlite/getting_started_step_3",
 ]
+
+
+
+[workspace.dependencies]
+libsqlite3-sys = { version = "0.30" }

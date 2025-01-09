@@ -56,14 +56,14 @@ cfg-if = "1.0.0"
 chrono = { version = "0.4.20", default-features = false, features = ["clock", "std"] }
 dotenvy = { version = "0.15", default-features = true }
 libc = { version = "0.2.0" }
-libsqlite3-sys = { version = ">=0.17.2", features = ["bundled_bindings"] }
-mysqlclient-sys = { version = "0.2.5" }
-ipnet = { version = "2.5.0" }
+libsqlite3-sys = { version = "0.30", features = ["bundled_bindings"] }
+mysqlclient-sys = { version = "0.4" }
+ipnet = { version = "2.5" }
 ipnetwork = { version = ">=0.12.2, <0.21.0" }
 itoa = { version = "1.0.0" }
 num-bigint = { version = ">=0.2.0, <0.5.0" }
-num-traits = { version = "0.2.0" }
-num-integer = { version = "0.1.39" }
+num-traits = { version = "0.2" }
+num-integer = { version = "0.1" }
 pq-sys = { version = "0.4.0" }
 percent-encoding = { version = "2.1.0" }
 proc-macro2 = "1"
