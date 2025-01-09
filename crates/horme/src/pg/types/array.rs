@@ -70,7 +70,7 @@ macro_rules! array_as_expression {
         impl<'a, 'b, ST: 'static, T> AsExpression<$sql_type> for $ty {
             type Expression = Bound<$sql_type, Self>;
 
-            fn as_expression(self) -> Self::Expression {
+            fn as_expression(self) -> Self::Expression { 
                 Bound::new(self)
             }
         }
