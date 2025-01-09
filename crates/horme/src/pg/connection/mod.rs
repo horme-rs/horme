@@ -7,7 +7,6 @@ mod stmt;
 
 use statement_cache::PrepareForCache;
 
-use self::copy::{CopyFromSink, CopyToBuffer};
 use self::cursor::*;
 use self::private::ConnectionAndTransactionManager;
 use self::raw::{PgTransactionStatus, RawConnection};
@@ -430,26 +429,6 @@ impl PgConnection {
             rows
         })?;
 
-        Ok(res)
-    }
-
-    pub(crate) fn copy_to<T>(&mut self, command: CopyToCommand<T>) -> QueryResult<CopyToBuffer<'_>>
-    where
-        T: CopyTarget,
-    {
-        let res = self.with_prepared_query::<_, _, Error>(
-            command,
-            false,
-            |stmt, binds, conn, source| {
-                let res = stmt.execute(&mut conn.raw_connection, &binds, false);
-                conn.instrumentation
-                    .on_connection_event(InstrumentationEvent::FinishQuery {
-                        query: &crate::debug_query(&source),
-                        error: res.as_ref().err(),
-                    });
-                Ok(CopyToBuffer::new(&mut conn.raw_connection, res?))
-            },
-        )?;
         Ok(res)
     }
 

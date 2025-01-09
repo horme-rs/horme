@@ -1,14 +1,17 @@
 //! Representation of migrations
 
+use std::borrow::Cow;
+use std::error::Error;
+use std::fmt::Display;
+
+use sqlx::Connection;
+
 use crate::backend::Backend;
 use crate::deserialize::{FromSql, FromSqlRow};
 use crate::expression::AsExpression;
 use crate::result::QueryResult;
 use crate::serialize::ToSql;
 use crate::sql_types::Text;
-use std::borrow::Cow;
-use std::error::Error;
-use std::fmt::Display;
 
 /// A specialized result type representing the result of
 /// a migration operation
