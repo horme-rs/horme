@@ -351,6 +351,7 @@ impl DerefMut for DynInstrumentation {
     }
 }
 
+#[allow(dead_code)]
 impl DynInstrumentation {
     /// Create a instance of the default instrumentation provider
     #[horme_macros::__horme_public_if(

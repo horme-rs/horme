@@ -6,7 +6,7 @@ members = ["crates/*"]
 version = "0.2.0"
 authors = ["Chrislearn Young <chris@sonc.ai>"]
 edition = "2021"
-rust-version = "1.70"
+rust-version = "1.80"
 description = """
 A safe, extensible ORM and Query Builder for PostgreSQL, SQLite, and MySQL
 """
@@ -50,39 +50,39 @@ horme-table-macro-syntax = { version = "0.2.0", path = "crates/table_macro_synta
 
 assert_matches = "1.0.1"
 bigdecimal = ">= 0.0.13, < 0.5.0"
-bitflags = { version = "2.0.0" }
+bitflags = { version = "2.6" }
 byteorder = { version = "1.0" }
 cfg-if = "1.0.0"
-chrono = { version = "0.4.20", default-features = false, features = ["clock", "std"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 dotenvy = { version = "0.15", default-features = true }
-libc = { version = "0.2.0" }
+libc = { version = "0.2" }
 libsqlite3-sys = { version = "0.30", features = ["bundled_bindings"] }
 mysqlclient-sys = { version = "0.4" }
 ipnet = { version = "2.5" }
 ipnetwork = { version = ">=0.12.2, <0.21.0" }
-itoa = { version = "1.0.0" }
+itoa = { version = "1.0" }
 num-bigint = { version = ">=0.2.0, <0.5.0" }
 num-traits = { version = "0.2" }
 num-integer = { version = "0.1" }
-pq-sys = { version = "0.4.0" }
-percent-encoding = { version = "2.1.0" }
+pq-sys = { version = "0.6" }
+percent-encoding = { version = "2.3" }
 proc-macro2 = "1"
 quickcheck = { version = "1.0.3" }
 quote = "1"
 r2d2 = { version = ">= 0.8.2, < 0.9.0" }
-rand = "0.8.4"
+rand = "0.8"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = ">=0.8.0, <2.0" }
 tempfile = "3.2"
 time = { version = "0.3.9", features = ["macros"] }
 toml = "0.8"
-trybuild = "1.0.75"
-url = { version = "2.5.0" }
+trybuild = "1"
+url = { version = "2.5" }
 uuid = { version = ">=0.7.0, <2.0.0" }
 tokio-postgres = { version = "0.7.10"}
 mysql_common = { version = "0.34", default-features = false }
-downcast-rs = "2.0"
-quaint = { version = "0.2.0-alpha.13", default-features = false }
+downcast-rs = "2"
+# quaint = { version = "0.2.0-alpha.13", default-features = false }
 
 [profile.dev.package.insta]
 opt-level = 3
@@ -90,5 +90,5 @@ opt-level = 3
 [profile.dev.package.similar]
 opt-level = 3
 
-[patch.crates-io]
-quaint = { git = "https://github.com/prisma/prisma-engines", branch = "main" }
+# [patch.crates-io]
+# quaint = { git = "https://github.com/prisma/prisma-engines", branch = "main" }

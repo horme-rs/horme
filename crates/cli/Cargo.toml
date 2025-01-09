@@ -1,17 +1,17 @@
 [package]
 name = "horme-cli"
-version = "0.2.0"
-license = "MIT OR Apache-2.0"
+version.workspace = true
+license.workspace = true
 description = "Provides the CLI for the Horme crate"
 readme = "README.md"
-documentation = "https://horme.rs/guides/getting-started"
-homepage = "https://horme.rs"
-repository = "https://github.com/horme-rs/horme"
+documentation.workspace = true
+homepage.workspace = true
+repository.workspace = true
 keywords = ["horme", "migrator", "cli"]
 autotests = false
-edition = "2021"
+edition.workspace = true
 include = ["src/**/*", "LICENSE-*", "README.md"]
-rust-version = "1.66.0"
+rust-version.workspace = true
 
 [package.metadata.wix]
 upgrade-guid = "AC330981-F4F8-4D8A-AD78-F8B7ECC32DF3"
@@ -35,10 +35,10 @@ libsqlite3-sys = { workspace = true, optional = true }
 diffy = "0.3.0"
 regex = "1.0.6"
 serde_regex = "1.1"
-horme-table-macro-syntax = {workspace = true}
+horme-table-macro-syntax = { workspace = true }
 syn = { version = "2", features = ["visit"] }
-horme = { workspace = true, default-features = false}
-horme-migrator = { workspace = true}
+horme = { workspace = true, default-features = false }
+horme-migrator = { workspace = true }
 
 [dev-dependencies]
 tempfile = "3.1.0"

@@ -1,17 +1,17 @@
 [package]
 name = "horme-dynamic-schema"
-version = "0.0.1"
-license = "MIT OR Apache-2.0"
-edition = "2021"
+version.workspace = true
+license.workspace = true
+edition.workspace = true
 autotests = false
 description = "A safe, extensible ORM and Query Builder for PostgreSQL, SQLite, and MySQL"
-documentation = "https://docs.rs/horme/"
-homepage = "https://horme.rs"
-repository = "https://github.com/horme-rs/horme"
+documentation.workspace = true
+homepage.workspace = true
+repository.workspace = true
 keywords = ["orm", "database", "sql"]
 categories = ["database"]
 include = ["src/**/*", "LICENSE-*", "README.md"]
-rust-version = "1.66.0"
+rust-version.workspace = true
 
 [dependencies.horme]
 version = "~0.2.0"

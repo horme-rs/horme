@@ -1,15 +1,15 @@
 [package]
 name = "horme-macros"
-version = "0.2.0"
-license = "MIT OR Apache-2.0"
+version.workspace = true
+license.workspace = true
 description = "You should not use this crate directly, it is internal to Horme."
-documentation = "https://horme.rs/guides/"
-homepage = "https://horme.rs"
-repository = "https://github.com/horme-rs/horme/"
+documentation.workspace = true
+homepage.workspace = true
+repository.workspace = true
 autotests = false
 include = ["src/**/*", "LICENSE-*"]
-rust-version = "1.66.0"
-edition = "2021"
+rust-version.workspace = true
+edition.workspace = true
 
 [dependencies]
 syn = { version = "2.0", features = ["extra-traits", "parsing", "derive", "fold", "full"] }

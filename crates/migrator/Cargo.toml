@@ -1,12 +1,12 @@
 [package]
 name = "horme-migrator"
-version = "0.2.0"
-license = "MIT OR Apache-2.0"
+version.workspace = true
+license.workspace = true
 description = "Migration management for horme"
-documentation = "https://docs.rs/crate/horme_migrator"
-homepage = "https://horme.rs"
-edition = "2021"
-rust-version = "1.66.0"
+documentation.workspace = true
+homepage.workspace = true
+edition.workspace = true
+rust-version.workspace = true
 
 [dependencies]
 serde = { workspace = true }
