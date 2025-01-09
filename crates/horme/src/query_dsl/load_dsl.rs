@@ -83,7 +83,7 @@ where
     DB: sqlx::Database,
     T: QueryFragment<DB> + QueryId,
 {
-    fn execute<'c, E>(query: T, conn: &mut Conn) -> Result<usize, Error>
+    fn execute<'c, E>(query: T, db: E) -> Result<usize, Error>
     where
         E: Executor<'c, Database = DB>,
     {

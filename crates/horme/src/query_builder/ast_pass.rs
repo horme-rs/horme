@@ -25,7 +25,6 @@ use crate::sql_types::HasSqlType;
 pub struct AstPass<'a, 'b, DB>
 where
     DB: sqlx::Database,
-    DB::QueryBuilder: 'a,
     DB::MetadataLookup: 'a,
     'b: 'a,
 {
@@ -39,7 +38,7 @@ where
     'b: 'a,
 {
     pub(crate) fn to_sql(
-        query_builder: &'a mut DB::QueryBuilder,
+        query_builder: &'a mut QueryBuilder,
         options: &'a mut AstPassToSqlOptions,
         backend: &'b DB,
     ) -> Self {
@@ -96,9 +95,7 @@ where
     #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
-    #[cfg(any(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    ))]
+    #[cfg(any(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))]
     pub(crate) fn skip_from(&mut self, value: bool) {
         if let AstPassInternals::ToSql(_, ref mut options) = self.internals {
             options.skip_from = value
@@ -328,11 +325,9 @@ where
 enum AstPassInternals<'a, 'b, DB>
 where
     DB: sqlx::Database,
-    DB::QueryBuilder: 'a,
-    DB::MetadataLookup: 'a,
     'b: 'a,
 {
-    ToSql(&'a mut DB::QueryBuilder, &'a mut AstPassToSqlOptions),
+    ToSql(&'a mut QueryBuilder, &'a mut AstPassToSqlOptions),
     CollectBinds {
         collector: &'a mut DB::BindCollector<'b>,
         metadata_lookup: &'a mut DB::MetadataLookup,
@@ -359,8 +354,6 @@ pub(crate) struct AstPassToSqlOptions {
 pub trait AstPassHelper<'a, 'b, DB>
 where
     DB: Database,
-    DB::QueryBuilder: 'a,
-    DB::MetadataLookup: 'a,
     'b: 'a,
 {
     /// This function converts the given `AstPass` instance to
@@ -372,7 +365,7 @@ where
     fn cast_database<DB2>(
         self,
         convert_bind_collector: impl Fn(&'a mut DB::BindCollector<'b>) -> &'a mut DB2::BindCollector<'b>,
-        convert_query_builder: impl Fn(&mut DB::QueryBuilder) -> &mut DB2::QueryBuilder,
+        convert_query_builder: impl Fn(&mut QueryBuilder) -> &mut QueryBuilder,
         convert_backend: impl Fn(&DB) -> &DB2,
         convert_lookup: impl Fn(&'a mut DB::MetadataLookup) -> &'a mut DB2::MetadataLookup,
     ) -> AstPass<'a, 'b, DB2>
@@ -390,21 +383,17 @@ where
 impl<'a, 'b, DB> AstPassHelper<'a, 'b, DB> for AstPass<'a, 'b, DB>
 where
     DB: sqlx::Database,
-    DB::QueryBuilder: 'a,
-    DB::MetadataLookup: 'a,
     'b: 'a,
 {
     fn cast_database<DB2>(
         self,
         convert_bind_collector: impl Fn(&'a mut DB::BindCollector<'b>) -> &'a mut DB2::BindCollector<'b>,
-        convert_query_builder: impl Fn(&mut DB::QueryBuilder) -> &mut DB2::QueryBuilder,
+        convert_query_builder: impl Fn(&mut QueryBuilder) -> &mut DB2::QueryBuilder,
         convert_backend: impl Fn(&DB) -> &DB2,
         convert_lookup: impl Fn(&'a mut DB::MetadataLookup) -> &'a mut DB2::MetadataLookup,
     ) -> AstPass<'a, 'b, DB2>
     where
         DB2: Database,
-        DB2::QueryBuilder: 'a,
-        DB2::MetadataLookup: 'a,
         'b: 'a,
     {
         let casted_pass = match self.internals {

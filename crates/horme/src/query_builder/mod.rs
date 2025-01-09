@@ -235,7 +235,7 @@ pub trait QueryFragment<DB: sqlx::Database, SP = self::private::NotSpecialized> 
     #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
-    fn to_sql(&self, out: &mut DB::QueryBuilder, backend: &DB) -> QueryResult<()> {
+    fn to_sql(&self, out: &mut QueryBuilder, backend: &DB) -> QueryResult<()> {
         let mut options = AstPassToSqlOptions::default();
         self.walk_ast(AstPass::to_sql(out, &mut options, backend))
     }

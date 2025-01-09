@@ -30,11 +30,10 @@ impl<'a, T, DB> DebugQuery<'a, T, DB> {
 impl<T, DB> Display for DebugQuery<'_, T, DB>
 where
     DB: sqlx::Database + Default,
-    DB::QueryBuilder: Default,
     T: QueryFragment<DB>,
 {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let mut query_builder = DB::QueryBuilder::default();
+        let mut query_builder = QueryBuilder::default();
         let backend = DB::default();
         QueryFragment::<DB>::to_sql(self.query, &mut query_builder, &backend)
             .map_err(|_| fmt::Error)?;
@@ -46,11 +45,10 @@ where
 impl<T, DB> Debug for DebugQuery<'_, T, DB>
 where
     DB: sqlx::Database + Default,
-    DB::QueryBuilder: Default,
     T: QueryFragment<DB>,
 {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let mut query_builder = DB::QueryBuilder::default();
+        let mut query_builder = QueryBuilder::default();
         let backend = DB::default();
         QueryFragment::<DB>::to_sql(self.query, &mut query_builder, &backend)
             .map_err(|_| fmt::Error)?;
