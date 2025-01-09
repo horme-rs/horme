@@ -172,7 +172,7 @@ where
 #[cfg(test)]
 mod test {
     use super::*;
-    use crate::backend::Backend;
+    use crate::Database;
     use crate::query_builder::QueryBuilder;
     use horme::dsl::*;
     use horme::*;

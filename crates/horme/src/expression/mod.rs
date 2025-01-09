@@ -92,7 +92,7 @@ pub use self::case_when::CaseWhen;
 #[doc(inline)]
 pub use self::sql_literal::{SqlLiteral, UncheckedBind};
 
-use crate::backend::Backend;
+use crate::Database;
 use crate::dsl::{AsExprOf, AsSelect};
 use crate::sql_types::{HasSqlType, SingleValue, SqlType};
 
@@ -116,7 +116,7 @@ pub trait TypedExpressionType {}
 ///
 pub mod expression_types {
     use super::{QueryMetadata, TypedExpressionType};
-    use crate::backend::Backend;
+    use crate::Database;
     use crate::sql_types::SingleValue;
 
     /// Query nodes with this expression type do not have a statically at compile
@@ -387,7 +387,7 @@ where
 /// #
 /// use schema::users;
 /// use horme::prelude::{Queryable, Selectable};
-/// use horme::backend::Backend;
+/// use horme::Database;
 ///
 /// #[derive(Queryable, PartialEq, Debug)]
 /// struct User {

@@ -214,7 +214,7 @@ fn check_with_lifetime_and_type_param() {
         T: Copy,
     {
         fn from_sql(
-            bytes: <crate::helpers::TestBackend as backend::Backend>::RawValue<'_>,
+            bytes: <crate::helpers::TestBackend as Database>::RawValue<'_>,
         ) -> deserialize::Result<Self> {
             Ok(Self(
                 <String as FromSql<Text, crate::helpers::TestBackend>>::from_sql(bytes)?,

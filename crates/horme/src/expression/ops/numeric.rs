@@ -1,4 +1,4 @@
-use crate::backend::Backend;
+use crate::Database;
 use crate::expression::{Expression, TypedExpressionType, ValidGrouping};
 use crate::query_builder::*;
 use crate::result::QueryResult;

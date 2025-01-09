@@ -1,5 +1,5 @@
 use crate::schema::*;
-use horme::backend::Backend;
+use horme::Database;
 use horme::serialize::{Output, ToSql};
 use horme::*;
 

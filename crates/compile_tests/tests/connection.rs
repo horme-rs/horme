@@ -1,5 +1,4 @@
 use crate::schema::*;
-use horme::connection::BoxableConnection;
 use horme::*;
 
 #[test]
@@ -95,27 +94,6 @@ fn file_uri_created_in_memory() {
     assert!(SqliteConnection::establish("file::memory:").is_ok());
     assert!(!Path::new("file::memory:").exists());
     assert!(!Path::new(":memory:").exists());
-}
-
-#[test]
-#[cfg(feature = "sqlite")]
-fn sqlite_uri_prefix_interpreted_as_file() {
-    let mut path = std::env::temp_dir();
-    path.push("horme_test_sqlite_readonly.db");
-    assert!(SqliteConnection::establish(&format!("sqlite://{}?mode=rwc", path.display())).is_ok());
-    assert!(path.exists());
-}
-
-#[test]
-fn boxable_connection_downcast_mut_usable() {
-    use crate::schema::users::dsl::*;
-
-    let connection = &mut connection_with_sean_and_tess_in_users_table();
-    let boxable = connection as &mut dyn BoxableConnection<TestBackend>;
-    let connection = boxable.downcast_mut::<TestConnection>().unwrap();
-    let sean = users.select(name).find(1).first(connection);
-
-    assert_eq!(Ok(String::from("Sean")), sean);
 }
 
 #[test]

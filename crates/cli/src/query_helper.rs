@@ -1,4 +1,4 @@
-use horme::backend::Backend;
+use horme::Database;
 use horme::query_builder::*;
 use horme::result::QueryResult;
 use horme::RunQueryDsl;

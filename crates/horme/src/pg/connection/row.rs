@@ -1,5 +1,5 @@
 use super::result::PgResult;
-use crate::backend::Backend;
+use crate::Database;
 use crate::pg::value::TypeOidLookup;
 use crate::pg::{Pg, PgValue};
 use crate::row::*;

@@ -1,5 +1,5 @@
 use horme::associations::HasTable;
-use horme::backend::Backend;
+use horme::Database;
 use horme::dsl;
 use horme::migration::{
     Migration, MigrationConnection, MigrationSource, MigrationVersion, Result,

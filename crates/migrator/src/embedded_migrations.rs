@@ -3,7 +3,7 @@ use std::fmt::Display;
 use crate::errors::RunMigrationsError;
 use crate::file_based_migrations::{HormeMigrationName, TomlMetadataWrapper};
 use crate::MigrationError;
-use horme::backend::Backend;
+use horme::Database;
 use horme::migration::{Migration, MigrationName, MigrationSource, MigrationVersion, Result};
 
 /// A migration source that embeds migrator into the final binary
@@ -87,17 +87,23 @@ impl Display for EmbeddedName {
 }
 
 impl<'a, DB: sqlx::Database> Migration<DB> for &'a EmbeddedMigration {
-    fn run(&self, conn: &mut dyn horme::connection::BoxableConnection<DB>) -> Result<()> {
-        Ok(conn.batch_execute(self.up).map_err(|e| {
+    async fn run<'c, E>(&self, db: E) -> Result<()>
+    where
+        E: Executor<'c, Database = DB>,
+    {
+        Ok(db.execute(self.up).map_err(|e| {
             let name = HormeMigrationName::from_name(self.name.name)
                 .expect("We have a valid name here, we checked this in `embed_migration!`");
             RunMigrationsError::QueryError(name, e)
         })?)
     }
 
-    fn revert(&self, conn: &mut dyn horme::connection::BoxableConnection<DB>) -> Result<()> {
+    async fn revert<'c, E>(&self, db: E) -> Result<()>
+    where
+        E: Executor<'c, Database = DB>,
+    {
         match self.down {
-            Some(down) => Ok(conn.batch_execute(down).map_err(|e| {
+            Some(down) => Ok(db.execute(down).map_err(|e| {
                 let name = HormeMigrationName::from_name(self.name.name)
                     .expect("We have a valid name here, we checked this in `embed_migration!`");
                 RunMigrationsError::QueryError(name, e)

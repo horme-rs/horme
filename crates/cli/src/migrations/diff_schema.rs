@@ -1,5 +1,5 @@
 use clap::ArgMatches;
-use horme::backend::Backend;
+use horme::Database;
 use horme::query_builder::QueryBuilder;
 use horme::QueryResult;
 use horme_table_macro_syntax::{ColumnDef, TableDecl};

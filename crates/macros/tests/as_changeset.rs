@@ -234,7 +234,7 @@ fn with_serialize_as() {
 
     impl<DB> serialize::ToSql<sql_types::Text, DB> for UppercaseString
     where
-        DB: backend::Backend,
+        DB: Database,
         String: serialize::ToSql<sql_types::Text, DB>,
     {
         fn to_sql<'b>(&'b self, out: &mut serialize::Output<'b, '_, DB>) -> serialize::Result {

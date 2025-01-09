@@ -1,4 +1,4 @@
-use crate::backend::Backend;
+use crate::Database;
 use crate::expression::coerce::Coerce;
 use crate::expression::functions::define_sql_function;
 use crate::expression::{AsExpression, Expression, ValidGrouping};

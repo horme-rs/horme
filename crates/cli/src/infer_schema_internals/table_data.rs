@@ -1,4 +1,4 @@
-use horme::backend::Backend;
+use horme::Database;
 use horme::deserialize::{self, FromStaticSqlRow, Queryable};
 use std::fmt;
 use std::str::FromStr;

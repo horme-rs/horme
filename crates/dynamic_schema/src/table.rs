@@ -1,4 +1,4 @@
-use horme::backend::Backend;
+use horme::Database;
 use horme::expression::expression_types;
 use horme::internal::table_macro::{FromClause, SelectStatement};
 use horme::prelude::*;

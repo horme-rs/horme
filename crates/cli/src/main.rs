@@ -27,7 +27,7 @@ mod query_helper;
 use clap::ArgMatches;
 use clap_complete::{generate, Shell};
 use database::InferConnection;
-use horme::backend::Backend;
+use horme::Database;
 use horme::Connection;
 use horme_migrator::{FileBasedMigrations, HarnessWithOutput, MigrationHarness};
 use similar_asserts::SimpleDiff;

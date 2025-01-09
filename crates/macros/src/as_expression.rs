@@ -72,7 +72,7 @@ pub fn derive(item: DeriveInput) -> Result<TokenStream> {
             impl<#(#lifetimes,)* #(#ty_params,)* __DB,  #(#const_params,)*> horme::serialize::ToSql<Nullable<#sql_type>, __DB>
                 for #struct_ty
             where
-                __DB: horme::backend::Backend,
+                __DB: horme::Database,
                 Self: ToSql<#sql_type, __DB>,
             {
                 fn to_sql<'__b>(&'__b self, out: &mut Output<'__b, '_, __DB>) -> serialize::Result

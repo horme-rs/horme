@@ -91,7 +91,7 @@ macro_rules! __horme_operator_body {
         impl<$($ty_param,)+ $($backend_ty_param,)*> $crate::query_builder::QueryFragment<$backend_ty>
             for $name<$($ty_param,)+> where
                 $($ty_param: $crate::query_builder::QueryFragment<$backend_ty>,)+
-                $($backend_ty_param: $crate::backend::Backend,)*
+                $($backend_ty_param: $crate::Database,)*
         {
             fn walk_ast<'b>(
                 &'b self,
@@ -757,7 +757,7 @@ impl<T, U, DB> crate::query_builder::QueryFragment<DB> for Like<T, U>
 where
     T: crate::query_builder::QueryFragment<DB> + crate::Expression,
     U: crate::query_builder::QueryFragment<DB>,
-    DB: crate::backend::Backend,
+    DB: crate::Database,
     DB: LikeIsAllowedForType<T::SqlType>,
 {
     fn walk_ast<'b>(

@@ -18,7 +18,7 @@ pub fn derive(mut item: DeriveInput) -> Result<TokenStream> {
             .get_or_insert(parse_quote!(where));
         where_clause
             .predicates
-            .push(parse_quote!(__DB: horme::backend::Backend));
+            .push(parse_quote!(__DB: horme::Database));
         where_clause
             .predicates
             .push(parse_quote!(__ST: horme::sql_types::SingleValue));

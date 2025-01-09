@@ -491,7 +491,7 @@ impl DeserializeFieldError {
     #[cold]
     pub(crate) fn new<'a, F, DB>(field: F, error: Box<dyn std::error::Error + Send + Sync>) -> Self
     where
-        DB: crate::backend::Backend,
+        DB: crate::Database,
         F: crate::row::Field<'a, DB>,
     {
         DeserializeFieldError {

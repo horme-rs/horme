@@ -1,5 +1,5 @@
 #![allow(dead_code)]
-use crate::backend::Backend;
+use crate::Database;
 use crate::connection::{AnsiTransactionManager, TransactionManager};
 use crate::pg::Pg;
 use crate::prelude::*;

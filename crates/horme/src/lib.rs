@@ -193,7 +193,7 @@
 //! - `128-column-tables`: This feature enables support for tables with up to 128 columns. It implies the
 //!   `64-column-tables` feature. Enabling this feature will increase your compile times significantly.
 //! - `i-implement-a-third-party-backend-and-opt-into-breaking-changes`: This feature opens up some otherwise
-//!   private API, that can be useful to implement a third party [`Backend`](crate::backend::Backend)
+//!   private API, that can be useful to implement a third party [`Backend`](crate::Database)
 //!   or write a custom [`Connection`] implementation. **Do not use this feature for
 //!   any other usecase**. By enabling this feature you explicitly opt out horme stability guarantees. We explicitly
 //!   reserve us the right to break API's exported under this feature flag in any upcoming minor version release.
@@ -539,7 +539,7 @@ pub mod helper_types {
     /// ```rust
     /// # include!("doctest_setup.rs");
     /// use horme::{dsl, helper_types::InnerJoinQuerySource};
-    /// # use horme::{backend::Backend, serialize::ToSql, sql_types};
+    /// # use horme::{Database, serialize::ToSql, sql_types};
     /// use schema::*;
     ///
     /// # fn main() -> QueryResult<()> {
@@ -586,7 +586,7 @@ pub mod helper_types {
     /// ```rust
     /// # include!("doctest_setup.rs");
     /// use horme::{dsl, helper_types::LeftJoinQuerySource};
-    /// # use horme::{backend::Backend, serialize::ToSql, sql_types};
+    /// # use horme::{Database, serialize::ToSql, sql_types};
     /// use schema::*;
     ///
     /// # fn main() -> QueryResult<()> {

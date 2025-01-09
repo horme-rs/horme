@@ -4,9 +4,9 @@ use std::borrow::Cow;
 use std::error::Error;
 use std::fmt::Display;
 
-use sqlx::Connection;
+use sqlx::{Executor, Connection};
 
-use crate::backend::Backend;
+use crate::Database;
 use crate::deserialize::{FromSql, FromSqlRow};
 use crate::expression::AsExpression;
 use crate::result::QueryResult;
@@ -96,10 +96,14 @@ pub trait MigrationName: Display {
 /// Represents a migration that interacts with horme
 pub trait Migration<DB: sqlx::Database> {
     /// Apply this migration
-    async fn run(&self, conn: &mut dyn BoxableConnection<DB>) -> Result<()>;
+    async fn run<'c, E>(&self, db: E) -> Result<()>
+    where
+        E: Executor<'c, Database = DB>;
 
     /// Revert this migration
-    async fn revert(&self, conn: &mut dyn BoxableConnection<DB>) -> Result<()>;
+    async fn revert<'c, E>(&self, db: E) -> Result<()>
+    where
+        E: Executor<'c, Database = DB>;
 
     /// Get a the attached metadata for this migration
     fn metadata(&self) -> &dyn MigrationMetadata;

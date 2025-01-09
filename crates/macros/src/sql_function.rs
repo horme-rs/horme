@@ -146,7 +146,7 @@ pub(crate) fn expand(input: SqlFunctionDecl, legacy_helper_type_and_module: bool
         impl #impl_generics_internal QueryFragment<__DieselInternal>
             for #fn_name #ty_generics
         where
-            __DieselInternal: horme::backend::Backend,
+            __DieselInternal: horme::Database,
             #(#arg_name: QueryFragment<__DieselInternal>,)*
         {
             #[allow(unused_assignments)]

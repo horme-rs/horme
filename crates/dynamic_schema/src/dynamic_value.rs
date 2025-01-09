@@ -149,7 +149,7 @@
 //! }
 //! ```
 
-use horme::backend::Backend;
+use horme::Database;
 use horme::deserialize::{self, FromSql};
 use horme::expression::TypedExpressionType;
 use horme::row::{Field, NamedRow, Row};

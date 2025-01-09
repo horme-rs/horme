@@ -168,7 +168,7 @@ fn selecting_multiple_aggregate_expressions_without_group_by() {
     }
     impl<DB> Selectable<DB> for CountAndMax
     where
-        DB: horme::backend::Backend,
+        DB: horme::Database,
     {
         type SelectExpression = (CountStar, max<name>);
 

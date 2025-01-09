@@ -1,4 +1,4 @@
-use horme::backend::Backend;
+use horme::Database;
 use horme::deserialize::{FromSql, FromSqlRow};
 use horme::expression::AsExpression;
 use horme::serialize::{Output, ToSql};

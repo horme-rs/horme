@@ -1,8 +1,8 @@
-use sqlx::Executor;
+use sqlx::{Connection, Executor};
 
 use self::private::LoadIter;
 use super::RunQueryDsl;
-use crate::backend::Backend;
+use crate::Database;
 use crate::deserialize::FromSqlRow;
 use crate::expression::QueryMetadata;
 use crate::query_builder::{AsQuery, QueryFragment, QueryId};
@@ -69,22 +69,24 @@ where
 /// to call `execute` from generic code.
 ///
 /// [`RunQueryDsl`]: crate::RunQueryDsl
-pub trait ExecuteDsl<Conn: Connection<Database = DB>, DB: sqlx::Database = <Conn as Connection>::Backend>:
-    Sized
-{
+pub trait ExecuteDsl<DB>: Sized {
     /// Execute this command
-    fn execute(query: Self, conn: &mut Conn) -> QueryResult<usize>;
+    async fn execute<'c, E>(query: Self, db: E) -> QueryResult<usize>
+    where
+        E: Executor<'c, Database = DB>;
 }
 
 use crate::result::Error;
 
-impl<Conn, DB, T> ExecuteDsl<Conn, DB> for T
+impl<DB, T> ExecuteDsl<DB> for T
 where
-    Conn: Connection<Database = DB>,
     DB: sqlx::Database,
     T: QueryFragment<DB> + QueryId,
 {
-    fn execute(query: T, conn: &mut Conn) -> Result<usize, Error> {
+    fn execute<'c, E>(query: T, conn: &mut Conn) -> Result<usize, Error>
+    where
+        E: Executor<'c, Database = DB>,
+    {
         conn.execute_returning_count(&query)
     }
 }

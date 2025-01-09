@@ -16,7 +16,7 @@ pub fn derive(item: DeriveInput) -> Result<TokenStream> {
     let mut generics = item.generics.clone();
     generics
         .params
-        .push(parse_quote!(__DB: horme::backend::Backend));
+        .push(parse_quote!(__DB: horme::Database));
 
     for embed_field in model.fields().iter().filter(|f| f.embed()) {
         let embed_ty = &embed_field.ty;

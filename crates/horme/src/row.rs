@@ -1,6 +1,6 @@
 //! Contains the `Row` trait
 
-use crate::backend::Backend;
+use crate::Database;
 use crate::deserialize;
 use deserialize::FromSql;
 use std::default::Default;

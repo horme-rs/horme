@@ -238,7 +238,7 @@ pub(crate) fn expand(input: TableDecl) -> TokenStream {
             }
 
             impl<DB> horme::query_builder::QueryFragment<DB> for table where
-                DB: horme::backend::Backend,
+                DB: horme::Database,
                 <table as horme::internal::table_macro::StaticQueryFragment>::Component: horme::query_builder::QueryFragment<DB>
             {
                 fn walk_ast<'b>(&'b self, __horme_internal_pass: horme::query_builder::AstPass<'_, 'b, DB>) -> horme::result::QueryResult<()> {
@@ -448,7 +448,7 @@ pub(crate) fn expand(input: TableDecl) -> TokenStream {
                     type SqlType = horme::expression::expression_types::NotSelectable;
                 }
 
-                impl<DB: horme::backend::Backend> horme::query_builder::QueryFragment<DB> for star where
+                impl<DB: horme::Database> horme::query_builder::QueryFragment<DB> for star where
                     <table as horme::QuerySource>::FromClause: horme::query_builder::QueryFragment<DB>,
                 {
                     #[allow(non_snake_case)]
@@ -713,7 +713,7 @@ fn expand_column_def(column_def: &ColumnDef) -> TokenStream {
         }
 
         impl<DB> horme::query_builder::QueryFragment<DB> for #column_name where
-            DB: horme::backend::Backend,
+            DB: horme::Database,
             horme::internal::table_macro::StaticQueryFragmentInstance<table>: horme::query_builder::QueryFragment<DB>,
         {
             #[allow(non_snake_case)]

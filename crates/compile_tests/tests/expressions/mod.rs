@@ -8,7 +8,7 @@ use crate::schema::users::dsl::*;
 use crate::schema::{
     connection, connection_with_sean_and_tess_in_users_table, NewUser, TestBackend,
 };
-use horme::backend::Backend;
+use horme::Database;
 use horme::dsl::*;
 use horme::expression::TypedExpressionType;
 use horme::query_builder::*;

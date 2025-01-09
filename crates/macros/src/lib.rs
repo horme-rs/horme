@@ -324,7 +324,7 @@ pub fn derive_identifiable(input: TokenStream) -> TokenStream {
 /// # extern crate horme;
 /// # extern crate dotenvy;
 /// # include!("../../horme/src/doctest_setup.rs");
-/// # use horme::{prelude::*, serialize::{ToSql, Output, self}, deserialize::{FromSqlRow}, expression::AsExpression, sql_types, backend::Backend};
+/// # use horme::{prelude::*, serialize::{ToSql, Output, self}, deserialize::{FromSqlRow}, expression::AsExpression, sql_types, Database};
 /// # use schema::users;
 /// # use std::io::Write;
 /// #
@@ -750,7 +750,7 @@ pub fn derive_queryable(input: TokenStream) -> TokenStream {
 /// # use horme::sql_query;
 /// # use horme::deserialize::{self, QueryableByName, FromSql};
 /// # use horme::row::NamedRow;
-/// # use horme::backend::Backend;
+/// # use horme::Database;
 /// #
 /// #[derive(PartialEq, Debug)]
 /// struct User {

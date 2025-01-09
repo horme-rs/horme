@@ -1,4 +1,4 @@
-use horme::backend::Backend;
+use horme::Database;
 use horme::expression::{is_aggregate, NonAggregate, ValidGrouping};
 use horme::query_builder::{AstPass, QueryFragment, QueryId};
 use horme::sql_types::Untyped;

@@ -1,6 +1,6 @@
 use chrono::Utc;
 use clap::ArgMatches;
-use horme::backend::Backend;
+use horme::Database;
 use horme::migration::{Migration, MigrationSource};
 use horme::Connection;
 use horme_migrator::{FileBasedMigrations, HarnessWithOutput, MigrationError, MigrationHarness};

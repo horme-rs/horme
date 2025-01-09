@@ -3,7 +3,7 @@
 use std::error::Error;
 use std::result;
 
-use crate::backend::Backend;
+use crate::Database;
 use crate::expression::select_by::SelectBy;
 use crate::row::{NamedRow, Row};
 use crate::sql_types::{SingleValue, SqlType, Untyped};

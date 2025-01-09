@@ -1,6 +1,6 @@
 use std::borrow::Cow;
 
-use horme::backend::Backend;
+use horme::Database;
 use horme::connection::LoadConnection;
 use horme::deserialize::FromSql;
 use horme::dsl::*;

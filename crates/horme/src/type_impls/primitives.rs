@@ -1,7 +1,7 @@
 use std::error::Error;
 use std::io::Write;
 
-use crate::backend::Backend;
+use crate::Database;
 use crate::deserialize::{self, FromSql, Queryable};
 use crate::query_builder::bind_collector::RawBytesBindCollector;
 use crate::serialize::{self, IsNull, Output, ToSql};

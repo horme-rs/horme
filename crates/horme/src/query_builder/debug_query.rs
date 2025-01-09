@@ -1,5 +1,5 @@
 use super::{AstPass, QueryBuilder, QueryFragment};
-use crate::backend::Backend;
+use crate::Database;
 use std::fmt::{self, Debug, Display};
 use std::marker::PhantomData;
 
