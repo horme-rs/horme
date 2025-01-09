@@ -1,3 +1,5 @@
+use sqlx::Executor;
+
 use self::private::LoadIter;
 use super::RunQueryDsl;
 use crate::backend::Backend;
@@ -32,9 +34,9 @@ pub trait LoadQuery<'query, Conn, U, B = DefaultLoadingMode>: RunQueryDsl<Conn> 
     fn internal_load(self, conn: &mut Conn) -> QueryResult<Self::RowIter<'_>>;
 }
 
-impl<'query, Conn, T, U, DB, B> LoadQuery<'query, Conn, U, B> for T
+impl<'query, E, T, U, DB, B> LoadQuery<'query, E, U, B> for T
 where
-    Conn: Connection<Backend = DB> + LoadConnection<B>,
+    E: Executor<'query, Database = DB>,
     T: AsQuery + RunQueryDsl<Conn>,
     T::Query: QueryFragment<DB> + QueryId + 'query,
     T::SqlType: CompatibleType<U, DB>,
@@ -52,7 +54,7 @@ where
     where
         Conn: 'conn;
 
-    fn internal_load(self, conn: &mut Conn) -> QueryResult<Self::RowIter<'_>> {
+    fn internal_load(self, executor: E) -> QueryResult<Self::RowIter<'_>> {
         Ok(LoadIter {
             cursor: conn.load(self.as_query())?,
             _marker: Default::default(),
