@@ -1,4 +1,4 @@
-use crate::backend::Backend;
+
 use crate::deserialize::{self, FromSql, Queryable, QueryableByName};
 use crate::expression::bound::Bound;
 use crate::expression::*;

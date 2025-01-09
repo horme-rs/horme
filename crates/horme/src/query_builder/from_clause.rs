@@ -1,5 +1,4 @@
 use super::{AstPass, QueryFragment, QueryId};
-use crate::backend::Backend;
 use crate::query_source::AppearsInFromClause;
 use crate::{QueryResult, QuerySource};
 

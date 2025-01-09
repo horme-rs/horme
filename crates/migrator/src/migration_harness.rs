@@ -156,7 +156,7 @@ pub trait MigrationHarness<DB: sqlx::Database> {
 impl<'b, C, DB> MigrationHarness<DB> for C
 where
     DB: sqlx::Database,
-    C: Connection<Backend = DB> + MigrationConnection + 'static,
+    C: Connection<Database = DB> + MigrationConnection + 'static,
     dsl::Order<
         dsl::Select<__horme_schema_migrations::table, __horme_schema_migrations::version>,
         dsl::Desc<__horme_schema_migrations::version>,

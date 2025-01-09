@@ -1,6 +1,7 @@
 use std::fmt;
 
-use crate::backend::Backend;
+use sqlx::Database;
+
 use crate::query_builder::{BindCollector, MoveableBindCollector, QueryBuilder};
 use crate::result::QueryResult;
 use crate::serialize::ToSql;
@@ -170,12 +171,12 @@ where
     ///
     /// ```rust
     /// # use horme::query_builder::{QueryFragment, AstPass};
-    /// # use horme::backend::Backend;
+    /// # use horme::Database;
     /// # use horme::QueryResult;
     /// # struct And<Left, Right> { left: Left, right: Right }
     /// impl<Left, Right, DB> QueryFragment<DB> for And<Left, Right>
     /// where
-    ///     DB: sqlx::Database,
+    ///     DB: Database,
     ///     Left: QueryFragment<DB>,
     ///     Right: QueryFragment<DB>,
     /// {
@@ -357,7 +358,7 @@ pub(crate) struct AstPassToSqlOptions {
 /// `#[derive(MultiConnection)]`
 pub trait AstPassHelper<'a, 'b, DB>
 where
-    DB: sqlx::Database,
+    DB: Database,
     DB::QueryBuilder: 'a,
     DB::MetadataLookup: 'a,
     'b: 'a,
@@ -376,7 +377,7 @@ where
         convert_lookup: impl Fn(&'a mut DB::MetadataLookup) -> &'a mut DB2::MetadataLookup,
     ) -> AstPass<'a, 'b, DB2>
     where
-        DB2: Backend,
+        DB2: Database,
         DB2::QueryBuilder: 'a,
         DB2::MetadataLookup: 'a,
         'b: 'a;
@@ -401,7 +402,7 @@ where
         convert_lookup: impl Fn(&'a mut DB::MetadataLookup) -> &'a mut DB2::MetadataLookup,
     ) -> AstPass<'a, 'b, DB2>
     where
-        DB2: Backend,
+        DB2: Database,
         DB2::QueryBuilder: 'a,
         DB2::MetadataLookup: 'a,
         'b: 'a,

@@ -1,4 +1,3 @@
-use horme::backend::Backend;
 use horme::expression::{
     is_aggregate, AppearsOnTable, Expression, SelectableExpression, TypedExpressionType,
     ValidGrouping,

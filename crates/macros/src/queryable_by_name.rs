@@ -40,7 +40,7 @@ pub fn derive(item: DeriveInput) -> Result<TokenStream> {
     let mut generics = item.generics.clone();
     generics
         .params
-        .push(parse_quote!(__DB: horme::backend::Backend));
+        .push(parse_quote!(__DB: sqlx::Database));
 
     for field in model.fields() {
         let where_clause = generics.where_clause.get_or_insert(parse_quote!(where));

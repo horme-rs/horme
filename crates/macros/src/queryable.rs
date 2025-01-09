@@ -31,7 +31,7 @@ pub fn derive(item: DeriveInput) -> Result<TokenStream> {
     let mut generics = item.generics.clone();
     generics
         .params
-        .push(parse_quote!(__DB: horme::backend::Backend));
+        .push(parse_quote!(__DB: sqlx::Database));
     for id in 0..model.fields().len() {
         let ident = Ident::new(&format!("__ST{id}"), Span::call_site());
         generics.params.push(parse_quote!(#ident));

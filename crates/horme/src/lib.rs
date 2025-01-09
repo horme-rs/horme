@@ -296,6 +296,8 @@ pub mod pg;
 mod type_impls;
 mod util;
 
+pub use sqlx::Database;
+
 #[allow(unknown_lints, ambiguous_glob_reexports)]
 pub mod dsl {
     //! Includes various helper types and bare functions which are named too

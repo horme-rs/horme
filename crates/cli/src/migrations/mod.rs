@@ -215,7 +215,7 @@ pub fn run_migrations_with_output<Conn, DB>(
     migrations: FileBasedMigrations,
 ) -> Result<(), crate::errors::Error>
 where
-    Conn: MigrationHarness<DB> + Connection<Backend = DB> + 'static,
+    Conn: MigrationHarness<DB> + Connection<Database = DB> + 'static,
     DB: sqlx::Database,
 {
     HarnessWithOutput::write_to_stdout(conn)
@@ -229,7 +229,7 @@ fn revert_all_migrations_with_output<Conn, DB>(
     migrations: FileBasedMigrations,
 ) -> Result<(), crate::errors::Error>
 where
-    Conn: MigrationHarness<DB> + Connection<Backend = DB> + 'static,
+    Conn: MigrationHarness<DB> + Connection<Database = DB> + 'static,
     DB: sqlx::Database,
 {
     HarnessWithOutput::write_to_stdout(conn)
@@ -243,7 +243,7 @@ fn revert_migration_with_output<Conn, DB>(
     migrations: FileBasedMigrations,
 ) -> Result<(), Box<dyn Error + Send + Sync + 'static>>
 where
-    Conn: MigrationHarness<DB> + Connection<Backend = DB> + 'static,
+    Conn: MigrationHarness<DB> + Connection<Database = DB> + 'static,
     DB: sqlx::Database,
 {
     HarnessWithOutput::write_to_stdout(conn)
@@ -256,7 +256,7 @@ fn list_migrations<Conn, DB>(
     migrations: FileBasedMigrations,
 ) -> Result<(), crate::errors::Error>
 where
-    Conn: MigrationHarness<DB> + Connection<Backend = DB> + 'static,
+    Conn: MigrationHarness<DB> + Connection<Database = DB> + 'static,
     DB: sqlx::Database,
 {
     let applied_migrations = conn
@@ -327,7 +327,7 @@ fn redo_migrations<Conn, DB>(
 ) -> Result<(), crate::errors::Error>
 where
     DB: sqlx::Database,
-    Conn: MigrationHarness<DB> + Connection<Backend = DB> + 'static,
+    Conn: MigrationHarness<DB> + Connection<Database = DB> + 'static,
 {
     let migrations = MigrationSource::<DB>::migrations(&migrations_dir)
         .map_err(crate::errors::Error::MigrationError)?

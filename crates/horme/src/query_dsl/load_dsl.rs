@@ -69,7 +69,7 @@ where
 /// to call `execute` from generic code.
 ///
 /// [`RunQueryDsl`]: crate::RunQueryDsl
-pub trait ExecuteDsl<Conn: Connection<Backend = DB>, DB: sqlx::Database = <Conn as Connection>::Backend>:
+pub trait ExecuteDsl<Conn: Connection<Database = DB>, DB: sqlx::Database = <Conn as Connection>::Backend>:
     Sized
 {
     /// Execute this command
@@ -80,7 +80,7 @@ use crate::result::Error;
 
 impl<Conn, DB, T> ExecuteDsl<Conn, DB> for T
 where
-    Conn: Connection<Backend = DB>,
+    Conn: Connection<Database = DB>,
     DB: sqlx::Database,
     T: QueryFragment<DB> + QueryId,
 {
@@ -95,7 +95,6 @@ where
 // be implemented by a third party
 // * LoadIter as it's an implementation detail
 mod private {
-    use crate::backend::Backend;
     use crate::deserialize::FromSqlRow;
     use crate::expression::select_by::SelectBy;
     use crate::expression::{Expression, TypedExpressionType};

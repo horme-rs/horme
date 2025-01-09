@@ -30,7 +30,7 @@ use super::select_clause::*;
 use super::where_clause::*;
 use super::NoFromClause;
 use super::{AstPass, Query, QueryFragment};
-use crate::backend::{sql_dialect, Backend};
+use crate::backend::sql_dialect;
 use crate::expression::subselect::ValidSubselect;
 use crate::expression::*;
 use crate::query_builder::having_clause::NoHavingClause;

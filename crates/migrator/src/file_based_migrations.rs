@@ -3,7 +3,6 @@ use std::fs::{DirEntry, File};
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
-use horme::backend::Backend;
 use horme::connection::BoxableConnection;
 use horme::migration::{
     self, Migration, MigrationMetadata, MigrationName, MigrationSource, MigrationVersion,

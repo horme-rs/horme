@@ -139,6 +139,7 @@ mod non_public_types {
     use super::CaseWhen;
 
     use horme_macros::{QueryId, ValidGrouping};
+    use sqlx::Database;
 
     use crate::expression::{
         AppearsOnTable, Expression, SelectableExpression, TypedExpressionType,
@@ -293,7 +294,7 @@ mod non_public_types {
 
     impl<Whens, E, DB> QueryFragment<DB> for CaseWhen<Whens, E>
     where
-        DB: crate::backend::Backend,
+        DB: Database,
         Whens: QueryFragment<DB>,
         E: QueryFragment<DB>,
     {
@@ -308,7 +309,7 @@ mod non_public_types {
 
     impl<W, T, DB> QueryFragment<DB> for CaseWhenConditionsLeaf<W, T>
     where
-        DB: crate::backend::Backend,
+        DB: Database,
         W: QueryFragment<DB>,
         T: QueryFragment<DB>,
     {
@@ -323,7 +324,7 @@ mod non_public_types {
 
     impl<W, T, Whens, DB> QueryFragment<DB> for CaseWhenConditionsIntermediateNode<W, T, Whens>
     where
-        DB: crate::backend::Backend,
+        DB: Database,
         Whens: QueryFragment<DB>,
         W: QueryFragment<DB>,
         T: QueryFragment<DB>,
@@ -337,7 +338,7 @@ mod non_public_types {
 
     impl<DB> QueryFragment<DB> for NoElseExpression
     where
-        DB: crate::backend::Backend,
+        DB: Database,
     {
         fn walk_ast<'b>(&'b self, out: AstPass<'_, 'b, DB>) -> crate::result::QueryResult<()> {
             let _ = out;
@@ -347,7 +348,7 @@ mod non_public_types {
     impl<E, DB> QueryFragment<DB> for ElseExpression<E>
     where
         E: QueryFragment<DB>,
-        DB: crate::backend::Backend,
+        DB: Database,
     {
         fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> crate::result::QueryResult<()> {
             out.push_sql(" ELSE ");

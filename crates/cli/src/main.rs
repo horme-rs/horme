@@ -87,7 +87,7 @@ fn run_migrations_with_output<Conn, DB>(
     migrations: FileBasedMigrations,
 ) -> Result<(), Box<dyn Error + Send + Sync + 'static>>
 where
-    Conn: MigrationHarness<DB> + Connection<Backend = DB> + 'static,
+    Conn: MigrationHarness<DB> + Connection<Database = DB> + 'static,
     DB: sqlx::Database,
 {
     HarnessWithOutput::write_to_stdout(conn)

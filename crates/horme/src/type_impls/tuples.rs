@@ -1,5 +1,4 @@
 use crate::associations::BelongsTo;
-use crate::backend::Backend;
 use crate::deserialize::{
     self, FromSqlRow, FromStaticSqlRow, Queryable, SqlTypeOrSelectable, StaticallySizedRow,
 };

@@ -2,7 +2,6 @@ use horme_macros::DieselNumericOps;
 
 use super::{Alias, AliasSource};
 
-use crate::backend::Backend;
 use crate::dsl;
 use crate::expression::{
     is_aggregate, AppearsOnTable, AsExpression, Expression, SelectableExpression, ValidGrouping,

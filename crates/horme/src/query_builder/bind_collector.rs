@@ -1,6 +1,5 @@
 //! Types related to managing bind parameters during query construction.
 
-use crate::backend::Backend;
 use crate::result::Error::SerializationError;
 use crate::result::QueryResult;
 use crate::serialize::{IsNull, Output, ToSql};

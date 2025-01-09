@@ -1,5 +1,4 @@
 use super::{AppearsInFromClause, Plus};
-use crate::backend::Backend;
 use crate::backend::DieselReserveSpecialization;
 use crate::expression::grouped::Grouped;
 use crate::expression::nullable::Nullable;
@@ -440,7 +439,6 @@ impl<T: Table> ToInnerJoin for T {
 }
 
 mod private {
-    use crate::backend::Backend;
     use crate::expression::{Expression, ValidGrouping};
     use crate::query_builder::{AstPass, QueryFragment, SelectClauseExpression};
     use crate::{AppearsOnTable, QueryResult, SelectableExpression};
