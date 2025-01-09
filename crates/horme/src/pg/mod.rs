@@ -44,11 +44,6 @@ pub use self::metadata_lookup::{GetPgMetadataCache, PgMetadataCache, PgMetadataC
 #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 pub use self::value::TypeOidLookup;
 
-#[doc(hidden)]
-#[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
-#[deprecated(since = "2.0.0", note = "Use `horme::upsert` instead")]
-pub use crate::upsert;
-
 /// Data structures for PG types which have no corresponding Rust type
 ///
 /// Most of these types are used to implement `ToSql` and `FromSql` for higher

@@ -33,12 +33,6 @@ pub trait LoadQuery<'query, Conn, U, B = DefaultLoadingMode>: RunQueryDsl<Conn> 
     fn internal_load(self, conn: &mut Conn) -> QueryResult<Self::RowIter<'_>>;
 }
 
-#[doc(hidden)]
-#[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
-#[deprecated(note = "Use `LoadQuery::Iter` directly")]
-pub type LoadRet<'conn, 'query, Q, C, U, B = DefaultLoadingMode> =
-    <Q as LoadQuery<'query, C, U, B>>::RowIter<'conn>;
-
 impl<'query, Conn, T, U, DB, B> LoadQuery<'query, Conn, U, B> for T
 where
     Conn: Connection<Backend = DB> + LoadConnection<B>,

@@ -311,14 +311,6 @@ pub mod sqlite;
 mod type_impls;
 mod util;
 
-#[doc(hidden)]
-#[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
-#[deprecated(since = "2.0.0", note = "Use explicit macro imports instead")]
-pub use horme_macros::{
-    AsChangeset, AsExpression, Associations, HormeNumericOps, FromSqlRow, Identifiable,
-    Insertable, QueryId, Queryable, QueryableByName, SqlType,
-};
-
 pub use horme_macros::MultiConnection;
 
 #[allow(unknown_lints, ambiguous_glob_reexports)]
@@ -646,12 +638,6 @@ pub mod helper_types {
     /// This also works with tuples and some expressions.
     pub type AliasedFields<S, F> = <F as aliasing::FieldAliasMapper<S>>::Out;
 
-    #[doc(hidden)]
-    #[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
-    #[deprecated(note = "Use `LoadQuery::RowIter` directly")]
-    pub type LoadIter<'conn, 'query, Q, Conn, U, B = crate::connection::DefaultLoadingMode> =
-        <Q as load_dsl::LoadQuery<'query, Conn, U, B>>::RowIter<'conn>;
-
     /// Represents the return type of [`horme::delete`]
     #[allow(non_camel_case_types)] // required for `#[auto_type]`
     pub type delete<T> = crate::query_builder::DeleteStatement<
@@ -723,11 +709,6 @@ pub mod prelude {
     // methods of the trait won't be resolved because the type may take priority over the trait.
     // That issue can be avoided by also importing it anonymously:
     pub use crate::expression::IntoSql as _;
-
-    #[doc(inline)]
-    pub use crate::expression::functions::define_sql_function;
-    #[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
-    pub use crate::expression::functions::sql_function;
 
     #[doc(inline)]
     pub use crate::expression::SelectableHelper;

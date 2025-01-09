@@ -79,12 +79,10 @@ toml = "0.8"
 trybuild = "1.0.75"
 url = { version = "2.5.0" }
 uuid = { version = ">=0.7.0, <2.0.0" }
-mysql_async = { version = "0.34",  default-features = false, features = [
-  "minimal-rust",
-] }
 tokio-postgres = { version = "0.7.10"}
-mysql_common = { version = "0.32", default-features = false }
-downcast-rs = "1.2.1"
+mysql_common = { version = "0.34", default-features = false }
+downcast-rs = "2.0"
+quaint = { version = "0.2.0-alpha.13", default-features = false }
 
 [profile.dev.package.insta]
 opt-level = 3
@@ -92,7 +90,5 @@ opt-level = 3
 [profile.dev.package.similar]
 opt-level = 3
 
-# The profile that 'cargo dist' will build with
-[profile.dist]
-inherits = "release"
-lto = "thin"
+[patch.crates-io]
+quaint = { git = "https://github.com/prisma/prisma-engines", branch = "main" }
