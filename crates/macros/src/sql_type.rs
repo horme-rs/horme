@@ -1,7 +1,6 @@
-use proc_macro2::{Span, TokenStream};
+use proc_macro2::TokenStream;
 use quote::quote;
-use syn::Result;
-use syn::{DeriveInput, Ident};
+use syn::{DeriveInput, Result};
 
 use crate::model::Model;
 use crate::parsers::PostgresType;
