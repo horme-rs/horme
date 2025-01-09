@@ -7,7 +7,7 @@ use crate::Table;
 /// The `ONLY` clause is used to select only from one table and not any inherited ones.
 ///
 /// Calling this function on a table (`mytable.only()`) will result in the SQL `ONLY mytable`.
-/// `mytable.only()` can be used just like any table in diesel since it implements
+/// `mytable.only()` can be used just like any table in horme since it implements
 /// [Table](crate::Table).
 ///
 /// Example:
@@ -15,7 +15,7 @@ use crate::Table;
 /// ```rust
 /// # include!("../../../doctest_setup.rs");
 /// # use schema::{posts, users};
-/// # use diesel::dsl::*;
+/// # use horme::dsl::*;
 /// # fn main() {
 /// # let connection = &mut establish_connection();
 /// let n_sers_in_main_table = users::table
@@ -32,7 +32,7 @@ use crate::Table;
 /// ```rust
 /// # include!("../../../doctest_setup.rs");
 /// # use schema::{posts, users};
-/// # use diesel::dsl::*;
+/// # use horme::dsl::*;
 /// # fn main() {
 /// # let connection = &mut establish_connection();
 /// # let _ =

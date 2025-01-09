@@ -56,7 +56,7 @@ impl Iterator for StatementIterator<'_> {
                 unreachable!(
                     "You've reached an impossible internal state. \
                      If you ever see this error message please open \
-                     an issue at https://github.com/diesel-rs/diesel \
+                     an issue at https://github.com/horme-rs/horme \
                      providing example code how to trigger this error."
                 )
             }
@@ -89,7 +89,7 @@ impl Iterator for StatementIterator<'_> {
                 unreachable!(
                     "You've reached an impossible internal state. \
                      If you ever see this error message please open \
-                     an issue at https://github.com/diesel-rs/diesel \
+                     an issue at https://github.com/horme-rs/horme \
                      providing example code how to trigger this error."
                 )
             };

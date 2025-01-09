@@ -132,14 +132,14 @@ pub trait PgExpressionMethods: Expression + Sized {
     /// #
     /// # fn run_test() -> QueryResult<()> {
     /// #     use std::collections::Bound;
-    /// #     use diesel::dsl::int4range;
-    /// #     use diesel::sql_types::Integer;
+    /// #     use horme::dsl::int4range;
+    /// #     use horme::sql_types::Integer;
     /// #
     /// #     let conn = &mut establish_connection();
     /// #
-    ///       let my_range = int4range(1, 5, diesel::sql_types::RangeBound::LowerBoundInclusiveUpperBoundExclusive);
+    ///       let my_range = int4range(1, 5, horme::sql_types::RangeBound::LowerBoundInclusiveUpperBoundExclusive);
     ///
-    ///       let (first, second) = diesel::select((
+    ///       let (first, second) = horme::select((
     ///           4.into_sql::<Integer>().is_contained_by_range(my_range),
     ///           10.into_sql::<Integer>().is_contained_by_range(my_range)
     ///       )).get_result::<(bool, bool)>(conn)?;
@@ -195,11 +195,11 @@ pub trait PgTimestampExpressionMethods: Expression + Sized {
     /// #     use self::timestamps::dsl::*;
     /// #     use chrono::*;
     /// #     let connection = &mut establish_connection();
-    /// #     diesel::sql_query("CREATE TABLE timestamps (\"timestamp\"
+    /// #     horme::sql_query("CREATE TABLE timestamps (\"timestamp\"
     /// #         timestamp NOT NULL)").execute(connection)?;
     /// let christmas_morning = NaiveDate::from_ymd(2017, 12, 25)
     ///     .and_hms(8, 0, 0);
-    /// diesel::insert_into(timestamps)
+    /// horme::insert_into(timestamps)
     ///     .values(timestamp.eq(christmas_morning))
     ///     .execute(connection)?;
     ///
@@ -257,12 +257,12 @@ pub trait PgArrayExpressionMethods: Expression + Sized {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use self::posts::dsl::*;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS posts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE posts (id SERIAL PRIMARY KEY, tags TEXT[] NOT NULL)")
+    /// #     horme::sql_query("DROP TABLE IF EXISTS posts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE posts (id SERIAL PRIMARY KEY, tags TEXT[] NOT NULL)")
     /// #           .execute(conn)
     /// #           .unwrap();
     /// #
-    /// diesel::insert_into(posts)
+    /// horme::insert_into(posts)
     ///     .values(&vec![
     ///         tags.eq(vec!["cool", "awesome"]),
     ///         tags.eq(vec!["awesome", "great"]),
@@ -318,12 +318,12 @@ pub trait PgArrayExpressionMethods: Expression + Sized {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use self::posts::dsl::*;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS posts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE posts (id SERIAL PRIMARY KEY, tags TEXT[] NOT NULL)")
+    /// #     horme::sql_query("DROP TABLE IF EXISTS posts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE posts (id SERIAL PRIMARY KEY, tags TEXT[] NOT NULL)")
     /// #         .execute(conn)
     /// #         .unwrap();
     /// #
-    /// diesel::insert_into(posts)
+    /// horme::insert_into(posts)
     ///     .values(tags.eq(vec!["cool", "awesome"]))
     ///     .execute(conn)?;
     ///
@@ -371,12 +371,12 @@ pub trait PgArrayExpressionMethods: Expression + Sized {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use self::posts::dsl::*;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS posts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE posts (id SERIAL PRIMARY KEY, tags TEXT[] NOT NULL)")
+    /// #     horme::sql_query("DROP TABLE IF EXISTS posts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE posts (id SERIAL PRIMARY KEY, tags TEXT[] NOT NULL)")
     /// #         .execute(conn)
     /// #         .unwrap();
     /// #
-    /// diesel::insert_into(posts)
+    /// horme::insert_into(posts)
     ///     .values(tags.eq(vec!["cool", "awesome"]))
     ///     .execute(conn)?;
     ///
@@ -426,12 +426,12 @@ pub trait PgArrayExpressionMethods: Expression + Sized {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use self::posts::dsl::*;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS posts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE posts (id SERIAL PRIMARY KEY, tags TEXT[] NOT NULL)")
+    /// #     horme::sql_query("DROP TABLE IF EXISTS posts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE posts (id SERIAL PRIMARY KEY, tags TEXT[] NOT NULL)")
     /// #         .execute(conn)
     /// #         .unwrap();
     /// #
-    /// diesel::insert_into(posts)
+    /// horme::insert_into(posts)
     ///     .values(&vec![
     ///         tags.eq(vec!["cool", "awesome"]),
     ///         tags.eq(vec!["splendid", "marvellous"]),
@@ -480,12 +480,12 @@ pub trait PgArrayExpressionMethods: Expression + Sized {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use self::posts::dsl::*;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS posts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE posts (id SERIAL PRIMARY KEY, tags TEXT[] NOT NULL)")
+    /// #     horme::sql_query("DROP TABLE IF EXISTS posts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE posts (id SERIAL PRIMARY KEY, tags TEXT[] NOT NULL)")
     /// #         .execute(conn)
     /// #         .unwrap();
     /// #
-    /// diesel::insert_into(posts)
+    /// horme::insert_into(posts)
     ///     .values(tags.eq(vec!["cool", "awesome"]))
     ///     .execute(conn)?;
     ///
@@ -541,8 +541,8 @@ pub trait PgSortExpressionMethods: Sized {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use self::nullable_numbers::dsl::*;
     /// #     let connection = &mut connection_no_data();
-    /// #     diesel::sql_query("CREATE TABLE nullable_numbers (nullable_number INTEGER)").execute(connection)?;
-    /// diesel::insert_into(nullable_numbers)
+    /// #     horme::sql_query("CREATE TABLE nullable_numbers (nullable_number INTEGER)").execute(connection)?;
+    /// horme::insert_into(nullable_numbers)
     ///     .values(&vec![
     ///         nullable_number.eq(None),
     ///         nullable_number.eq(Some(1)),
@@ -589,8 +589,8 @@ pub trait PgSortExpressionMethods: Sized {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use self::nullable_numbers::dsl::*;
     /// #     let connection = &mut connection_no_data();
-    /// #     diesel::sql_query("CREATE TABLE nullable_numbers (nullable_number INTEGER)").execute(connection)?;
-    /// diesel::insert_into(nullable_numbers)
+    /// #     horme::sql_query("CREATE TABLE nullable_numbers (nullable_number INTEGER)").execute(connection)?;
+    /// horme::insert_into(nullable_numbers)
     ///     .values(&vec![
     ///         nullable_number.eq(None),
     ///         nullable_number.eq(Some(1)),
@@ -751,18 +751,18 @@ pub trait PgTextExpressionMethods: Expression + Sized {
     /// #
     /// # fn run_test() -> QueryResult<()> {
     /// #     use std::collections::Bound;
-    /// #     use diesel::sql_types::Text;
+    /// #     use horme::sql_types::Text;
     /// #
     /// #     let conn = &mut establish_connection();
     /// #
     ///
-    /// let res = diesel::select(("1".into_sql::<Text>().is_json())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("1".into_sql::<Text>().is_json())).get_result::<bool>(conn)?;
     /// assert_eq!(res, true);
-    /// let res = diesel::select(("[1,2,3]".into_sql::<Text>().is_json())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("[1,2,3]".into_sql::<Text>().is_json())).get_result::<bool>(conn)?;
     /// assert_eq!(res, true);
-    /// let res = diesel::select(("{\"products\": [1,2,3]}".into_sql::<Text>().is_json())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("{\"products\": [1,2,3]}".into_sql::<Text>().is_json())).get_result::<bool>(conn)?;
     /// assert_eq!(res, true);
-    /// let res = diesel::select(("(1,2,3)".into_sql::<Text>().is_json())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("(1,2,3)".into_sql::<Text>().is_json())).get_result::<bool>(conn)?;
     /// assert_eq!(res, false);
     /// #
     /// #     Ok(())
@@ -789,18 +789,18 @@ pub trait PgTextExpressionMethods: Expression + Sized {
     /// #
     /// # fn run_test() -> QueryResult<()> {
     /// #     use std::collections::Bound;
-    /// #     use diesel::sql_types::Text;
+    /// #     use horme::sql_types::Text;
     /// #
     /// #     let conn = &mut establish_connection();
     /// #
     ///
-    /// let res = diesel::select(("1".into_sql::<Text>().is_not_json())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("1".into_sql::<Text>().is_not_json())).get_result::<bool>(conn)?;
     /// assert_eq!(res, false);
-    /// let res = diesel::select(("[1,2,3]".into_sql::<Text>().is_not_json())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("[1,2,3]".into_sql::<Text>().is_not_json())).get_result::<bool>(conn)?;
     /// assert_eq!(res, false);
-    /// let res = diesel::select(("{\"products\": [1,2,3]}".into_sql::<Text>().is_not_json())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("{\"products\": [1,2,3]}".into_sql::<Text>().is_not_json())).get_result::<bool>(conn)?;
     /// assert_eq!(res, false);
-    /// let res = diesel::select(("(1,2,3)".into_sql::<Text>().is_not_json())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("(1,2,3)".into_sql::<Text>().is_not_json())).get_result::<bool>(conn)?;
     /// assert_eq!(res, true);
     /// #
     /// #     Ok(())
@@ -827,20 +827,20 @@ pub trait PgTextExpressionMethods: Expression + Sized {
     /// #
     /// # fn run_test() -> QueryResult<()> {
     /// #     use std::collections::Bound;
-    /// #     use diesel::sql_types::Text;
+    /// #     use horme::sql_types::Text;
     /// #
     /// #     let conn = &mut establish_connection();
     /// #
     ///
-    /// let res = diesel::select(("123".into_sql::<Text>().is_json_object())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("123".into_sql::<Text>().is_json_object())).get_result::<bool>(conn)?;
     /// assert_eq!(res, false);
-    /// let res = diesel::select(("abc".into_sql::<Text>().is_json_object())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("abc".into_sql::<Text>().is_json_object())).get_result::<bool>(conn)?;
     /// assert_eq!(res, false);
-    /// let res = diesel::select(("{\"products\": [1,2,3]}".into_sql::<Text>().is_json_object())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("{\"products\": [1,2,3]}".into_sql::<Text>().is_json_object())).get_result::<bool>(conn)?;
     /// assert_eq!(res, true);
-    /// let res = diesel::select(("[1,2,3]".into_sql::<Text>().is_json_object())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("[1,2,3]".into_sql::<Text>().is_json_object())).get_result::<bool>(conn)?;
     /// assert_eq!(res, false);
-    /// let res = diesel::select(("\"abc\"".into_sql::<Text>().is_json_object())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("\"abc\"".into_sql::<Text>().is_json_object())).get_result::<bool>(conn)?;
     /// assert_eq!(res, false);
     /// #
     /// #     Ok(())
@@ -867,20 +867,20 @@ pub trait PgTextExpressionMethods: Expression + Sized {
     /// #
     /// # fn run_test() -> QueryResult<()> {
     /// #     use std::collections::Bound;
-    /// #     use diesel::sql_types::Text;
+    /// #     use horme::sql_types::Text;
     /// #
     /// #     let conn = &mut establish_connection();
     /// #
     ///
-    /// let res = diesel::select(("123".into_sql::<Text>().is_not_json_object())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("123".into_sql::<Text>().is_not_json_object())).get_result::<bool>(conn)?;
     /// assert_eq!(res, true);
-    /// let res = diesel::select(("abc".into_sql::<Text>().is_not_json_object())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("abc".into_sql::<Text>().is_not_json_object())).get_result::<bool>(conn)?;
     /// assert_eq!(res, true);
-    /// let res = diesel::select(("{\"products\": [1,2,3]}".into_sql::<Text>().is_not_json_object())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("{\"products\": [1,2,3]}".into_sql::<Text>().is_not_json_object())).get_result::<bool>(conn)?;
     /// assert_eq!(res, false);
-    /// let res = diesel::select(("[1,2,3]".into_sql::<Text>().is_not_json_object())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("[1,2,3]".into_sql::<Text>().is_not_json_object())).get_result::<bool>(conn)?;
     /// assert_eq!(res, true);
-    /// let res = diesel::select(("\"abc\"".into_sql::<Text>().is_not_json_object())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("\"abc\"".into_sql::<Text>().is_not_json_object())).get_result::<bool>(conn)?;
     /// assert_eq!(res, true);
     /// #
     /// #     Ok(())
@@ -907,20 +907,20 @@ pub trait PgTextExpressionMethods: Expression + Sized {
     /// #
     /// # fn run_test() -> QueryResult<()> {
     /// #     use std::collections::Bound;
-    /// #     use diesel::sql_types::Text;
+    /// #     use horme::sql_types::Text;
     /// #
     /// #     let conn = &mut establish_connection();
     /// #
     ///
-    /// let res = diesel::select(("123".into_sql::<Text>().is_json_array())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("123".into_sql::<Text>().is_json_array())).get_result::<bool>(conn)?;
     /// assert_eq!(res, false);
-    /// let res = diesel::select(("abc".into_sql::<Text>().is_json_array())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("abc".into_sql::<Text>().is_json_array())).get_result::<bool>(conn)?;
     /// assert_eq!(res, false);
-    /// let res = diesel::select(("{\"products\": [1,2,3]}".into_sql::<Text>().is_json_array())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("{\"products\": [1,2,3]}".into_sql::<Text>().is_json_array())).get_result::<bool>(conn)?;
     /// assert_eq!(res, false);
-    /// let res = diesel::select(("[1,2,3]".into_sql::<Text>().is_json_array())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("[1,2,3]".into_sql::<Text>().is_json_array())).get_result::<bool>(conn)?;
     /// assert_eq!(res, true);
-    /// let res = diesel::select(("\"abc\"".into_sql::<Text>().is_json_array())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("\"abc\"".into_sql::<Text>().is_json_array())).get_result::<bool>(conn)?;
     /// assert_eq!(res, false);
     /// #
     /// #     Ok(())
@@ -947,20 +947,20 @@ pub trait PgTextExpressionMethods: Expression + Sized {
     /// #
     /// # fn run_test() -> QueryResult<()> {
     /// #     use std::collections::Bound;
-    /// #     use diesel::sql_types::Text;
+    /// #     use horme::sql_types::Text;
     /// #
     /// #     let conn = &mut establish_connection();
     /// #
     ///
-    /// let res = diesel::select(("123".into_sql::<Text>().is_not_json_array())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("123".into_sql::<Text>().is_not_json_array())).get_result::<bool>(conn)?;
     /// assert_eq!(res, true);
-    /// let res = diesel::select(("abc".into_sql::<Text>().is_not_json_array())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("abc".into_sql::<Text>().is_not_json_array())).get_result::<bool>(conn)?;
     /// assert_eq!(res, true);
-    /// let res = diesel::select(("{\"products\": [1,2,3]}".into_sql::<Text>().is_not_json_array())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("{\"products\": [1,2,3]}".into_sql::<Text>().is_not_json_array())).get_result::<bool>(conn)?;
     /// assert_eq!(res, true);
-    /// let res = diesel::select(("[1,2,3]".into_sql::<Text>().is_not_json_array())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("[1,2,3]".into_sql::<Text>().is_not_json_array())).get_result::<bool>(conn)?;
     /// assert_eq!(res, false);
-    /// let res = diesel::select(("\"abc\"".into_sql::<Text>().is_not_json_array())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("\"abc\"".into_sql::<Text>().is_not_json_array())).get_result::<bool>(conn)?;
     /// assert_eq!(res, true);
     /// #
     /// #     Ok(())
@@ -987,23 +987,23 @@ pub trait PgTextExpressionMethods: Expression + Sized {
     /// #
     /// # fn run_test() -> QueryResult<()> {
     /// #     use std::collections::Bound;
-    /// #     use diesel::sql_types::{Text, Nullable};
-    /// #     use diesel::dsl::sql;
+    /// #     use horme::sql_types::{Text, Nullable};
+    /// #     use horme::dsl::sql;
     /// #
     /// #     let conn = &mut establish_connection();
     /// #
     ///
-    /// let res = diesel::select(("123".into_sql::<Text>().is_json_scalar())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("123".into_sql::<Text>().is_json_scalar())).get_result::<bool>(conn)?;
     /// assert_eq!(res, true);
-    /// let res = diesel::select(("abc".into_sql::<Text>().is_json_scalar())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("abc".into_sql::<Text>().is_json_scalar())).get_result::<bool>(conn)?;
     /// assert_eq!(res, false);
-    /// let res = diesel::select(("{\"products\": [1,2,3]}".into_sql::<Text>().is_json_scalar())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("{\"products\": [1,2,3]}".into_sql::<Text>().is_json_scalar())).get_result::<bool>(conn)?;
     /// assert_eq!(res, false);
-    /// let res = diesel::select(("[1,2,3]".into_sql::<Text>().is_json_scalar())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("[1,2,3]".into_sql::<Text>().is_json_scalar())).get_result::<bool>(conn)?;
     /// assert_eq!(res, false);
-    /// let res = diesel::select(("\"abc\"".into_sql::<Text>().is_json_scalar())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("\"abc\"".into_sql::<Text>().is_json_scalar())).get_result::<bool>(conn)?;
     /// assert_eq!(res, true);
-    /// let res = diesel::select(sql::<Nullable<Text>>("NULL").is_json_scalar()).get_result::<Option<bool>>(conn)?;
+    /// let res = horme::select(sql::<Nullable<Text>>("NULL").is_json_scalar()).get_result::<Option<bool>>(conn)?;
     /// assert!(res.is_none());
     /// #     Ok(())
     /// # }
@@ -1029,20 +1029,20 @@ pub trait PgTextExpressionMethods: Expression + Sized {
     /// #
     /// # fn run_test() -> QueryResult<()> {
     /// #     use std::collections::Bound;
-    /// #     use diesel::sql_types::Text;
+    /// #     use horme::sql_types::Text;
     /// #
     /// #     let conn = &mut establish_connection();
     /// #
     ///
-    /// let res = diesel::select(("123".into_sql::<Text>().is_not_json_scalar())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("123".into_sql::<Text>().is_not_json_scalar())).get_result::<bool>(conn)?;
     /// assert_eq!(res, false);
-    /// let res = diesel::select(("abc".into_sql::<Text>().is_not_json_scalar())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("abc".into_sql::<Text>().is_not_json_scalar())).get_result::<bool>(conn)?;
     /// assert_eq!(res, true);
-    /// let res = diesel::select(("{\"products\": [1,2,3]}".into_sql::<Text>().is_not_json_scalar())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("{\"products\": [1,2,3]}".into_sql::<Text>().is_not_json_scalar())).get_result::<bool>(conn)?;
     /// assert_eq!(res, true);
-    /// let res = diesel::select(("[1,2,3]".into_sql::<Text>().is_not_json_scalar())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("[1,2,3]".into_sql::<Text>().is_not_json_scalar())).get_result::<bool>(conn)?;
     /// assert_eq!(res, true);
-    /// let res = diesel::select(("\"abc\"".into_sql::<Text>().is_not_json_scalar())).get_result::<bool>(conn)?;
+    /// let res = horme::select(("\"abc\"".into_sql::<Text>().is_not_json_scalar())).get_result::<bool>(conn)?;
     /// assert_eq!(res, false);
     /// #
     /// #     Ok(())
@@ -1156,14 +1156,14 @@ pub trait PgRangeExpressionMethods: Expression + Sized {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::sql_types::{Integer, Range, Multirange};
+    /// #     use horme::sql_types::{Integer, Range, Multirange};
     /// #
     /// #     let conn = &mut establish_connection();
-    /// assert!(diesel::select((1..5).into_sql::<Range<Integer>>().contains(4)).first::<bool>(conn).unwrap());
-    /// assert!(!diesel::select((1..5).into_sql::<Range<Integer>>().contains(8)).first::<bool>(conn).unwrap());
+    /// assert!(horme::select((1..5).into_sql::<Range<Integer>>().contains(4)).first::<bool>(conn).unwrap());
+    /// assert!(!horme::select((1..5).into_sql::<Range<Integer>>().contains(8)).first::<bool>(conn).unwrap());
     ///
-    /// assert!(diesel::select((vec![1..5]).into_sql::<Multirange<Integer>>().contains(4)).first::<bool>(conn).unwrap());
-    /// assert!(!diesel::select((vec![1..5]).into_sql::<Multirange<Integer>>().contains(8)).first::<bool>(conn).unwrap());
+    /// assert!(horme::select((vec![1..5]).into_sql::<Multirange<Integer>>().contains(4)).first::<bool>(conn).unwrap());
+    /// assert!(!horme::select((vec![1..5]).into_sql::<Multirange<Integer>>().contains(8)).first::<bool>(conn).unwrap());
     ///
     /// #     Ok(())
     /// # }
@@ -1220,19 +1220,19 @@ pub trait PgRangeExpressionMethods: Expression + Sized {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::sql_types::{Integer, Range, Multirange};
+    /// #     use horme::sql_types::{Integer, Range, Multirange};
     /// #     let conn = &mut establish_connection();
-    /// assert!(diesel::select(
+    /// assert!(horme::select(
     ///     (1..5).into_sql::<Range<Integer>>().contains_range(1..5)
     ///     ).first::<bool>(conn).unwrap());
-    /// assert!(!diesel::select(
+    /// assert!(!horme::select(
     ///     (1..5).into_sql::<Range<Integer>>().contains_range(3..7)
     ///     ).first::<bool>(conn).unwrap());
     ///
-    /// assert!(diesel::select(
+    /// assert!(horme::select(
     ///     vec![1..5].into_sql::<Multirange<Integer>>().contains_range(vec![1..5])
     ///     ).first::<bool>(conn).unwrap());
-    /// assert!(!diesel::select(
+    /// assert!(!horme::select(
     ///     vec![1..5].into_sql::<Multirange<Integer>>().contains_range(vec![3..7])
     ///     ).first::<bool>(conn).unwrap());
     /// #     Ok(())
@@ -1289,19 +1289,19 @@ pub trait PgRangeExpressionMethods: Expression + Sized {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::sql_types::{Integer, Range, Multirange};
+    /// #     use horme::sql_types::{Integer, Range, Multirange};
     /// #     let conn = &mut establish_connection();
-    /// assert!(diesel::select(
+    /// assert!(horme::select(
     ///     (1..5).into_sql::<Range<Integer>>().is_contained_by(1..5)
     ///     ).first::<bool>(conn).unwrap());
-    /// assert!(!diesel::select(
+    /// assert!(!horme::select(
     ///     (1..5).into_sql::<Range<Integer>>().is_contained_by(3..7)
     ///     ).first::<bool>(conn).unwrap());
     ///
-    /// assert!(diesel::select(
+    /// assert!(horme::select(
     ///     vec![1..5].into_sql::<Multirange<Integer>>().is_contained_by(vec![1..5])
     ///     ).first::<bool>(conn).unwrap());
-    /// assert!(!diesel::select(
+    /// assert!(!horme::select(
     ///     vec![1..5].into_sql::<Multirange<Integer>>().is_contained_by(vec![3..7])
     ///     ).first::<bool>(conn).unwrap());
     /// #     Ok(())
@@ -1369,19 +1369,19 @@ pub trait PgRangeExpressionMethods: Expression + Sized {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::sql_types::{Integer, Range, Multirange};
+    /// #     use horme::sql_types::{Integer, Range, Multirange};
     /// #     let conn = &mut establish_connection();
-    /// assert!(diesel::select(
+    /// assert!(horme::select(
     ///     (1..5).into_sql::<Range<Integer>>().overlaps_with(3..7)
     ///     ).first::<bool>(conn).unwrap());
-    /// assert!(!diesel::select(
+    /// assert!(!horme::select(
     ///     (1..5).into_sql::<Range<Integer>>().overlaps_with(10..15)
     ///     ).first::<bool>(conn).unwrap());
     ///
-    /// assert!(diesel::select(
+    /// assert!(horme::select(
     ///     vec![1..5].into_sql::<Multirange<Integer>>().overlaps_with(vec![3..7])
     ///     ).first::<bool>(conn).unwrap());
-    /// assert!(!diesel::select(
+    /// assert!(!horme::select(
     ///     vec![1..5].into_sql::<Multirange<Integer>>().overlaps_with(vec![10..15])
     ///     ).first::<bool>(conn).unwrap());
     /// #     Ok(())
@@ -1446,26 +1446,26 @@ pub trait PgRangeExpressionMethods: Expression + Sized {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::sql_types::{Integer, Range, Multirange};
+    /// #     use horme::sql_types::{Integer, Range, Multirange};
     /// #     let conn = &mut establish_connection();
     /// #
-    /// assert!(diesel::select(
+    /// assert!(horme::select(
     ///     (1..20).into_sql::<Range<Integer>>().range_extends_right_to(18..20)
     ///     ).first::<bool>(conn).unwrap());
-    /// assert!(diesel::select(
+    /// assert!(horme::select(
     ///     (1..20).into_sql::<Range<Integer>>().range_extends_right_to(25..30)
     ///     ).first::<bool>(conn).unwrap());
-    /// assert!(!diesel::select(
+    /// assert!(!horme::select(
     ///     (1..20).into_sql::<Range<Integer>>().range_extends_right_to(-10..0)
     ///     ).first::<bool>(conn).unwrap());
     ///
-    /// assert!(diesel::select(
+    /// assert!(horme::select(
     ///     vec![1..20].into_sql::<Multirange<Integer>>().range_extends_right_to(vec![18..20])
     ///     ).first::<bool>(conn).unwrap());
-    /// assert!(diesel::select(
+    /// assert!(horme::select(
     ///     vec![1..20].into_sql::<Multirange<Integer>>().range_extends_right_to(vec![25..30])
     ///     ).first::<bool>(conn).unwrap());
-    /// assert!(!diesel::select(
+    /// assert!(!horme::select(
     ///     vec![1..20].into_sql::<Multirange<Integer>>().range_extends_right_to(vec![-10..0])
     ///     ).first::<bool>(conn).unwrap());
     /// #     Ok(())
@@ -1530,26 +1530,26 @@ pub trait PgRangeExpressionMethods: Expression + Sized {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::sql_types::{Integer, Range, Multirange};
+    /// #     use horme::sql_types::{Integer, Range, Multirange};
     /// #     let conn = &mut establish_connection();
     /// #
-    /// assert!(diesel::select(
+    /// assert!(horme::select(
     ///     (1..20).into_sql::<Range<Integer>>().range_extends_left_to(-10..5)
     ///     ).first::<bool>(conn).unwrap());
-    /// assert!(diesel::select(
+    /// assert!(horme::select(
     ///     (1..20).into_sql::<Range<Integer>>().range_extends_left_to(-10..-5)
     ///     ).first::<bool>(conn).unwrap());
-    /// assert!(!diesel::select(
+    /// assert!(!horme::select(
     ///     (1..20).into_sql::<Range<Integer>>().range_extends_left_to(25..30)
     ///     ).first::<bool>(conn).unwrap());
     ///
-    /// assert!(diesel::select(
+    /// assert!(horme::select(
     ///     vec![1..20].into_sql::<Multirange<Integer>>().range_extends_left_to(vec![-10..5])
     ///     ).first::<bool>(conn).unwrap());
-    /// assert!(diesel::select(
+    /// assert!(horme::select(
     ///     vec![1..20].into_sql::<Multirange<Integer>>().range_extends_left_to(vec![-10..-5])
     ///     ).first::<bool>(conn).unwrap());
-    /// assert!(!diesel::select(
+    /// assert!(!horme::select(
     ///     vec![1..20].into_sql::<Multirange<Integer>>().range_extends_left_to(vec![25..30])
     ///     ).first::<bool>(conn).unwrap());
     /// #     Ok(())
@@ -1615,10 +1615,10 @@ pub trait PgRangeExpressionMethods: Expression + Sized {
     /// #     use self::posts::dsl::*;
     /// #     use std::collections::Bound;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS posts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE posts (id SERIAL PRIMARY KEY, versions INT4RANGE NOT NULL)").execute(conn).unwrap();
+    /// #     horme::sql_query("DROP TABLE IF EXISTS posts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE posts (id SERIAL PRIMARY KEY, versions INT4RANGE NOT NULL)").execute(conn).unwrap();
     /// #
-    /// diesel::insert_into(posts)
+    /// horme::insert_into(posts)
     ///     .values(&vec![
     ///         (versions.eq((Bound::Included(1), Bound::Included(2)))),
     ///         (versions.eq((Bound::Included(3), Bound::Included(4)))),
@@ -1698,10 +1698,10 @@ pub trait PgRangeExpressionMethods: Expression + Sized {
     /// #     use self::posts::dsl::*;
     /// #     use std::collections::Bound;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS posts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE posts (id SERIAL PRIMARY KEY, versions INT4RANGE NOT NULL)").execute(conn).unwrap();
+    /// #     horme::sql_query("DROP TABLE IF EXISTS posts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE posts (id SERIAL PRIMARY KEY, versions INT4RANGE NOT NULL)").execute(conn).unwrap();
     /// #
-    /// diesel::insert_into(posts)
+    /// horme::insert_into(posts)
     ///     .values(&vec![
     ///         (versions.eq((Bound::Included(1), Bound::Included(2)))),
     ///         (versions.eq((Bound::Included(3), Bound::Included(4)))),
@@ -1786,19 +1786,19 @@ pub trait PgRangeExpressionMethods: Expression + Sized {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::sql_types::{Integer, Range, Multirange};
+    /// #     use horme::sql_types::{Integer, Range, Multirange};
     /// #     let conn = &mut establish_connection();
-    /// assert!(diesel::select(
+    /// assert!(horme::select(
     ///     (1..2).into_sql::<Range<Integer>>().range_adjacent(2..=6)
     ///     ).first::<bool>(conn).unwrap());
-    /// assert!(!diesel::select(
+    /// assert!(!horme::select(
     ///     (4..7).into_sql::<Range<Integer>>().range_adjacent(2..=6)
     ///     ).first::<bool>(conn).unwrap());
     ///
-    /// assert!(diesel::select(
+    /// assert!(horme::select(
     ///     vec![1..2].into_sql::<Multirange<Integer>>().range_adjacent(vec![2..=6])
     ///     ).first::<bool>(conn).unwrap());
-    /// assert!(!diesel::select(
+    /// assert!(!horme::select(
     ///     vec![4..7].into_sql::<Multirange<Integer>>().range_adjacent(vec![2..=6])
     ///     ).first::<bool>(conn).unwrap());
     /// #     Ok(())
@@ -1844,13 +1844,13 @@ pub trait PgRangeExpressionMethods: Expression + Sized {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::sql_types::{Integer, Range, Multirange};
+    /// #     use horme::sql_types::{Integer, Range, Multirange};
     /// #     let conn = &mut establish_connection();
-    /// assert!(diesel::select(
+    /// assert!(horme::select(
     ///     (1..=2).into_sql::<Range<Integer>>().union_range(2..=6).eq(1..=6)
     ///     ).first::<bool>(conn).unwrap());
     ///
-    /// assert!(diesel::select(
+    /// assert!(horme::select(
     ///     vec![1..=2].into_sql::<Multirange<Integer>>().union_range(vec![1..=6]).eq(vec![1..=6])
     ///     ).first::<bool>(conn).unwrap());
     /// #     Ok(())
@@ -1899,13 +1899,13 @@ pub trait PgRangeExpressionMethods: Expression + Sized {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::sql_types::{Integer, Range, Multirange};
+    /// #     use horme::sql_types::{Integer, Range, Multirange};
     /// #     let conn = &mut establish_connection();
-    /// assert!(diesel::select(
+    /// assert!(horme::select(
     ///     (1..=8).into_sql::<Range<Integer>>().difference_range(3..=8).eq(1..3)
     ///     ).first::<bool>(conn).unwrap());
     ///
-    /// assert!(diesel::select(
+    /// assert!(horme::select(
     ///     vec![1..=8].into_sql::<Multirange<Integer>>().difference_range(vec![3..=8]).eq(vec![1..3])
     ///     ).first::<bool>(conn).unwrap());
     /// #     Ok(())
@@ -1957,13 +1957,13 @@ pub trait PgRangeExpressionMethods: Expression + Sized {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::sql_types::{Integer, Range, Multirange};
+    /// #     use horme::sql_types::{Integer, Range, Multirange};
     /// #     let conn = &mut establish_connection();
-    /// assert!(diesel::select(
+    /// assert!(horme::select(
     ///     (1..=8).into_sql::<Range<Integer>>().intersection_range(3..=8).eq(3..=8)
     ///     ).first::<bool>(conn).unwrap());
     ///
-    /// assert!(diesel::select(
+    /// assert!(horme::select(
     ///     vec![1..=8].into_sql::<Multirange<Integer>>().intersection_range(vec![3..=8]).eq(vec![3..=8])
     ///     ).first::<bool>(conn).unwrap());
     /// #     Ok(())
@@ -2014,9 +2014,9 @@ pub trait PgNetExpressionMethods: Expression + Sized {
     /// #     use ipnetwork::IpNetwork;
     /// #     use std::str::FromStr;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS hosts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE hosts (id SERIAL PRIMARY KEY, address INET NOT NULL)").execute(conn).unwrap();
-    /// diesel::insert_into(hosts)
+    /// #     horme::sql_query("DROP TABLE IF EXISTS hosts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE hosts (id SERIAL PRIMARY KEY, address INET NOT NULL)").execute(conn).unwrap();
+    /// horme::insert_into(hosts)
     ///     .values(vec![address.eq(IpNetwork::from_str("10.0.2.3/24").unwrap()),
     ///                  address.eq(IpNetwork::from_str("10.0.3.4/23").unwrap())])
     ///     .execute(conn)?;
@@ -2076,9 +2076,9 @@ pub trait PgNetExpressionMethods: Expression + Sized {
     /// #     use ipnetwork::IpNetwork;
     /// #     use std::str::FromStr;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS hosts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE hosts (id SERIAL PRIMARY KEY, address INET NOT NULL)").execute(conn).unwrap();
-    /// diesel::insert_into(hosts)
+    /// #     horme::sql_query("DROP TABLE IF EXISTS hosts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE hosts (id SERIAL PRIMARY KEY, address INET NOT NULL)").execute(conn).unwrap();
+    /// horme::insert_into(hosts)
     ///     .values(vec![address.eq(IpNetwork::from_str("10.0.2.3/24").unwrap()),
     ///                  address.eq(IpNetwork::from_str("10.0.3.4/23").unwrap())])
     ///     .execute(conn)?;
@@ -2138,9 +2138,9 @@ pub trait PgNetExpressionMethods: Expression + Sized {
     /// #     use ipnetwork::IpNetwork;
     /// #     use std::str::FromStr;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS hosts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE hosts (id SERIAL PRIMARY KEY, address INET NOT NULL)").execute(conn).unwrap();
-    /// diesel::insert_into(hosts)
+    /// #     horme::sql_query("DROP TABLE IF EXISTS hosts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE hosts (id SERIAL PRIMARY KEY, address INET NOT NULL)").execute(conn).unwrap();
+    /// horme::insert_into(hosts)
     ///     .values(vec![address.eq(IpNetwork::from_str("10.0.2.3/24").unwrap()),
     ///                  address.eq(IpNetwork::from_str("10.0.3.4/23").unwrap())])
     ///     .execute(conn)?;
@@ -2201,9 +2201,9 @@ pub trait PgNetExpressionMethods: Expression + Sized {
     /// #     use ipnetwork::IpNetwork;
     /// #     use std::str::FromStr;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS hosts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE hosts (id SERIAL PRIMARY KEY, address INET NOT NULL)").execute(conn).unwrap();
-    /// diesel::insert_into(hosts)
+    /// #     horme::sql_query("DROP TABLE IF EXISTS hosts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE hosts (id SERIAL PRIMARY KEY, address INET NOT NULL)").execute(conn).unwrap();
+    /// horme::insert_into(hosts)
     ///     .values(vec![address.eq(IpNetwork::from_str("10.0.2.3/24").unwrap()),
     ///                  address.eq(IpNetwork::from_str("10.0.3.4/23").unwrap())])
     ///     .execute(conn)?;
@@ -2259,9 +2259,9 @@ pub trait PgNetExpressionMethods: Expression + Sized {
     /// #     use ipnetwork::IpNetwork;
     /// #     use std::str::FromStr;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS hosts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE hosts (id SERIAL PRIMARY KEY, address INET NOT NULL)").execute(conn).unwrap();
-    /// diesel::insert_into(hosts)
+    /// #     horme::sql_query("DROP TABLE IF EXISTS hosts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE hosts (id SERIAL PRIMARY KEY, address INET NOT NULL)").execute(conn).unwrap();
+    /// horme::insert_into(hosts)
     ///     .values(vec![address.eq(IpNetwork::from_str("10.0.2.3/24").unwrap()),
     ///                  address.eq(IpNetwork::from_str("10.0.3.4/23").unwrap())])
     ///     .execute(conn)?;
@@ -2321,9 +2321,9 @@ pub trait PgNetExpressionMethods: Expression + Sized {
     /// #     use ipnetwork::IpNetwork;
     /// #     use std::str::FromStr;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS hosts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE hosts (id SERIAL PRIMARY KEY, address INET NOT NULL)").execute(conn).unwrap();
-    /// diesel::insert_into(hosts)
+    /// #     horme::sql_query("DROP TABLE IF EXISTS hosts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE hosts (id SERIAL PRIMARY KEY, address INET NOT NULL)").execute(conn).unwrap();
+    /// horme::insert_into(hosts)
     ///     .values(vec![address.eq(IpNetwork::from_str("10.0.2.3").unwrap())])
     ///     .execute(conn)?;
     ///
@@ -2372,9 +2372,9 @@ pub trait PgNetExpressionMethods: Expression + Sized {
     /// #     use ipnetwork::IpNetwork;
     /// #     use std::str::FromStr;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS hosts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE hosts (id SERIAL PRIMARY KEY, address INET NOT NULL)").execute(conn).unwrap();
-    /// diesel::insert_into(hosts)
+    /// #     horme::sql_query("DROP TABLE IF EXISTS hosts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE hosts (id SERIAL PRIMARY KEY, address INET NOT NULL)").execute(conn).unwrap();
+    /// horme::insert_into(hosts)
     ///     .values(vec![address.eq(IpNetwork::from_str("10.0.2.3").unwrap())])
     ///     .execute(conn)?;
     ///
@@ -2423,9 +2423,9 @@ pub trait PgNetExpressionMethods: Expression + Sized {
     /// #     use ipnetwork::IpNetwork;
     /// #     use std::str::FromStr;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS hosts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE hosts (id SERIAL PRIMARY KEY, address INET NOT NULL)").execute(conn).unwrap();
-    /// diesel::insert_into(hosts)
+    /// #     horme::sql_query("DROP TABLE IF EXISTS hosts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE hosts (id SERIAL PRIMARY KEY, address INET NOT NULL)").execute(conn).unwrap();
+    /// horme::insert_into(hosts)
     ///     .values(vec![address.eq(IpNetwork::from_str("10.0.2.53").unwrap())])
     ///     .execute(conn)?;
     ///
@@ -2484,8 +2484,8 @@ pub trait PgJsonbExpressionMethods: Expression + Sized {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use self::contacts::dsl::*;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS contacts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE contacts (
+    /// #     horme::sql_query("DROP TABLE IF EXISTS contacts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE contacts (
     /// #         id SERIAL PRIMARY KEY,
     /// #         name VARCHAR NOT NULL,
     /// #         address JSONB NOT NULL
@@ -2497,7 +2497,7 @@ pub trait PgJsonbExpressionMethods: Expression + Sized {
     ///     "postcode": "99705",
     ///     "state": "Alaska"
     /// });
-    /// diesel::insert_into(contacts)
+    /// horme::insert_into(contacts)
     ///     .values((name.eq("Claus"), address.eq(&santas_address)))
     ///     .execute(conn)?;
     ///
@@ -2557,8 +2557,8 @@ pub trait PgJsonbExpressionMethods: Expression + Sized {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use self::contacts::dsl::*;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS contacts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE contacts (
+    /// #     horme::sql_query("DROP TABLE IF EXISTS contacts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE contacts (
     /// #         id SERIAL PRIMARY KEY,
     /// #         name VARCHAR NOT NULL,
     /// #         address JSONB NOT NULL
@@ -2570,7 +2570,7 @@ pub trait PgJsonbExpressionMethods: Expression + Sized {
     ///     "postcode": "99705",
     ///     "state": "Alaska"
     /// });
-    /// diesel::insert_into(contacts)
+    /// horme::insert_into(contacts)
     ///     .values((name.eq("Claus"), address.eq(&santas_address)))
     ///     .execute(conn)?;
     ///
@@ -2618,8 +2618,8 @@ pub trait PgJsonbExpressionMethods: Expression + Sized {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use self::contacts::dsl::*;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS contacts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE contacts (
+    /// #     horme::sql_query("DROP TABLE IF EXISTS contacts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE contacts (
     /// #         id SERIAL PRIMARY KEY,
     /// #         name VARCHAR NOT NULL,
     /// #         address JSONB NOT NULL
@@ -2631,7 +2631,7 @@ pub trait PgJsonbExpressionMethods: Expression + Sized {
     ///     "postcode": "99705",
     ///     "state": "Alaska"
     /// });
-    /// diesel::insert_into(contacts)
+    /// horme::insert_into(contacts)
     ///     .values((name.eq("Claus"), address.eq(&santas_address)))
     ///     .execute(conn)?;
     ///
@@ -2679,8 +2679,8 @@ pub trait PgJsonbExpressionMethods: Expression + Sized {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use self::contacts::dsl::*;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS contacts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE contacts (
+    /// #     horme::sql_query("DROP TABLE IF EXISTS contacts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE contacts (
     /// #         id SERIAL PRIMARY KEY,
     /// #         name VARCHAR NOT NULL,
     /// #         address JSONB NOT NULL
@@ -2692,7 +2692,7 @@ pub trait PgJsonbExpressionMethods: Expression + Sized {
     ///     "postcode": "99705",
     ///     "state": "Alaska"
     /// });
-    /// diesel::insert_into(contacts)
+    /// horme::insert_into(contacts)
     ///     .values((name.eq("Claus"), address.eq(&santas_address)))
     ///     .execute(conn)?;
     ///
@@ -2740,8 +2740,8 @@ pub trait PgJsonbExpressionMethods: Expression + Sized {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use self::contacts::dsl::*;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS contacts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE contacts (
+    /// #     horme::sql_query("DROP TABLE IF EXISTS contacts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE contacts (
     /// #         id SERIAL PRIMARY KEY,
     /// #         name VARCHAR NOT NULL,
     /// #         address JSONB NOT NULL
@@ -2754,7 +2754,7 @@ pub trait PgJsonbExpressionMethods: Expression + Sized {
     ///     "country": "Chile",
     ///     "postcode": "88888",
     /// });
-    /// diesel::insert_into(contacts)
+    /// horme::insert_into(contacts)
     ///     .values((name.eq("Bunny"), address.eq(&easter_bunny_address)))
     ///     .execute(conn)?;
     ///
@@ -2802,8 +2802,8 @@ pub trait PgJsonbExpressionMethods: Expression + Sized {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use self::contacts::dsl::*;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS contacts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE contacts (
+    /// #     horme::sql_query("DROP TABLE IF EXISTS contacts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE contacts (
     /// #         id SERIAL PRIMARY KEY,
     /// #         name VARCHAR NOT NULL,
     /// #         address JSONB NOT NULL
@@ -2813,7 +2813,7 @@ pub trait PgJsonbExpressionMethods: Expression + Sized {
     ///     "street": "123 Carrot Road",
     ///     "country": "Chile",
     /// });
-    /// diesel::insert_into(contacts)
+    /// horme::insert_into(contacts)
     ///     .values((name.eq("Bunny"), address.eq(&partial_easter_bunny_address)))
     ///     .execute(conn)?;
     ///
@@ -2868,8 +2868,8 @@ pub trait PgJsonbExpressionMethods: Expression + Sized {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use self::contacts::dsl::*;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS contacts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE contacts (
+    /// #     horme::sql_query("DROP TABLE IF EXISTS contacts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE contacts (
     /// #         id SERIAL PRIMARY KEY,
     /// #         name VARCHAR NOT NULL,
     /// #         address JSONB NOT NULL
@@ -2882,7 +2882,7 @@ pub trait PgJsonbExpressionMethods: Expression + Sized {
     ///     "postcode": "99705",
     ///     "state": "Alaska"
     /// });
-    /// diesel::insert_into(contacts)
+    /// horme::insert_into(contacts)
     ///     .values((name.eq("Claus"), address.eq(&santas_address)))
     ///     .execute(conn)?;
     ///
@@ -2892,7 +2892,7 @@ pub trait PgJsonbExpressionMethods: Expression + Sized {
     ///     "city": "North Pole",
     ///     "state": "Alaska"
     /// }));
-    /// diesel::insert_into(contacts)
+    /// horme::insert_into(contacts)
     ///     .values((name.eq("Claus"), address.eq(&santas_address)))
     ///     .execute(conn)?;
     ///
@@ -2917,7 +2917,7 @@ pub trait PgJsonbExpressionMethods: Expression + Sized {
     ///     }
     /// ]);
     ///
-    /// diesel::insert_into(contacts)
+    /// horme::insert_into(contacts)
     ///     .values((name.eq("Robert Downey Jr."), address.eq(&robert_downey_jr_addresses)))
     ///     .execute(conn)?;
     ///
@@ -2980,8 +2980,8 @@ pub trait PgJsonbExpressionMethods: Expression + Sized {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use self::contacts::dsl::*;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS contacts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE contacts (
+    /// #     horme::sql_query("DROP TABLE IF EXISTS contacts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE contacts (
     /// #         id SERIAL PRIMARY KEY,
     /// #         name VARCHAR NOT NULL,
     /// #         address JSONB NOT NULL
@@ -2994,7 +2994,7 @@ pub trait PgJsonbExpressionMethods: Expression + Sized {
     ///     "postcode": "99705",
     ///     "state": "Alaska"
     /// });
-    /// diesel::insert_into(contacts)
+    /// horme::insert_into(contacts)
     ///     .values((name.eq("Claus"), address.eq(&santas_address)))
     ///     .execute(conn)?;
     ///
@@ -3004,7 +3004,7 @@ pub trait PgJsonbExpressionMethods: Expression + Sized {
     ///     "city": "North Pole",
     ///     "state": "Alaska"
     /// }));
-    /// diesel::insert_into(contacts)
+    /// horme::insert_into(contacts)
     ///     .values((name.eq("Claus"), address.eq(&santas_address)))
     ///     .execute(conn)?;
     ///
@@ -3030,7 +3030,7 @@ pub trait PgJsonbExpressionMethods: Expression + Sized {
     ///     }
     /// ]);
     ///
-    /// diesel::insert_into(contacts)
+    /// horme::insert_into(contacts)
     ///     .values((name.eq("Robert Downey Jr."), address.eq(&robert_downey_jr_addresses)))
     ///     .execute(conn)?;
     ///
@@ -3106,8 +3106,8 @@ pub trait PgAnyJsonExpressionMethods: Expression + Sized {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use self::contacts::dsl::*;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS contacts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE contacts (
+    /// #     horme::sql_query("DROP TABLE IF EXISTS contacts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE contacts (
     /// #         id SERIAL PRIMARY KEY,
     /// #         name VARCHAR NOT NULL,
     /// #         address JSONB NOT NULL
@@ -3120,7 +3120,7 @@ pub trait PgAnyJsonExpressionMethods: Expression + Sized {
     ///     "postcode": "99705",
     ///     "state": "Alaska"
     /// });
-    /// diesel::insert_into(contacts)
+    /// horme::insert_into(contacts)
     ///     .values((name.eq("Claus"), address.eq(&santas_address)))
     ///     .execute(conn)?;
     ///
@@ -3143,7 +3143,7 @@ pub trait PgAnyJsonExpressionMethods: Expression + Sized {
     ///     }
     /// ]);
     ///
-    /// diesel::insert_into(contacts)
+    /// horme::insert_into(contacts)
     ///     .values((name.eq("Robert Downey Jr."), address.eq(&robert_downey_jr_addresses)))
     ///     .execute(conn)?;
     ///
@@ -3208,8 +3208,8 @@ pub trait PgAnyJsonExpressionMethods: Expression + Sized {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use self::contacts::dsl::*;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS contacts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE contacts (
+    /// #     horme::sql_query("DROP TABLE IF EXISTS contacts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE contacts (
     /// #         id SERIAL PRIMARY KEY,
     /// #         name VARCHAR NOT NULL,
     /// #         address JSONB NOT NULL
@@ -3222,7 +3222,7 @@ pub trait PgAnyJsonExpressionMethods: Expression + Sized {
     ///     "postcode": "99705",
     ///     "state": "Alaska"
     /// });
-    /// diesel::insert_into(contacts)
+    /// horme::insert_into(contacts)
     ///     .values((name.eq("Claus"), address.eq(&santas_address)))
     ///     .execute(conn)?;
     ///
@@ -3245,7 +3245,7 @@ pub trait PgAnyJsonExpressionMethods: Expression + Sized {
     ///     }
     /// ]);
     ///
-    /// diesel::insert_into(contacts)
+    /// horme::insert_into(contacts)
     ///     .values((name.eq("Robert Downey Jr."), address.eq(&robert_downey_jr_addresses)))
     ///     .execute(conn)?;
     ///
@@ -3310,8 +3310,8 @@ pub trait PgAnyJsonExpressionMethods: Expression + Sized {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use self::contacts::dsl::*;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS contacts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE contacts (
+    /// #     horme::sql_query("DROP TABLE IF EXISTS contacts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE contacts (
     /// #         id SERIAL PRIMARY KEY,
     /// #         name VARCHAR NOT NULL,
     /// #         address JSONB NOT NULL
@@ -3333,7 +3333,7 @@ pub trait PgAnyJsonExpressionMethods: Expression + Sized {
     ///     }
     /// ]);
     ///
-    /// diesel::insert_into(contacts)
+    /// horme::insert_into(contacts)
     ///     .values((name.eq("Robert Downey Jr."), address.eq(&robert_downey_jr_addresses)))
     ///     .execute(conn)?;
     ///
@@ -3388,8 +3388,8 @@ pub trait PgAnyJsonExpressionMethods: Expression + Sized {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use self::contacts::dsl::*;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS contacts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE contacts (
+    /// #     horme::sql_query("DROP TABLE IF EXISTS contacts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE contacts (
     /// #         id SERIAL PRIMARY KEY,
     /// #         name VARCHAR NOT NULL,
     /// #         address JSONB NOT NULL
@@ -3411,7 +3411,7 @@ pub trait PgAnyJsonExpressionMethods: Expression + Sized {
     ///     }
     /// ]);
     ///
-    /// diesel::insert_into(contacts)
+    /// horme::insert_into(contacts)
     ///     .values((name.eq("Robert Downey Jr."), address.eq(&robert_downey_jr_addresses)))
     ///     .execute(conn)?;
     ///
@@ -3468,10 +3468,10 @@ pub trait PgBinaryExpressionMethods: Expression + Sized {
     /// #
     /// # fn main() {
     /// #     use self::users::dsl::*;
-    /// #     use diesel::insert_into;
+    /// #     use horme::insert_into;
     /// #
     /// #     let connection = &mut connection_no_data();
-    /// #     diesel::sql_query("CREATE TABLE users (
+    /// #     horme::sql_query("CREATE TABLE users (
     /// #         id INTEGER PRIMARY KEY,
     /// #         name BYTEA NOT NULL,
     /// #         hair_color BYTEA
@@ -3528,10 +3528,10 @@ pub trait PgBinaryExpressionMethods: Expression + Sized {
     /// #
     /// # fn main() {
     /// #     use self::users::dsl::*;
-    /// #     use diesel::insert_into;
+    /// #     use horme::insert_into;
     /// #
     /// #     let connection = &mut connection_no_data();
-    /// #     diesel::sql_query("CREATE TABLE users (
+    /// #     horme::sql_query("CREATE TABLE users (
     /// #         id INTEGER PRIMARY KEY,
     /// #         name BYTEA NOT NULL
     /// #     )").execute(connection).unwrap();
@@ -3578,10 +3578,10 @@ pub trait PgBinaryExpressionMethods: Expression + Sized {
     /// #
     /// # fn main() {
     /// #     use self::users::dsl::*;
-    /// #     use diesel::insert_into;
+    /// #     use horme::insert_into;
     /// #
     /// #     let connection = &mut connection_no_data();
-    /// #     diesel::sql_query("CREATE TABLE users (
+    /// #     horme::sql_query("CREATE TABLE users (
     /// #         id INTEGER PRIMARY KEY,
     /// #         name BYTEA NOT NULL
     /// #     )").execute(connection).unwrap();
@@ -3629,7 +3629,7 @@ pub(in crate::pg) mod private {
     /// types. Once coherence takes associated types into account, we can remove
     /// this trait.
     #[diagnostic::on_unimplemented(
-        message = "`{Self}` is neither `diesel::sql_types::Array<_>` nor `diesel::sql_types::Nullable<Array<_>>`",
+        message = "`{Self}` is neither `horme::sql_types::Array<_>` nor `horme::sql_types::Nullable<Array<_>>`",
         note = "try to provide an expression that produces one of the expected sql types"
     )]
     pub trait ArrayOrNullableArray {
@@ -3645,7 +3645,7 @@ pub(in crate::pg) mod private {
 
     /// Marker trait used to implement `PgNetExpressionMethods` on the appropriate types.
     #[diagnostic::on_unimplemented(
-        message = "`{Self}` is neither `diesel::sql_types::Inet`, `diesel::sql_types::Cidr`, `diesel::sql_types::Nullable<Inet>` nor `diesel::sql_types::Nullable<Cidr>",
+        message = "`{Self}` is neither `horme::sql_types::Inet`, `horme::sql_types::Cidr`, `horme::sql_types::Nullable<Inet>` nor `horme::sql_types::Nullable<Cidr>",
         note = "try to provide an expression that produces one of the expected sql types"
     )]
     pub trait InetOrCidr {}
@@ -3659,7 +3659,7 @@ pub(in crate::pg) mod private {
     /// types. Once coherence takes associated types into account, we can remove
     /// this trait.
     #[diagnostic::on_unimplemented(
-        message = "`{Self}` is neither `diesel::sql_types::Text` nor `diesel::sql_types::Nullable<Text>`",
+        message = "`{Self}` is neither `horme::sql_types::Text` nor `horme::sql_types::Nullable<Text>`",
         note = "try to provide an expression that produces one of the expected sql types"
     )]
     pub trait TextOrNullableText {}
@@ -3693,7 +3693,7 @@ pub(in crate::pg) mod private {
     /// types. Once coherence takes associated types into account, we can remove
     /// this trait.
     #[diagnostic::on_unimplemented(
-        message = "`{Self}` is neither `diesel::sql_types::Range<_>` nor `diesel::sql_types::Nullable<Range<_>>`",
+        message = "`{Self}` is neither `horme::sql_types::Range<_>` nor `horme::sql_types::Nullable<Range<_>>`",
         note = "try to provide an expression that produces one of the expected sql types"
     )]
     pub trait RangeOrNullableRange {
@@ -3711,7 +3711,7 @@ pub(in crate::pg) mod private {
     /// types. Once coherence takes associated types into account, we can remove
     /// this trait.
     #[diagnostic::on_unimplemented(
-        message = "`{Self}` is neither `diesel::sql_types::Range<_>` nor `diesel::sql_types::Nullable<Range<_>>`",
+        message = "`{Self}` is neither `horme::sql_types::Range<_>` nor `horme::sql_types::Nullable<Range<_>>`",
         note = "try to provide an expression that produces one of the expected sql types"
     )]
     pub trait MultirangeOrNullableMultirange {
@@ -3732,7 +3732,7 @@ pub(in crate::pg) mod private {
     /// types. Once coherence takes associated types into account, we can remove
     /// this trait.
     #[diagnostic::on_unimplemented(
-        message = "`{Self}` is neither `diesel::sql_types::Range<_>` nor `diesel::sql_types::Multirange<_>`",
+        message = "`{Self}` is neither `horme::sql_types::Range<_>` nor `horme::sql_types::Multirange<_>`",
         note = "try to provide an expression that produces one of the expected sql types"
     )]
     pub trait MultirangeOrRangeMaybeNullable {
@@ -3754,7 +3754,7 @@ pub(in crate::pg) mod private {
 
     /// Marker trait used to implement `PgJsonbExpressionMethods` on the appropriate types.
     #[diagnostic::on_unimplemented(
-        message = "`{Self}` is neither `diesel::sql_types::Jsonb` nor `diesel::sql_types::Nullable<Jsonb>`",
+        message = "`{Self}` is neither `horme::sql_types::Jsonb` nor `horme::sql_types::Nullable<Jsonb>`",
         note = "try to provide an expression that produces one of the expected sql types"
     )]
     pub trait JsonbOrNullableJsonb {}
@@ -3763,7 +3763,7 @@ pub(in crate::pg) mod private {
     impl JsonbOrNullableJsonb for Nullable<Jsonb> {}
 
     #[diagnostic::on_unimplemented(
-        message = "`{Self}` is neither `diesel::sql_types::Json` nor `diesel::sql_types::Nullable<Json>`",
+        message = "`{Self}` is neither `horme::sql_types::Json` nor `horme::sql_types::Nullable<Json>`",
         note = "try to provide an expression that produces one of the expected sql types"
     )]
     pub trait JsonOrNullableJson {}
@@ -3841,7 +3841,7 @@ pub(in crate::pg) mod private {
     }
 
     #[diagnostic::on_unimplemented(
-        message = "`{Self}` is neither `diesel::sql_types::Text`, `diesel::sql_types::Integer` nor `diesel::sql_types::Array<Text>`",
+        message = "`{Self}` is neither `horme::sql_types::Text`, `horme::sql_types::Integer` nor `horme::sql_types::Array<Text>`",
         note = "try to provide an expression that produces one of the expected sql types"
     )]
     pub trait TextArrayOrTextOrInteger {}
@@ -3852,7 +3852,7 @@ pub(in crate::pg) mod private {
 
     /// Marker trait used to implement `PgAnyJsonExpressionMethods` on the appropriate types.
     #[diagnostic::on_unimplemented(
-        message = "`{Self}` is neither `diesel::sql_types::Json`, `diesel::sql_types::Jsonb`, `diesel::sql_types::Nullable<Json>` nor `diesel::sql_types::Nullable<Jsonb>`",
+        message = "`{Self}` is neither `horme::sql_types::Json`, `horme::sql_types::Jsonb`, `horme::sql_types::Nullable<Json>` nor `horme::sql_types::Nullable<Jsonb>`",
         note = "try to provide an expression that produces one of the expected sql types"
     )]
     pub trait JsonOrNullableJsonOrJsonbOrNullableJsonb {}
@@ -3904,7 +3904,7 @@ pub(in crate::pg) mod private {
     }
 
     #[diagnostic::on_unimplemented(
-        message = "`{Self}` is neither `diesel::sql_types::Text` nor `diesel::sql_types::Integer`",
+        message = "`{Self}` is neither `horme::sql_types::Text` nor `horme::sql_types::Integer`",
         note = "try to provide an expression that produces one of the expected sql types"
     )]
     pub trait TextOrInteger {}
@@ -3912,7 +3912,7 @@ pub(in crate::pg) mod private {
     impl TextOrInteger for Integer {}
 
     #[diagnostic::on_unimplemented(
-        message = "`{Self}` is neither `diesel::sql_types::Binary` nor `diesel::sql_types::Nullable<Binary>`",
+        message = "`{Self}` is neither `horme::sql_types::Binary` nor `horme::sql_types::Nullable<Binary>`",
         note = "try to provide an expression that produces one of the expected sql types"
     )]
     pub trait BinaryOrNullableBinary {}
@@ -3950,7 +3950,7 @@ pub(in crate::pg) mod private {
 
     #[diagnostic::on_unimplemented(
         message = "`{Self}` is neither `Array<Text>`, `Array<Nullable<Text>>`,\
-                   `Nullable<Array<Text>>` nor `diesel::sql_types::Nullable<Array<Nullable<Text>>>`",
+                   `Nullable<Array<Text>>` nor `horme::sql_types::Nullable<Array<Nullable<Text>>>`",
         note = "try to provide an expression that produces one of the expected sql types"
     )]
     pub trait TextArrayOrNullableTextArray {}

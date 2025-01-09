@@ -11,7 +11,7 @@ pub struct Sqlite;
 
 /// Determines how a bind parameter is given to SQLite
 ///
-/// Diesel deals with bind parameters after serialization as opaque blobs of
+/// Horme deals with bind parameters after serialization as opaque blobs of
 /// bytes. However, SQLite instead has several functions where it expects the
 /// relevant C types.
 ///
@@ -69,7 +69,7 @@ impl SqlDialect for Sqlite {
     type AliasSyntax = sql_dialect::alias_syntax::AsAliasSyntax;
 }
 
-impl DieselReserveSpecialization for Sqlite {}
+impl HormeReserveSpecialization for Sqlite {}
 impl TrustedBackend for Sqlite {}
 
 #[derive(Debug, Copy, Clone)]

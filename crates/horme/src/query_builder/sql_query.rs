@@ -1,7 +1,7 @@
 use std::marker::PhantomData;
 
 use super::Query;
-use crate::backend::{Backend, DieselReserveSpecialization};
+use crate::backend::{Backend, HormeReserveSpecialization};
 use crate::connection::Connection;
 use crate::query_builder::{AstPass, QueryFragment, QueryId};
 use crate::query_dsl::RunQueryDsl;
@@ -13,7 +13,7 @@ use crate::sql_types::{HasSqlType, Untyped};
 #[must_use = "Queries are only executed when calling `load`, `get_result` or similar."]
 /// The return value of `sql_query`.
 ///
-/// Unlike most queries in Diesel, `SqlQuery` loads its data by column name,
+/// Unlike most queries in Horme, `SqlQuery` loads its data by column name,
 /// rather than by index. This means that you cannot deserialize this query into
 /// a tuple, and any structs used must implement `QueryableByName`.
 ///
@@ -36,7 +36,7 @@ impl<Inner> SqlQuery<Inner> {
     ///
     /// # Safety
     ///
-    /// This function should be used with care, as Diesel cannot validate that
+    /// This function should be used with care, as Horme cannot validate that
     /// the value is of the right type nor can it validate that you have passed
     /// the correct number of parameters.
     ///
@@ -54,11 +54,11 @@ impl<Inner> SqlQuery<Inner> {
     /// # }
     /// #
     /// # fn main() {
-    /// #     use diesel::sql_query;
-    /// #     use diesel::sql_types::{Integer, Text};
+    /// #     use horme::sql_query;
+    /// #     use horme::sql_types::{Integer, Text};
     /// #
     /// #     let connection = &mut establish_connection();
-    /// #     diesel::insert_into(users::table)
+    /// #     horme::insert_into(users::table)
     /// #         .values(users::name.eq("Jim"))
     /// #         .execute(connection).unwrap();
     /// # #[cfg(feature = "postgres")]
@@ -107,7 +107,7 @@ impl SqlQuery {
 
 impl<DB, Inner> QueryFragment<DB> for SqlQuery<Inner>
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: Backend + HormeReserveSpecialization,
     Inner: QueryFragment<DB>,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
@@ -160,7 +160,7 @@ impl<Query, Value, ST> UncheckedBind<Query, Value, ST> {
     /// Construct a full SQL query using raw SQL.
     ///
     /// This function exists for cases where a query needs to be written that is not
-    /// supported by the query builder. Unlike most queries in Diesel, `sql_query`
+    /// supported by the query builder. Unlike most queries in Horme, `sql_query`
     /// will deserialize its data by name, not by index. That means that you cannot
     /// deserialize into a tuple, and structs which you deserialize from this
     /// function will need to have `#[derive(QueryableByName)]`.
@@ -192,11 +192,11 @@ impl<Query, Value, ST> UncheckedBind<Query, Value, ST> {
     /// # }
     /// #
     /// # fn main() {
-    /// #     use diesel::sql_query;
-    /// #     use diesel::sql_types::{Integer, Text};
+    /// #     use horme::sql_query;
+    /// #     use horme::sql_types::{Integer, Text};
     /// #
     /// #     let connection = &mut establish_connection();
-    /// #     diesel::insert_into(users::table)
+    /// #     horme::insert_into(users::table)
     /// #         .values(users::name.eq("Jim"))
     /// #         .execute(connection).unwrap();
     /// # #[cfg(feature = "postgres")]
@@ -232,7 +232,7 @@ where
 
 impl<Query, Value, ST, DB> QueryFragment<DB> for UncheckedBind<Query, Value, ST>
 where
-    DB: Backend + HasSqlType<ST> + DieselReserveSpecialization,
+    DB: Backend + HasSqlType<ST> + HormeReserveSpecialization,
     Query: QueryFragment<DB>,
     Value: ToSql<ST, DB>,
 {
@@ -311,7 +311,7 @@ impl<'f, DB: Backend, Query> BoxedSqlQuery<'f, DB, Query> {
 
 impl<DB, Query> QueryFragment<DB> for BoxedSqlQuery<'_, DB, Query>
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: Backend + HormeReserveSpecialization,
     Query: QueryFragment<DB>,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
@@ -342,7 +342,7 @@ where
 impl<Conn: Connection, Query> RunQueryDsl<Conn> for BoxedSqlQuery<'_, Conn::Backend, Query> {}
 
 mod private {
-    use crate::backend::{Backend, DieselReserveSpecialization};
+    use crate::backend::{Backend, HormeReserveSpecialization};
     use crate::query_builder::{QueryFragment, QueryId};
 
     #[derive(Debug, Clone, Copy, QueryId)]
@@ -350,7 +350,7 @@ mod private {
 
     impl<DB> QueryFragment<DB> for Empty
     where
-        DB: Backend + DieselReserveSpecialization,
+        DB: Backend + HormeReserveSpecialization,
     {
         fn walk_ast<'b>(
             &'b self,

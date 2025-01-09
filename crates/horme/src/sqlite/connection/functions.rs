@@ -123,7 +123,7 @@ where
 
 struct FunctionRow<'a> {
     // we use `ManuallyDrop` to prevent dropping the content of the internal vector
-    // as this buffer is owned by sqlite not by diesel
+    // as this buffer is owned by sqlite not by horme
     args: Rc<RefCell<ManuallyDrop<PrivateSqliteRow<'a, 'static>>>>,
     field_count: usize,
     marker: PhantomData<&'a ffi::sqlite3_value>,

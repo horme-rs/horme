@@ -115,7 +115,7 @@ impl PgResult {
 
     pub(super) fn num_rows(&self) -> usize {
         self.row_count.try_into().expect(
-            "Diesel expects to run on a >= 32 bit OS \
+            "Horme expects to run on a >= 32 bit OS \
                 (or libpq is giving out negative row count)",
         )
     }
@@ -138,7 +138,7 @@ impl PgResult {
                     value_ptr,
                     num_bytes
                         .try_into()
-                        .expect("Diesel expects at least a 32 bit operating system"),
+                        .expect("Horme expects at least a 32 bit operating system"),
                 ))
             }
         }
@@ -162,7 +162,7 @@ impl PgResult {
         let type_oid = unsafe { PQftype(self.internal_result.as_ptr(), col_idx) };
         NonZeroU32::new(type_oid).expect(
             "Got a zero oid from postgres. If you see this error message \
-             please report it as issue on the diesel github bug tracker.",
+             please report it as issue on the horme github bug tracker.",
         )
     }
 
@@ -199,7 +199,7 @@ impl PgResult {
 
     pub(super) fn column_count(&self) -> usize {
         self.column_count.try_into().expect(
-            "Diesel expects to run on a >= 32 bit OS \
+            "Horme expects to run on a >= 32 bit OS \
                 (or libpq is giving out negative column count)",
         )
     }

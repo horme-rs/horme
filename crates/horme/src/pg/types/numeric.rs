@@ -81,7 +81,7 @@ mod bigdecimal {
     }
 
     // that should likely be a `TryFrom` impl
-    // TODO: diesel 3.0
+    // TODO: horme 3.0
     #[cfg(all(feature = "postgres_backend", feature = "numeric"))]
     impl<'a> From<&'a BigDecimal> for PgNumeric {
         // NOTE(clippy): No `std::ops::MulAssign` impl for `BigInt`

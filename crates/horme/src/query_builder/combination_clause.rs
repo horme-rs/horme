@@ -8,7 +8,7 @@
 //! Of: Offset Clause
 //! LOf: Limit Offset Clause
 
-use crate::backend::{Backend, DieselReserveSpecialization};
+use crate::backend::{Backend, HormeReserveSpecialization};
 use crate::dsl::AsExprOf;
 use crate::expression::subselect::ValidSubselect;
 use crate::expression::IntoSql;
@@ -177,7 +177,7 @@ where
     ParenthesisWrapper<Rhs>: QueryFragment<DB>,
     O: QueryFragment<DB>,
     LOf: QueryFragment<DB>,
-    DB: Backend + SupportsCombinationClause<Combinator, Rule> + DieselReserveSpecialization,
+    DB: Backend + SupportsCombinationClause<Combinator, Rule> + HormeReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         self.source.walk_ast(out.reborrow())?;
@@ -289,7 +289,7 @@ pub struct Union;
 
 impl<DB> QueryFragment<DB> for Union
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: Backend + HormeReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         out.push_sql(" UNION ");
@@ -303,7 +303,7 @@ pub struct Intersect;
 
 impl<DB> QueryFragment<DB> for Intersect
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: Backend + HormeReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         out.push_sql(" INTERSECT ");
@@ -317,7 +317,7 @@ pub struct Except;
 
 impl<DB> QueryFragment<DB> for Except
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: Backend + HormeReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         out.push_sql(" EXCEPT ");
@@ -331,7 +331,7 @@ pub struct Distinct;
 
 impl<DB> QueryFragment<DB> for Distinct
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: Backend + HormeReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, _: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         Ok(())
@@ -344,7 +344,7 @@ pub struct All;
 
 impl<DB> QueryFragment<DB> for All
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: Backend + HormeReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         out.push_sql("ALL ");
@@ -357,7 +357,7 @@ pub trait SupportsCombinationClause<Combinator, Rule> {}
 
 #[derive(Debug, Copy, Clone, QueryId)]
 /// Wrapper used to wrap rhs sql in parenthesis when supported by backend
-#[diesel_derives::__diesel_public_if(
+#[horme_macros::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
     public_fields(inner)
 )]

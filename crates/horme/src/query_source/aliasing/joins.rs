@@ -69,7 +69,7 @@ where
         rhs: SelectStatement<FromClause<F>, Select, D, W, O, L, Of, G>,
     ) -> (Self::FromClause, Self::OnClause) {
         let (_, on_clause) =
-            diesel::internal::table_macro::SelectStatement::join_target(Self::default());
+            horme::internal::table_macro::SelectStatement::join_target(Self::default());
         (rhs, on_clause)
     }
 }

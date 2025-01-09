@@ -13,10 +13,10 @@ use crate::sql_types::{self, HasSqlType, TypeMetadata};
     allow(unused_imports)
 )]
 #[doc(inline)]
-#[diesel_derives::__diesel_public_if(
+#[horme_macros::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
-pub(crate) use self::private::{DieselReserveSpecialization, TrustedBackend};
+pub(crate) use self::private::{HormeReserveSpecialization, TrustedBackend};
 
 /// A database backend
 ///
@@ -38,7 +38,7 @@ pub(crate) use self::private::{DieselReserveSpecialization, TrustedBackend};
 /// protocol used to communicate with the database.
 ///
 /// Implementing support for a new backend is a complex topic and depends on the
-/// details how the newly implemented backend may communicate with diesel. As of this,
+/// details how the newly implemented backend may communicate with horme. As of this,
 /// we cannot provide concrete examples here and only present a general outline of
 /// the required steps. Existing backend implementations provide a good starting point
 /// to see how certain things are solved for other backend implementations.
@@ -53,7 +53,7 @@ pub(crate) use self::private::{DieselReserveSpecialization, TrustedBackend};
 /// a [`BindCollector`](crate::query_builder::bind_collector::BindCollector) matching your backend
 /// * Specify how values are received from the database by providing a corresponding raw value
 /// definition
-/// * Control sql dialect specific parts of diesels query dsl implementation by providing a
+/// * Control sql dialect specific parts of hormes query dsl implementation by providing a
 /// matching [`SqlDialect`] implementation
 /// * Implement [`TypeMetadata`] to specify how your backend identifies types
 /// * Specify support for common datatypes by implementing [`HasSqlType`] for the following sql types:
@@ -71,11 +71,11 @@ pub(crate) use self::private::{DieselReserveSpecialization, TrustedBackend};
 /// Additionally to the listed required trait bounds you may want to implement
 #[cfg_attr(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-    doc = "[`DieselReserveSpecialization`]"
+    doc = "[`HormeReserveSpecialization`]"
 )]
 #[cfg_attr(
     not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"),
-    doc = "`DieselReserveSpecialization`"
+    doc = "`HormeReserveSpecialization`"
 )]
 /// to opt in existing wild card [`QueryFragment`] impls for large parts of the dsl.
 ///
@@ -112,12 +112,22 @@ where
     type BindCollector<'a>: crate::query_builder::bind_collector::BindCollector<'a, Self> + 'a;
 }
 
+#[doc(hidden)]
+#[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
+#[deprecated(note = "Use `Backend::RawValue` directly")]
+pub type RawValue<'a, DB> = <DB as Backend>::RawValue<'a>;
+
+#[doc(hidden)]
+#[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
+#[deprecated(note = "Use `Backend::BindCollector` directly")]
+pub type BindCollector<'a, DB> = <DB as Backend>::BindCollector<'a>;
+
 /// This trait provides various options to configure the
 /// generated SQL for a specific backend.
 ///
 /// Accessing anything from this trait is considered to be part of the
 /// public API. Implementing this trait is not considered to be part of
-/// diesel's public API, as future versions of diesel may add additional
+/// horme's public API, as future versions of horme may add additional
 /// associated constants here.
 ///
 /// Each associated type is used to configure the behaviour
@@ -128,7 +138,7 @@ where
 ///
 #[cfg_attr(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
-    doc = "See the [`sql_dialect`] module for options provided by diesel out of the box."
+    doc = "See the [`sql_dialect`] module for options provided by horme out of the box."
 )]
 pub trait SqlDialect: self::private::TrustedBackend {
     /// Configures how this backend supports `RETURNING` clauses
@@ -309,7 +319,7 @@ pub trait SqlDialect: self::private::TrustedBackend {
     type AliasSyntax;
 }
 
-/// This module contains all options provided by diesel to configure the [`SqlDialect`] trait.
+/// This module contains all options provided by horme to configure the [`SqlDialect`] trait.
 // This module is only public behind the unstable feature flag, as we may want to change SqlDialect
 // implementations of existing backends because of:
 // * The backend gained support for previously unsupported SQL operations
@@ -319,7 +329,7 @@ pub trait SqlDialect: self::private::TrustedBackend {
 // By not exposing these types publicly we are able to change the exact definitions later on
 // as users cannot write trait bounds that ensure that a specific type is used in place of
 // an existing associated type.
-#[diesel_derives::__diesel_public_if(
+#[horme_macros::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 pub(crate) mod sql_dialect {
@@ -333,16 +343,16 @@ pub(crate) mod sql_dialect {
     #[cfg(doc)]
     use super::SqlDialect;
 
-    /// This module contains all diesel provided reusable options to
+    /// This module contains all horme provided reusable options to
     /// configure [`SqlDialect::OnConflictClause`]
-    #[diesel_derives::__diesel_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub mod on_conflict_clause {
         /// A marker trait indicating if a `ON CONFLICT` clause is supported or not
         ///
         /// If you use a custom type to specify specialized support for `ON CONFLICT` clauses
-        /// implementing this trait opts into reusing diesels existing `ON CONFLICT`
+        /// implementing this trait opts into reusing hormes existing `ON CONFLICT`
         /// `QueryFragment` implementations
         pub trait SupportsOnConflictClause {}
 
@@ -360,7 +370,7 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all reusable options to configure
     /// [`SqlDialect::ReturningClause`]
-    #[diesel_derives::__diesel_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub mod returning_clause {
@@ -384,7 +394,7 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all reusable options to configure
     /// [`SqlDialect::InsertWithDefaultKeyword`]
-    #[diesel_derives::__diesel_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub mod default_keyword_for_insert {
@@ -394,7 +404,7 @@ pub(crate) mod sql_dialect {
         ///
         /// If you use a custom type to specify specialized support for `DEFAULT`
         /// expressions implementing this trait opts in support for `DEFAULT`
-        /// value expressions for inserts. Otherwise diesel will emulate this
+        /// value expressions for inserts. Otherwise horme will emulate this
         /// behaviour.
         pub trait SupportsDefaultKeyword {}
 
@@ -413,7 +423,7 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all reusable options to configure
     /// [`SqlDialect::BatchInsertSupport`]
-    #[diesel_derives::__diesel_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub mod batch_insert_support {
@@ -423,7 +433,7 @@ pub(crate) mod sql_dialect {
 
         /// Indicates that this backend does not support batch
         /// insert statements.
-        /// In this case diesel will emulate batch insert support
+        /// In this case horme will emulate batch insert support
         /// by inserting each row on its own
         #[derive(Debug, Copy, Clone)]
         pub struct DoesNotSupportBatchInsert;
@@ -438,7 +448,7 @@ pub(crate) mod sql_dialect {
     }
     /// This module contains all reusable options to configure
     /// [`SqlDialect::ConcatClause`]
-    #[diesel_derives::__diesel_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub mod concat_clause {
@@ -452,7 +462,7 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all reusable options to configure
     /// [`SqlDialect::DefaultValueClauseForInsert`]
-    #[diesel_derives::__diesel_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub mod default_value_clause {
@@ -467,7 +477,7 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all reusable options to configure
     /// [`SqlDialect::EmptyFromClauseSyntax`]
-    #[diesel_derives::__diesel_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub(crate) mod from_clause_syntax {
@@ -481,7 +491,7 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all reusable options to configure
     /// [`SqlDialect::ExistsSyntax`]
-    #[diesel_derives::__diesel_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub mod exists_syntax {
@@ -495,7 +505,7 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all reusable options to configure
     /// [`SqlDialect::ArrayComparison`]
-    #[diesel_derives::__diesel_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub mod array_comparison {
@@ -508,7 +518,7 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all reusable options to configure
     /// [`SqlDialect::SelectStatementSyntax`]
-    #[diesel_derives::__diesel_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub mod select_statement_syntax {
@@ -520,7 +530,7 @@ pub(crate) mod sql_dialect {
 
     /// This module contains all reusable options to configure
     /// [`SqlDialect::AliasSyntax`]
-    #[diesel_derives::__diesel_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub mod alias_syntax {
@@ -537,7 +547,7 @@ pub(crate) mod sql_dialect {
 pub(crate) mod private {
 
     /// This is a marker trait which indicates that
-    /// diesel may specialize a certain [`QueryFragment`]
+    /// horme may specialize a certain [`QueryFragment`]
     /// impl in a later version. If you as a user encounter, where rustc
     /// suggests adding this a bound to a type implementing `Backend`
     /// consider adding the following bound instead
@@ -545,9 +555,9 @@ pub(crate) mod private {
     /// is likely mentioned by rustc as part of a `note: …`)
     ///
     /// For any user implementing a custom backend: You likely want to implement
-    /// this trait for your custom backend type to opt in the existing [`QueryFragment`] impls in diesel.
+    /// this trait for your custom backend type to opt in the existing [`QueryFragment`] impls in horme.
     /// As indicated by the `i-implement-a-third-party-backend-and-opt-into-breaking-changes` feature
-    /// diesel reserves the right to specialize any generic [`QueryFragment`](crate::query_builder::QueryFragment)
+    /// horme reserves the right to specialize any generic [`QueryFragment`](crate::query_builder::QueryFragment)
     /// impl via [`SqlDialect`](super::SqlDialect) in a later minor version release
     ///
     /// [`QueryFragment`]: crate::query_builder::QueryFragment
@@ -555,7 +565,7 @@ pub(crate) mod private {
         docsrs,
         doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
     )]
-    pub trait DieselReserveSpecialization {}
+    pub trait HormeReserveSpecialization {}
 
     /// This trait just indicates that none implements
     /// [`SqlDialect`](super::SqlDialect) without enabling the

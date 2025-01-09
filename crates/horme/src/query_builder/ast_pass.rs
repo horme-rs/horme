@@ -7,7 +7,7 @@ use crate::serialize::ToSql;
 use crate::sql_types::HasSqlType;
 
 #[allow(missing_debug_implementations)]
-/// The primary type used when walking a Diesel AST during query execution.
+/// The primary type used when walking a Horme AST during query execution.
 ///
 /// Executing a query is generally done in multiple passes. This list includes,
 /// but is not limited to:
@@ -16,7 +16,7 @@ use crate::sql_types::HasSqlType;
 /// - Collecting and serializing bound values (sent separately from the SQL)
 /// - Determining if a query is safe to store in the prepared statement cache
 ///
-/// When adding a new type that is used in a Diesel AST, you don't need to care
+/// When adding a new type that is used in a Horme AST, you don't need to care
 /// about which specific passes are being performed, nor is there any way for
 /// you to find out what the current pass is. You should simply call the
 /// relevant methods and trust that they will be a no-op if they're not relevant
@@ -90,9 +90,9 @@ where
         }
     }
 
-    /// Register an internal flag whether or not diesel should
+    /// Register an internal flag whether or not horme should
     /// generate explicitly qualified column names
-    #[diesel_derives::__diesel_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     #[cfg(any(
@@ -142,7 +142,7 @@ where
     /// Mark the current query being constructed as unsafe to store in the
     /// prepared statement cache.
     ///
-    /// Diesel caches prepared statements as much as possible. However, it is
+    /// Horme caches prepared statements as much as possible. However, it is
     /// important to ensure that this doesn't result in unbounded memory usage
     /// on the database server. To ensure this is the case, any logical query
     /// which could generate a potentially unbounded number of prepared
@@ -170,9 +170,9 @@ where
     /// # Example
     ///
     /// ```rust
-    /// # use diesel::query_builder::{QueryFragment, AstPass};
-    /// # use diesel::backend::Backend;
-    /// # use diesel::QueryResult;
+    /// # use horme::query_builder::{QueryFragment, AstPass};
+    /// # use horme::backend::Backend;
+    /// # use horme::QueryResult;
     /// # struct And<Left, Right> { left: Left, right: Right }
     /// impl<Left, Right, DB> QueryFragment<DB> for And<Left, Right>
     /// where
@@ -240,7 +240,7 @@ where
     /// This method affects multiple AST passes. It should be called at the
     /// point in the raw SQL is inserted. This assumes the parameter placeholder
     /// (`$1` on PG, `?` on other backends) is already inserted.
-    #[diesel_derives::__diesel_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub(crate) fn push_bind_param_value_only<T, U>(&mut self, bind: &'b U) -> QueryResult<()>
@@ -265,7 +265,7 @@ where
     /// This method works with [MoveableBindCollector] data [MoveableBindCollector::BindData]
     /// and is used with already collected query meaning its SQL is already built and its
     /// bind data already collected.
-    #[diesel_derives::__diesel_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub(crate) fn push_bind_collector_data<MD>(
@@ -306,7 +306,7 @@ where
     #[cfg_attr(
         not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"),
         doc(hidden)
-    )] // This is used by the `__diesel_column` macro
+    )] // This is used by the `__horme_column` macro
     #[cfg_attr(
         docsrs,
         doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
@@ -342,7 +342,7 @@ where
     IsNoop(&'a mut bool),
 }
 
-#[diesel_derives::__diesel_public_if(
+#[horme_macros::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 #[allow(missing_debug_implementations)]

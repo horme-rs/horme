@@ -1,12 +1,12 @@
-use crate::backend::DieselReserveSpecialization;
+use crate::backend::HormeReserveSpecialization;
 use crate::expression::*;
 use crate::query_builder::*;
 use crate::query_source::joins::ToInnerJoin;
 use crate::result::QueryResult;
-use crate::sql_types::{DieselNumericOps, IntoNullable};
+use crate::sql_types::{HormeNumericOps, IntoNullable};
 
 #[doc(hidden)] // This is used by the `table!` macro internally
-#[derive(Debug, Copy, Clone, DieselNumericOps, ValidGrouping)]
+#[derive(Debug, Copy, Clone, HormeNumericOps, ValidGrouping)]
 pub struct Nullable<T>(pub(crate) T);
 
 impl<T> Nullable<T> {
@@ -26,7 +26,7 @@ where
 
 impl<T, DB> QueryFragment<DB> for Nullable<T>
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: Backend + HormeReserveSpecialization,
     T: QueryFragment<DB>,
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {

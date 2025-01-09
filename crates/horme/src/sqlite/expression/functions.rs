@@ -23,22 +23,22 @@ define_sql_function! {
     /// #
     /// # #[cfg(feature = "serde_json")]
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::json;
+    /// #     use horme::dsl::json;
     /// #     use serde_json::{json, Value};
-    /// #     use diesel::sql_types::{Text, Nullable};
+    /// #     use horme::sql_types::{Text, Nullable};
     /// #     let connection = &mut establish_connection();
     ///
-    /// let result = diesel::select(json::<Text, _>(r#"{"a": "b", "c": 1}"#))
+    /// let result = horme::select(json::<Text, _>(r#"{"a": "b", "c": 1}"#))
     ///     .get_result::<Value>(connection)?;
     ///
     /// assert_eq!(json!({"a":"b","c":1}), result);
     ///
-    /// let result = diesel::select(json::<Text, _>(r#"{ "this" : "is", "a": [ "test" ] }"#))
+    /// let result = horme::select(json::<Text, _>(r#"{ "this" : "is", "a": [ "test" ] }"#))
     ///     .get_result::<Value>(connection)?;
     ///
     /// assert_eq!(json!({"a":["test"],"this":"is"}), result);
     ///
-    /// let result = diesel::select(json::<Nullable<Text>, _>(None::<&str>))
+    /// let result = horme::select(json::<Nullable<Text>, _>(None::<&str>))
     ///     .get_result::<Option<Value>>(connection)?;
     ///
     /// assert!(result.is_none());
@@ -65,12 +65,12 @@ define_sql_function! {
     /// #
     /// # #[cfg(feature = "serde_json")]
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::{sql, jsonb};
+    /// #     use horme::dsl::{sql, jsonb};
     /// #     use serde_json::{json, Value};
-    /// #     use diesel::sql_types::{Text, Binary, Nullable};
+    /// #     use horme::sql_types::{Text, Binary, Nullable};
     /// #     let connection = &mut establish_connection();
     ///
-    /// let version = diesel::select(sql::<Text>("sqlite_version();"))
+    /// let version = horme::select(sql::<Text>("sqlite_version();"))
     ///         .get_result::<String>(connection)?;
     ///
     /// // Querying SQLite version should not fail.
@@ -86,17 +86,17 @@ define_sql_function! {
     ///     return Ok(());
     /// }
     ///
-    /// let result = diesel::select(jsonb::<Binary, _>(br#"{"a": "b", "c": 1}"#))
+    /// let result = horme::select(jsonb::<Binary, _>(br#"{"a": "b", "c": 1}"#))
     ///     .get_result::<Value>(connection)?;
     ///
     /// assert_eq!(json!({"a": "b", "c": 1}), result);
     ///
-    /// let result = diesel::select(jsonb::<Binary, _>(br#"{"this":"is","a":["test"]}"#))
+    /// let result = horme::select(jsonb::<Binary, _>(br#"{"this":"is","a":["test"]}"#))
     ///     .get_result::<Value>(connection)?;
     ///
     /// assert_eq!(json!({"this":"is","a":["test"]}), result);
     ///
-    /// let result = diesel::select(jsonb::<Nullable<Binary>, _>(None::<Vec<u8>>))
+    /// let result = horme::select(jsonb::<Nullable<Binary>, _>(None::<Vec<u8>>))
     ///     .get_result::<Option<Value>>(connection)?;
     ///
     /// assert!(result.is_none());
@@ -123,12 +123,12 @@ define_sql_function! {
     /// #
     /// # #[cfg(feature = "serde_json")]
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::{sql, json_pretty};
+    /// #     use horme::dsl::{sql, json_pretty};
     /// #     use serde_json::{json, Value};
-    /// #     use diesel::sql_types::{Text, Json, Jsonb, Nullable};
+    /// #     use horme::sql_types::{Text, Json, Jsonb, Nullable};
     /// #     let connection = &mut establish_connection();
     ///
-    /// let version = diesel::select(sql::<Text>("sqlite_version();"))
+    /// let version = horme::select(sql::<Text>("sqlite_version();"))
     ///         .get_result::<String>(connection)?;
     ///
     /// // Querying SQLite version should not fail.
@@ -144,7 +144,7 @@ define_sql_function! {
     ///     return Ok(());
     /// }
     ///
-    /// let result = diesel::select(json_pretty::<Json, _>(json!([{"f1":1,"f2":null},2,null,3])))
+    /// let result = horme::select(json_pretty::<Json, _>(json!([{"f1":1,"f2":null},2,null,3])))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"[
@@ -157,7 +157,7 @@ define_sql_function! {
     ///     3
     /// ]"#, result);
     ///
-    /// let result = diesel::select(json_pretty::<Json, _>(json!({"a": 1, "b": "cd"})))
+    /// let result = horme::select(json_pretty::<Json, _>(json!({"a": 1, "b": "cd"})))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"{
@@ -165,37 +165,37 @@ define_sql_function! {
     ///     "b": "cd"
     /// }"#, result);
     ///
-    /// let result = diesel::select(json_pretty::<Json, _>(json!("abc")))
+    /// let result = horme::select(json_pretty::<Json, _>(json!("abc")))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#""abc""#, result);
     ///
-    /// let result = diesel::select(json_pretty::<Json, _>(json!(22)))
+    /// let result = horme::select(json_pretty::<Json, _>(json!(22)))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"22"#, result);
     ///
-    /// let result = diesel::select(json_pretty::<Json, _>(json!(false)))
+    /// let result = horme::select(json_pretty::<Json, _>(json!(false)))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"false"#, result);
     ///
-    /// let result = diesel::select(json_pretty::<Json, _>(json!(null)))
+    /// let result = horme::select(json_pretty::<Json, _>(json!(null)))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"null"#, result);
     ///
-    /// let result = diesel::select(json_pretty::<Json, _>(json!({})))
+    /// let result = horme::select(json_pretty::<Json, _>(json!({})))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"{}"#, result);
     ///
-    /// let result = diesel::select(json_pretty::<Nullable<Json>, _>(None::<Value>))
+    /// let result = horme::select(json_pretty::<Nullable<Json>, _>(None::<Value>))
     ///     .get_result::<Option<String>>(connection)?;
     ///
     /// assert!(result.is_none());
     ///
-    /// let result = diesel::select(json_pretty::<Jsonb, _>(json!([{"f1":1,"f2":null},2,null,3])))
+    /// let result = horme::select(json_pretty::<Jsonb, _>(json!([{"f1":1,"f2":null},2,null,3])))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"[
@@ -208,7 +208,7 @@ define_sql_function! {
     ///     3
     /// ]"#, result);
     ///
-    /// let result = diesel::select(json_pretty::<Jsonb, _>(json!({"a": 1, "b": "cd"})))
+    /// let result = horme::select(json_pretty::<Jsonb, _>(json!({"a": 1, "b": "cd"})))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"{
@@ -216,32 +216,32 @@ define_sql_function! {
     ///     "b": "cd"
     /// }"#, result);
     ///
-    /// let result = diesel::select(json_pretty::<Jsonb, _>(json!("abc")))
+    /// let result = horme::select(json_pretty::<Jsonb, _>(json!("abc")))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#""abc""#, result);
     ///
-    /// let result = diesel::select(json_pretty::<Jsonb, _>(json!(22)))
+    /// let result = horme::select(json_pretty::<Jsonb, _>(json!(22)))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"22"#, result);
     ///
-    /// let result = diesel::select(json_pretty::<Jsonb, _>(json!(false)))
+    /// let result = horme::select(json_pretty::<Jsonb, _>(json!(false)))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"false"#, result);
     ///
-    /// let result = diesel::select(json_pretty::<Jsonb, _>(json!(null)))
+    /// let result = horme::select(json_pretty::<Jsonb, _>(json!(null)))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"null"#, result);
     ///
-    /// let result = diesel::select(json_pretty::<Jsonb, _>(json!({})))
+    /// let result = horme::select(json_pretty::<Jsonb, _>(json!({})))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"{}"#, result);
     ///
-    /// let result = diesel::select(json_pretty::<Nullable<Jsonb>, _>(None::<Value>))
+    /// let result = horme::select(json_pretty::<Nullable<Jsonb>, _>(None::<Value>))
     ///     .get_result::<Option<String>>(connection)?;
     ///
     /// assert!(result.is_none());
@@ -267,12 +267,12 @@ define_sql_function! {
     /// #
     /// # #[cfg(feature = "serde_json")]
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::{sql, json_pretty_with_indentation};
+    /// #     use horme::dsl::{sql, json_pretty_with_indentation};
     /// #     use serde_json::{json, Value};
-    /// #     use diesel::sql_types::{Text, Json, Jsonb, Nullable};
+    /// #     use horme::sql_types::{Text, Json, Jsonb, Nullable};
     /// #     let connection = &mut establish_connection();
     ///
-    /// let version = diesel::select(sql::<Text>("sqlite_version();"))
+    /// let version = horme::select(sql::<Text>("sqlite_version();"))
     ///         .get_result::<String>(connection)?;
     ///
     /// // Querying SQLite version should not fail.
@@ -288,7 +288,7 @@ define_sql_function! {
     ///     return Ok(());
     /// }
     ///
-    /// let result = diesel::select(json_pretty_with_indentation::<Json, _, _>(json!([{"f1":1,"f2":null},2,null,3]), "  "))
+    /// let result = horme::select(json_pretty_with_indentation::<Json, _, _>(json!([{"f1":1,"f2":null},2,null,3]), "  "))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"[
@@ -301,7 +301,7 @@ define_sql_function! {
     ///   3
     /// ]"#, result);
     ///
-    /// let result = diesel::select(json_pretty_with_indentation::<Json, _, _>(json!([{"f1":1,"f2":null},2,null,3]), None::<&str>))
+    /// let result = horme::select(json_pretty_with_indentation::<Json, _, _>(json!([{"f1":1,"f2":null},2,null,3]), None::<&str>))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"[
@@ -314,7 +314,7 @@ define_sql_function! {
     ///     3
     /// ]"#, result);
     ///
-    /// let result = diesel::select(json_pretty_with_indentation::<Json, _, _>(json!({"a": 1, "b": "cd"}), "  "))
+    /// let result = horme::select(json_pretty_with_indentation::<Json, _, _>(json!({"a": 1, "b": "cd"}), "  "))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"{
@@ -322,37 +322,37 @@ define_sql_function! {
     ///   "b": "cd"
     /// }"#, result);
     ///
-    /// let result = diesel::select(json_pretty_with_indentation::<Json, _, _>(json!("abc"), "  "))
+    /// let result = horme::select(json_pretty_with_indentation::<Json, _, _>(json!("abc"), "  "))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#""abc""#, result);
     ///
-    /// let result = diesel::select(json_pretty_with_indentation::<Json, _, _>(json!(22), "  "))
+    /// let result = horme::select(json_pretty_with_indentation::<Json, _, _>(json!(22), "  "))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"22"#, result);
     ///
-    /// let result = diesel::select(json_pretty_with_indentation::<Json, _, _>(json!(false), None::<&str>))
+    /// let result = horme::select(json_pretty_with_indentation::<Json, _, _>(json!(false), None::<&str>))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"false"#, result);
     ///
-    /// let result = diesel::select(json_pretty_with_indentation::<Json, _, _>(json!(null), None::<&str>))
+    /// let result = horme::select(json_pretty_with_indentation::<Json, _, _>(json!(null), None::<&str>))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"null"#, result);
     ///
-    /// let result = diesel::select(json_pretty_with_indentation::<Json, _, _>(json!({}), "  "))
+    /// let result = horme::select(json_pretty_with_indentation::<Json, _, _>(json!({}), "  "))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"{}"#, result);
     ///
-    /// let result = diesel::select(json_pretty_with_indentation::<Nullable<Json>, _, _>(None::<Value>, None::<&str>))
+    /// let result = horme::select(json_pretty_with_indentation::<Nullable<Json>, _, _>(None::<Value>, None::<&str>))
     ///     .get_result::<Option<String>>(connection)?;
     ///
     /// assert!(result.is_none());
     ///
-    /// let result = diesel::select(json_pretty_with_indentation::<Jsonb, _, _>(json!([{"f1":1,"f2":null},2,null,3]), "  "))
+    /// let result = horme::select(json_pretty_with_indentation::<Jsonb, _, _>(json!([{"f1":1,"f2":null},2,null,3]), "  "))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"[
@@ -365,7 +365,7 @@ define_sql_function! {
     ///   3
     /// ]"#, result);
     ///
-    /// let result = diesel::select(json_pretty_with_indentation::<Jsonb, _, _>(json!([{"f1":1,"f2":null},2,null,3]), None::<&str>))
+    /// let result = horme::select(json_pretty_with_indentation::<Jsonb, _, _>(json!([{"f1":1,"f2":null},2,null,3]), None::<&str>))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"[
@@ -378,7 +378,7 @@ define_sql_function! {
     ///     3
     /// ]"#, result);
     ///
-    /// let result = diesel::select(json_pretty_with_indentation::<Jsonb, _, _>(json!({"a": 1, "b": "cd"}), "  "))
+    /// let result = horme::select(json_pretty_with_indentation::<Jsonb, _, _>(json!({"a": 1, "b": "cd"}), "  "))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"{
@@ -386,32 +386,32 @@ define_sql_function! {
     ///   "b": "cd"
     /// }"#, result);
     ///
-    /// let result = diesel::select(json_pretty_with_indentation::<Jsonb, _, _>(json!("abc"), "  "))
+    /// let result = horme::select(json_pretty_with_indentation::<Jsonb, _, _>(json!("abc"), "  "))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#""abc""#, result);
     ///
-    /// let result = diesel::select(json_pretty_with_indentation::<Jsonb, _, _>(json!(22), "  "))
+    /// let result = horme::select(json_pretty_with_indentation::<Jsonb, _, _>(json!(22), "  "))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"22"#, result);
     ///
-    /// let result = diesel::select(json_pretty_with_indentation::<Jsonb, _, _>(json!(false), None::<&str>))
+    /// let result = horme::select(json_pretty_with_indentation::<Jsonb, _, _>(json!(false), None::<&str>))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"false"#, result);
     ///
-    /// let result = diesel::select(json_pretty_with_indentation::<Jsonb, _, _>(json!(null), None::<&str>))
+    /// let result = horme::select(json_pretty_with_indentation::<Jsonb, _, _>(json!(null), None::<&str>))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"null"#, result);
     ///
-    /// let result = diesel::select(json_pretty_with_indentation::<Jsonb, _, _>(json!({}), "  "))
+    /// let result = horme::select(json_pretty_with_indentation::<Jsonb, _, _>(json!({}), "  "))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"{}"#, result);
     ///
-    /// let result = diesel::select(json_pretty_with_indentation::<Nullable<Jsonb>, _, _>(None::<Value>, None::<&str>))
+    /// let result = horme::select(json_pretty_with_indentation::<Nullable<Jsonb>, _, _>(None::<Value>, None::<&str>))
     ///     .get_result::<Option<String>>(connection)?;
     ///
     /// assert!(result.is_none());

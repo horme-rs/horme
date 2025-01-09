@@ -19,7 +19,7 @@ pub enum Error {
 
     /// The database returned an error.
     ///
-    /// While Diesel prevents almost all sources of runtime errors at compile
+    /// While Horme prevents almost all sources of runtime errors at compile
     /// time, it does not attempt to prevent 100% of them. Typically this error
     /// will occur from insert or update statements due to a constraint
     /// violation.
@@ -64,7 +64,7 @@ pub enum Error {
     /// An error occurred when attempting rollback of a transaction subsequently to a failed
     /// commit attempt.
     ///
-    /// When a commit attempt fails and Diesel believes that it can attempt a rollback to return
+    /// When a commit attempt fails and Horme believes that it can attempt a rollback to return
     /// the connection back in a usable state (out of that transaction), it attempts it then
     /// returns the original error.
     ///
@@ -79,7 +79,7 @@ pub enum Error {
     /// Roll back the current transaction.
     ///
     /// You can return this variant inside of a transaction when you want to
-    /// roll it back, but have no actual error to return. Diesel will never
+    /// roll it back, but have no actual error to return. Horme will never
     /// return this variant unless you gave it to us, and it can be safely
     /// ignored in error handling.
     RollbackTransaction,
@@ -238,25 +238,25 @@ pub enum ConnectionError {
     BadConnection(String),
     /// The connection URL could not be parsed.
     InvalidConnectionUrl(String),
-    /// Diesel could not configure the database connection.
+    /// Horme could not configure the database connection.
     ///
-    /// Diesel may try to automatically set session specific configuration
+    /// Horme may try to automatically set session specific configuration
     /// values, such as UTF8 encoding, or enabling the `||` operator on MySQL.
     /// This variant is returned if an error occurred executing the query to set
-    /// those options. Diesel will never affect global configuration.
+    /// those options. Horme will never affect global configuration.
     CouldntSetupConfiguration(Error),
 }
 
 /// A specialized result type for queries.
 ///
-/// This type is exported by `diesel::prelude`, and is generally used by any
-/// code which is interacting with Diesel. This type exists to avoid writing out
-/// `diesel::result::Error`, and is otherwise a direct mapping to `Result`.
+/// This type is exported by `horme::prelude`, and is generally used by any
+/// code which is interacting with Horme. This type exists to avoid writing out
+/// `horme::result::Error`, and is otherwise a direct mapping to `Result`.
 pub type QueryResult<T> = Result<T, Error>;
 
 /// A specialized result type for establishing connections.
 ///
-/// This type exists to avoid writing out `diesel::result::ConnectionError`, and
+/// This type exists to avoid writing out `horme::result::ConnectionError`, and
 /// is otherwise a direct mapping to `Result`.
 pub type ConnectionResult<T> = Result<T, ConnectionError>;
 
@@ -264,7 +264,7 @@ pub type ConnectionResult<T> = Result<T, ConnectionError>;
 pub trait OptionalExtension<T> {
     /// Converts a `QueryResult<T>` into a `QueryResult<Option<T>>`.
     ///
-    /// By default, Diesel treats 0 rows being returned from a query that is expected to return 1
+    /// By default, Horme treats 0 rows being returned from a query that is expected to return 1
     /// row as an error (e.g. the return value of [`get_result`] or [`first`]). This method will
     /// handle that error, and give you back an `Option<T>` instead.
     ///
@@ -274,7 +274,7 @@ pub trait OptionalExtension<T> {
     /// # Example
     ///
     /// ```rust
-    /// use diesel::{QueryResult, NotFound, OptionalExtension};
+    /// use horme::{QueryResult, NotFound, OptionalExtension};
     ///
     /// let result: QueryResult<i32> = Ok(1);
     /// assert_eq!(Ok(Some(1)), result.optional());
@@ -297,13 +297,13 @@ impl<T> OptionalExtension<T> for QueryResult<T> {
 
 /// See the [method documentation](OptionalEmptyChangesetExtension::optional_empty_changeset).
 pub trait OptionalEmptyChangesetExtension<T> {
-    /// By default, Diesel treats an empty update as a `QueryBuilderError`. This method will
+    /// By default, Horme treats an empty update as a `QueryBuilderError`. This method will
     /// convert that error into `None`.
     ///
     /// # Example
     ///
     /// ```rust
-    /// use diesel::{QueryResult, OptionalEmptyChangesetExtension, result::Error::QueryBuilderError, result::EmptyChangeset};
+    /// use horme::{QueryResult, OptionalEmptyChangesetExtension, result::Error::QueryBuilderError, result::EmptyChangeset};
     /// let result: QueryResult<i32> = Err(QueryBuilderError(Box::new(EmptyChangeset)));
     /// assert_eq!(Ok(None), result.optional_empty_changeset());
     /// ```
@@ -354,7 +354,7 @@ impl Display for Error {
                 Ok(())
             }
             Error::RollbackTransaction => {
-                write!(f, "You have asked diesel to rollback the transaction")
+                write!(f, "You have asked horme to rollback the transaction")
             }
             Error::BrokenTransactionManager => write!(f, "The transaction manager is broken"),
             Error::AlreadyInTransaction => write!(

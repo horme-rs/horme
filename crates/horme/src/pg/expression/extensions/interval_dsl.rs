@@ -11,7 +11,7 @@ use crate::data_types::PgInterval;
 ///
 /// ```rust
 /// # include!("../../../doctest_setup.rs");
-/// # use diesel::dsl::*;
+/// # use horme::dsl::*;
 /// #
 /// # table! {
 /// #     users {
@@ -24,11 +24,11 @@ use crate::data_types::PgInterval;
 /// # fn main() {
 /// #     use self::users::dsl::*;
 /// #     let connection = &mut connection_no_data();
-/// #     diesel::sql_query("CREATE TABLE users (id serial primary key, name
+/// #     horme::sql_query("CREATE TABLE users (id serial primary key, name
 /// #        varchar not null, created_at timestamp not null)")
 /// #     .execute(connection)
 /// #     .unwrap();
-/// diesel::sql_query("INSERT INTO users (name, created_at) VALUES
+/// horme::sql_query("INSERT INTO users (name, created_at) VALUES
 ///     ('Sean', NOW()), ('Tess', NOW() - '5 minutes'::interval),
 ///     ('Jim', NOW() - '10 minutes'::interval)")
 ///     .execute(connection)
@@ -46,7 +46,7 @@ use crate::data_types::PgInterval;
 ///
 /// ```rust
 /// # include!("../../../doctest_setup.rs");
-/// # use diesel::dsl::*;
+/// # use horme::dsl::*;
 /// #
 /// # table! {
 /// #     users {
@@ -59,11 +59,11 @@ use crate::data_types::PgInterval;
 /// # fn main() {
 /// #     use self::users::dsl::*;
 /// #     let connection = &mut connection_no_data();
-/// #     diesel::sql_query("CREATE TABLE users (id serial primary key, name
+/// #     horme::sql_query("CREATE TABLE users (id serial primary key, name
 /// #        varchar not null, created_at timestamp not null)")
 /// #     .execute(connection)
 /// #     .unwrap();
-/// diesel::sql_query("INSERT INTO users (name, created_at) VALUES
+/// horme::sql_query("INSERT INTO users (name, created_at) VALUES
 ///     ('Sean', NOW()), ('Tess', NOW() - '5 days'::interval),
 ///     ('Jim', NOW() - '10 days'::interval)")
 ///     .execute(connection)
@@ -123,7 +123,7 @@ pub trait IntervalDsl: Sized + From<i32> + Mul<Self, Output = Self> {
     /// months.
     ///
     /// ```rust
-    /// # use diesel::dsl::*;
+    /// # use horme::dsl::*;
     /// assert_eq!(1.04.years(), 1.year());
     /// assert_eq!(1.09.years(), 1.year() + 1.month());
     /// ```

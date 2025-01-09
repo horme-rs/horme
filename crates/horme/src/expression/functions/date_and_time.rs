@@ -35,12 +35,12 @@ define_sql_function! {
     ///
     /// ```
     /// # include!("../../doctest_setup.rs");
-    /// # use diesel::dsl::{now, date};
-    /// # use diesel::deserialize::Queryable;
+    /// # use horme::dsl::{now, date};
+    /// # use horme::deserialize::Queryable;
     /// #
-    /// # fn test<R: Queryable<diesel::sql_types::Date, DB> + 'static>() -> QueryResult<R> {
+    /// # fn test<R: Queryable<horme::sql_types::Date, DB> + 'static>() -> QueryResult<R> {
     /// #     let connection = &mut establish_connection();
-    /// let today = diesel::select(date(now)).first(connection)?;
+    /// let today = horme::select(date(now)).first(connection)?;
     /// #     Ok(today)
     /// # }
     /// # fn main() {

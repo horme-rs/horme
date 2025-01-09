@@ -75,6 +75,12 @@ pub mod methods {
     pub use super::order_dsl::{OrderDsl, ThenOrderDsl};
     pub use super::select_dsl::SelectDsl;
     pub use super::single_value_dsl::SingleValueDsl;
+
+    #[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
+    #[doc(hidden)]
+    #[allow(deprecated)]
+    #[deprecated(note = "Use `LoadQuery::RowIter` directly")]
+    pub use super::load_dsl::LoadRet;
 }
 
 /// Methods used to construct select statements.
@@ -97,8 +103,8 @@ pub trait QueryDsl: Sized {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection();
-    /// #     diesel::sql_query("DELETE FROM users").execute(connection).unwrap();
-    /// diesel::insert_into(users)
+    /// #     horme::sql_query("DELETE FROM users").execute(connection).unwrap();
+    /// horme::insert_into(users)
     ///     .values(&vec![name.eq("Sean"); 3])
     ///     .execute(connection)?;
     /// let names = users.select(name).load::<String>(connection)?;
@@ -144,8 +150,8 @@ pub trait QueryDsl: Sized {
     /// # fn main() {
     /// #     use self::animals::dsl::*;
     /// #     let connection = &mut establish_connection();
-    /// #     diesel::sql_query("DELETE FROM animals").execute(connection).unwrap();
-    /// diesel::insert_into(animals)
+    /// #     horme::sql_query("DELETE FROM animals").execute(connection).unwrap();
+    /// horme::insert_into(animals)
     ///     .values(&vec![
     ///         (species.eq("dog"), name.eq(Some("Jack")), legs.eq(4)),
     ///         (species.eq("dog"), name.eq(None), legs.eq(4)),
@@ -183,7 +189,7 @@ pub trait QueryDsl: Sized {
     /// query as `foo.select(baz)`.
     ///
     /// By default, the select clause will be roughly equivalent to `SELECT *`
-    /// (however, Diesel will list all columns to ensure that they are in the
+    /// (however, Horme will list all columns to ensure that they are in the
     /// order we expect).
     ///
     /// `select` has slightly stricter bounds on its arguments than other
@@ -273,8 +279,8 @@ pub trait QueryDsl: Sized {
     /// #
     /// # fn run_test() -> QueryResult<()> {
     /// #     let connection = &mut establish_connection();
-    /// #     diesel::sql_query("DELETE FROM posts").execute(connection)?;
-    /// #     diesel::insert_into(posts::table)
+    /// #     horme::sql_query("DELETE FROM posts").execute(connection)?;
+    /// #     horme::insert_into(posts::table)
     /// #         .values((posts::user_id.eq(1), posts::title.eq("Sean's Post")))
     /// #         .execute(connection)?;
     /// #     let post_id = posts::table.select(posts::id)
@@ -349,12 +355,12 @@ pub trait QueryDsl: Sized {
     /// is required.
     ///
     /// You will also need to call [`allow_tables_to_appear_in_same_query!`].
-    /// If you are using `diesel print-schema`, this will
+    /// If you are using `horme print-schema`, this will
     /// have been generated for you.
     /// See the documentation for [`allow_tables_to_appear_in_same_query!`] for
     /// details.
     ///
-    /// Diesel expects multi-table joins to be semantically grouped based on the
+    /// Horme expects multi-table joins to be semantically grouped based on the
     /// relationships. For example, `users.inner_join(posts.inner_join(comments))`
     /// is not the same as `users.inner_join(posts).inner_join(comments)`. The first
     /// would deserialize into `(User, (Post, Comment))` and generate the following
@@ -378,7 +384,7 @@ pub trait QueryDsl: Sized {
     ///     INNER JOIN comments ON comments.user_id = users.id
     /// ```
     ///
-    /// The exact generated SQL may change in future diesel version as long as the
+    /// The exact generated SQL may change in future horme version as long as the
     /// generated query continues to produce same results. The currently generated
     /// SQL is referred as ["explicit join"](https://www.postgresql.org/docs/current/explicit-joins.html)
     /// by the PostgreSQL documentation and may have implications on the chosen query plan
@@ -438,7 +444,7 @@ pub trait QueryDsl: Sized {
     /// #     use self::users::dsl::{users, name};
     /// #     use self::posts::dsl::{posts, user_id, title};
     /// #     let connection = &mut establish_connection();
-    /// diesel::insert_into(posts)
+    /// horme::insert_into(posts)
     ///     .values(&vec![
     ///         (user_id.eq(1), title.eq("Sean's post")),
     ///         (user_id.eq(2), title.eq("Sean is a jerk")),
@@ -485,7 +491,7 @@ pub trait QueryDsl: Sized {
     ///     title: String,
     /// }
     ///
-    /// diesel::insert_into(posts)
+    /// horme::insert_into(posts)
     ///     .values(&vec![
     ///         (user_id.eq(1), title.eq("Sean's post")),
     ///         (user_id.eq(2), title.eq("Sean is a jerk")),
@@ -575,8 +581,8 @@ pub trait QueryDsl: Sized {
     /// #
     /// # fn run_test() -> QueryResult<()> {
     /// #     let connection = &mut establish_connection();
-    /// #     diesel::sql_query("DELETE FROM posts").execute(connection)?;
-    /// #     diesel::insert_into(posts::table)
+    /// #     horme::sql_query("DELETE FROM posts").execute(connection)?;
+    /// #     horme::insert_into(posts::table)
     /// #         .values((posts::user_id.eq(1), posts::title.eq("Sean's Post")))
     /// #         .execute(connection)?;
     /// #     let post_id = posts::table.select(posts::id)
@@ -668,8 +674,8 @@ pub trait QueryDsl: Sized {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use schema::animals::dsl::*;
     /// #     let connection = &mut establish_connection();
-    /// #     diesel::delete(animals).execute(connection)?;
-    /// diesel::insert_into(animals)
+    /// #     horme::delete(animals).execute(connection)?;
+    /// horme::insert_into(animals)
     ///     .values(&vec![
     ///         (species.eq("cat"), legs.eq(4), name.eq("Sinatra")),
     ///         (species.eq("dog"), legs.eq(3), name.eq("Fido")),
@@ -707,7 +713,7 @@ pub trait QueryDsl: Sized {
     /// #
     /// # fn main() {
     /// #     use schema::users::dsl::*;
-    /// #     use diesel::result::Error::NotFound;
+    /// #     use horme::result::Error::NotFound;
     /// #     let connection = &mut establish_connection();
     /// let sean = (1, "Sean".to_string());
     /// let tess = (2, "Tess".to_string());
@@ -748,8 +754,8 @@ pub trait QueryDsl: Sized {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection();
-    /// #     diesel::sql_query("DELETE FROM users").execute(connection)?;
-    /// diesel::insert_into(users)
+    /// #     horme::sql_query("DELETE FROM users").execute(connection)?;
+    /// horme::insert_into(users)
     ///     .values(&vec![
     ///         name.eq("Saul"),
     ///         name.eq("Steve"),
@@ -762,7 +768,7 @@ pub trait QueryDsl: Sized {
     ///     .load::<String>(connection)?;
     /// assert_eq!(vec!["Steve", "Stan", "Saul"], ordered_names);
     ///
-    /// diesel::insert_into(users).values(name.eq("Stan")).execute(connection)?;
+    /// horme::insert_into(users).values(name.eq("Stan")).execute(connection)?;
     ///
     /// let data = users.select((name, id))
     ///     .order((name.asc(), id.desc()))
@@ -815,8 +821,8 @@ pub trait QueryDsl: Sized {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection();
-    /// #     diesel::sql_query("DELETE FROM users").execute(connection)?;
-    /// diesel::insert_into(users)
+    /// #     horme::sql_query("DELETE FROM users").execute(connection)?;
+    /// horme::insert_into(users)
     ///     .values(&vec![
     ///         name.eq("Saul"),
     ///         name.eq("Steve"),
@@ -863,8 +869,8 @@ pub trait QueryDsl: Sized {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use self::users::dsl::*;
     /// #     let connection = &mut establish_connection();
-    /// #     diesel::delete(users).execute(connection)?;
-    /// #     diesel::insert_into(users)
+    /// #     horme::delete(users).execute(connection)?;
+    /// #     horme::insert_into(users)
     /// #        .values(&vec![
     /// #            name.eq("Sean"),
     /// #            name.eq("Bastien"),
@@ -912,8 +918,8 @@ pub trait QueryDsl: Sized {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use self::users::dsl::*;
     /// #     let connection = &mut establish_connection();
-    /// #     diesel::delete(users).execute(connection)?;
-    /// #     diesel::insert_into(users)
+    /// #     horme::delete(users).execute(connection)?;
+    /// #     horme::insert_into(users)
     /// #        .values(&vec![
     /// #            name.eq("Sean"),
     /// #            name.eq("Bastien"),
@@ -958,7 +964,7 @@ pub trait QueryDsl: Sized {
     /// Grouping by multiple columns can be achieved by passing a tuple of those
     /// columns.
     ///
-    /// Diesel follows postgresql's group by semantic, this means any column
+    /// Horme follows postgresql's group by semantic, this means any column
     /// appearing in a group by clause is considered to be aggregated. If a
     /// primary key is part of the group by clause every column from the
     /// corresponding table is considered to be aggregated. Select clauses
@@ -978,7 +984,7 @@ pub trait QueryDsl: Sized {
     /// #
     /// # fn run_test() -> QueryResult<()> {
     /// #     use crate::schema::{users, posts};
-    /// #     use diesel::dsl::count;
+    /// #     use horme::dsl::count;
     /// #     let connection = &mut establish_connection();
     /// let data = users::table.inner_join(posts::table)
     ///     .group_by(users::id)
@@ -1009,7 +1015,7 @@ pub trait QueryDsl: Sized {
     /// #
     /// # fn run_test() -> QueryResult<()> {
     /// #     use crate::schema::{users, posts};
-    /// #     use diesel::dsl::count;
+    /// #     use horme::dsl::count;
     /// #     let connection = &mut establish_connection();
     /// let data = users::table.inner_join(posts::table)
     ///     .group_by(users::id)
@@ -1268,7 +1274,7 @@ pub trait QueryDsl: Sized {
     /// # }
     /// ```
     ///
-    /// Diesel queries also have a similar problem to [`Iterator`], where
+    /// Horme queries also have a similar problem to [`Iterator`], where
     /// returning them from a function requires exposing the implementation of that
     /// function. The [`helper_types`][helper_types] module exists to help with this,
     /// but you might want to hide the return type or have it conditionally change.
@@ -1321,7 +1327,7 @@ pub trait QueryDsl: Sized {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::insert_into;
+    /// #     use horme::insert_into;
     /// #     use schema::users::dsl::*;
     /// #     use schema::posts;
     /// #     let connection = &mut establish_connection();
@@ -1410,7 +1416,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::insert_into;
+    /// #     use horme::insert_into;
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection();
     /// let inserted_rows = insert_into(users)
@@ -1455,7 +1461,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// from the database into a type using [`#[derive(Queryable)]`](derive@crate::prelude::Queryable)
     /// you might want to consider
     /// using  [`#[derive(Selectable)]`](derive@crate::prelude::Selectable) +
-    /// `#[diesel(check_for_backend(YourBackendType))]`
+    /// `#[horme(check_for_backend(YourBackendType))]`
     /// to check for mismatching fields at compile time. This drastically improves
     /// the quality of the generated error messages by pointing to concrete type mismatches at
     /// field level.You need to specify the concrete database backend
@@ -1474,7 +1480,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::insert_into;
+    /// #     use horme::insert_into;
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection();
     /// let data = users.select(name)
@@ -1494,7 +1500,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::insert_into;
+    /// #     use horme::insert_into;
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection();
     /// let data = users
@@ -1524,7 +1530,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::insert_into;
+    /// #     use horme::insert_into;
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection();
     /// let data = users
@@ -1589,10 +1595,10 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::insert_into;
+    /// #     use horme::insert_into;
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection();
-    /// use diesel::connection::DefaultLoadingMode;
+    /// use horme::connection::DefaultLoadingMode;
     ///
     /// let data = users.select(name)
     ///     .load_iter::<String, DefaultLoadingMode>(connection)?
@@ -1612,10 +1618,10 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::insert_into;
+    /// #     use horme::insert_into;
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection();
-    /// use diesel::connection::DefaultLoadingMode;
+    /// use horme::connection::DefaultLoadingMode;
     ///
     /// let data = users
     ///     .load_iter::<(i32, String), DefaultLoadingMode>(connection)?
@@ -1645,10 +1651,10 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::insert_into;
+    /// #     use horme::insert_into;
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection();
-    /// use diesel::connection::DefaultLoadingMode;
+    /// use horme::connection::DefaultLoadingMode;
     ///
     /// let data = users
     ///     .load_iter::<User, DefaultLoadingMode>(connection)?
@@ -1696,7 +1702,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// #
     /// # #[cfg(feature = "postgres")]
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::{insert_into, update};
+    /// #     use horme::{insert_into, update};
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection();
     /// let inserted_row = insert_into(users)
@@ -1708,7 +1714,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// let update_result = update(users.find(4))
     ///     .set(name.eq("Jim"))
     ///     .get_result::<(i32, String)>(connection);
-    /// assert_eq!(Err(diesel::NotFound), update_result);
+    /// assert_eq!(Err(horme::NotFound), update_result);
     /// #     Ok(())
     /// # }
     /// #
@@ -1759,7 +1765,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection();
-    /// diesel::insert_into(users)
+    /// horme::insert_into(users)
     ///     .values(&vec![name.eq("Sean"), name.eq("Pascal")])
     ///     .execute(connection)?;
     ///
@@ -1769,7 +1775,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// let not_found = users
     ///     .filter(name.eq("Foo"))
     ///     .first::<(i32, String)>(connection);
-    /// assert_eq!(Err(diesel::NotFound), not_found);
+    /// assert_eq!(Err(horme::NotFound), not_found);
     /// #     Ok(())
     /// # }
     /// ```

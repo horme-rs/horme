@@ -1,6 +1,6 @@
 use std::marker::PhantomData;
 
-use crate::backend::{sql_dialect, DieselReserveSpecialization};
+use crate::backend::{sql_dialect, HormeReserveSpecialization};
 use crate::dsl::AsExprOf;
 use crate::expression::subselect::ValidSubselect;
 use crate::expression::*;
@@ -28,7 +28,7 @@ use crate::sql_types::{BigInt, BoolOrNullableBool, IntoNullable};
 /// Using this type directly is only meaningful for custom backends
 /// that need to provide a custom [`QueryFragment`] implementation
 #[allow(missing_debug_implementations)]
-#[diesel_derives::__diesel_public_if(
+#[horme_macros::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
     public_fields(
         select,
@@ -216,7 +216,7 @@ impl<'a, ST, QS, DB, GB>
 where
     DB: Backend<
             SelectStatementSyntax = sql_dialect::select_statement_syntax::AnsiSqlSelectStatement,
-        > + DieselReserveSpecialization,
+        > + HormeReserveSpecialization,
     QS: QueryFragment<DB>,
     BoxedLimitOffsetClause<'a, DB>: QueryFragment<DB>,
 {

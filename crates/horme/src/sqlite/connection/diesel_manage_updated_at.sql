@@ -1,4 +1,4 @@
-CREATE TRIGGER __diesel_manage_updated_at_{table_name}
+CREATE TRIGGER __horme_manage_updated_at_{table_name}
 AFTER UPDATE ON {table_name}
 FOR EACH ROW WHEN
   old.updated_at IS NULL AND

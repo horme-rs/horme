@@ -1,5 +1,5 @@
 use proc_macro2::TokenStream;
-use quote::quote;
+use quote::{quote, quote_spanned};
 use syn::spanned::Spanned as _;
 use syn::{parse_quote, DeriveInput, Expr, Path, Result, Type};
 
@@ -46,9 +46,20 @@ pub fn derive(item: DeriveInput) -> Result<TokenStream> {
     let mut ref_field_assign = Vec::with_capacity(fields_for_update.len());
 
     for field in fields_for_update {
+        // skip this field while generating the update
+        if field.skip_update() {
+            continue;
+        }
         // Use field-level attr. with fallback to the struct-level one.
         let treat_none_as_null = match &field.treat_none_as_null {
             Some(attr) => {
+                if let Some(embed) = &field.embed {
+                    return Err(syn::Error::new(
+                        embed.attribute_span,
+                        "`embed` and `treat_none_as_default_value` are mutually exclusive",
+                    ));
+                }
+
                 if !is_option_ty(&field.ty) {
                     return Err(syn::Error::new(
                         field.ty.span(),
@@ -61,8 +72,8 @@ pub fn derive(item: DeriveInput) -> Result<TokenStream> {
             None => treat_none_as_null,
         };
 
-        match field.serialize_as.as_ref() {
-            Some(AttributeSpanWrapper { item: ty, .. }) => {
+        match (field.serialize_as.as_ref(), field.embed()) {
+            (Some(AttributeSpanWrapper { item: ty, .. }), false) => {
                 direct_field_ty.push(field_changeset_ty_serialize_as(
                     field,
                     table_name,
@@ -78,7 +89,19 @@ pub fn derive(item: DeriveInput) -> Result<TokenStream> {
 
                 generate_borrowed_changeset = false; // as soon as we hit one field with #[horme(serialize_as)] there is no point in generating the impl of AsChangeset for borrowed structs
             }
-            None => {
+            (Some(AttributeSpanWrapper { attribute_span, .. }), true) => {
+                return Err(syn::Error::new(
+                    *attribute_span,
+                    "`#[horme(embed)]` cannot be combined with `#[horme(serialize_as)]`",
+                ));
+            }
+            (None, true) => {
+                direct_field_ty.push(field_changeset_ty_embed(field, None));
+                direct_field_assign.push(field_changeset_expr_embed(field, None));
+                ref_field_ty.push(field_changeset_ty_embed(field, Some(quote!(&'update))));
+                ref_field_assign.push(field_changeset_expr_embed(field, Some(quote!(&))));
+            }
+            (None, false) => {
                 direct_field_ty.push(field_changeset_ty(
                     field,
                     table_name,
@@ -151,14 +174,24 @@ pub fn derive(item: DeriveInput) -> Result<TokenStream> {
     )))
 }
 
+fn field_changeset_ty_embed(field: &Field, lifetime: Option<TokenStream>) -> TokenStream {
+    let field_ty = &field.ty;
+    let span = field.span;
+    quote_spanned!(span=> #lifetime #field_ty)
+}
+
+fn field_changeset_expr_embed(field: &Field, lifetime: Option<TokenStream>) -> TokenStream {
+    let field_name = &field.name;
+    quote!(#lifetime self.#field_name)
+}
+
 fn field_changeset_ty(
     field: &Field,
     table_name: &Path,
     lifetime: Option<TokenStream>,
     treat_none_as_null: bool,
 ) -> Result<TokenStream> {
-    let column_name = field.column_name()?;
-    column_name.valid_ident()?;
+    let column_name = field.column_name()?.to_ident()?;
     if !treat_none_as_null && is_option_ty(&field.ty) {
         let field_ty = inner_of_option_ty(&field.ty);
         Ok(
@@ -177,8 +210,7 @@ fn field_changeset_expr(
     treat_none_as_null: bool,
 ) -> Result<TokenStream> {
     let field_name = &field.name;
-    let column_name = field.column_name()?;
-    column_name.valid_ident()?;
+    let column_name = field.column_name()?.to_ident()?;
     if !treat_none_as_null && is_option_ty(&field.ty) {
         if lifetime.is_some() {
             Ok(quote!(self.#field_name.as_ref().map(|x| #table_name::#column_name.eq(x))))
@@ -196,8 +228,7 @@ fn field_changeset_ty_serialize_as(
     ty: &Type,
     treat_none_as_null: bool,
 ) -> Result<TokenStream> {
-    let column_name = field.column_name()?;
-    column_name.valid_ident()?;
+    let column_name = field.column_name()?.to_ident()?;
     if !treat_none_as_null && is_option_ty(&field.ty) {
         let inner_ty = inner_of_option_ty(ty);
         Ok(quote!(std::option::Option<horme::dsl::Eq<#table_name::#column_name, #inner_ty>>))
@@ -213,8 +244,7 @@ fn field_changeset_expr_serialize_as(
     treat_none_as_null: bool,
 ) -> Result<TokenStream> {
     let field_name = &field.name;
-    let column_name = field.column_name()?;
-    column_name.valid_ident()?;
+    let column_name = field.column_name()?.to_ident()?;
     let column: Expr = parse_quote!(#table_name::#column_name);
     if !treat_none_as_null && is_option_ty(&field.ty) {
         Ok(quote!(self.#field_name.map(|x| #column.eq(::std::convert::Into::<#ty>::into(x)))))

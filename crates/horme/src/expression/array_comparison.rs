@@ -188,7 +188,7 @@ impl_selectable_expression!(NotIn<T, U>);
 /// This trait describes how a type is transformed to the
 /// `IN (values)` value expression
 ///
-/// Diesel provided several implementations here:
+/// Horme provided several implementations here:
 ///
 ///  - An implementation for any [`Iterator`] over values
 ///    that implement [`AsExpression<ST>`] for the corresponding
@@ -205,7 +205,7 @@ pub trait AsInExpression<T: SqlType> {
     /// Type of the expression returned by [AsInExpression::as_in_expression]
     type InExpression: InExpression<SqlType = T>;
 
-    /// Construct the diesel query dsl representation of
+    /// Construct the horme query dsl representation of
     /// the `IN (values)` clause for the given type
     #[allow(clippy::wrong_self_convention)]
     // That's a public api, we cannot just change it to
@@ -296,7 +296,7 @@ where
 /// implementation does generate one bind per value
 /// in the `values` field.
 ///
-/// Diesel provides an optimized implementation for Postgresql
+/// Horme provides an optimized implementation for Postgresql
 /// like database systems that bind all values with one
 /// bind value of the type `Array<ST>` instead.
 #[derive(Debug, Clone)]

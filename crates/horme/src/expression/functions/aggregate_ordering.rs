@@ -9,7 +9,7 @@ define_sql_function! {
     ///
     /// ```rust
     /// # include!("../../doctest_setup.rs");
-    /// # use diesel::dsl::*;
+    /// # use horme::dsl::*;
     /// #
     /// # fn main() {
     /// #     use schema::animals::dsl::*;
@@ -28,7 +28,7 @@ define_sql_function! {
     ///
     /// ```rust
     /// # include!("../../doctest_setup.rs");
-    /// # use diesel::dsl::*;
+    /// # use horme::dsl::*;
     /// #
     /// # fn main() {
     /// #     use schema::animals::dsl::*;

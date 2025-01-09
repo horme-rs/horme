@@ -14,7 +14,7 @@ It currently supports the following database systems:
 
 and the following crates:
 
-* Diesel
+* Horme
 * [SQLx](https://github.com/launchbadge/sqlx)
 * [Rustorm](https://github.com/ivanceras/rustorm)
 * [Quaint](https://github.com/prisma/quaint)

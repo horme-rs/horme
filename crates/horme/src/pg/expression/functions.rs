@@ -89,21 +89,21 @@ define_sql_function! {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// # use diesel::pg::sql_types::{Range, Multirange};
-    /// # use diesel::dsl::lower;
+    /// # use horme::pg::sql_types::{Range, Multirange};
+    /// # use horme::dsl::lower;
     /// #     use std::collections::Bound;
-    /// #     use diesel::sql_types::{Nullable, Integer, Array};
+    /// #     use horme::sql_types::{Nullable, Integer, Array};
     /// #     let connection = &mut establish_connection();
-    /// let int = diesel::select(lower::<Range<_>,  _>(1..2)).get_result::<Option<i32>>(connection)?;
+    /// let int = horme::select(lower::<Range<_>,  _>(1..2)).get_result::<Option<i32>>(connection)?;
     /// assert_eq!(Some(1), int);
     ///
-    /// let int = diesel::select(lower::<Range<_>, _>(..2)).get_result::<Option<i32>>(connection)?;
+    /// let int = horme::select(lower::<Range<_>, _>(..2)).get_result::<Option<i32>>(connection)?;
     /// assert_eq!(None, int);
     ///
-    /// let int = diesel::select(lower::<Nullable<Range<_>>, _>(None::<std::ops::Range<i32>>)).get_result::<Option<i32>>(connection)?;
+    /// let int = horme::select(lower::<Nullable<Range<_>>, _>(None::<std::ops::Range<i32>>)).get_result::<Option<i32>>(connection)?;
     /// assert_eq!(None, int);
     ///
-    /// let int = diesel::select(lower::<Multirange<_>, _>(vec![5..7])).get_result::<Option<i32>>(connection)?;
+    /// let int = horme::select(lower::<Multirange<_>, _>(vec![5..7])).get_result::<Option<i32>>(connection)?;
     /// assert_eq!(Some(5), int);
     /// #     Ok(())
     /// # }
@@ -127,21 +127,21 @@ define_sql_function! {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// # use diesel::pg::sql_types::{Range, Multirange};
-    /// # use diesel::dsl::upper;
+    /// # use horme::pg::sql_types::{Range, Multirange};
+    /// # use horme::dsl::upper;
     /// #     use std::collections::Bound;
-    /// #     use diesel::sql_types::{Nullable, Integer, Array};
+    /// #     use horme::sql_types::{Nullable, Integer, Array};
     /// #     let connection = &mut establish_connection();
-    /// let int = diesel::select(upper::<Range<_>,  _>(1..2)).get_result::<Option<i32>>(connection)?;
+    /// let int = horme::select(upper::<Range<_>,  _>(1..2)).get_result::<Option<i32>>(connection)?;
     /// assert_eq!(Some(2), int);
     ///
-    /// let int = diesel::select(upper::<Range<_>, _>(1..)).get_result::<Option<i32>>(connection)?;
+    /// let int = horme::select(upper::<Range<_>, _>(1..)).get_result::<Option<i32>>(connection)?;
     /// assert_eq!(None, int);
     ///
-    /// let int = diesel::select(upper::<Nullable<Range<_>>, _>(None::<std::ops::Range<i32>>)).get_result::<Option<i32>>(connection)?;
+    /// let int = horme::select(upper::<Nullable<Range<_>>, _>(None::<std::ops::Range<i32>>)).get_result::<Option<i32>>(connection)?;
     /// assert_eq!(None, int);
     ///
-    /// let int = diesel::select(upper::<Multirange<_>, _>(vec![5..7])).get_result::<Option<i32>>(connection)?;
+    /// let int = horme::select(upper::<Multirange<_>, _>(vec![5..7])).get_result::<Option<i32>>(connection)?;
     /// assert_eq!(Some(7), int);
     /// #     Ok(())
     /// # }
@@ -163,21 +163,21 @@ define_sql_function! {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// # use diesel::pg::sql_types::{Range, Multirange};
-    /// # use diesel::dsl::isempty;
+    /// # use horme::pg::sql_types::{Range, Multirange};
+    /// # use horme::dsl::isempty;
     /// #     use std::collections::Bound;
-    /// #     use diesel::sql_types::{Nullable, Integer, Array};
+    /// #     use horme::sql_types::{Nullable, Integer, Array};
     /// #     let connection = &mut establish_connection();
-    /// let int = diesel::select(isempty::<Range<Integer>,  _>(1..5)).get_result::<bool>(connection)?;
+    /// let int = horme::select(isempty::<Range<Integer>,  _>(1..5)).get_result::<bool>(connection)?;
     /// assert_eq!(false, int);
     ///
-    /// let int = diesel::select(isempty::<Range<Integer>, _>(1..1)).get_result::<bool>(connection)?;
+    /// let int = horme::select(isempty::<Range<Integer>, _>(1..1)).get_result::<bool>(connection)?;
     /// assert_eq!(true, int);
     ///
-    /// let int = diesel::select(isempty::<Nullable<Range<Integer>>, _>(None::<std::ops::Range<i32>>)).get_result::<Option<bool>>(connection)?;
+    /// let int = horme::select(isempty::<Nullable<Range<Integer>>, _>(None::<std::ops::Range<i32>>)).get_result::<Option<bool>>(connection)?;
     /// assert_eq!(None, int);
     ///
-    /// let int = diesel::select(isempty::<Multirange<Integer>, _>(vec![5..7])).get_result::<bool>(connection)?;
+    /// let int = horme::select(isempty::<Multirange<Integer>, _>(vec![5..7])).get_result::<bool>(connection)?;
     /// assert_eq!(false, int);
     /// #     Ok(())
     /// # }
@@ -199,21 +199,21 @@ define_sql_function! {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// # use diesel::pg::sql_types::{Range, Multirange};
-    /// # use diesel::dsl::lower_inc;
+    /// # use horme::pg::sql_types::{Range, Multirange};
+    /// # use horme::dsl::lower_inc;
     /// #     use std::collections::Bound;
-    /// #     use diesel::sql_types::{Nullable, Integer, Array};
+    /// #     use horme::sql_types::{Nullable, Integer, Array};
     /// #     let connection = &mut establish_connection();
-    /// let int = diesel::select(lower_inc::<Range<Integer>,  _>(1..5)).get_result::<bool>(connection)?;
+    /// let int = horme::select(lower_inc::<Range<Integer>,  _>(1..5)).get_result::<bool>(connection)?;
     /// assert_eq!(true, int);
     ///
-    /// let int = diesel::select(lower_inc::<Range<Integer>, _>(..5)).get_result::<bool>(connection)?;
+    /// let int = horme::select(lower_inc::<Range<Integer>, _>(..5)).get_result::<bool>(connection)?;
     /// assert_eq!(false, int);
     ///
-    /// let int = diesel::select(lower_inc::<Nullable<Range<Integer>>, _>(None::<std::ops::Range<i32>>)).get_result::<Option<bool>>(connection)?;
+    /// let int = horme::select(lower_inc::<Nullable<Range<Integer>>, _>(None::<std::ops::Range<i32>>)).get_result::<Option<bool>>(connection)?;
     /// assert_eq!(None, int);
     ///
-    /// let int = diesel::select(lower_inc::<Multirange<Integer>, _>(vec![5..7])).get_result::<bool>(connection)?;
+    /// let int = horme::select(lower_inc::<Multirange<Integer>, _>(vec![5..7])).get_result::<bool>(connection)?;
     /// assert_eq!(true, int);
     /// #     Ok(())
     /// # }
@@ -235,18 +235,18 @@ define_sql_function! {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// # use diesel::pg::sql_types::{Range, Multirange};
-    /// # use diesel::dsl::upper_inc;
+    /// # use horme::pg::sql_types::{Range, Multirange};
+    /// # use horme::dsl::upper_inc;
     /// #     use std::collections::Bound;
-    /// #     use diesel::sql_types::{Nullable, Integer, Array};
+    /// #     use horme::sql_types::{Nullable, Integer, Array};
     /// #     let connection = &mut establish_connection();
-    /// let int = diesel::select(upper_inc::<Range<Integer>,  _>(1..5)).get_result::<bool>(connection)?;
+    /// let int = horme::select(upper_inc::<Range<Integer>,  _>(1..5)).get_result::<bool>(connection)?;
     /// assert_eq!(false, int);
     ///
-    /// let int = diesel::select(upper_inc::<Nullable<Range<Integer>>, _>(None::<std::ops::Range<i32>>)).get_result::<Option<bool>>(connection)?;
+    /// let int = horme::select(upper_inc::<Nullable<Range<Integer>>, _>(None::<std::ops::Range<i32>>)).get_result::<Option<bool>>(connection)?;
     /// assert_eq!(None, int);
     ///
-    /// let int = diesel::select(upper_inc::<Multirange<Integer>, _>(vec![5..7])).get_result::<bool>(connection)?;
+    /// let int = horme::select(upper_inc::<Multirange<Integer>, _>(vec![5..7])).get_result::<bool>(connection)?;
     /// assert_eq!(false, int);
     /// #     Ok(())
     /// # }
@@ -268,21 +268,21 @@ define_sql_function! {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// # use diesel::pg::sql_types::{Range, Multirange};
-    /// # use diesel::dsl::lower_inf;
+    /// # use horme::pg::sql_types::{Range, Multirange};
+    /// # use horme::dsl::lower_inf;
     /// #     use std::collections::Bound;
-    /// #     use diesel::sql_types::{Nullable, Integer, Array};
+    /// #     use horme::sql_types::{Nullable, Integer, Array};
     /// #     let connection = &mut establish_connection();
-    /// let int = diesel::select(lower_inf::<Range<Integer>,  _>(1..5)).get_result::<bool>(connection)?;
+    /// let int = horme::select(lower_inf::<Range<Integer>,  _>(1..5)).get_result::<bool>(connection)?;
     /// assert_eq!(false, int);
     ///
-    /// let int = diesel::select(lower_inf::<Range<Integer>,  _>(..5)).get_result::<bool>(connection)?;
+    /// let int = horme::select(lower_inf::<Range<Integer>,  _>(..5)).get_result::<bool>(connection)?;
     /// assert_eq!(true, int);
     ///
-    /// let int = diesel::select(lower_inf::<Nullable<Range<Integer>>, _>(None::<std::ops::Range<i32>>)).get_result::<Option<bool>>(connection)?;
+    /// let int = horme::select(lower_inf::<Nullable<Range<Integer>>, _>(None::<std::ops::Range<i32>>)).get_result::<Option<bool>>(connection)?;
     /// assert_eq!(None, int);
     ///
-    /// let int = diesel::select(lower_inf::<Multirange<Integer>, _>(vec![5..7])).get_result::<bool>(connection)?;
+    /// let int = horme::select(lower_inf::<Multirange<Integer>, _>(vec![5..7])).get_result::<bool>(connection)?;
     /// assert_eq!(false, int);
     /// #     Ok(())
     /// # }
@@ -304,21 +304,21 @@ define_sql_function! {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// # use diesel::pg::sql_types::{Range, Multirange};
-    /// # use diesel::dsl::upper_inf;
+    /// # use horme::pg::sql_types::{Range, Multirange};
+    /// # use horme::dsl::upper_inf;
     /// #     use std::collections::Bound;
-    /// #     use diesel::sql_types::{Nullable, Integer, Array};
+    /// #     use horme::sql_types::{Nullable, Integer, Array};
     /// #     let connection = &mut establish_connection();
-    /// let int = diesel::select(upper_inf::<Range<Integer>,  _>(1..5)).get_result::<bool>(connection)?;
+    /// let int = horme::select(upper_inf::<Range<Integer>,  _>(1..5)).get_result::<bool>(connection)?;
     /// assert_eq!(false, int);
     ///
-    /// let int = diesel::select(upper_inf::<Range<Integer>,  _>(1..)).get_result::<bool>(connection)?;
+    /// let int = horme::select(upper_inf::<Range<Integer>,  _>(1..)).get_result::<bool>(connection)?;
     /// assert_eq!(true, int);
     ///
-    /// let int = diesel::select(upper_inf::<Nullable<Range<Integer>>, _>(None::<std::ops::Range<i32>>)).get_result::<Option<bool>>(connection)?;
+    /// let int = horme::select(upper_inf::<Nullable<Range<Integer>>, _>(None::<std::ops::Range<i32>>)).get_result::<Option<bool>>(connection)?;
     /// assert_eq!(None, int);
     ///
-    /// let int = diesel::select(upper_inf::<Multirange<Integer>, _>(vec![5..7])).get_result::<bool>(connection)?;
+    /// let int = horme::select(upper_inf::<Multirange<Integer>, _>(vec![5..7])).get_result::<bool>(connection)?;
     /// assert_eq!(false, int);
     /// #     Ok(())
     /// # }
@@ -340,21 +340,21 @@ define_sql_function! {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// # use diesel::pg::sql_types::{Range, Multirange};
-    /// # use diesel::dsl::range_merge;
+    /// # use horme::pg::sql_types::{Range, Multirange};
+    /// # use horme::dsl::range_merge;
     /// #     use std::collections::Bound;
-    /// #     use diesel::sql_types::{Nullable, Integer, Array};
+    /// #     use horme::sql_types::{Nullable, Integer, Array};
     /// #     let connection = &mut establish_connection();
-    /// let int = diesel::select(range_merge::<Range<Integer>, Range<_>,  _, _>(5..11, 10..)).get_result::<(Bound<i32>, Bound<i32>)>(connection)?;
+    /// let int = horme::select(range_merge::<Range<Integer>, Range<_>,  _, _>(5..11, 10..)).get_result::<(Bound<i32>, Bound<i32>)>(connection)?;
     /// assert_eq!((Bound::Included(5), Bound::Unbounded), int);
     ///
-    /// let int = diesel::select(range_merge::<Range<Integer>, Range<_>,  _, _>(1..3, 7..10)).get_result::<(Bound<i32>, Bound<i32>)>(connection)?;
+    /// let int = horme::select(range_merge::<Range<Integer>, Range<_>,  _, _>(1..3, 7..10)).get_result::<(Bound<i32>, Bound<i32>)>(connection)?;
     /// assert_eq!((Bound::Included(1), Bound::Excluded(10)), int);
     ///
-    /// let int = diesel::select(range_merge::<Nullable<Range<Integer>>, Nullable<Range<_>>,  _, _>(None::<std::ops::Range<i32>>, 7..10)).get_result::<Option<(Bound<i32>, Bound<i32>)>>(connection)?;
+    /// let int = horme::select(range_merge::<Nullable<Range<Integer>>, Nullable<Range<_>>,  _, _>(None::<std::ops::Range<i32>>, 7..10)).get_result::<Option<(Bound<i32>, Bound<i32>)>>(connection)?;
     /// assert_eq!(None, int);
     ///
-    /// let int = diesel::select(range_merge::<Nullable<Range<Integer>>, Nullable<Range<_>>,  _, _>(1..3, None::<std::ops::Range<i32>>)).get_result::<Option<(Bound<i32>, Bound<i32>)>>(connection)?;
+    /// let int = horme::select(range_merge::<Nullable<Range<Integer>>, Nullable<Range<_>>,  _, _>(1..3, None::<std::ops::Range<i32>>)).get_result::<Option<(Bound<i32>, Bound<i32>)>>(connection)?;
     /// assert_eq!(None, int);
     /// #     Ok(())
     /// # }
@@ -376,15 +376,15 @@ define_sql_function! {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// # use diesel::pg::sql_types::{Range, Multirange};
-    /// # use diesel::dsl::multirange_merge;
+    /// # use horme::pg::sql_types::{Range, Multirange};
+    /// # use horme::dsl::multirange_merge;
     /// #     use std::collections::Bound;
-    /// #     use diesel::sql_types::{Nullable, Integer, Array};
+    /// #     use horme::sql_types::{Nullable, Integer, Array};
     /// #     let connection = &mut establish_connection();
-    /// let int = diesel::select(multirange_merge::<Multirange<Integer>, _>(vec![1..3, 7..10])).get_result::<(Bound<i32>, Bound<i32>)>(connection)?;
+    /// let int = horme::select(multirange_merge::<Multirange<Integer>, _>(vec![1..3, 7..10])).get_result::<(Bound<i32>, Bound<i32>)>(connection)?;
     /// assert_eq!((Bound::Included(1), Bound::Excluded(10)), int);
     ///
-    /// let int = diesel::select(multirange_merge::<Nullable<Multirange<Integer>>, _>(None::<Vec<std::ops::Range<i32>>>)).get_result::<Option<(Bound<i32>, Bound<i32>)>>(connection)?;
+    /// let int = horme::select(multirange_merge::<Nullable<Multirange<Integer>>, _>(None::<Vec<std::ops::Range<i32>>>)).get_result::<Option<(Bound<i32>, Bound<i32>)>>(connection)?;
     /// assert_eq!(None, int);
     /// #     Ok(())
     /// # }
@@ -417,13 +417,13 @@ define_sql_function! {
     /// #     use self::posts::dsl::*;
     /// #     use std::collections::Bound;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS posts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE posts (id SERIAL PRIMARY KEY, versions INT4RANGE NOT NULL)").execute(conn).unwrap();
+    /// #     horme::sql_query("DROP TABLE IF EXISTS posts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE posts (id SERIAL PRIMARY KEY, versions INT4RANGE NOT NULL)").execute(conn).unwrap();
     /// #
-    /// use diesel::dsl::int4range;
-    /// use diesel::pg::sql_types::RangeBound;
+    /// use horme::dsl::int4range;
+    /// use horme::pg::sql_types::RangeBound;
     ///
-    /// diesel::insert_into(posts)
+    /// horme::insert_into(posts)
     ///     .values(&[
     ///        versions.eq(int4range(Some(3), Some(5), RangeBound::LowerBoundInclusiveUpperBoundInclusive)),
     ///        versions.eq(int4range(None, Some(2), RangeBound::LowerBoundInclusiveUpperBoundExclusive)),
@@ -465,13 +465,13 @@ define_sql_function! {
     /// #     use self::posts::dsl::*;
     /// #     use std::collections::Bound;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS posts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE posts (id SERIAL PRIMARY KEY, versions INT8RANGE NOT NULL)").execute(conn).unwrap();
+    /// #     horme::sql_query("DROP TABLE IF EXISTS posts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE posts (id SERIAL PRIMARY KEY, versions INT8RANGE NOT NULL)").execute(conn).unwrap();
     /// #
-    /// use diesel::dsl::int8range;
-    /// use diesel::pg::sql_types::RangeBound;
+    /// use horme::dsl::int8range;
+    /// use horme::pg::sql_types::RangeBound;
     ///
-    /// diesel::insert_into(posts)
+    /// horme::insert_into(posts)
     ///     .values(&[
     ///        versions.eq(int8range(Some(3), Some(5), RangeBound::LowerBoundInclusiveUpperBoundInclusive)),
     ///        versions.eq(int8range(None, Some(2), RangeBound::LowerBoundInclusiveUpperBoundExclusive)),
@@ -515,14 +515,14 @@ define_sql_function! {
     /// #     use self::posts::dsl::*;
     /// #     use std::collections::Bound;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS posts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE posts (id SERIAL PRIMARY KEY, versions NUMRANGE NOT NULL)").execute(conn).unwrap();
+    /// #     horme::sql_query("DROP TABLE IF EXISTS posts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE posts (id SERIAL PRIMARY KEY, versions NUMRANGE NOT NULL)").execute(conn).unwrap();
     /// #
     /// # use bigdecimal::BigDecimal;
-    /// use diesel::dsl::numrange;
-    /// use diesel::pg::sql_types::RangeBound;
+    /// use horme::dsl::numrange;
+    /// use horme::pg::sql_types::RangeBound;
     ///
-    /// diesel::insert_into(posts)
+    /// horme::insert_into(posts)
     ///     .values(&[
     ///        versions.eq(numrange(Some(BigDecimal::from(3)), Some(BigDecimal::from(5)), RangeBound::LowerBoundInclusiveUpperBoundInclusive)),
     ///        versions.eq(numrange(None, Some(BigDecimal::from(2)), RangeBound::LowerBoundInclusiveUpperBoundExclusive)),
@@ -566,14 +566,14 @@ define_sql_function! {
     /// #     use self::posts::dsl::*;
     /// #     use std::collections::Bound;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS posts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE posts (id SERIAL PRIMARY KEY, versions TSRANGE NOT NULL)").execute(conn).unwrap();
+    /// #     horme::sql_query("DROP TABLE IF EXISTS posts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE posts (id SERIAL PRIMARY KEY, versions TSRANGE NOT NULL)").execute(conn).unwrap();
     /// #
-    /// use diesel::dsl::tsrange;
-    /// use diesel::pg::sql_types::RangeBound;
+    /// use horme::dsl::tsrange;
+    /// use horme::pg::sql_types::RangeBound;
     /// use time::{PrimitiveDateTime, macros::datetime};
     ///
-    /// diesel::insert_into(posts)
+    /// horme::insert_into(posts)
     ///     .values(&[
     ///        versions.eq(tsrange(Some(datetime!(2020-01-01 0:00)), Some(datetime!(2021-01-01 0:00)), RangeBound::LowerBoundInclusiveUpperBoundInclusive)),
     ///        versions.eq(tsrange(None, Some(datetime!(2020-01-01 0:00)), RangeBound::LowerBoundInclusiveUpperBoundExclusive)),
@@ -617,14 +617,14 @@ define_sql_function! {
     /// #     use self::posts::dsl::*;
     /// #     use std::collections::Bound;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS posts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE posts (id SERIAL PRIMARY KEY, versions TSTZRANGE NOT NULL)").execute(conn).unwrap();
+    /// #     horme::sql_query("DROP TABLE IF EXISTS posts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE posts (id SERIAL PRIMARY KEY, versions TSTZRANGE NOT NULL)").execute(conn).unwrap();
     /// #
-    /// use diesel::dsl::tstzrange;
-    /// use diesel::pg::sql_types::RangeBound;
+    /// use horme::dsl::tstzrange;
+    /// use horme::pg::sql_types::RangeBound;
     /// use time::{OffsetDateTime, macros::datetime};
     ///
-    /// diesel::insert_into(posts)
+    /// horme::insert_into(posts)
     ///     .values(&[
     ///        versions.eq(tstzrange(Some(datetime!(2020-01-01 0:00 UTC)), Some(datetime!(2021-01-01 0:00 -3)), RangeBound::LowerBoundInclusiveUpperBoundInclusive)),
     ///        versions.eq(tstzrange(None, Some(datetime!(2020-01-01 0:00 +2)), RangeBound::LowerBoundInclusiveUpperBoundExclusive)),
@@ -668,14 +668,14 @@ define_sql_function! {
     /// #     use self::posts::dsl::*;
     /// #     use std::collections::Bound;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("DROP TABLE IF EXISTS posts").execute(conn).unwrap();
-    /// #     diesel::sql_query("CREATE TABLE posts (id SERIAL PRIMARY KEY, versions DATERANGE NOT NULL)").execute(conn).unwrap();
+    /// #     horme::sql_query("DROP TABLE IF EXISTS posts").execute(conn).unwrap();
+    /// #     horme::sql_query("CREATE TABLE posts (id SERIAL PRIMARY KEY, versions DATERANGE NOT NULL)").execute(conn).unwrap();
     /// #
-    /// use diesel::dsl::daterange;
-    /// use diesel::pg::sql_types::RangeBound;
+    /// use horme::dsl::daterange;
+    /// use horme::pg::sql_types::RangeBound;
     /// use time::{Date, macros::date};
     ///
-    /// diesel::insert_into(posts)
+    /// horme::insert_into(posts)
     ///     .values(&[
     ///        versions.eq(daterange(Some(date!(2020-01-01)), Some(date!(2021-01-01)), RangeBound::LowerBoundInclusiveUpperBoundInclusive)),
     ///        versions.eq(daterange(None, Some(date!(2020-01-01)), RangeBound::LowerBoundInclusiveUpperBoundExclusive)),
@@ -708,22 +708,22 @@ define_sql_function! {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::array_append;
-    /// #     use diesel::sql_types::{Nullable, Integer, Array};
+    /// #     use horme::dsl::array_append;
+    /// #     use horme::sql_types::{Nullable, Integer, Array};
     /// #     let connection = &mut establish_connection();
-    /// let ints = diesel::select(array_append::<Array<_>, Integer, _, _>(vec![1, 2], 3))
+    /// let ints = horme::select(array_append::<Array<_>, Integer, _, _>(vec![1, 2], 3))
     ///     .get_result::<Vec<i32>>(connection)?;
     /// assert_eq!(vec![1, 2, 3], ints);
     ///
-    /// let ints = diesel::select(array_append::<Array<_>, Nullable<Integer>, _, _>(vec![Some(1), Some(2)], None::<i32>))
+    /// let ints = horme::select(array_append::<Array<_>, Nullable<Integer>, _, _>(vec![Some(1), Some(2)], None::<i32>))
     ///     .get_result::<Vec<Option<i32>>>(connection)?;
     /// assert_eq!(vec![Some(1), Some(2), None], ints);
     ///
-    /// let ints = diesel::select(array_append::<Nullable<Array<_>>, Integer, _, _>(None::<Vec<i32>>, 3))
+    /// let ints = horme::select(array_append::<Nullable<Array<_>>, Integer, _, _>(None::<Vec<i32>>, 3))
     ///     .get_result::<Vec<i32>>(connection)?;
     /// assert_eq!(vec![3], ints);
     ///
-    /// let ints = diesel::select(array_append::<Nullable<Array<_>>, Nullable<Integer>, _, _>(None::<Vec<i32>>, None::<i32>))
+    /// let ints = horme::select(array_append::<Nullable<Array<_>>, Nullable<Integer>, _, _>(None::<Vec<i32>>, None::<i32>))
     ///     .get_result::<Vec<Option<i32>>>(connection)?;
     /// assert_eq!(vec![None], ints);
     /// #     Ok(())
@@ -746,21 +746,21 @@ define_sql_function! {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::array_replace;
-    /// #     use diesel::sql_types::{Nullable, Integer, Array};
+    /// #     use horme::dsl::array_replace;
+    /// #     use horme::sql_types::{Nullable, Integer, Array};
     /// #     let connection = &mut establish_connection();
-    /// let ints = diesel::select(array_replace::<Array<_>, Integer, _, _, _>(vec![1, 2, 5, 4], 5, 3))
+    /// let ints = horme::select(array_replace::<Array<_>, Integer, _, _, _>(vec![1, 2, 5, 4], 5, 3))
     ///     .get_result::<Vec<i32>>(connection)?;
     /// assert_eq!(vec![1, 2, 3, 4], ints);
     ///
-    /// let ints = diesel::select(array_replace::<Array<_>, Nullable<Integer>, _, _, _>(vec![Some(1), Some(2), Some(3)], Some(3), None::<i32>))
+    /// let ints = horme::select(array_replace::<Array<_>, Nullable<Integer>, _, _, _>(vec![Some(1), Some(2), Some(3)], Some(3), None::<i32>))
     ///     .get_result::<Vec<Option<i32>>>(connection)?;
     /// assert_eq!(vec![Some(1), Some(2), None], ints);
     ///
-    /// let ints = diesel::select(array_replace::<Nullable<Array<_>>, Integer, _, _, _>(None::<Vec<i32>>, 1, 2))
+    /// let ints = horme::select(array_replace::<Nullable<Array<_>>, Integer, _, _, _>(None::<Vec<i32>>, 1, 2))
     ///     .get_result::<Option<Vec<i32>>>(connection)?;
     ///
-    /// let ints = diesel::select(array_replace::<Nullable<Array<_>>, Nullable<Integer>, _, _, _>(None::<Vec<i32>>, None::<i32>, Some(1)))
+    /// let ints = horme::select(array_replace::<Nullable<Array<_>>, Nullable<Integer>, _, _, _>(None::<Vec<i32>>, None::<i32>, Some(1)))
     ///     .get_result::<Option<Vec<Option<i32>>>>(connection)?;
     /// assert_eq!(None, ints);
     /// #    Ok(())
@@ -782,19 +782,19 @@ define_sql_function! {
     /// #    run_test().unwrap();
     /// # }
     /// # fn run_test()->QueryResult<()>{
-    /// #   use diesel::dsl::array_dims;
-    /// #   use diesel::sql_types::{Nullable,Array,Integer};
+    /// #   use horme::dsl::array_dims;
+    /// #   use horme::sql_types::{Nullable,Array,Integer};
     /// #   let connection = &mut establish_connection();
     ///
-    /// let dims = diesel::select(array_dims::<Array<Integer>,_>(vec![1,2]))
+    /// let dims = horme::select(array_dims::<Array<Integer>,_>(vec![1,2]))
     ///     .get_result::<String>(connection)?;
     /// assert!(String::from("[1:2]").eq(&dims));
     ///
-    /// let dims = diesel::select(array_dims::<Array<Nullable<Integer>>,_>(vec![None::<i32>,Some(2)]))
+    /// let dims = horme::select(array_dims::<Array<Nullable<Integer>>,_>(vec![None::<i32>,Some(2)]))
     ///     .get_result::<String>(connection)?;
     /// assert!(String::from("[1:2]").eq(&dims));
     ///
-    /// let dims = diesel::select(array_dims::<Array<Nullable<Integer>>,_>(vec![None::<i32>]))
+    /// let dims = horme::select(array_dims::<Array<Nullable<Integer>>,_>(vec![None::<i32>]))
     ///     .get_result::<String>(connection)?;
     /// assert!(String::from("[1:1]").eq(&dims));
     /// # Ok(())
@@ -817,22 +817,22 @@ define_sql_function! {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::array_prepend;
-    /// #     use diesel::sql_types::{Nullable, Integer, Array};
+    /// #     use horme::dsl::array_prepend;
+    /// #     use horme::sql_types::{Nullable, Integer, Array};
     /// #     let connection = &mut establish_connection();
-    /// let ints = diesel::select(array_prepend::<Integer, Array<_>, _, _>(3, vec![1, 2]))
+    /// let ints = horme::select(array_prepend::<Integer, Array<_>, _, _>(3, vec![1, 2]))
     ///     .get_result::<Vec<i32>>(connection)?;
     /// assert_eq!(vec![3, 1, 2], ints);
     ///
-    /// let ints = diesel::select(array_prepend::<Nullable<Integer>, Array<_>, _, _>(None::<i32>, vec![Some(1), Some(2)]))
+    /// let ints = horme::select(array_prepend::<Nullable<Integer>, Array<_>, _, _>(None::<i32>, vec![Some(1), Some(2)]))
     ///     .get_result::<Vec<Option<i32>>>(connection)?;
     /// assert_eq!(vec![None, Some(1), Some(2)], ints);
     ///
-    /// let ints = diesel::select(array_prepend::<Integer, Nullable<Array<_>>, _, _>(3, None::<Vec<i32>>))
+    /// let ints = horme::select(array_prepend::<Integer, Nullable<Array<_>>, _, _>(3, None::<Vec<i32>>))
     ///     .get_result::<Vec<i32>>(connection)?;
     /// assert_eq!(vec![3], ints);
     ///
-    /// let ints = diesel::select(array_prepend::<Nullable<Integer>, Nullable<Array<_>>, _, _>(None::<i32>, None::<Vec<i32>>))
+    /// let ints = horme::select(array_prepend::<Nullable<Integer>, Nullable<Array<_>>, _, _>(None::<i32>, None::<Vec<i32>>))
     ///     .get_result::<Vec<Option<i32>>>(connection)?;
     /// assert_eq!(vec![None], ints);
     /// #     Ok(())
@@ -855,18 +855,18 @@ define_sql_function! {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::array_remove;
-    /// #     use diesel::sql_types::{Nullable, Integer, Array};
+    /// #     use horme::dsl::array_remove;
+    /// #     use horme::sql_types::{Nullable, Integer, Array};
     /// #     let connection = &mut establish_connection();
-    /// let ints = diesel::select(array_remove::<Array<_>, Integer, _, _>(vec![1, 2, 3, 2], 2))
+    /// let ints = horme::select(array_remove::<Array<_>, Integer, _, _>(vec![1, 2, 3, 2], 2))
     ///     .get_result::<Vec<i32>>(connection)?;
     /// assert_eq!(vec![1, 3], ints);
     ///
-    /// let ints = diesel::select(array_remove::<Array<_>, Nullable<Integer>, _, _>(vec![None, Some(1), Some(2), None, Some(4)], None::<i32>))
+    /// let ints = horme::select(array_remove::<Array<_>, Nullable<Integer>, _, _>(vec![None, Some(1), Some(2), None, Some(4)], None::<i32>))
     ///     .get_result::<Vec<Option<i32>>>(connection)?;
     /// assert_eq!(vec![Some(1), Some(2), Some(4)], ints);
     ///
-    /// let ints = diesel::select(array_remove::<Nullable<Array<_>>, Nullable<Integer>, _, _>(None::<Vec<i32>>, None::<i32>))
+    /// let ints = horme::select(array_remove::<Nullable<Array<_>>, Nullable<Integer>, _, _>(None::<Vec<i32>>, None::<i32>))
     ///     .get_result::<Option<Vec<Option<i32>>>>(connection)?;
     /// assert_eq!(None, ints);
     /// #     Ok(())
@@ -891,24 +891,24 @@ define_sql_function! {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::array_to_string_with_null_string;
-    /// #     use diesel::sql_types::{Nullable, Text, Array};
+    /// #     use horme::dsl::array_to_string_with_null_string;
+    /// #     use horme::sql_types::{Nullable, Text, Array};
     /// #     let connection = &mut establish_connection();
     ///
     /// // Example with `NULL` representation as a string
-    /// let result: String = diesel::select(array_to_string_with_null_string::<Array<Nullable<Text>>, _, _, _>(
+    /// let result: String = horme::select(array_to_string_with_null_string::<Array<Nullable<Text>>, _, _, _>(
     ///     vec![Some("first"), None::<&str>, Some("third")], ",", "NULL"))
     ///     .get_result(connection)?;
     /// assert_eq!(result, "first,NULL,third");
     ///
     /// // Example without any `NULL` values
-    /// let result: String = diesel::select(array_to_string_with_null_string::<Array<Nullable<Text>>, _, _, _>(
+    /// let result: String = horme::select(array_to_string_with_null_string::<Array<Nullable<Text>>, _, _, _>(
     ///     vec![Some("first"), Some("second")], ",", "NULL"))
     ///     .get_result(connection)?;
     /// assert_eq!(result, "first,second");
     ///
     /// // Example with all `NULL` values
-    /// let result: String = diesel::select(array_to_string_with_null_string::<Array<Nullable<Text>>, _, _, _>(
+    /// let result: String = horme::select(array_to_string_with_null_string::<Array<Nullable<Text>>, _, _, _>(
     ///     vec![None::<&str>, None::<&str>], ",", "NULL"))
     ///     .get_result(connection)?;
     /// assert_eq!(result, "NULL,NULL");
@@ -938,24 +938,24 @@ define_sql_function! {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::array_to_string;
-    /// #     use diesel::sql_types::{Text, Array, Nullable};
+    /// #     use horme::dsl::array_to_string;
+    /// #     use horme::sql_types::{Text, Array, Nullable};
     /// #     let connection = &mut establish_connection();
     ///
     /// // Example with non-null values
-    /// let result: String = diesel::select(array_to_string::<Array<Nullable<Text>>, _, _>(
+    /// let result: String = horme::select(array_to_string::<Array<Nullable<Text>>, _, _>(
     ///     vec![Some("first"), Some("second")], ","))
     ///     .get_result(connection)?;
     /// assert_eq!(result, "first,second");
     ///
     /// // Example with `NULL` values (omitted in the result)
-    /// let result: String = diesel::select(array_to_string::<Array<Nullable<Text>>, _, _>(
+    /// let result: String = horme::select(array_to_string::<Array<Nullable<Text>>, _, _>(
     ///     vec![Some("first"), None::<&str>, Some("third")], ","))
     ///     .get_result(connection)?;
     /// assert_eq!(result, "first,third");
     ///
     /// // Example with only `NULL` values (empty result)
-    /// let result: String = diesel::select(array_to_string::<Array<Nullable<Text>>, _, _>(
+    /// let result: String = horme::select(array_to_string::<Array<Nullable<Text>>, _, _>(
     ///     vec![None::<&str>, None::<&str>], ","))
     ///     .get_result(connection)?;
     /// assert_eq!(result, "");
@@ -981,23 +981,23 @@ define_sql_function! {
     /// #    run_test().unwrap();
     /// # }
     /// # fn run_test()->QueryResult<()>{
-    /// #   use diesel::dsl::cardinality;
-    /// #   use diesel::sql_types::{Nullable,Array,Integer};
+    /// #   use horme::dsl::cardinality;
+    /// #   use horme::sql_types::{Nullable,Array,Integer};
     /// #   let connection = &mut establish_connection();
     ///
-    /// let array_cardinality = diesel::select(cardinality::<Array<Integer>, _>(vec![1, 2, 3, 4]))
+    /// let array_cardinality = horme::select(cardinality::<Array<Integer>, _>(vec![1, 2, 3, 4]))
     ///     .get_result::<i32>(connection)?;
     /// assert_eq!(4, array_cardinality);
     ///
-    /// let array_cardinality = diesel::select(cardinality::<Array<Nullable<Integer>>, _>(vec![Some(1), Some(2), Some(3)]))
+    /// let array_cardinality = horme::select(cardinality::<Array<Nullable<Integer>>, _>(vec![Some(1), Some(2), Some(3)]))
     ///     .get_result::<i32>(connection)?;
     /// assert_eq!(3, array_cardinality);
     ///
-    /// let array_cardinality = diesel::select(cardinality::<Array<Integer>, _>(Vec::<i32>::new()))
+    /// let array_cardinality = horme::select(cardinality::<Array<Integer>, _>(Vec::<i32>::new()))
     ///     .get_result::<i32>(connection)?;
     /// assert_eq!(0, array_cardinality);
     ///
-    /// let array_cardinality = diesel::select(cardinality::<Nullable<Array<Integer>>, _>(None::<Vec<i32>>))
+    /// let array_cardinality = horme::select(cardinality::<Nullable<Array<Integer>>, _>(None::<Vec<i32>>))
     ///     .get_result::<Option<i32>>(connection)?;
     /// assert_eq!(None, array_cardinality);
     /// # Ok(())
@@ -1019,27 +1019,27 @@ define_sql_function! {
     /// #    run_test().unwrap();
     /// # }
     /// # fn run_test()->QueryResult<()>{
-    /// #   use diesel::dsl::trim_array;
-    /// #   use diesel::sql_types::{Nullable,Array,Integer};
+    /// #   use horme::dsl::trim_array;
+    /// #   use horme::sql_types::{Nullable,Array,Integer};
     /// #   let connection = &mut establish_connection();
     ///
-    /// let trimmed_array = diesel::select(trim_array::<Array<Integer>, _, _>(vec![1, 2, 3, 4], 3))
+    /// let trimmed_array = horme::select(trim_array::<Array<Integer>, _, _>(vec![1, 2, 3, 4], 3))
     ///     .get_result::<Vec<i32>>(connection)?;
     /// assert_eq!(vec![1], trimmed_array);
     ///
-    /// let trimmed_array = diesel::select(trim_array::<Array<Nullable<Integer>>, _, _>(vec![Some(1), Some(2), Some(3)], 1))
+    /// let trimmed_array = horme::select(trim_array::<Array<Nullable<Integer>>, _, _>(vec![Some(1), Some(2), Some(3)], 1))
     ///     .get_result::<Vec<Option<i32>>>(connection)?;
     /// assert_eq!(vec![Some(1), Some(2)], trimmed_array);
     ///
-    /// let trimmed_array = diesel::select(trim_array::<Array<Integer>, _, _>(Vec::<i32>::new(), 0))
+    /// let trimmed_array = horme::select(trim_array::<Array<Integer>, _, _>(Vec::<i32>::new(), 0))
     ///     .get_result::<Vec<i32>>(connection)?;
     /// assert_eq!(Vec::<i32>::new(), trimmed_array);
     ///
-    /// let trimmed_array = diesel::select(trim_array::<Nullable<Array<Integer>>, _, _>(None::<Vec<i32>>, 0))
+    /// let trimmed_array = horme::select(trim_array::<Nullable<Array<Integer>>, _, _>(None::<Vec<i32>>, 0))
     ///     .get_result::<Option<Vec<i32>>>(connection)?;
     /// assert_eq!(None, trimmed_array);
     ///
-    /// let trimmed_array = diesel::select(trim_array::<Nullable<Array<Integer>>, _, _>(None::<Vec<i32>>, 1))
+    /// let trimmed_array = horme::select(trim_array::<Nullable<Array<Integer>>, _, _>(None::<Vec<i32>>, 1))
     ///     .get_result::<Option<Vec<i32>>>(connection)?;
     /// assert_eq!(None, trimmed_array);
     /// # Ok(())
@@ -1062,14 +1062,14 @@ define_sql_function! {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::array_cat;
-    /// #     use diesel::sql_types::{Integer, Array, Nullable};
+    /// #     use horme::dsl::array_cat;
+    /// #     use horme::sql_types::{Integer, Array, Nullable};
     /// #     let connection = &mut establish_connection();
-    /// let result = diesel::select(array_cat::<Array<Integer>, _, _>(vec![1, 2], vec![3, 4]))
+    /// let result = horme::select(array_cat::<Array<Integer>, _, _>(vec![1, 2], vec![3, 4]))
     ///     .get_result::<Vec<i32>>(connection)?;
     /// assert_eq!(vec![1, 2, 3, 4], result);
     ///
-    /// let nullable_result = diesel::select(array_cat::<Nullable<Array<Integer>>, _, _>(
+    /// let nullable_result = horme::select(array_cat::<Nullable<Array<Integer>>, _, _>(
     ///     None::<Vec<i32>>,
     ///     None::<Vec<i32>>
     /// )).get_result::<Option<Vec<i32>>>(connection)?;
@@ -1094,18 +1094,18 @@ define_sql_function! {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::array_length;
-    /// #     use diesel::sql_types::{Integer, Array, Nullable};
+    /// #     use horme::dsl::array_length;
+    /// #     use horme::sql_types::{Integer, Array, Nullable};
     /// #     let connection = &mut establish_connection();
-    /// let result = diesel::select(array_length::<Array<Integer>, _, _>(vec![1, 2, 3], 1))
+    /// let result = horme::select(array_length::<Array<Integer>, _, _>(vec![1, 2, 3], 1))
     ///     .get_result::<Option<i32>>(connection)?;
     /// assert_eq!(Some(3), result);
     ///
-    /// let result = diesel::select(array_length::<Array<Integer>, _, _>(vec![1, 2, 3], 2))
+    /// let result = horme::select(array_length::<Array<Integer>, _, _>(vec![1, 2, 3], 2))
     ///     .get_result::<Option<i32>>(connection)?;
     /// assert_eq!(None, result);
     ///
-    /// let result = diesel::select(array_length::<Nullable<Array<Integer>>, _, _>(None::<Vec<i32>>, 1))
+    /// let result = horme::select(array_length::<Nullable<Array<Integer>>, _, _>(None::<Vec<i32>>, 1))
     ///     .get_result::<Option<i32>>(connection)?;
     /// assert_eq!(None, result);
     /// #     Ok(())
@@ -1129,23 +1129,23 @@ define_sql_function! {
     /// #    run_test().unwrap();
     /// # }
     /// # fn run_test()->QueryResult<()>{
-    /// #   use diesel::dsl::array_fill;
-    /// #   use diesel::sql_types::{Nullable,Array,Integer,Text};
+    /// #   use horme::dsl::array_fill;
+    /// #   use horme::sql_types::{Nullable,Array,Integer,Text};
     /// #   let connection = &mut establish_connection();
     ///
-    /// let array = diesel::select(array_fill::<Integer,_,_>(2,vec![2]))
+    /// let array = horme::select(array_fill::<Integer,_,_>(2,vec![2]))
     /// .get_result::<Vec<i32>>(connection)?;
     /// assert_eq!(vec![2,2],array);
     ///
-    /// let array = diesel::select(array_fill::<Text,_,_>(String::from("abc"),vec![3]))
+    /// let array = horme::select(array_fill::<Text,_,_>(String::from("abc"),vec![3]))
     /// .get_result::<Vec<String>>(connection)?;
     /// assert_eq!(vec!["abc","abc","abc"],array);
     ///
-    /// let array = diesel::select(array_fill::<Nullable<Integer>,_,_>(Some(4),vec![3]))
+    /// let array = horme::select(array_fill::<Nullable<Integer>,_,_>(Some(4),vec![3]))
     /// .get_result::<Vec<Option<i32>>>(connection)?;
     /// assert_eq!(vec![Some(4),Some(4),Some(4)],array);
     ///
-    /// let array = diesel::select(array_fill::<Nullable<Integer>,_,_>(None::<i32>,vec![3]))
+    /// let array = horme::select(array_fill::<Nullable<Integer>,_,_>(None::<i32>,vec![3]))
     /// .get_result::<Vec<Option<i32>>>(connection)?;
     /// assert_eq!(vec![None::<i32>,None::<i32>,None::<i32>],array);
     /// # Ok(())
@@ -1168,23 +1168,23 @@ define_sql_function! {
     /// #    run_test().unwrap();
     /// # }
     /// # fn run_test()->QueryResult<()>{
-    /// #   use diesel::dsl::array_fill_with_lower_bound;
-    /// #   use diesel::sql_types::{Nullable,Array,Integer,Text};
+    /// #   use horme::dsl::array_fill_with_lower_bound;
+    /// #   use horme::sql_types::{Nullable,Array,Integer,Text};
     /// #   let connection = &mut establish_connection();
     ///
-    /// let array = diesel::select(array_fill_with_lower_bound::<Integer,_,_,_>(2,vec![2],vec![2]))
+    /// let array = horme::select(array_fill_with_lower_bound::<Integer,_,_,_>(2,vec![2],vec![2]))
     /// .get_result::<Vec<i32>>(connection)?;
     /// assert_eq!(vec![2,2],array);
     ///
-    /// let array = diesel::select(array_fill_with_lower_bound::<Text,_,_,_>(String::from("abc"),vec![3],vec![3]))
+    /// let array = horme::select(array_fill_with_lower_bound::<Text,_,_,_>(String::from("abc"),vec![3],vec![3]))
     /// .get_result::<Vec<String>>(connection)?;
     /// assert_eq!(vec!["abc","abc","abc"],array);
     ///
-    /// let array = diesel::select(array_fill_with_lower_bound::<Nullable<Integer>,_,_,_>(Some(4),vec![3],vec![3]))
+    /// let array = horme::select(array_fill_with_lower_bound::<Nullable<Integer>,_,_,_>(Some(4),vec![3],vec![3]))
     /// .get_result::<Vec<Option<i32>>>(connection)?;
     /// assert_eq!(vec![Some(4),Some(4),Some(4)],array);
     ///
-    /// let array = diesel::select(array_fill_with_lower_bound::<Nullable<Integer>,_,_,_>(None::<i32>,vec![3],vec![3]))
+    /// let array = horme::select(array_fill_with_lower_bound::<Nullable<Integer>,_,_,_>(None::<i32>,vec![3],vec![3]))
     /// .get_result::<Vec<Option<i32>>>(connection)?;
     /// assert_eq!(vec![None::<i32>,None::<i32>,None::<i32>],array);
     /// # Ok(())
@@ -1210,15 +1210,15 @@ define_sql_function! {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::array_lower;
-    /// #     use diesel::sql_types::{Integer, Array};
+    /// #     use horme::dsl::array_lower;
+    /// #     use horme::sql_types::{Integer, Array};
     /// #     let connection = &mut establish_connection();
-    /// let result = diesel::select(array_lower::<Array<Integer>, _, _>(vec![1, 2, 3], 1))
+    /// let result = horme::select(array_lower::<Array<Integer>, _, _>(vec![1, 2, 3], 1))
     ///     .get_result::<Option<i32>>(connection)?;
     /// assert_eq!(Some(1), result);
     ///
     /// // the array has only one dimension
-    /// let result = diesel::select(array_lower::<Array<Integer>, _, _>(vec![1, 2, 3], 2))
+    /// let result = horme::select(array_lower::<Array<Integer>, _, _>(vec![1, 2, 3], 2))
     ///     .get_result::<Option<i32>>(connection)?;
     /// assert_eq!(None, result);
     /// #     Ok(())
@@ -1245,29 +1245,29 @@ define_sql_function! {
     /// #    run_test().unwrap();
     /// # }
     /// # fn run_test()->QueryResult<()>{
-    /// #   use diesel::dsl::array_position;
-    /// #   use diesel::sql_types::{Nullable,Array,Integer};
+    /// #   use horme::dsl::array_position;
+    /// #   use horme::sql_types::{Nullable,Array,Integer};
     /// #   let connection = &mut establish_connection();
     ///
-    /// let pos = diesel::select(array_position::<Array<_>, Integer, _, _>(vec![1, 2, 3, 4], 3))
+    /// let pos = horme::select(array_position::<Array<_>, Integer, _, _>(vec![1, 2, 3, 4], 3))
     ///     .get_result::<Option<i32>>(connection)?;
     /// assert_eq!(Some(3), pos);
     ///
-    /// let pos = diesel::select(array_position::<Array<_>, Integer, _, _>(vec![1, 2, 3, 4], 5))
+    /// let pos = horme::select(array_position::<Array<_>, Integer, _, _>(vec![1, 2, 3, 4], 5))
     ///     .get_result::<Option<i32>>(connection)?;
     /// assert_eq!(None::<i32>, pos);
     ///
-    /// let pos = diesel::select(array_position::<Array<_>, Nullable<Integer>, _, _>(
+    /// let pos = horme::select(array_position::<Array<_>, Nullable<Integer>, _, _>(
     ///     vec![1, 2, 3, 4], None::<i32>))
     ///     .get_result::<Option<i32>>(connection)?;
     /// assert_eq!(None::<i32>, pos);
     ///
-    /// let pos = diesel::select(array_position::<Array<_>, Nullable<Integer>, _, _>(
+    /// let pos = horme::select(array_position::<Array<_>, Nullable<Integer>, _, _>(
     ///     vec![None::<i32>, Some(1), Some(2), Some(3)], None::<i32>))
     ///     .get_result::<Option<i32>>(connection)?;
     /// assert_eq!(Some(1), pos);
     ///
-    /// let dims = diesel::select(array_position::<Nullable<Array<Integer>>, Integer, _, _>(None::<Vec<i32>>, 1))
+    /// let dims = horme::select(array_position::<Nullable<Array<Integer>>, Integer, _, _>(None::<Vec<i32>>, 1))
     ///     .get_result::<Option<i32>>(connection)?;
     /// assert_eq!(None, dims);
     ///
@@ -1297,26 +1297,26 @@ define_sql_function! {
     /// #    run_test().unwrap();
     /// # }
     /// # fn run_test()->QueryResult<()>{
-    /// #   use diesel::dsl::array_position_with_subscript;
-    /// #   use diesel::sql_types::{Nullable,Array,Integer};
+    /// #   use horme::dsl::array_position_with_subscript;
+    /// #   use horme::sql_types::{Nullable,Array,Integer};
     /// #   let connection = &mut establish_connection();
     ///
-    /// let pos = diesel::select(array_position_with_subscript::<Array<_>, Integer, _, _, _>(
+    /// let pos = horme::select(array_position_with_subscript::<Array<_>, Integer, _, _, _>(
     ///     vec![1, 2, 3, 4], 3, 2))
     ///     .get_result::<Option<i32>>(connection)?;
     /// assert_eq!(Some(3), pos);
     ///
-    /// let pos = diesel::select(array_position_with_subscript::<Array<_>, Integer, _, _, _>(
+    /// let pos = horme::select(array_position_with_subscript::<Array<_>, Integer, _, _, _>(
     ///     vec![1, 2, 3, 4], 1, 2))
     ///     .get_result::<Option<i32>>(connection)?;
     /// assert_eq!(None::<i32>, pos);
     ///
-    /// let pos = diesel::select(array_position_with_subscript::<Array<_>, Nullable<Integer>, _, _, _>(
+    /// let pos = horme::select(array_position_with_subscript::<Array<_>, Nullable<Integer>, _, _, _>(
     ///     vec![None::<i32>, Some(1), Some(2), Some(3)], None::<i32>, 1))
     ///     .get_result::<Option<i32>>(connection)?;
     /// assert_eq!(Some(1), pos);
     ///
-    /// let pos = diesel::select(array_position_with_subscript::<Array<_>, Nullable<Integer>, _, _, _>(
+    /// let pos = horme::select(array_position_with_subscript::<Array<_>, Nullable<Integer>, _, _, _>(
     ///     vec![None::<i32>, Some(1), Some(2), Some(3)], None::<i32>, 2))
     ///     .get_result::<Option<i32>>(connection)?;
     /// assert_eq!(None::<i32>, pos);
@@ -1352,24 +1352,24 @@ define_sql_function! {
     /// #    run_test().unwrap();
     /// # }
     /// # fn run_test()->QueryResult<()>{
-    /// #   use diesel::dsl::array_positions;
-    /// #   use diesel::sql_types::{Nullable,Array,Integer};
+    /// #   use horme::dsl::array_positions;
+    /// #   use horme::sql_types::{Nullable,Array,Integer};
     /// #   let connection = &mut establish_connection();
     ///
-    /// let pos = diesel::select(array_positions::<Array<_>, Integer, _, _>(vec![1, 1, 2, 1], 1))
+    /// let pos = horme::select(array_positions::<Array<_>, Integer, _, _>(vec![1, 1, 2, 1], 1))
     ///     .get_result::<Vec<i32>>(connection)?;
     /// assert_eq!(vec![1,2,4], pos);
     ///
-    /// let pos = diesel::select(array_positions::<Array<_>, Integer, _, _>(vec![1, 2, 3, 4], 5))
+    /// let pos = horme::select(array_positions::<Array<_>, Integer, _, _>(vec![1, 2, 3, 4], 5))
     ///     .get_result::<Vec<i32>>(connection)?;
     /// assert_eq!(Vec::<i32>::new(), pos);
     ///
-    /// let pos = diesel::select(array_positions::<Array<_>, Nullable<Integer>, _, _>(
+    /// let pos = horme::select(array_positions::<Array<_>, Nullable<Integer>, _, _>(
     ///     vec![None::<i32>, Some(2), Some(3), None::<i32>], None::<i32>))
     ///     .get_result::<Vec<i32>>(connection)?;
     /// assert_eq!(vec![1,4], pos);
     ///
-    /// let pos = diesel::select(array_positions::<Nullable<Array<_>>, Integer, _, _>(
+    /// let pos = horme::select(array_positions::<Nullable<Array<_>>, Integer, _, _>(
     ///     None::<Vec<i32>>, 1))
     ///     .get_result::<Option<Vec<i32>>>(connection)?;
     /// assert_eq!(None::<Vec<i32>>, pos);
@@ -1396,16 +1396,16 @@ define_sql_function! {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::array_ndims;
-    /// #     use diesel::sql_types::{Nullable, Array, Integer};
+    /// #     use horme::dsl::array_ndims;
+    /// #     use horme::sql_types::{Nullable, Array, Integer};
     /// #     let connection = &mut establish_connection();
     ///
-    ///  // diesel currently only supports 1D arrays
-    /// let dims = diesel::select(array_ndims::<Array<Integer>, _>(vec![1, 2]))
+    ///  // horme currently only supports 1D arrays
+    /// let dims = horme::select(array_ndims::<Array<Integer>, _>(vec![1, 2]))
     ///     .get_result::<i32>(connection)?;
     /// assert_eq!(1, dims);
     ///
-    /// let dims = diesel::select(array_ndims::<Nullable<Array<Integer>>, _>(None::<Vec<i32>>))
+    /// let dims = horme::select(array_ndims::<Nullable<Array<Integer>>, _>(None::<Vec<i32>>))
     ///     .get_result::<Option<i32>>(connection)?;
     /// assert_eq!(None, dims);
     ///
@@ -1431,15 +1431,15 @@ define_sql_function! {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::array_upper;
-    /// #     use diesel::sql_types::{Integer, Array};
+    /// #     use horme::dsl::array_upper;
+    /// #     use horme::sql_types::{Integer, Array};
     /// #     let connection = &mut establish_connection();
-    /// let result = diesel::select(array_upper::<Array<Integer>, _, _>(vec![1, 2, 3], 1))
+    /// let result = horme::select(array_upper::<Array<Integer>, _, _>(vec![1, 2, 3], 1))
     ///     .get_result::<Option<i32>>(connection)?;
     /// assert_eq!(Some(3), result);
     ///
     /// // the array has only one dimension
-    /// let result = diesel::select(array_upper::<Array<Integer>, _, _>(vec![1, 2, 3], 2))
+    /// let result = horme::select(array_upper::<Array<Integer>, _, _>(vec![1, 2, 3], 2))
     ///     .get_result::<Option<i32>>(connection)?;
     /// assert_eq!(None, result);
     /// #     Ok(())
@@ -1465,10 +1465,10 @@ define_sql_function! {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::array_shuffle;
-    /// #     use diesel::sql_types::{Array, Integer};
+    /// #     use horme::dsl::array_shuffle;
+    /// #     use horme::sql_types::{Array, Integer};
     /// #     let connection = &mut establish_connection();
-    /// let shuffled = diesel::select(array_shuffle::<Array<Integer>, _>(vec![1, 2, 3, 4, 5]))
+    /// let shuffled = horme::select(array_shuffle::<Array<Integer>, _>(vec![1, 2, 3, 4, 5]))
     ///     .get_result::<Vec<i32>>(connection)?;
     /// assert_eq!(5, shuffled.len());
     /// assert_eq!(shuffled.iter().sum::<i32>(), 15);
@@ -1496,22 +1496,22 @@ define_sql_function! {
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::array_sample;
-    /// #     use diesel::sql_types::{Array, Integer, Nullable};
+    /// #     use horme::dsl::array_sample;
+    /// #     use horme::sql_types::{Array, Integer, Nullable};
     /// #     let connection = &mut establish_connection();
     ///
     /// let vec = vec![1,2,3,4,5];
-    /// let sampled = diesel::select(array_sample::<Array<Integer>, _, _>(vec.clone(),3))
+    /// let sampled = horme::select(array_sample::<Array<Integer>, _, _>(vec.clone(),3))
     ///     .get_result::<Vec<i32>>(connection)?;
     /// assert_eq!(3, sampled.len());
     /// assert!(sampled.iter().all(|x| vec.contains(x)));
     ///
     /// let vec: Vec<i32> = Vec::new();
-    /// let sampled = diesel::select(array_sample::<Array<Integer>, _, _>(vec,0))
+    /// let sampled = horme::select(array_sample::<Array<Integer>, _, _>(vec,0))
     ///     .get_result::<Vec<i32>>(connection)?;
     /// assert_eq!(0, sampled.len());
     ///
-    /// let sampled = diesel::select(array_sample::<Nullable<Array<Integer>>, _, _>(None::<Vec<i32>>,1))
+    /// let sampled = horme::select(array_sample::<Nullable<Array<Integer>>, _, _>(None::<Vec<i32>>,1))
     ///     .get_result::<Option<Vec<i32>>>(connection)?;
     /// assert!(sampled.is_none());
     /// #     Ok(())
@@ -1536,23 +1536,23 @@ define_sql_function! {
     /// #
     /// # #[cfg(feature = "serde_json")]
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::array_to_json;
-    /// #     use diesel::sql_types::{Array, Integer, Text, Nullable};
+    /// #     use horme::dsl::array_to_json;
+    /// #     use horme::sql_types::{Array, Integer, Text, Nullable};
     /// #     use serde_json::Value;
     /// #     let connection = &mut establish_connection();
-    /// let json = diesel::select(array_to_json::<Array<Integer>, _>(vec![1, 2, 3, 4, 5]))
+    /// let json = horme::select(array_to_json::<Array<Integer>, _>(vec![1, 2, 3, 4, 5]))
     ///                 .get_result::<Value>(connection)?;
     /// let expected:Value = serde_json::json!([1, 2, 3, 4, 5]);
     /// assert_eq!(expected,json);
-    /// let json = diesel::select(array_to_json::<Array<Text>,_>(vec!["hello","world","John","Doe"]))
+    /// let json = horme::select(array_to_json::<Array<Text>,_>(vec!["hello","world","John","Doe"]))
     ///                 .get_result::<Value>(connection)?;
     /// let expected:Value = serde_json::json!(["hello","world","John","Doe"]);
     /// assert_eq!(expected,json);
     /// let empty:Vec<String> = Vec::new();
-    /// let json = diesel::select(array_to_json::<Array<Nullable<Text>>,_>(empty))
+    /// let json = horme::select(array_to_json::<Array<Nullable<Text>>,_>(empty))
     ///                 .get_result::<Value>(connection)?;
     /// assert_eq!(serde_json::json!([]),json);
-    /// let json = diesel::select(array_to_json::<Nullable<Array<Integer>>, _>(None::<Vec<i32>>))
+    /// let json = horme::select(array_to_json::<Nullable<Array<Integer>>, _>(None::<Vec<i32>>))
     ///     .get_result::<Option<Value>>(connection)?;
     /// assert_eq!(None, json);
     /// #     Ok(())
@@ -1579,26 +1579,26 @@ define_sql_function! {
     /// #
     /// # #[cfg(feature = "serde_json")]
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::to_json;
+    /// #     use horme::dsl::to_json;
     /// #     use serde_json::{json, Value};
-    /// #     use diesel::sql_types::{Integer, Array, Json, Text, Nullable};
+    /// #     use horme::sql_types::{Integer, Array, Json, Text, Nullable};
     /// #     let connection = &mut establish_connection();
-    /// let result = diesel::select(to_json::<Integer, _>(1))
+    /// let result = horme::select(to_json::<Integer, _>(1))
     ///     .get_result::<Value>(connection)?;
     ///
     /// assert_eq!(json!(1), result);
     ///
-    /// let result = diesel::select(to_json::<Array<Text>, _>(vec!["abc", "xyz"]))
+    /// let result = horme::select(to_json::<Array<Text>, _>(vec!["abc", "xyz"]))
     ///     .get_result::<Value>(connection)?;
     ///
     /// assert_eq!(json!(["abc", "xyz"]), result);
     ///
-    /// let result = diesel::select(to_json::<Array<Nullable<Text>>, _>(Vec::<String>::new()))
+    /// let result = horme::select(to_json::<Array<Nullable<Text>>, _>(Vec::<String>::new()))
     ///     .get_result::<Value>(connection)?;
     ///
     /// assert_eq!(json!([]), result);
     ///
-    /// let result = diesel::select(to_json::<Nullable<Text>, _>(None::<String>))
+    /// let result = horme::select(to_json::<Nullable<Text>, _>(None::<String>))
     ///     .get_result::<Option<Value>>(connection)?;
     ///
     /// assert!(result.is_none());
@@ -1625,26 +1625,26 @@ define_sql_function! {
     /// #
     /// # #[cfg(feature = "serde_json")]
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::to_jsonb;
+    /// #     use horme::dsl::to_jsonb;
     /// #     use serde_json::{json, Value};
-    /// #     use diesel::sql_types::{Integer, Array, Jsonb, Text, Nullable};
+    /// #     use horme::sql_types::{Integer, Array, Jsonb, Text, Nullable};
     /// #     let connection = &mut establish_connection();
-    /// let result = diesel::select(to_jsonb::<Integer, _>(1))
+    /// let result = horme::select(to_jsonb::<Integer, _>(1))
     ///     .get_result::<Value>(connection)?;
     ///
     /// assert_eq!(json!(1), result);
     ///
-    /// let result = diesel::select(to_jsonb::<Array<Text>, _>(vec!["abc", "def"]))
+    /// let result = horme::select(to_jsonb::<Array<Text>, _>(vec!["abc", "def"]))
     ///     .get_result::<Value>(connection)?;
     ///
     /// assert_eq!(json!(["abc", "def"]), result);
     ///
-    /// let result = diesel::select(to_jsonb::<Array<Nullable<Text>>, _>(Vec::<String>::new()))
+    /// let result = horme::select(to_jsonb::<Array<Nullable<Text>>, _>(Vec::<String>::new()))
     ///     .get_result::<Value>(connection)?;
     ///
     /// assert_eq!(json!([]), result);
     ///
-    /// let result = diesel::select(to_jsonb::<Nullable<Text>, _>(None::<String>))
+    /// let result = horme::select(to_jsonb::<Nullable<Text>, _>(None::<String>))
     ///     .get_result::<Option<Value>>(connection)?;
     ///
     /// assert!(result.is_none());
@@ -1672,26 +1672,26 @@ define_sql_function! {
     /// #
     /// # #[cfg(feature = "serde_json")]
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::json_object;
-    /// #     use diesel::sql_types::{Array, Json, Nullable, Text};
+    /// #     use horme::dsl::json_object;
+    /// #     use horme::sql_types::{Array, Json, Nullable, Text};
     /// #     use serde_json::Value;
     /// #     let connection = &mut establish_connection();
-    /// let json = diesel::select(json_object::<Array<Text>,_>(vec!["hello","world"]))
+    /// let json = horme::select(json_object::<Array<Text>,_>(vec!["hello","world"]))
     ///                 .get_result::<Value>(connection)?;
     /// let expected:Value = serde_json::json!({"hello":"world"});
     /// assert_eq!(expected,json);
     ///
-    /// let json = diesel::select(json_object::<Array<Text>,_>(vec!["hello","world","John","Doe"]))
+    /// let json = horme::select(json_object::<Array<Text>,_>(vec!["hello","world","John","Doe"]))
     ///                 .get_result::<Value>(connection)?;
     /// let expected:Value = serde_json::json!({"hello":"world","John":"Doe"});
     /// assert_eq!(expected,json);
     ///
-    /// let json = diesel::select(json_object::<Array<Text>,_>(vec!["hello","world","John"]))
+    /// let json = horme::select(json_object::<Array<Text>,_>(vec!["hello","world","John"]))
     ///                 .get_result::<Value>(connection);
     /// assert!(json.is_err());
     ///
     /// let empty:Vec<String> = Vec::new();
-    /// let json = diesel::select(json_object::<Array<Nullable<Text>>,_>(empty))
+    /// let json = horme::select(json_object::<Array<Nullable<Text>>,_>(empty))
     ///                 .get_result::<Value>(connection);
     /// assert!(json.is_err());
     ///
@@ -1720,23 +1720,23 @@ define_sql_function! {
     /// #
     /// # #[cfg(feature = "serde_json")]
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::json_object_with_keys_and_values;
-    /// #     use diesel::sql_types::{Array, Json, Nullable, Text};
+    /// #     use horme::dsl::json_object_with_keys_and_values;
+    /// #     use horme::sql_types::{Array, Json, Nullable, Text};
     /// #     use serde_json::Value;
     /// #     let connection = &mut establish_connection();
-    /// let json = diesel::select(json_object_with_keys_and_values::<Array<Text>, Array<Text>, _, _>(
+    /// let json = horme::select(json_object_with_keys_and_values::<Array<Text>, Array<Text>, _, _>(
     ///             vec!["hello","John"],vec!["world","Doe"]))
     ///             .get_result::<Value>(connection)?;
     /// let expected:Value = serde_json::json!({"hello":"world","John":"Doe"});
     /// assert_eq!(expected,json);
     ///
-    /// let json = diesel::select(json_object_with_keys_and_values::<Nullable<Array<Text>>, Nullable<Array<Text>>, _, _>(
+    /// let json = horme::select(json_object_with_keys_and_values::<Nullable<Array<Text>>, Nullable<Array<Text>>, _, _>(
     ///             Some(vec!["hello","John"]), None::<Vec<String>>))
     ///             .get_result::<Option<Value>>(connection)?;
     /// assert_eq!(None::<Value>,json);
     ///
     /// let empty: Vec<String> = Vec::new();
-    /// let json = diesel::select(json_object_with_keys_and_values::<Array<Text>, Array<Text>, _, _>(
+    /// let json = horme::select(json_object_with_keys_and_values::<Array<Text>, Array<Text>, _, _>(
     ///             vec!["hello","John"], empty))
     ///             .get_result::<Value>(connection);
     /// assert!(json.is_err());
@@ -1770,41 +1770,41 @@ define_sql_function! {
     /// #
     /// # #[cfg(feature = "serde_json")]
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::json_typeof;
+    /// #     use horme::dsl::json_typeof;
     /// #     use serde_json::{json, Value};
-    /// #     use diesel::sql_types::{Json, Nullable};
+    /// #     use horme::sql_types::{Json, Nullable};
     /// #     let connection = &mut establish_connection();
-    /// let result = diesel::select(json_typeof::<Json, _>(json!({"a": "b", "c": 1})))
+    /// let result = horme::select(json_typeof::<Json, _>(json!({"a": "b", "c": 1})))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!("object".to_string(), result);
     ///
-    /// let result = diesel::select(json_typeof::<Json, _>(json!([1,2,3])))
+    /// let result = horme::select(json_typeof::<Json, _>(json!([1,2,3])))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!("array".to_string(), result);
     ///
-    /// let result = diesel::select(json_typeof::<Json, _>(json!("abc")))
+    /// let result = horme::select(json_typeof::<Json, _>(json!("abc")))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!("string".to_string(), result);
     ///
-    /// let result = diesel::select(json_typeof::<Json, _>(json!(-123.4)))
+    /// let result = horme::select(json_typeof::<Json, _>(json!(-123.4)))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!("number".to_string(), result);
     ///
-    /// let result = diesel::select(json_typeof::<Json, _>(json!(true)))
+    /// let result = horme::select(json_typeof::<Json, _>(json!(true)))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!("boolean".to_string(), result);
     ///
-    /// let result = diesel::select(json_typeof::<Json, _>(json!(null)))
+    /// let result = horme::select(json_typeof::<Json, _>(json!(null)))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!("null".to_string(), result);
     ///
-    /// let result = diesel::select(json_typeof::<Nullable<Json>, _>(None::<Value>))
+    /// let result = horme::select(json_typeof::<Nullable<Json>, _>(None::<Value>))
     ///     .get_result::<Option<String>>(connection)?;
     ///
     /// assert!(result.is_none());
@@ -1830,41 +1830,41 @@ define_sql_function! {
     /// #
     /// # #[cfg(feature = "serde_json")]
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::jsonb_typeof;
+    /// #     use horme::dsl::jsonb_typeof;
     /// #     use serde_json::{json, Value};
-    /// #     use diesel::sql_types::{Jsonb, Nullable};
+    /// #     use horme::sql_types::{Jsonb, Nullable};
     /// #     let connection = &mut establish_connection();
-    /// let result = diesel::select(jsonb_typeof::<Jsonb, _>(json!({"a": "b", "c": 1})))
+    /// let result = horme::select(jsonb_typeof::<Jsonb, _>(json!({"a": "b", "c": 1})))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!("object".to_string(), result);
     ///
-    /// let result = diesel::select(jsonb_typeof::<Jsonb, _>(json!([1,2,3])))
+    /// let result = horme::select(jsonb_typeof::<Jsonb, _>(json!([1,2,3])))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!("array".to_string(), result);
     ///
-    /// let result = diesel::select(jsonb_typeof::<Jsonb, _>(json!("abc")))
+    /// let result = horme::select(jsonb_typeof::<Jsonb, _>(json!("abc")))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!("string".to_string(), result);
     ///
-    /// let result = diesel::select(jsonb_typeof::<Jsonb, _>(json!(-123.4)))
+    /// let result = horme::select(jsonb_typeof::<Jsonb, _>(json!(-123.4)))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!("number".to_string(), result);
     ///
-    /// let result = diesel::select(jsonb_typeof::<Jsonb, _>(json!(true)))
+    /// let result = horme::select(jsonb_typeof::<Jsonb, _>(json!(true)))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!("boolean".to_string(), result);
     ///
-    /// let result = diesel::select(jsonb_typeof::<Jsonb, _>(json!(null)))
+    /// let result = horme::select(jsonb_typeof::<Jsonb, _>(json!(null)))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!("null".to_string(), result);
     ///
-    /// let result = diesel::select(jsonb_typeof::<Nullable<Jsonb>, _>(None::<Value>))
+    /// let result = horme::select(jsonb_typeof::<Nullable<Jsonb>, _>(None::<Value>))
     ///     .get_result::<Option<String>>(connection)?;
     ///
     /// assert!(result.is_none());
@@ -1890,11 +1890,11 @@ define_sql_function! {
     /// #
     /// # #[cfg(feature = "serde_json")]
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::jsonb_pretty;
+    /// #     use horme::dsl::jsonb_pretty;
     /// #     use serde_json::{json, Value};
-    /// #     use diesel::sql_types::{Jsonb, Nullable};
+    /// #     use horme::sql_types::{Jsonb, Nullable};
     /// #     let connection = &mut establish_connection();
-    /// let result = diesel::select(jsonb_pretty::<Jsonb, _>(json!([{"f1":1,"f2":null},2,null,3])))
+    /// let result = horme::select(jsonb_pretty::<Jsonb, _>(json!([{"f1":1,"f2":null},2,null,3])))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"[
@@ -1907,7 +1907,7 @@ define_sql_function! {
     ///     3
     /// ]"#, result);
     ///
-    /// let result = diesel::select(jsonb_pretty::<Jsonb, _>(json!({"a": 1, "b": "cd"})))
+    /// let result = horme::select(jsonb_pretty::<Jsonb, _>(json!({"a": 1, "b": "cd"})))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"{
@@ -1915,33 +1915,33 @@ define_sql_function! {
     ///     "b": "cd"
     /// }"#, result);
     ///
-    /// let result = diesel::select(jsonb_pretty::<Jsonb, _>(json!("abc")))
+    /// let result = horme::select(jsonb_pretty::<Jsonb, _>(json!("abc")))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#""abc""#, result);
     ///
-    /// let result = diesel::select(jsonb_pretty::<Jsonb, _>(json!(22)))
+    /// let result = horme::select(jsonb_pretty::<Jsonb, _>(json!(22)))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"22"#, result);
     ///
-    /// let result = diesel::select(jsonb_pretty::<Jsonb, _>(json!(false)))
+    /// let result = horme::select(jsonb_pretty::<Jsonb, _>(json!(false)))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"false"#, result);
     ///
-    /// let result = diesel::select(jsonb_pretty::<Jsonb, _>(json!(null)))
+    /// let result = horme::select(jsonb_pretty::<Jsonb, _>(json!(null)))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"null"#, result);
     ///
-    /// let result = diesel::select(jsonb_pretty::<Jsonb, _>(json!({})))
+    /// let result = horme::select(jsonb_pretty::<Jsonb, _>(json!({})))
     ///     .get_result::<String>(connection)?;
     ///
     /// assert_eq!(r#"{
     /// }"#, result);
     ///
-    /// let result = diesel::select(jsonb_pretty::<Nullable<Jsonb>, _>(None::<Value>))
+    /// let result = horme::select(jsonb_pretty::<Nullable<Jsonb>, _>(None::<Value>))
     ///     .get_result::<Option<String>>(connection)?;
     ///
     /// assert!(result.is_none());
@@ -1966,26 +1966,26 @@ define_sql_function! {
     /// #
     /// # #[cfg(feature = "serde_json")]
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::json_strip_nulls;
-    /// #     use diesel::sql_types::{Json, Nullable};
+    /// #     use horme::dsl::json_strip_nulls;
+    /// #     use horme::sql_types::{Json, Nullable};
     /// #     use serde_json::{json, Value};
     /// #     let connection = &mut establish_connection();
     ///
-    /// let result = diesel::select(json_strip_nulls::<Json, _>(json!({"hello": null})))
+    /// let result = horme::select(json_strip_nulls::<Json, _>(json!({"hello": null})))
     ///     .get_result::<Value>(connection)?;
     /// let expected: Value = json!({});
     /// assert_eq!(result, expected);
     ///
-    /// let result = diesel::select(json_strip_nulls::<Json, _>(json!([{"f1":1, "f2":null}, 2, null, 3])))
+    /// let result = horme::select(json_strip_nulls::<Json, _>(json!([{"f1":1, "f2":null}, 2, null, 3])))
     ///     .get_result::<Value>(connection)?;
     /// let expected: Value = json!([{"f1":1}, 2, null, 3]);
     /// assert_eq!(result, expected);
     ///
-    /// let result = diesel::select(json_strip_nulls::<Nullable<Json>, _>(None::<Value>))
+    /// let result = horme::select(json_strip_nulls::<Nullable<Json>, _>(None::<Value>))
     ///     .get_result::<Option<Value>>(connection)?;
     /// assert!(result.is_none());
     ///
-    /// let result = diesel::select(json_strip_nulls::<Json, _>(json!(null)))
+    /// let result = horme::select(json_strip_nulls::<Json, _>(json!(null)))
     ///     .get_result::<Value>(connection)?;
     /// let expected = json!(null);
     /// assert_eq!(result, expected);
@@ -2012,26 +2012,26 @@ define_sql_function! {
     /// #
     /// # #[cfg(feature = "serde_json")]
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::jsonb_strip_nulls;
-    /// #     use diesel::sql_types::{Jsonb, Nullable};
+    /// #     use horme::dsl::jsonb_strip_nulls;
+    /// #     use horme::sql_types::{Jsonb, Nullable};
     /// #     use serde_json::{json, Value};
     /// #     let connection = &mut establish_connection();
     ///
-    /// let result = diesel::select(jsonb_strip_nulls::<Jsonb, _>(json!({"hello": null})))
+    /// let result = horme::select(jsonb_strip_nulls::<Jsonb, _>(json!({"hello": null})))
     ///     .get_result::<Value>(connection)?;
     /// let expected: Value = json!({});
     /// assert_eq!(result, expected);
     ///
-    /// let result = diesel::select(jsonb_strip_nulls::<Jsonb, _>(json!([{"f1":1, "f2":null}, 2, null, 3])))
+    /// let result = horme::select(jsonb_strip_nulls::<Jsonb, _>(json!([{"f1":1, "f2":null}, 2, null, 3])))
     ///     .get_result::<Value>(connection)?;
     /// let expected: Value = json!([{"f1":1}, 2, null, 3]);
     /// assert_eq!(result, expected);
     ///
-    /// let result = diesel::select(jsonb_strip_nulls::<Nullable<Jsonb>, _>(None::<Value>))
+    /// let result = horme::select(jsonb_strip_nulls::<Nullable<Jsonb>, _>(None::<Value>))
     ///     .get_result::<Option<Value>>(connection)?;
     /// assert!(result.is_none());
     ///
-    /// let result = diesel::select(jsonb_strip_nulls::<Jsonb, _>(json!(null)))
+    /// let result = horme::select(jsonb_strip_nulls::<Jsonb, _>(json!(null)))
     ///     .get_result::<Value>(connection)?;
     /// let expected = json!(null);
     /// assert_eq!(result, expected);
@@ -2061,20 +2061,20 @@ define_sql_function! {
     /// #
     /// # #[cfg(feature = "serde_json")]
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::json_array_length;
+    /// #     use horme::dsl::json_array_length;
     /// #     use serde_json::{json, Value};
-    /// #     use diesel::sql_types::{Integer, Json, Nullable};
+    /// #     use horme::sql_types::{Integer, Json, Nullable};
     /// #     let connection = &mut establish_connection();
     ///
-    /// let result = diesel::select(json_array_length::<Json, _>(json!([1, 2, 3])))
+    /// let result = horme::select(json_array_length::<Json, _>(json!([1, 2, 3])))
     ///     .get_result::<i32>(connection)?;
     /// assert_eq!(result, 3);
     ///
-    /// let result = diesel::select(json_array_length::<Json, _>(json!([])))
+    /// let result = horme::select(json_array_length::<Json, _>(json!([])))
     ///     .get_result::<i32>(connection)?;
     /// assert_eq!(result, 0);
     ///
-    /// let result = diesel::select(json_array_length::<Nullable<Json>, _>(None::<Value>))
+    /// let result = horme::select(json_array_length::<Nullable<Json>, _>(None::<Value>))
     ///     .get_result::<Option<i32>>(connection)?;
     /// assert!(result.is_none());
     ///
@@ -2104,20 +2104,20 @@ define_sql_function! {
     /// #
     /// # #[cfg(feature = "serde_json")]
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::jsonb_array_length;
+    /// #     use horme::dsl::jsonb_array_length;
     /// #     use serde_json::{json, Value};
-    /// #     use diesel::sql_types::{Integer, Jsonb, Nullable};
+    /// #     use horme::sql_types::{Integer, Jsonb, Nullable};
     /// #     let connection = &mut establish_connection();
     ///
-    /// let result = diesel::select(jsonb_array_length::<Jsonb, _>(json!([1, 2, 3])))
+    /// let result = horme::select(jsonb_array_length::<Jsonb, _>(json!([1, 2, 3])))
     ///     .get_result::<i32>(connection)?;
     /// assert_eq!(result, 3);
     ///
-    /// let result = diesel::select(jsonb_array_length::<Jsonb, _>(json!([])))
+    /// let result = horme::select(jsonb_array_length::<Jsonb, _>(json!([])))
     ///     .get_result::<i32>(connection)?;
     /// assert_eq!(result, 0);
     ///
-    /// let result = diesel::select(jsonb_array_length::<Nullable<Jsonb>, _>(None::<Value>))
+    /// let result = horme::select(jsonb_array_length::<Nullable<Jsonb>, _>(None::<Value>))
     ///     .get_result::<Option<i32>>(connection)?;
     /// assert!(result.is_none());
     ///
@@ -2149,31 +2149,31 @@ define_sql_function! {
     /// #
     /// # #[cfg(feature = "serde_json")]
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::jsonb_object;
-    /// #     use diesel::sql_types::{Array, Json, Nullable, Text};
+    /// #     use horme::dsl::jsonb_object;
+    /// #     use horme::sql_types::{Array, Json, Nullable, Text};
     /// #     use serde_json::Value;
     /// #     let connection = &mut establish_connection();
-    /// let jsonb = diesel::select(jsonb_object::<Array<Text>,_>(vec!["hello","world"]))
+    /// let jsonb = horme::select(jsonb_object::<Array<Text>,_>(vec!["hello","world"]))
     ///                 .get_result::<Value>(connection)?;
     /// let expected:Value = serde_json::json!({"hello":"world"});
     /// assert_eq!(expected, jsonb);
     ///
-    /// let jsonb = diesel::select(jsonb_object::<Array<Text>, _>(vec!["hello","world","John","Doe"]))
+    /// let jsonb = horme::select(jsonb_object::<Array<Text>, _>(vec!["hello","world","John","Doe"]))
     ///                 .get_result::<Value>(connection)?;
     /// let expected:Value = serde_json::json!({"hello": "world","John": "Doe"});
     /// assert_eq!(expected, jsonb);
     ///
-    /// let jsonb = diesel::select(jsonb_object::<Nullable<Array<Text>>, _>(None::<Vec<String>>))
+    /// let jsonb = horme::select(jsonb_object::<Nullable<Array<Text>>, _>(None::<Vec<String>>))
     ///                 .get_result::<Option<Value>>(connection)?;
     /// assert!(jsonb.is_none());
     ///
     /// let empty:Vec<String> = Vec::new();
-    /// let jsonb = diesel::select(jsonb_object::<Array<Nullable<Text>>,_>(empty))
+    /// let jsonb = horme::select(jsonb_object::<Array<Nullable<Text>>,_>(empty))
     ///                 .get_result::<Value>(connection)?;
     /// let expected = serde_json::json!({});
     /// assert_eq!(expected, jsonb);
     ///
-    /// let jsonb = diesel::select(jsonb_object::<Array<Text>, _>(vec!["hello","world","John"]))
+    /// let jsonb = horme::select(jsonb_object::<Array<Text>, _>(vec!["hello","world","John"]))
     ///                 .get_result::<Value>(connection);
     /// assert!(jsonb.is_err());
     ///
@@ -2203,23 +2203,23 @@ define_sql_function! {
     /// #
     /// # #[cfg(feature = "serde_json")]
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::jsonb_object_with_keys_and_values;
-    /// #     use diesel::sql_types::{Array, Nullable, Text};
+    /// #     use horme::dsl::jsonb_object_with_keys_and_values;
+    /// #     use horme::sql_types::{Array, Nullable, Text};
     /// #     use serde_json::Value;
     /// #     let connection = &mut establish_connection();
-    /// let jsonb = diesel::select(jsonb_object_with_keys_and_values::<Array<Text>, Array<Text>, _, _>(
+    /// let jsonb = horme::select(jsonb_object_with_keys_and_values::<Array<Text>, Array<Text>, _, _>(
     ///             vec!["hello","John"],vec!["world","Doe"]))
     ///             .get_result::<Value>(connection)?;
     /// let expected:Value = serde_json::json!({"hello":"world","John":"Doe"});
     /// assert_eq!(expected, jsonb);
     ///
-    /// let jsonb = diesel::select(jsonb_object_with_keys_and_values::<Nullable<Array<Text>>, Nullable<Array<Text>>, _, _>(
+    /// let jsonb = horme::select(jsonb_object_with_keys_and_values::<Nullable<Array<Text>>, Nullable<Array<Text>>, _, _>(
     ///             Some(vec!["hello","John"]),None::<Vec<String>>))
     ///             .get_result::<Option<Value>>(connection)?;
     /// assert_eq!(None::<Value>,jsonb);
     ///
     /// let empty: Vec<String> = Vec::new();
-    /// let jsonb = diesel::select(jsonb_object_with_keys_and_values::<Array<Text>, Array<Text>, _, _>(
+    /// let jsonb = horme::select(jsonb_object_with_keys_and_values::<Array<Text>, Array<Text>, _, _>(
     ///             vec!["hello","John"],empty))
     ///             .get_result::<Value>(connection);
     /// assert!(jsonb.is_err());
@@ -2253,13 +2253,13 @@ define_sql_function! {
     /// #
     /// # #[cfg(feature = "serde_json")]
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::row_to_json;
-    /// #     use diesel::dsl::sql;
-    /// #     use diesel::sql_types::{Record, Text, Integer};
+    /// #     use horme::dsl::row_to_json;
+    /// #     use horme::dsl::sql;
+    /// #     use horme::sql_types::{Record, Text, Integer};
     /// #     use serde_json::Value;
     /// #     let connection = &mut establish_connection();
     ///
-    /// let json_value = diesel::select(row_to_json(sql::<Record<(Text, Integer)>>(
+    /// let json_value = horme::select(row_to_json(sql::<Record<(Text, Integer)>>(
     ///     "ROW('John', 30)"
     /// )))
     /// .get_result::<Value>(connection)?;
@@ -2269,7 +2269,7 @@ define_sql_function! {
     /// });
     /// assert_eq!(expected, json_value);
     ///
-    /// let json_value = diesel::select(row_to_json(sql::<Record<()>>("ROW()")))
+    /// let json_value = horme::select(row_to_json(sql::<Record<()>>("ROW()")))
     /// .get_result::<Value>(connection)?;
     /// let expected: Value = serde_json::json!({});
     /// assert_eq!(expected, json_value);
@@ -2298,9 +2298,9 @@ define_sql_function! {
     /// #
     /// # #[cfg(feature = "serde_json")]
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::json_populate_record;
-    /// #     use diesel::dsl::sql;
-    /// #     use diesel::sql_types::{Record, Text, Integer, Json};
+    /// #     use horme::dsl::json_populate_record;
+    /// #     use horme::dsl::sql;
+    /// #     use horme::sql_types::{Record, Text, Integer, Json};
     /// #     use serde_json::Value;
     /// #     let connection = &mut establish_connection();
     ///
@@ -2308,14 +2308,14 @@ define_sql_function! {
     ///     "f1": "Alice",
     ///     "f2": 16
     /// });
-    /// let record: (String, i32) = diesel::select(json_populate_record::<Record<(Text, Integer)>, Json, _, _>(
+    /// let record: (String, i32) = horme::select(json_populate_record::<Record<(Text, Integer)>, Json, _, _>(
     ///         sql::<Record<(Text, Integer)>>("ROW('John', 30)"),
     ///         expected
     /// )).get_result(connection)?;
     /// assert_eq!(record, ("Alice".to_string(), 16));
     ///
     /// let expected: Value = serde_json::json!({});
-    /// let record: (String, i32) = diesel::select(json_populate_record::<Record<(Text, Integer)>, Json, _, _>(
+    /// let record: (String, i32) = horme::select(json_populate_record::<Record<(Text, Integer)>, Json, _, _>(
     ///         sql::<Record<(Text, Integer)>>("ROW('John', 30)"),
     ///         expected
     /// )).get_result(connection)?;
@@ -2324,7 +2324,7 @@ define_sql_function! {
     /// let expected: Value = serde_json::json!({
     ///     "f1": "Alice"
     /// });
-    /// let record: (String, i32) = diesel::select(json_populate_record::<Record<(Text, Integer)>, Json, _, _>(
+    /// let record: (String, i32) = horme::select(json_populate_record::<Record<(Text, Integer)>, Json, _, _>(
     ///         sql::<Record<(Text, Integer)>>("ROW('John', 30)"),
     ///         expected
     /// )).get_result(connection)?;
@@ -2357,9 +2357,9 @@ define_sql_function! {
     /// #
     /// # #[cfg(feature = "serde_json")]
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::jsonb_populate_record;
-    /// #     use diesel::dsl::sql;
-    /// #     use diesel::sql_types::{Record, Text, Integer, Jsonb};
+    /// #     use horme::dsl::jsonb_populate_record;
+    /// #     use horme::dsl::sql;
+    /// #     use horme::sql_types::{Record, Text, Integer, Jsonb};
     /// #     use serde_json::Value;
     /// #     let connection = &mut establish_connection();
     ///
@@ -2367,14 +2367,14 @@ define_sql_function! {
     ///     "f1": "Alice",
     ///     "f2": 16
     /// });
-    /// let record: (String, i32) = diesel::select(jsonb_populate_record::<Record<(Text, Integer)>, Jsonb, _, _>(
+    /// let record: (String, i32) = horme::select(jsonb_populate_record::<Record<(Text, Integer)>, Jsonb, _, _>(
     ///         sql::<Record<(Text, Integer)>>("ROW('John', 30)"),
     ///         expected
     /// )).get_result(connection)?;
     /// assert_eq!(record, ("Alice".to_string(), 16));
     ///
     /// let expected: Value = serde_json::json!({});
-    /// let record: (String, i32) = diesel::select(jsonb_populate_record::<Record<(Text, Integer)>, Jsonb, _, _>(
+    /// let record: (String, i32) = horme::select(jsonb_populate_record::<Record<(Text, Integer)>, Jsonb, _, _>(
     ///         sql::<Record<(Text, Integer)>>("ROW('John', 30)"),
     ///         expected
     /// )).get_result(connection)?;
@@ -2383,7 +2383,7 @@ define_sql_function! {
     /// let expected: Value = serde_json::json!({
     ///     "f2": 42,
     /// });
-    /// let record: (String, i32) = diesel::select(jsonb_populate_record::<Record<(Text, Integer)>, Jsonb, _, _>(
+    /// let record: (String, i32) = horme::select(jsonb_populate_record::<Record<(Text, Integer)>, Jsonb, _, _>(
     ///         sql::<Record<(Text, Integer)>>("ROW('John', 30)"),
     ///         expected
     /// )).get_result(connection)?;
@@ -2424,12 +2424,12 @@ define_sql_function! {
     /// #
     /// # #[cfg(feature = "serde_json")]
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::jsonb_set;
-    /// #     use diesel::sql_types::{Jsonb,Array, Json, Nullable, Text};
+    /// #     use horme::dsl::jsonb_set;
+    /// #     use horme::sql_types::{Jsonb,Array, Json, Nullable, Text};
     /// #     use serde_json::{json,Value};
     /// #     let connection = &mut establish_connection();
     ///
-    /// let result = diesel::select(jsonb_set::<Jsonb, Array<Text>, _, _, _>(
+    /// let result = horme::select(jsonb_set::<Jsonb, Array<Text>, _, _, _>(
     ///         json!([{"f1":1,"f2":null},2,null,3]),
     ///         vec!["0","f1"],
     ///         json!([2,3,4])
@@ -2437,7 +2437,7 @@ define_sql_function! {
     /// let expected: Value = json!([{"f1": [2, 3, 4], "f2": null}, 2, null, 3]);
     /// assert_eq!(result, expected);
     ///
-    /// let result = diesel::select(jsonb_set::<Jsonb, Array<Text>, _, _, _>(
+    /// let result = horme::select(jsonb_set::<Jsonb, Array<Text>, _, _, _>(
     ///         json!([{"odd":[2,4,6,8]}]),
     ///         // not vec!["odd"], cannot set path in scalar
     ///         vec!["0","odd"],
@@ -2447,7 +2447,7 @@ define_sql_function! {
     /// assert_eq!(result, expected);
     ///
     /// let empty:Vec<String> = Vec::new();
-    /// let result = diesel::select(jsonb_set::<Nullable<Jsonb>, Array<Nullable<Text>>, _, _, _>(
+    /// let result = horme::select(jsonb_set::<Nullable<Jsonb>, Array<Nullable<Text>>, _, _, _>(
     ///         None::<Value>,
     ///         empty,
     ///         None::<Value>
@@ -2455,7 +2455,7 @@ define_sql_function! {
     /// assert!(result.is_none());
     ///
     /// let empty:Vec<String> = Vec::new();
-    /// let result = diesel::select(jsonb_set::<Jsonb, Array<Nullable<Text>>, _, _, _>(
+    /// let result = horme::select(jsonb_set::<Jsonb, Array<Nullable<Text>>, _, _, _>(
     ///         // cannot be json!(null)
     ///         json!([]),
     ///         empty,
@@ -2464,7 +2464,7 @@ define_sql_function! {
     /// let expected = json!([]);
     /// assert_eq!(result, expected);
     ///
-    /// let result = diesel::select(jsonb_set::<Jsonb, Nullable<Array<Nullable<Text>>>, _, _, _,>(
+    /// let result = horme::select(jsonb_set::<Jsonb, Nullable<Array<Nullable<Text>>>, _, _, _,>(
     ///         json!(null),
     ///         None::<Vec<String>>,
     ///         json!({"foo": 42})
@@ -2507,12 +2507,12 @@ define_sql_function! {
     /// #
     /// # #[cfg(feature = "serde_json")]
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::jsonb_set_create_if_missing;
-    /// #     use diesel::sql_types::{Jsonb, Array, Json, Nullable, Text};
+    /// #     use horme::dsl::jsonb_set_create_if_missing;
+    /// #     use horme::sql_types::{Jsonb, Array, Json, Nullable, Text};
     /// #     use serde_json::{json, Value};
     /// #     let connection = &mut establish_connection();
     ///
-    /// let result = diesel::select(jsonb_set_create_if_missing::<Jsonb, Array<Text>, _, _, _, _>(
+    /// let result = horme::select(jsonb_set_create_if_missing::<Jsonb, Array<Text>, _, _, _, _>(
     ///         json!([{"f1":1,"f2":null},2,null,3]),
     ///         vec!["0","f1"],
     ///         json!([2,3,4]),
@@ -2521,7 +2521,7 @@ define_sql_function! {
     /// let expected: Value = json!([{"f1": [2, 3, 4], "f2": null}, 2, null, 3]);
     /// assert_eq!(result, expected);
     ///
-    /// let result = diesel::select(jsonb_set_create_if_missing::<Jsonb, Array<Text>, _, _, _, _>(
+    /// let result = horme::select(jsonb_set_create_if_missing::<Jsonb, Array<Text>, _, _, _, _>(
     ///         json!([{"f1":1,"f2":null},2,null,3]),
     ///         vec!["0","f3"],
     ///         json!([2,3,4]),
@@ -2530,7 +2530,7 @@ define_sql_function! {
     /// let expected: Value = json!([{"f1":1, "f2": null},2, null, 3]);
     /// assert_eq!(result, expected);
     ///
-    /// let result = diesel::select(jsonb_set_create_if_missing::<Jsonb, Array<Text>, _, _, _, _>(
+    /// let result = horme::select(jsonb_set_create_if_missing::<Jsonb, Array<Text>, _, _, _, _>(
     ///         json!([{"odd":[2,4,6,8]}]),
     ///         // not vec!["odd"], cannot set path in scalar
     ///         vec!["0","odd"],
@@ -2541,7 +2541,7 @@ define_sql_function! {
     /// assert_eq!(result, expected);
     ///
     /// let empty:Vec<String> = Vec::new();
-    /// let result = diesel::select(jsonb_set_create_if_missing::<Nullable<Jsonb>, Array<Nullable<Text>>, _, _, _, _>(
+    /// let result = horme::select(jsonb_set_create_if_missing::<Nullable<Jsonb>, Array<Nullable<Text>>, _, _, _, _>(
     ///         None::<Value>,
     ///         empty,
     ///         None::<Value>,
@@ -2550,7 +2550,7 @@ define_sql_function! {
     /// assert!(result.is_none());
     ///
     /// let empty:Vec<String> = Vec::new();
-    /// let result = diesel::select(jsonb_set_create_if_missing::<Jsonb, Array<Nullable<Text>>, _, _, _, _>(
+    /// let result = horme::select(jsonb_set_create_if_missing::<Jsonb, Array<Nullable<Text>>, _, _, _, _>(
     ///         // cannot be json!(null)
     ///         json!([]),
     ///         empty,
@@ -2560,7 +2560,7 @@ define_sql_function! {
     /// let expected = json!([]);
     /// assert_eq!(result, expected);
     ///
-    /// let result = diesel::select(jsonb_set_create_if_missing::<Jsonb, Nullable<Array<Nullable<Text>>>, _, _, _, _>(
+    /// let result = horme::select(jsonb_set_create_if_missing::<Jsonb, Nullable<Array<Nullable<Text>>>, _, _, _, _>(
     ///         json!(null),
     ///         None::<Vec<String>>,
     ///         json!({"foo": 42}),
@@ -2609,13 +2609,13 @@ define_sql_function! {
     /// #
     /// # #[cfg(feature = "serde_json")]
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::dsl::jsonb_set_lax;
-    /// #     use diesel::sql_types::{Jsonb,Array,NullValueTreatment, Json, Nullable, Text};
+    /// #     use horme::dsl::jsonb_set_lax;
+    /// #     use horme::sql_types::{Jsonb,Array,NullValueTreatment, Json, Nullable, Text};
     /// #     use serde_json::{json,Value};
     /// #     let connection = &mut establish_connection();
     ///
     /// let null_value_treatment = NullValueTreatment::UseJsonNull;
-    /// let result = diesel::select(jsonb_set_lax::<Jsonb, Array<Text>, _, _, _, _, _>(
+    /// let result = horme::select(jsonb_set_lax::<Jsonb, Array<Text>, _, _, _, _, _>(
     ///         json!([{"f1":1,"f2":null},2,null,3]),
     ///         vec!["0","f1"],
     ///         json!([2,3,4]),
@@ -2626,7 +2626,7 @@ define_sql_function! {
     /// assert_eq!(result, expected);
     ///
     /// let null_value_treatment = NullValueTreatment::ReturnTarget;
-    /// let result = diesel::select(jsonb_set_lax::<Nullable<Jsonb>, Array<Nullable<Text>>, _, _, _, _, _>(
+    /// let result = horme::select(jsonb_set_lax::<Nullable<Jsonb>, Array<Nullable<Text>>, _, _, _, _, _>(
     ///         json!([{"f1":99,"f2":null},2]),
     ///         vec!["0","f3"],
     ///         None::<Value>,
@@ -2637,7 +2637,7 @@ define_sql_function! {
     ///
     /// let null_value_treatment = NullValueTreatment::UseJsonNull;
     /// let empty:Vec<String> = Vec::new();
-    /// let result = diesel::select(jsonb_set_lax::<Jsonb, Array<Nullable<Text>>, _, _, _, _, _>(
+    /// let result = horme::select(jsonb_set_lax::<Jsonb, Array<Nullable<Text>>, _, _, _, _, _>(
     ///         // cannot be json!(null)
     ///         json!([]),
     ///         empty,
@@ -2649,7 +2649,7 @@ define_sql_function! {
     /// assert_eq!(result, expected);
     ///
     /// let null_value_treatment = NullValueTreatment::UseJsonNull;
-    /// let result = diesel::select(jsonb_set_lax::<Jsonb, Nullable<Array<Nullable<Text>>>, _, _, _, _, _,>(
+    /// let result = horme::select(jsonb_set_lax::<Jsonb, Nullable<Array<Nullable<Text>>>, _, _, _, _, _,>(
     ///         json!(null),
     ///         None::<Vec<String>>,
     ///         json!({"foo": 42}),

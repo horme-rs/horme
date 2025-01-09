@@ -148,7 +148,7 @@ impl From<u32> for Flags {
         Flags::from_bits(flags).expect(
             "We encountered an unknown type flag while parsing \
              Mysql's type information. If you see this error message \
-             please open an issue at diesels github page.",
+             please open an issue at hormes github page.",
         )
     }
 }
@@ -244,7 +244,7 @@ impl BindData {
     fn for_output(tpe: Option<MysqlType>, metadata: &MysqlFieldMetadata<'_>) -> Self {
         let (tpe, flags) = if let Some(tpe) = tpe {
             match (tpe, metadata.field_type()) {
-                // Those are types where we handle the conversion in diesel itself
+                // Those are types where we handle the conversion in horme itself
                 // and do not relay on libmysqlclient
                 (MysqlType::Tiny, ffi::enum_field_types::MYSQL_TYPE_DECIMAL)
                 | (MysqlType::Tiny, ffi::enum_field_types::MYSQL_TYPE_TINY)
@@ -688,13 +688,13 @@ impl From<(ffi::enum_field_types, Flags)> for MysqlType {
             enum_field_types::MYSQL_TYPE_YEAR => unreachable!(
                 "The year type should have set the unsigned flag. If you ever \
                  see this error message, something has gone very wrong. Please \
-                 open an issue at the diesel github repo in this case"
+                 open an issue at the horme github repo in this case"
             ),
             // Null value
             enum_field_types::MYSQL_TYPE_NULL => unreachable!(
                 "We ensure at the call side that we do not hit this type here. \
                  If you ever see this error, something has gone very wrong. \
-                 Please open an issue at the diesel github repo in this case"
+                 Please open an issue at the horme github repo in this case"
             ),
             // Those exist in libmysqlclient
             // but are just not supported
@@ -706,7 +706,7 @@ impl From<(ffi::enum_field_types, Flags)> for MysqlType {
                 unimplemented!(
                     "Hit a type that should be unsupported in libmysqlclient. If \
                      you ever see this error, they probably have added support for \
-                     one of those types. Please open an issue at the diesel github \
+                     one of those types. Please open an issue at the horme github \
                      repo in this case."
                 )
             }
@@ -718,7 +718,7 @@ impl From<(ffi::enum_field_types, Flags)> for MysqlType {
                 "The mysql documentation states that these types are \
                  only used on the server side, so if you see this error \
                  something has gone wrong. Please open an issue at \
-                 the diesel github repo."
+                 the horme github repo."
             ),
             // depending on the bindings version
             // there might be no unlisted field type
@@ -726,7 +726,7 @@ impl From<(ffi::enum_field_types, Flags)> for MysqlType {
             t => unreachable!(
                 "Unsupported type encountered: {t:?}. \
                  If you ever see this error, something has gone wrong. \
-                 Please open an issue at the diesel github \
+                 Please open an issue at the horme github \
                  repo in this case."
             ),
         }

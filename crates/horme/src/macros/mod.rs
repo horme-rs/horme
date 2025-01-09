@@ -13,7 +13,7 @@ pub(crate) mod prelude {
 }
 
 #[doc(inline)]
-pub use diesel_derives::table_proc as table;
+pub use horme_macros::table_proc as table;
 
 /// Allow two tables to be referenced in a join query without providing an
 /// explicit `ON` clause.
@@ -23,9 +23,9 @@ pub use diesel_derives::table_proc as table;
 /// still need to invoke
 /// [`allow_tables_to_appear_in_same_query!`](crate::allow_tables_to_appear_in_same_query)
 /// for these two tables to be able to use the resulting query, unless you are
-/// using `diesel print-schema` which will generate it for you.
+/// using `horme print-schema` which will generate it for you.
 ///
-/// If you are using `diesel print-schema`, an invocation of this macro
+/// If you are using `horme print-schema`, an invocation of this macro
 /// will be generated for every foreign key in your database unless
 /// one of the following is true:
 ///
@@ -47,11 +47,11 @@ pub use diesel_derives::table_proc as table;
 ///
 /// # fn main() {
 /// let implicit_on_clause = users::table.inner_join(posts::table);
-/// let implicit_on_clause_sql = diesel::debug_query::<DB, _>(&implicit_on_clause).to_string();
+/// let implicit_on_clause_sql = horme::debug_query::<DB, _>(&implicit_on_clause).to_string();
 ///
 /// let explicit_on_clause = users::table
 ///     .inner_join(posts::table.on(posts::user_id.eq(users::id)));
-/// let explicit_on_clause_sql = diesel::debug_query::<DB, _>(&explicit_on_clause).to_string();
+/// let explicit_on_clause_sql = horme::debug_query::<DB, _>(&explicit_on_clause).to_string();
 ///
 /// assert_eq!(implicit_on_clause_sql, explicit_on_clause_sql);
 /// # }
@@ -137,13 +137,13 @@ macro_rules! joinable_inner {
 /// in a subselect. When this macro is invoked with more than 2 tables, every
 /// combination of those tables will be allowed to appear together.
 ///
-/// If you are using `diesel print-schema`, an invocation of
+/// If you are using `horme print-schema`, an invocation of
 /// this macro will be generated for you for all tables in your schema.
 ///
 /// # Example
 ///
 /// ```
-/// # use diesel::{allow_tables_to_appear_in_same_query, table};
+/// # use horme::{allow_tables_to_appear_in_same_query, table};
 /// #
 /// // This would be required to do `users.inner_join(posts.inner_join(comments))`
 /// allow_tables_to_appear_in_same_query!(comments, posts, users);
@@ -177,7 +177,7 @@ macro_rules! joinable_inner {
 /// previous example.
 ///
 /// ```
-/// # use diesel::{allow_tables_to_appear_in_same_query, table};
+/// # use horme::{allow_tables_to_appear_in_same_query, table};
 /// # table! {
 /// #    comments {
 /// #        id -> Integer,
@@ -213,7 +213,7 @@ macro_rules! allow_tables_to_appear_in_same_query {
         $(
             impl $crate::query_source::TableNotEqual<$left_mod::table> for $right_mod::table {}
             impl $crate::query_source::TableNotEqual<$right_mod::table> for $left_mod::table {}
-            $crate::__diesel_internal_backend_specific_allow_tables_to_appear_in_same_query!($left_mod, $right_mod);
+            $crate::__horme_internal_backend_specific_allow_tables_to_appear_in_same_query!($left_mod, $right_mod);
         )+
         $crate::allow_tables_to_appear_in_same_query!($($right_mod,)+);
     };
@@ -225,7 +225,7 @@ macro_rules! allow_tables_to_appear_in_same_query {
 #[doc(hidden)]
 #[macro_export]
 #[cfg(feature = "postgres_backend")]
-macro_rules! __diesel_internal_backend_specific_allow_tables_to_appear_in_same_query {
+macro_rules! __horme_internal_backend_specific_allow_tables_to_appear_in_same_query {
     ($left:ident, $right:ident) => {
         impl $crate::query_source::TableNotEqual<$left::table>
             for $crate::query_builder::Only<$right::table>
@@ -276,13 +276,13 @@ macro_rules! __diesel_internal_backend_specific_allow_tables_to_appear_in_same_q
 #[doc(hidden)]
 #[macro_export]
 #[cfg(not(feature = "postgres_backend"))]
-macro_rules! __diesel_internal_backend_specific_allow_tables_to_appear_in_same_query {
+macro_rules! __horme_internal_backend_specific_allow_tables_to_appear_in_same_query {
     ($left:ident, $right:ident) => {};
 }
 
 #[doc(hidden)]
 #[macro_export]
-macro_rules! __diesel_impl_allow_in_same_group_by_clause {
+macro_rules! __horme_impl_allow_in_same_group_by_clause {
     (
         left = [$($left_path:tt)::+],
     ) => {};
@@ -290,7 +290,7 @@ macro_rules! __diesel_impl_allow_in_same_group_by_clause {
         left = [$($left_path:tt)::+],
         $($right_path:tt)::+
     ) => {
-        $crate::__diesel_impl_allow_in_same_group_by_clause! {
+        $crate::__horme_impl_allow_in_same_group_by_clause! {
             left = [$($left_path)+],
             right = [$($right_path)+],
             left_tbl = [],
@@ -302,13 +302,13 @@ macro_rules! __diesel_impl_allow_in_same_group_by_clause {
         $($right_path:tt)::+,
         $($other:tt)*
     ) => {
-        $crate::__diesel_impl_allow_in_same_group_by_clause! {
+        $crate::__horme_impl_allow_in_same_group_by_clause! {
             left = [$($left_path)+],
             right = [$($right_path)+],
             left_tbl = [],
             left_path = [],
         }
-        $crate::__diesel_impl_allow_in_same_group_by_clause! {
+        $crate::__horme_impl_allow_in_same_group_by_clause! {
             left = [$($left_path)::+],
             $($other)*
         }
@@ -319,7 +319,7 @@ macro_rules! __diesel_impl_allow_in_same_group_by_clause {
         left_tbl = [$($left_tbl:tt)?],
         left_path = [$($left_out_path:tt)*],
     ) => {
-        $crate::__diesel_impl_allow_in_same_group_by_clause! {
+        $crate::__horme_impl_allow_in_same_group_by_clause! {
             left = [$($left_path)+],
             right = [$($right_path)*],
             left_tbl = [$left_path_p1],
@@ -332,7 +332,7 @@ macro_rules! __diesel_impl_allow_in_same_group_by_clause {
         left_tbl = [$($left_tbl:tt)?],
         left_path = [$($left_out_path:tt)*],
     ) => {
-        $crate::__diesel_impl_allow_in_same_group_by_clause! {
+        $crate::__horme_impl_allow_in_same_group_by_clause! {
             left = [$left_col],
             right = [$($right_path)*],
             left_tbl = [$($left_tbl)?],
@@ -349,7 +349,7 @@ macro_rules! __diesel_impl_allow_in_same_group_by_clause {
         right_tbl = [$($right_tbl:tt)?],
         right_path = [$($right_out_path:tt)*],
     ) => {
-        $crate::__diesel_impl_allow_in_same_group_by_clause! {
+        $crate::__horme_impl_allow_in_same_group_by_clause! {
             left = [$left_col],
             right = [$($right_path)+],
             left_tbl = [$($left_tbl)?],
@@ -435,13 +435,13 @@ macro_rules! __diesel_impl_allow_in_same_group_by_clause {
 #[macro_export]
 macro_rules! allow_columns_to_appear_in_same_group_by_clause {
     ($($left_path:tt)::+, $($right_path:tt)::+ $(,)?) => {
-        $crate::__diesel_impl_allow_in_same_group_by_clause! {
+        $crate::__horme_impl_allow_in_same_group_by_clause! {
             left = [$($left_path)::+],
             $($right_path)::+,
         }
     };
     ($($left_path:tt)::+, $($right_path:tt)::+, $($other: tt)*) => {
-        $crate::__diesel_impl_allow_in_same_group_by_clause! {
+        $crate::__horme_impl_allow_in_same_group_by_clause! {
             left = [$($left_path)::+],
             $($right_path)::+,
             $($other)*
@@ -457,7 +457,7 @@ macro_rules! allow_columns_to_appear_in_same_group_by_clause {
 
 #[macro_export]
 #[doc(hidden)]
-macro_rules! __diesel_with_dollar_sign {
+macro_rules! __horme_with_dollar_sign {
     ($($body:tt)*) => {
         macro_rules! __with_dollar_sign { $($body)* }
         __with_dollar_sign!($);

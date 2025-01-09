@@ -30,7 +30,7 @@ where
     C: Connection<Backend = Pg, TransactionManager = AnsiTransactionManager>,
 {
     /// Creates a new TransactionBuilder.
-    #[diesel_derives::__diesel_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub(crate) fn new(connection: &'a mut C) -> Self {
@@ -48,7 +48,7 @@ where
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// # use diesel::sql_query;
+    /// # use horme::sql_query;
     /// #
     /// # fn main() {
     /// #     run_test().unwrap();
@@ -71,11 +71,11 @@ where
     /// #     )").execute(conn)?;
     /// conn.build_transaction()
     ///     .read_only()
-    ///     .run::<_, diesel::result::Error, _>(|conn| {
+    ///     .run::<_, horme::result::Error, _>(|conn| {
     ///         let read_attempt = users.select(name).load::<String>(conn);
     ///         assert!(read_attempt.is_ok());
     ///
-    ///         let write_attempt = diesel::insert_into(users)
+    ///         let write_attempt = horme::insert_into(users)
     ///             .values(name.eq("Ruby"))
     ///             .execute(conn);
     ///         assert!(write_attempt.is_err());
@@ -100,8 +100,8 @@ where
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// # use diesel::result::Error::RollbackTransaction;
-    /// # use diesel::sql_query;
+    /// # use horme::result::Error::RollbackTransaction;
+    /// # use horme::sql_query;
     /// #
     /// # fn main() {
     /// #     assert_eq!(run_test(), Err(RollbackTransaction));
@@ -120,7 +120,7 @@ where
     ///         let read_attempt = users.select(name).load::<String>(conn);
     ///         assert!(read_attempt.is_ok());
     ///
-    ///         let write_attempt = diesel::insert_into(users)
+    ///         let write_attempt = horme::insert_into(users)
     ///             .values(name.eq("Ruby"))
     ///             .execute(conn);
     ///         assert!(write_attempt.is_ok());

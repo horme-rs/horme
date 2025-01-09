@@ -9,7 +9,7 @@ define_sql_function! {
     ///
     /// ```rust
     /// # include!("../../doctest_setup.rs");
-    /// # use diesel::dsl::*;
+    /// # use horme::dsl::*;
     /// #
     /// # fn main() {
     /// #     use schema::animals::dsl::*;
@@ -29,7 +29,7 @@ define_sql_function! {
     ///
     /// ```rust
     /// # include!("../../doctest_setup.rs");
-    /// # use diesel::dsl::*;
+    /// # use horme::dsl::*;
     /// # #[cfg(feature = "numeric")]
     /// # extern crate bigdecimal;
     /// #
@@ -48,8 +48,8 @@ define_sql_function! {
     /// #     use bigdecimal::BigDecimal;
     /// #     use self::numbers::dsl::*;
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::sql_query("CREATE TEMPORARY TABLE numbers (number INTEGER)").execute(conn)?;
-    /// diesel::insert_into(numbers)
+    /// #     horme::sql_query("CREATE TEMPORARY TABLE numbers (number INTEGER)").execute(conn)?;
+    /// horme::insert_into(numbers)
     ///     .values(&vec![number.eq(1), number.eq(2)])
     ///     .execute(conn)?;
     /// let average = numbers.select(avg(number)).get_result(conn)?;

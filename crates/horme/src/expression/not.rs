@@ -13,7 +13,7 @@ use crate::sql_types::BoolOrNullableBool;
 /// # fn main() {
 /// #     use schema::users::dsl::*;
 /// #     let connection = &mut establish_connection();
-/// use diesel::dsl::not;
+/// use horme::dsl::not;
 ///
 /// let users_with_name = users.select(id).filter(name.eq("Sean"));
 /// let users_not_with_name = users.select(id).filter(

@@ -64,7 +64,7 @@ use crate::sqlite::Sqlite;
 /// # fn run_test() -> QueryResult<()> {
 /// #     use schema::users;
 /// #     let connection = &mut establish_connection();
-/// use diesel::connection::DefaultLoadingMode;
+/// use horme::connection::DefaultLoadingMode;
 /// { // scope to restrict the lifetime of the iterator
 ///     let iter1 = users::table.load_iter::<(i32, String), DefaultLoadingMode>(connection)?;
 ///
@@ -98,7 +98,7 @@ use crate::sqlite::Sqlite;
 /// # fn run_test() -> QueryResult<()> {
 /// #     use schema::users;
 /// #     let connection = &mut establish_connection();
-/// use diesel::connection::DefaultLoadingMode;
+/// use horme::connection::DefaultLoadingMode;
 ///
 /// let iter1 = users::table.load_iter::<(i32, String), DefaultLoadingMode>(connection)?;
 /// let iter2 = users::table.load_iter::<(i32, String), DefaultLoadingMode>(connection)?;
@@ -491,12 +491,12 @@ impl SqliteConnection {
     /// # Example
     ///
     /// ```no_run
-    /// # use diesel::sqlite::SerializedDatabase;
-    /// # use diesel::sqlite::SqliteConnection;
-    /// # use diesel::result::QueryResult;
-    /// # use diesel::sql_query;
-    /// # use diesel::Connection;
-    /// # use diesel::RunQueryDsl;
+    /// # use horme::sqlite::SerializedDatabase;
+    /// # use horme::sqlite::SqliteConnection;
+    /// # use horme::result::QueryResult;
+    /// # use horme::sql_query;
+    /// # use horme::Connection;
+    /// # use horme::RunQueryDsl;
     /// # fn main() {
     /// let connection = &mut SqliteConnection::establish(":memory:").unwrap();
     ///
@@ -520,16 +520,16 @@ impl SqliteConnection {
         self.raw_connection.deserialize(data)
     }
 
-    fn register_diesel_sql_functions(&self) -> QueryResult<()> {
+    fn register_horme_sql_functions(&self) -> QueryResult<()> {
         use crate::sql_types::{Integer, Text};
 
         functions::register::<Text, Integer, _, _, _>(
             &self.raw_connection,
-            "diesel_manage_updated_at",
+            "horme_manage_updated_at",
             false,
             |conn, table_name: String| {
                 conn.exec(&format!(
-                    include_str!("diesel_manage_updated_at.sql"),
+                    include_str!("horme_manage_updated_at.sql"),
                     table_name = table_name
                 ))
                 .expect("Failed to create trigger");
@@ -548,7 +548,7 @@ impl SqliteConnection {
             metadata_lookup: (),
             instrumentation: DynInstrumentation::none(),
         };
-        conn.register_diesel_sql_functions()
+        conn.register_horme_sql_functions()
             .map_err(CouldntSetupConfiguration)?;
         Ok(conn)
     }
@@ -892,13 +892,13 @@ mod tests {
         assert_eq!(Ok(&[][..]), result.as_ref().map(|vec| vec.as_ref()));
     }
 
-    // regression test for https://github.com/diesel-rs/diesel/issues/3425
+    // regression test for https://github.com/horme-rs/horme/issues/3425
     #[test]
     fn test_correct_seralization_of_owned_strings() {
         use crate::prelude::*;
 
         #[derive(Debug, crate::expression::AsExpression)]
-        #[diesel(sql_type = diesel::sql_types::Text)]
+        #[horme(sql_type = horme::sql_types::Text)]
         struct CustomWrapper(String);
 
         impl crate::serialize::ToSql<Text, Sqlite> for CustomWrapper {
@@ -928,7 +928,7 @@ mod tests {
         use crate::prelude::*;
 
         #[derive(Debug, crate::expression::AsExpression)]
-        #[diesel(sql_type = diesel::sql_types::Binary)]
+        #[horme(sql_type = horme::sql_types::Binary)]
         struct CustomWrapper(Vec<u8>);
 
         impl crate::serialize::ToSql<crate::sql_types::Binary, Sqlite> for CustomWrapper {

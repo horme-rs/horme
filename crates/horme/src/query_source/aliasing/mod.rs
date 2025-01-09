@@ -29,7 +29,7 @@ pub(crate) use alias::GetAliasSourceFromAlias;
 /// Types created by the `alias!` macro that serve to distinguish between aliases implement
 /// this trait.
 ///
-/// In order to be able to implement within diesel a lot of traits on what will represent the alias,
+/// In order to be able to implement within horme a lot of traits on what will represent the alias,
 /// we cannot use directly that new type within the query builder. Instead, we will use `Alias<S>`,
 /// where `S: AliasSource`.
 ///
@@ -41,6 +41,6 @@ pub trait AliasSource {
     type Target;
     /// Obtain the table from the source
     ///
-    /// (used by Diesel to implement some traits)
+    /// (used by Horme to implement some traits)
     fn target(&self) -> &Self::Target;
 }

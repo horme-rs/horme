@@ -17,7 +17,7 @@ pub(crate) use self::private::{PartialRow, RowSealed};
 /// Representing a way to index into database rows
 ///
 /// * Crates using existing backends should use existing implementations of
-///   this traits. Diesel provides `RowIndex<usize>` and `RowIndex<&str>` for
+///   this traits. Horme provides `RowIndex<usize>` and `RowIndex<&str>` for
 ///   all built-in backends
 ///
 /// * Crates implementing custom backends need to provide `RowIndex<usize>` and
@@ -27,6 +27,11 @@ pub trait RowIndex<I> {
     /// Get the numeric index inside the current row for the provided index value
     fn idx(&self, idx: I) -> Option<usize>;
 }
+
+#[doc(hidden)]
+#[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
+#[deprecated(note = "Use `Row::Field` directly instead")]
+pub type FieldRet<'a, R, DB> = <R as self::private::RowLifetimeHelper<DB>>::Field<'a>;
 
 /// Represents a single database row.
 ///
@@ -145,7 +150,7 @@ where
 }
 
 /// A row that can be turned into an owned version
-#[diesel_derives::__diesel_public_if(
+#[horme_macros::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 pub trait IntoOwnedRow<'a, DB: Backend>: Row<'a, DB> {
@@ -177,7 +182,7 @@ pub(crate) mod private {
     /// A row type that wraps an inner row
     ///
     /// This type only allows to access fields of the inner row, whose index is
-    /// part of `range`. This type is used by diesel internally to implement
+    /// part of `range`. This type is used by horme internally to implement
     /// [`FromStaticSqlRow`](crate::deserialize::FromStaticSqlRow).
     ///
     /// Indexing via `usize` starts with 0 for this row type. The index is then shifted
@@ -276,5 +281,30 @@ pub(crate) mod private {
                 None
             }
         }
+    }
+
+    // These impls are only there for backward compatibility reasons
+    // Remove them on the next breaking release
+    #[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
+    #[allow(unreachable_pub)]
+    pub trait RowLifetimeHelper<DB>: for<'a> super::Row<'a, DB>
+    where
+        DB: Backend,
+    {
+        type Field<'f>
+        where
+            Self: 'f;
+    }
+
+    #[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
+    impl<R, DB> RowLifetimeHelper<DB> for R
+    where
+        DB: Backend,
+        for<'a> R: super::Row<'a, DB>,
+    {
+        type Field<'f>
+            = <R as super::Row<'f, DB>>::Field<'f>
+        where
+            R: 'f;
     }
 }

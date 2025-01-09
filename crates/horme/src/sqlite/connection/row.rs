@@ -191,7 +191,7 @@ impl<'stmt> Field<'stmt, Sqlite> for SqliteField<'stmt, '_> {
             PrivateSqliteRow::Direct(stmt) => stmt.field_name(
                 self.col_idx
                     .try_into()
-                    .expect("Diesel expects to run at least on a 32 bit platform"),
+                    .expect("Horme expects to run at least on a 32 bit platform"),
             ),
             PrivateSqliteRow::Duplicated { column_names, .. } => column_names
                 .get(self.col_idx)
@@ -343,7 +343,7 @@ mod tests {
     }
 
     #[cfg(feature = "returning_clauses_for_sqlite_3_35")]
-    crate::define_sql_function! {fn sleep(a: diesel::sql_types::Integer) -> diesel::sql_types::Integer}
+    crate::define_sql_function! {fn sleep(a: horme::sql_types::Integer) -> horme::sql_types::Integer}
 
     #[test]
     #[cfg(feature = "returning_clauses_for_sqlite_3_35")]
@@ -389,7 +389,7 @@ mod tests {
             use crate::query_dsl::RunQueryDsl;
 
             conn2
-                .immediate_transaction(|conn| diesel::select(sleep(1)).execute(conn))
+                .immediate_transaction(|conn| horme::select(sleep(1)).execute(conn))
                 .unwrap();
         });
         barrier2.wait();
@@ -397,7 +397,7 @@ mod tests {
         // execute some action that also requires a lock
         let mut iter = conn1
             .load(
-                diesel::insert_into(users::table)
+                horme::insert_into(users::table)
                     .values((users::id.eq(1), users::name.eq("John")))
                     .returning(users::id),
             )

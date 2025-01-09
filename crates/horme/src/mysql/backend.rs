@@ -91,7 +91,7 @@ impl SqlDialect for Mysql {
     type AliasSyntax = sql_dialect::alias_syntax::AsAliasSyntax;
 }
 
-impl DieselReserveSpecialization for Mysql {}
+impl HormeReserveSpecialization for Mysql {}
 impl TrustedBackend for Mysql {}
 
 #[derive(Debug, Clone, Copy)]

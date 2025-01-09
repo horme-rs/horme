@@ -2,7 +2,7 @@ use super::DeleteStatement;
 use super::InsertStatement;
 use super::UpdateStatement;
 use super::{AstPass, QueryFragment};
-use crate::backend::{Backend, DieselReserveSpecialization};
+use crate::backend::{Backend, HormeReserveSpecialization};
 use crate::query_builder::QueryId;
 use crate::result::QueryResult;
 use crate::QuerySource;
@@ -12,7 +12,7 @@ pub struct NoReturningClause;
 
 impl<DB> QueryFragment<DB> for NoReturningClause
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: Backend + HormeReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, _: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         Ok(())

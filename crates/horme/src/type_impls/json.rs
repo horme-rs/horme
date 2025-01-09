@@ -7,7 +7,7 @@ use crate::sql_types::Json;
 use crate::sql_types::Jsonb;
 
 #[derive(AsExpression, FromSqlRow)]
-#[diesel(foreign_derive)]
-#[diesel(sql_type = Json)]
-#[cfg_attr(any(feature = "postgres_backend", feature = "sqlite"), diesel(sql_type = Jsonb))]
+#[horme(foreign_derive)]
+#[horme(sql_type = Json)]
+#[cfg_attr(any(feature = "postgres_backend", feature = "sqlite"), horme(sql_type = Jsonb))]
 struct SerdeJsonValueProxy(serde_json::Value);

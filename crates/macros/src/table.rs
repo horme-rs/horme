@@ -12,7 +12,7 @@ pub(crate) fn expand(input: TableDecl) -> TokenStream {
              more than 128 columns. Consider using less columns."
         } else if input.column_defs.len() > 64 {
             "Table contains more than 64 columns. Consider enabling the \
-             `32-column-tables` feature to enable hormes support for \
+             `128-column-tables` feature to enable hormes support for \
              tables with more than 64 columns."
         } else if input.column_defs.len() > 32 {
             "Table contains more than 32 columns. Consider enabling the \
@@ -172,6 +172,36 @@ pub(crate) fn expand(input: TableDecl) -> TokenStream {
             {
                 type Count = horme::query_source::Once;
             }
+
+            impl<S, TSM> horme::JoinTo<horme::query_builder::Tablesample<S, TSM>> for table
+            where
+                horme::query_builder::Tablesample<S, TSM>: horme::JoinTo<table>,
+                TSM: horme::internal::table_macro::TablesampleMethod
+            {
+                type FromClause = horme::query_builder::Tablesample<S, TSM>;
+                type OnClause = <horme::query_builder::Tablesample<S, TSM> as horme::JoinTo<table>>::OnClause;
+
+                fn join_target(__horme_internal_rhs: horme::query_builder::Tablesample<S, TSM>) -> (Self::FromClause, Self::OnClause) {
+                    let (_, __horme_internal_on_clause) = horme::query_builder::Tablesample::<S, TSM>::join_target(table);
+                    (__horme_internal_rhs, __horme_internal_on_clause)
+                }
+            }
+
+            impl<TSM> horme::query_source::AppearsInFromClause<horme::query_builder::Tablesample<table, TSM>>
+                for table
+                    where
+                TSM: horme::internal::table_macro::TablesampleMethod
+            {
+                type Count = horme::query_source::Once;
+            }
+
+            impl<TSM> horme::query_source::AppearsInFromClause<table>
+                for horme::query_builder::Tablesample<table, TSM>
+                    where
+                TSM: horme::internal::table_macro::TablesampleMethod
+            {
+                type Count = horme::query_source::Once;
+            }
         })
     } else {
         None
@@ -181,7 +211,7 @@ pub(crate) fn expand(input: TableDecl) -> TokenStream {
 
     quote::quote! {
         #(#meta)*
-        #[allow(unused_imports, dead_code, unreachable_pub)]
+        #[allow(unused_imports, dead_code, unreachable_pub, unused_qualifications)]
         pub mod #table_name {
             use ::horme;
             pub use self::columns::*;
@@ -556,6 +586,7 @@ fn is_numeric(ty: &syn::TypePath) -> bool {
         "Int8",
         "Bigint",
         "BigSerial",
+        "Decimal",
         "Float",
         "Float4",
         "Float8",
@@ -667,6 +698,16 @@ fn expand_column_def(column_def: &ColumnDef) -> TokenStream {
                 type Count = horme::query_source::Once;
             }
             impl horme::SelectableExpression<horme::query_builder::Only<super::table>> for #column_name {}
+
+            impl<TSM> horme::query_source::AppearsInFromClause<horme::query_builder::Tablesample<super::table, TSM>>
+                for #column_name
+                    where
+                TSM: horme::internal::table_macro::TablesampleMethod
+            {
+                type Count = horme::query_source::Once;
+            }
+            impl<TSM> horme::SelectableExpression<horme::query_builder::Tablesample<super::table, TSM>>
+                for #column_name where TSM: horme::internal::table_macro::TablesampleMethod {}
         })
     } else {
         None

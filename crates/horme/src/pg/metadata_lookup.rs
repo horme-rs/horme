@@ -34,7 +34,7 @@ pub trait PgMetadataLookup {
     /// Implementing this method is required to support `#[derive(MultiConnection)]`
     // We provide a default implementation here, so that adding this method is no breaking
     // change
-    #[diesel_derives::__diesel_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     fn as_any<'a>(&mut self) -> &mut (dyn std::any::Any + 'a)

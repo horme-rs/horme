@@ -12,12 +12,12 @@
 //!
 //! ```rust
 //! # include!("doctest_setup.rs");
-//! use diesel::prelude::*;
-//! use diesel::r2d2::ConnectionManager;
-//! # use diesel::r2d2::CustomizeConnection;
-//! # use diesel::r2d2::Error as R2D2Error;
-//! use diesel::r2d2::Pool;
-//! use diesel::result::Error;
+//! use horme::prelude::*;
+//! use horme::r2d2::ConnectionManager;
+//! # use horme::r2d2::CustomizeConnection;
+//! # use horme::r2d2::Error as R2D2Error;
+//! use horme::r2d2::Pool;
+//! use horme::result::Error;
 //! use std::thread;
 //!
 //! # #[derive(Copy, Clone, Debug)]
@@ -47,7 +47,7 @@
 //! pub fn create_user(conn: &mut DbConnection, user_name: &str) -> Result<usize, Error> {
 //!     use schema::users::dsl::*;
 //!
-//!     diesel::insert_into(users)
+//!     horme::insert_into(users)
 //!         .values(name.eq(user_name))
 //!         .execute(conn)
 //! }
@@ -81,7 +81,7 @@
 //! then, when the connection goes out of scope, `r2d2` will close
 //! and return the connection to the DB.
 //!
-//! `diesel` determines broken connections by whether or not the current
+//! `horme` determines broken connections by whether or not the current
 //! thread is panicking or if individual `Connection` structs are
 //! broken (determined by the `is_broken()` method). Generically, these
 //! are left to individual backends to implement themselves.
@@ -103,13 +103,13 @@
 //!
 //! ```rust
 //! # include!("doctest_setup.rs");
-//! use diesel::prelude::*;
-//! use diesel::r2d2::ConnectionManager;
-//! use diesel::r2d2::CustomizeConnection;
-//! use diesel::r2d2::TestCustomizer;
-//! # use diesel::r2d2::Error as R2D2Error;
-//! use diesel::r2d2::Pool;
-//! use diesel::result::Error;
+//! use horme::prelude::*;
+//! use horme::r2d2::ConnectionManager;
+//! use horme::r2d2::CustomizeConnection;
+//! use horme::r2d2::TestCustomizer;
+//! # use horme::r2d2::Error as R2D2Error;
+//! use horme::r2d2::Pool;
+//! use horme::result::Error;
 //! use std::thread;
 //!
 //! # fn main() {}
@@ -190,7 +190,7 @@ use crate::expression::QueryMetadata;
 use crate::prelude::*;
 use crate::query_builder::{Query, QueryFragment, QueryId};
 
-/// An r2d2 connection manager for use with Diesel.
+/// An r2d2 connection manager for use with Horme.
 ///
 /// See the [r2d2 documentation](https://docs.rs/r2d2/latest/r2d2/) for usage examples.
 #[derive(Clone)]

@@ -1,4 +1,4 @@
-use crate::backend::{Backend, DieselReserveSpecialization};
+use crate::backend::{Backend, HormeReserveSpecialization};
 use crate::expression::helper_types::{Asc, Desc};
 use crate::expression::Expression;
 use crate::query_builder::{AstPass, QueryFragment, QueryId};
@@ -6,7 +6,7 @@ use crate::QueryResult;
 
 /// The `positional_order_by` method
 ///
-/// This trait is not yet part of Diesel's public API. It may change in the
+/// This trait is not yet part of Horme's public API. It may change in the
 /// future without a major version bump.
 ///
 /// This trait exists as a stop-gap for users who need to order by column position
@@ -64,7 +64,7 @@ impl Expression for OrderColumn {
 
 impl<DB> QueryFragment<DB> for OrderColumn
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: Backend + HormeReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, mut pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         pass.push_sql(&self.0.to_string());
@@ -102,4 +102,4 @@ macro_rules! impl_positional_order_expr_for_all_tuples {
     };
 }
 
-diesel_derives::__diesel_for_each_tuple!(impl_positional_order_expr_for_all_tuples);
+horme_macros::__horme_for_each_tuple!(impl_positional_order_expr_for_all_tuples);

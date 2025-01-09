@@ -85,7 +85,7 @@ pub type IsContainedBy<Lhs, Rhs> = Grouped<super::operators::IsContainedBy<Lhs, 
 /// The return type of [`lhs.is_contained_by_range(rhs)`](super::expression_methods::PgExpressionMethods::is_contained_by_range)
 #[cfg(feature = "postgres_backend")]
 pub type IsContainedByRange<Lhs, Rhs> = Grouped<
-    super::operators::IsContainedBy<Lhs, AsExprOf<Rhs, diesel::sql_types::Range<SqlTypeOf<Lhs>>>>,
+    super::operators::IsContainedBy<Lhs, AsExprOf<Rhs, horme::sql_types::Range<SqlTypeOf<Lhs>>>>,
 >;
 
 /// The return type of [`lhs.range_is_contained_by(rhs)`](super::expression_methods::PgRangeExpressionMethods::lesser_than)

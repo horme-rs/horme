@@ -1,4 +1,4 @@
-use crate::backend::{Backend, DieselReserveSpecialization};
+use crate::backend::{Backend, HormeReserveSpecialization};
 use crate::expression::expression_types::NotSelectable;
 use crate::expression::{TypedExpressionType, ValidGrouping};
 use crate::pg::Pg;
@@ -6,12 +6,12 @@ use crate::query_builder::update_statement::changeset::AssignmentTarget;
 use crate::query_builder::{AstPass, QueryFragment, QueryId};
 use crate::query_dsl::positional_order_dsl::{IntoPositionalOrderExpr, PositionalOrderExpr};
 use crate::sql_types::{
-    Array, Bigint, Bool, DieselNumericOps, Inet, Integer, Jsonb, SqlType, Text,
+    Array, Bigint, Bool, HormeNumericOps, Inet, Integer, Jsonb, SqlType, Text,
 };
 use crate::{Column, QueryResult};
 
-__diesel_infix_operator!(IsDistinctFrom, " IS DISTINCT FROM ", ConstantNullability Bool, backend: Pg);
-__diesel_infix_operator!(IsNotDistinctFrom, " IS NOT DISTINCT FROM ", ConstantNullability Bool, backend: Pg);
+__horme_infix_operator!(IsDistinctFrom, " IS DISTINCT FROM ", ConstantNullability Bool, backend: Pg);
+__horme_infix_operator!(IsNotDistinctFrom, " IS NOT DISTINCT FROM ", ConstantNullability Bool, backend: Pg);
 infix_operator!(OverlapsWith, " && ", backend: Pg);
 infix_operator!(Contains, " @> ", backend: Pg);
 infix_operator!(IsContainedBy, " <@ ", backend: Pg);
@@ -43,40 +43,40 @@ infix_operator!(HasAnyKeyJsonb, " ?| ", backend: Pg);
 infix_operator!(HasAllKeysJsonb, " ?& ", backend: Pg);
 infix_operator!(RangeAdjacent, " -|- ", backend: Pg);
 infix_operator!(RemoveFromJsonb, " - ", Jsonb, backend: Pg);
-__diesel_infix_operator!(
+__horme_infix_operator!(
     RetrieveAsObjectJson,
     " -> ",
-    __diesel_internal_SameResultAsInput,
+    __horme_internal_SameResultAsInput,
     backend: Pg
 );
 infix_operator!(RetrieveAsTextJson, " ->> ", Text, backend: Pg);
-__diesel_infix_operator!(
+__horme_infix_operator!(
     RetrieveByPathAsObjectJson,
     " #> ",
-    __diesel_internal_SameResultAsInput,
+    __horme_internal_SameResultAsInput,
     backend: Pg
 );
 infix_operator!(RetrieveByPathAsTextJson, " #>> ", Text, backend: Pg);
 infix_operator!(RemoveByPathFromJsonb, " #-", Jsonb, backend: Pg);
 
-__diesel_infix_operator!(
+__horme_infix_operator!(
     UnionsRange,
     " + ",
-    __diesel_internal_SameResultAsInput,
+    __horme_internal_SameResultAsInput,
     backend: Pg
 );
 
-__diesel_infix_operator!(
+__horme_infix_operator!(
     DifferenceRange,
     " - ",
-    __diesel_internal_SameResultAsInput,
+    __horme_internal_SameResultAsInput,
     backend: Pg
 );
 
-__diesel_infix_operator!(
+__horme_infix_operator!(
     IntersectionRange,
     " * ",
-    __diesel_internal_SameResultAsInput,
+    __horme_internal_SameResultAsInput,
     backend: Pg
 );
 
@@ -98,7 +98,7 @@ impl<T: PositionalOrderExpr> IntoPositionalOrderExpr for NullsLast<T> {
     }
 }
 
-#[derive(Debug, Clone, Copy, QueryId, DieselNumericOps, ValidGrouping)]
+#[derive(Debug, Clone, Copy, QueryId, HormeNumericOps, ValidGrouping)]
 #[doc(hidden)]
 pub struct ArrayIndex<L, R> {
     pub(crate) array_expr: L,
@@ -190,7 +190,7 @@ pub struct UncorrelatedColumn<C>(C);
 impl<C, DB> QueryFragment<DB> for UncorrelatedColumn<C>
 where
     C: Column,
-    DB: Backend + DieselReserveSpecialization,
+    DB: Backend + HormeReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         out.push_identifier(C::NAME)

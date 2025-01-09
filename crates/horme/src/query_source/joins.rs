@@ -1,6 +1,6 @@
 use super::{AppearsInFromClause, Plus};
 use crate::backend::Backend;
-use crate::backend::DieselReserveSpecialization;
+use crate::backend::HormeReserveSpecialization;
 use crate::expression::grouped::Grouped;
 use crate::expression::nullable::Nullable;
 use crate::prelude::*;
@@ -114,7 +114,7 @@ where
     // so we use a wrapper type to just skip the check and forward other more relevant
     // trait implementations to the inner type
     //
-    // See https://github.com/diesel-rs/diesel/issues/3223 for details
+    // See https://github.com/horme-rs/horme/issues/3223 for details
     type DefaultSelection = self::private::SkipSelectableExpressionBoundCheckWrapper<Left::Output>;
 
     fn from_clause(&self) -> Self::FromClause {
@@ -144,7 +144,7 @@ where
     // so we use a wrapper type to just skip the check and forward other more relevant
     // trait implementations to the inner type
     //
-    // See https://github.com/diesel-rs/diesel/issues/3223 for details
+    // See https://github.com/horme-rs/horme/issues/3223 for details
     type DefaultSelection = self::private::SkipSelectableExpressionBoundCheckWrapper<Left::Output>;
 
     fn from_clause(&self) -> Self::FromClause {
@@ -194,7 +194,7 @@ where
 
 impl<Left, Right, Kind, DB> QueryFragment<DB> for Join<Left, Right, Kind>
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: Backend + HormeReserveSpecialization,
     Left: QuerySource,
     Left::FromClause: QueryFragment<DB>,
     Right: QuerySource,
@@ -282,7 +282,7 @@ pub struct Inner;
 
 impl<DB> QueryFragment<DB> for Inner
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: Backend + HormeReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         out.push_sql(" INNER");
@@ -296,7 +296,7 @@ pub struct LeftOuter;
 
 impl<DB> QueryFragment<DB> for LeftOuter
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: Backend + HormeReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         out.push_sql(" LEFT OUTER");

@@ -1,4 +1,4 @@
-use crate::backend::DieselReserveSpecialization;
+use crate::backend::HormeReserveSpecialization;
 use crate::dsl::{Filter, IntoBoxed, OrFilter};
 use crate::expression::{AppearsOnTable, SelectableExpression};
 use crate::query_builder::returning_clause::*;
@@ -97,7 +97,7 @@ impl<T: QuerySource, U> DeleteStatement<T, U, NoReturningClause> {
     /// # fn main() {
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection();
-    /// let deleted_rows = diesel::delete(users)
+    /// let deleted_rows = horme::delete(users)
     ///     .filter(name.eq("Sean"))
     ///     .execute(connection);
     /// assert_eq!(Ok(1), deleted_rows);
@@ -130,7 +130,7 @@ impl<T: QuerySource, U> DeleteStatement<T, U, NoReturningClause> {
     /// # fn main() {
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection();
-    /// let deleted_rows = diesel::delete(users)
+    /// let deleted_rows = horme::delete(users)
     ///     .filter(name.eq("Sean"))
     ///     .or_filter(name.eq("Tess"))
     ///     .execute(connection);
@@ -174,7 +174,7 @@ impl<T: QuerySource, U> DeleteStatement<T, U, NoReturningClause> {
     /// #     let connection = &mut establish_connection();
     /// #     let mut params = HashMap::new();
     /// #     params.insert("sean_has_been_a_jerk", true);
-    /// let mut query = diesel::delete(users)
+    /// let mut query = horme::delete(users)
     ///     .into_boxed();
     ///
     /// if params["sean_has_been_a_jerk"] {
@@ -252,7 +252,7 @@ where
 
 impl<T, U, Ret, DB> QueryFragment<DB> for DeleteStatement<T, U, Ret>
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: Backend + HormeReserveSpecialization,
     T: Table,
     FromClause<T>: QueryFragment<DB>,
     U: QueryFragment<DB>,
@@ -305,7 +305,7 @@ impl<T: QuerySource, U> DeleteStatement<T, U, NoReturningClause> {
     /// # fn main() {
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection();
-    /// let deleted_name = diesel::delete(users.filter(name.eq("Sean")))
+    /// let deleted_name = horme::delete(users.filter(name.eq("Sean")))
     ///     .returning(name)
     ///     .get_result(connection);
     /// assert_eq!(Ok("Sean".to_string()), deleted_name);

@@ -1,21 +1,21 @@
-//! # Diesel
+//! # Horme
 //!
-//! Diesel is an ORM and query builder designed to reduce the boilerplate for database interactions.
+//! Horme is an ORM and query builder designed to reduce the boilerplate for database interactions.
 //! If this is your first time reading this documentation,
 //! we recommend you start with the [getting started guide].
 //! We also have [many other long form guides].
 //!
-//! [getting started guide]: https://diesel.rs/guides/getting-started/
-//! [many other long form guides]: https://diesel.rs/guides
+//! [getting started guide]: https://horme.rs/guides/getting-started/
+//! [many other long form guides]: https://horme.rs/guides
 //!
 //! # Where to find things
 //!
 //! ## Declaring your schema
 //!
-//! For Diesel to validate your queries at compile time
+//! For Horme to validate your queries at compile time
 //! it requires you to specify your schema in your code,
 //! which you can do with [the `table!` macro][`table!`].
-//! `diesel print-schema` can be used
+//! `horme print-schema` can be used
 //! to automatically generate these macro calls
 //! (by connecting to your database and querying its schema).
 //!
@@ -25,11 +25,11 @@
 //! Queries usually start from either a table, or a function like [`update`].
 //! Those functions can be found [here](#functions).
 //!
-//! Diesel provides a [`prelude` module](prelude),
+//! Horme provides a [`prelude` module](prelude),
 //! which exports most of the typically used traits and types.
 //! We are conservative about what goes in this module,
 //! and avoid anything which has a generic name.
-//! Files which use Diesel are expected to have `use diesel::prelude::*;`.
+//! Files which use Horme are expected to have `use horme::prelude::*;`.
 //!
 //! [`update`]: update()
 //!
@@ -39,7 +39,7 @@
 //!
 //! - "Query builder methods" are things that map to portions of a whole query
 //!   (such as `ORDER` and `WHERE`). These methods usually have the same name
-//!   as the SQL they map to, except for `WHERE` which is called `filter` in Diesel
+//!   as the SQL they map to, except for `WHERE` which is called `filter` in Horme
 //!   (To not conflict with the Rust keyword).
 //!   These methods live in [the `query_dsl` module](query_dsl).
 //! - "Expression methods" are things you would call on columns
@@ -48,14 +48,14 @@
 //!   You can often find these by thinking "what would this be called"
 //!   if it were a method
 //!   and typing that into the search bar
-//!   (e.g. `LIKE` is called `like` in Diesel).
+//!   (e.g. `LIKE` is called `like` in Horme).
 //!   Most operators are named based on the Rust function which maps to that
 //!   operator in [`std::ops`][]
 //!   (For example `==` is called `.eq`, and `!=` is called `.ne`).
 //! - "Bare functions" are normal SQL functions
 //!   such as `sum`.
 //!   They live in [the `dsl` module](dsl).
-//!   Diesel only supports a very small number of these functions.
+//!   Horme only supports a very small number of these functions.
 //!   You can declare additional functions you want to use
 //!   with [the `define_sql_function!` macro][`define_sql_function!`].
 //!
@@ -66,9 +66,9 @@
 //! Types which represent the result of a SQL query implement
 //! a trait called [`Queryable`].
 //!
-//! Diesel maps "Rust types" (e.g. `i32`) to and from "SQL types"
-//! (e.g. [`diesel::sql_types::Integer`]).
-//! You can find all the types supported by Diesel in [the `sql_types` module](sql_types).
+//! Horme maps "Rust types" (e.g. `i32`) to and from "SQL types"
+//! (e.g. [`horme::sql_types::Integer`]).
+//! You can find all the types supported by Horme in [the `sql_types` module](sql_types).
 //! These types are only used to represent a SQL type.
 //! You should never put them on your `Queryable` structs.
 //!
@@ -81,13 +81,13 @@
 //! and find the Rust type you want to use.
 //!
 //! [`Queryable`]: deserialize::Queryable
-//! [`diesel::sql_types::Integer`]: sql_types::Integer
+//! [`horme::sql_types::Integer`]: sql_types::Integer
 //! [`ToSql`]: serialize::ToSql
 //! [`FromSql`]: deserialize::FromSql
 //!
-//! ## How to read diesels compile time error messages
+//! ## How to read hormes compile time error messages
 //!
-//! Diesel is known for generating large complicated looking errors. Usually
+//! Horme is known for generating large complicated looking errors. Usually
 //! most of these error messages can be broken down easily. The following
 //! section tries to give an overview of common error messages and how to read them.
 //! As a general note it's always useful to read the complete error message as emitted
@@ -96,21 +96,21 @@
 //!
 //! The following error messages are common:
 //!
-//! * `the trait bound (diesel::sql_types::Integer, …, diesel::sql_types::Text): load_dsl::private::CompatibleType<YourModel, Pg> is not satisfied`
+//! * `the trait bound (horme::sql_types::Integer, …, horme::sql_types::Text): load_dsl::private::CompatibleType<YourModel, Pg> is not satisfied`
 //!    while trying to execute a query:
 //!    This error indicates a mismatch between what your query returns and what your model struct
 //!    expects the query to return. The fields need to match in terms of field order, field type
-//!    and field count. If you are sure that everything matches, double check the enabled diesel
+//!    and field count. If you are sure that everything matches, double check the enabled horme
 //!    features (for support for types from other crates) and double check (via `cargo tree`)
 //!    that there is only one version of such a shared crate in your dependency tree.
 //!    Consider using [`#[derive(Selectable)]`](derive@crate::prelude::Selectable) +
-//!    `#[diesel(check_for_backend(diesel::pg::Pg))]`
+//!    `#[horme(check_for_backend(horme::pg::Pg))]`
 //!    to improve the generated error message.
-//! * `the trait bound i32: diesel::Expression is not satisfied` in the context of `Insertable`
+//! * `the trait bound i32: horme::Expression is not satisfied` in the context of `Insertable`
 //!    model structs:
 //!    This error indicates a type mismatch between the field you are trying to insert into the database
 //!    and the actual database type. These error messages contain a line
-//!    like ` = note: required for i32 to implement AsExpression<diesel::sql_types::Text>`
+//!    like ` = note: required for i32 to implement AsExpression<horme::sql_types::Text>`
 //!    that show both the provided rust side type (`i32` in that case) and the expected
 //!    database side type (`Text` in that case).
 //! * `the trait bound i32: AppearsOnTable<users::table> is not satisfied` in the context of `AsChangeset`
@@ -136,27 +136,27 @@
 //!
 //! ## Getting help
 //!
-//! If you run into problems, Diesel has an active community.
-//! Open a new [discussion] thread at diesel github repository
+//! If you run into problems, Horme has an active community.
+//! Open a new [discussion] thread at horme github repository
 //! and we will try to help you
 //!
-//! [discussion]: https://github.com/diesel-rs/diesel/discussions/categories/q-a
+//! [discussion]: https://github.com/horme-rs/horme/discussions/categories/q-a
 //!
 //! # Crate feature flags
 //!
-//! The following feature flags are considered to be part of diesels public
+//! The following feature flags are considered to be part of hormes public
 //! API. Any feature flag that is not listed here is **not** considered to
 //! be part of the public API and can disappear at any point in time:
 
 //!
-//! - `sqlite`: This feature enables the diesel sqlite backend. Enabling this feature requires per default
+//! - `sqlite`: This feature enables the horme sqlite backend. Enabling this feature requires per default
 //!   a compatible copy of `libsqlite3` for your target architecture. Alternatively, you can add `libsqlite3-sys`
 //!   with the `bundled` feature as a dependency to your crate so SQLite will be bundled:
 //!   ```toml
 //!   [dependencies]
-//!   libsqlite3-sys = { version = "0.30", features = ["bundled"] }
+//!   libsqlite3-sys = { version = "0.29", features = ["bundled"] }
 //!   ```
-//! - `postgres`: This feature enables the diesel postgres backend. This features implies `postgres_backend`
+//! - `postgres`: This feature enables the horme postgres backend. This features implies `postgres_backend`
 //!   Enabling this feature requires a compatible copy of `libpq` for your target architecture.
 //!   Alternatively, you can add `pq-sys` with the `bundled` feature as a dependency to your
 //!   crate so libpq will be bundled:
@@ -165,28 +165,28 @@
 //!   pq-sys = { version = "0.6", features = ["bundled"] }
 //!   openssl-sys = { version = "0.9.100", features = ["vendored"] }
 //!   ```
-//! - `mysql`: This feature enables the diesel mysql backend. This feature implies `mysql_backend`.
+//! - `mysql`: This feature enables the horme mysql backend. This feature implies `mysql_backend`.
 //!   Enabling this feature requires a compatible copy of `libmysqlclient` for your target architecture.
 //!   Alternatively, you can add `mysqlclient-sys` with the `bundled` feature as a dependency to your
 //!   crate so libmysqlclient will be bundled:
 //!   ```toml
 //!   [dependencies]
 //!   mysqlclient-sys = { version = "0.4", features = ["bundled"] }
-//! - `postgres_backend`: This feature enables those parts of diesels postgres backend, that are not dependent
-//!   on `libpq`. Diesel does not provide any connection implementation with only this feature enabled.
-//!   This feature can be used to implement a custom implementation of diesels `Connection` trait for the
-//!   postgres backend outside of diesel itself, while reusing the existing query dsl extensions for the
+//! - `postgres_backend`: This feature enables those parts of hormes postgres backend, that are not dependent
+//!   on `libpq`. Horme does not provide any connection implementation with only this feature enabled.
+//!   This feature can be used to implement a custom implementation of hormes `Connection` trait for the
+//!   postgres backend outside of horme itself, while reusing the existing query dsl extensions for the
 //!   postgres backend
-//! - `mysql_backend`: This feature enables those parts of diesels mysql backend, that are not dependent
-//!   on `libmysqlclient`. Diesel does not provide any connection implementation with only this feature enabled.
-//!   This feature can be used to implement a custom implementation of diesels `Connection` trait for the
-//!   mysql backend outside of diesel itself, while reusing the existing query dsl extensions for the
+//! - `mysql_backend`: This feature enables those parts of hormes mysql backend, that are not dependent
+//!   on `libmysqlclient`. Horme does not provide any connection implementation with only this feature enabled.
+//!   This feature can be used to implement a custom implementation of hormes `Connection` trait for the
+//!   mysql backend outside of horme itself, while reusing the existing query dsl extensions for the
 //!   mysql backend
 //! - `returning_clauses_for_sqlite_3_35`: This feature enables support for `RETURNING` clauses in the sqlite backend.
 //!   Enabling this feature requires sqlite 3.35.0 or newer.
 //! - `32-column-tables`: This feature enables support for tables with up to 32 columns.
 //!   This feature is enabled by default. Consider disabling this feature if you write a library crate
-//!   providing general extensions for diesel or if you do not need to support tables with more than 16 columns
+//!   providing general extensions for horme or if you do not need to support tables with more than 16 columns
 //!   and you want to minimize your compile times.
 //! - `64-column-tables`: This feature enables support for tables with up to 64 columns. It implies the
 //!   `32-column-tables` feature. Enabling this feature will increase your compile times.
@@ -195,9 +195,9 @@
 //! - `i-implement-a-third-party-backend-and-opt-into-breaking-changes`: This feature opens up some otherwise
 //!   private API, that can be useful to implement a third party [`Backend`](crate::backend::Backend)
 //!   or write a custom [`Connection`] implementation. **Do not use this feature for
-//!   any other usecase**. By enabling this feature you explicitly opt out diesel stability guarantees. We explicitly
+//!   any other usecase**. By enabling this feature you explicitly opt out horme stability guarantees. We explicitly
 //!   reserve us the right to break API's exported under this feature flag in any upcoming minor version release.
-//!   If you publish a crate depending on this feature flag consider to restrict the supported diesel version to the
+//!   If you publish a crate depending on this feature flag consider to restrict the supported horme version to the
 //!   currently released minor version.
 //! - `serde_json`: This feature flag enables support for (de)serializing json values from the database using
 //!   types provided by `serde_json`.
@@ -213,10 +213,17 @@
 //!   provided by `bigdecimal`
 //! - `r2d2`: This feature flag enables support for the `r2d2` connection pool implementation.
 //! - `extras`: This feature enables the feature flagged support for any third party crate. This implies the
-//!   following feature flags: `serde_json`, `chrono`, `uuid`, `network-address`, `numeric`, `r2d2`.
+//!   following feature flags: `serde_json`, `chrono`, `uuid`, `network-address`, `numeric`, `r2d2`
+//! - `with-deprecated`: This feature enables items marked as `#[deprecated]`. It is enabled by default.
+//!   disabling this feature explicitly opts out hormes stability guarantee.
+//! - `without-deprecated`: This feature disables any item marked as `#[deprecated]`. Enabling this feature
+//!   explicitly opts out the stability guarantee given by horme. This feature overrides the `with-deprecated`.
+//!   Note that this may also remove items that are not shown as `#[deprecated]` in our documentation, due to
+//!   various bugs in rustdoc. It can be used to check if you depend on any such hidden `#[deprecated]` item.
 //!
 //! By default the following features are enabled:
 //!
+//! - `with-deprecated`
 //! - `32-column-tables`
 
 #![cfg_attr(feature = "unstable", feature(trait_alias))]
@@ -256,7 +263,7 @@
 #![deny(unsafe_code)]
 #![cfg_attr(test, allow(clippy::map_unwrap_or, clippy::unwrap_used))]
 
-extern crate diesel_derives;
+extern crate horme_macros;
 
 #[macro_use]
 #[doc(hidden)]
@@ -304,12 +311,20 @@ pub mod sqlite;
 mod type_impls;
 mod util;
 
-pub use diesel_derives::MultiConnection;
+#[doc(hidden)]
+#[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
+#[deprecated(since = "2.0.0", note = "Use explicit macro imports instead")]
+pub use horme_macros::{
+    AsChangeset, AsExpression, Associations, HormeNumericOps, FromSqlRow, Identifiable,
+    Insertable, QueryId, Queryable, QueryableByName, SqlType,
+};
+
+pub use horme_macros::MultiConnection;
 
 #[allow(unknown_lints, ambiguous_glob_reexports)]
 pub mod dsl {
     //! Includes various helper types and bare functions which are named too
-    //! generically to be included in prelude, but are often used when using Diesel.
+    //! generically to be included in prelude, but are often used when using Horme.
 
     #[doc(inline)]
     pub use crate::helper_types::*;
@@ -327,7 +342,7 @@ pub mod dsl {
     pub use crate::query_builder::functions::{copy_from, copy_to};
 
     #[doc(inline)]
-    pub use diesel_derives::auto_type;
+    pub use horme_macros::auto_type;
 
     #[cfg(feature = "postgres_backend")]
     #[doc(inline)]
@@ -363,7 +378,7 @@ pub mod helper_types {
     /// Represents the return type of [`.select(selection)`](crate::prelude::QueryDsl::select)
     pub type Select<Source, Selection> = <Source as SelectDsl<Selection>>::Output;
 
-    /// Represents the return type of [`diesel::select(selection)`](crate::select)
+    /// Represents the return type of [`horme::select(selection)`](crate::select)
     #[allow(non_camel_case_types)] // required for `#[auto_type]`
     pub type select<Selection> = crate::query_builder::SelectStatement<
         crate::query_builder::NoFromClause,
@@ -546,8 +561,8 @@ pub mod helper_types {
     ///
     /// ```rust
     /// # include!("doctest_setup.rs");
-    /// use diesel::{dsl, helper_types::InnerJoinQuerySource};
-    /// # use diesel::{backend::Backend, serialize::ToSql, sql_types};
+    /// use horme::{dsl, helper_types::InnerJoinQuerySource};
+    /// # use horme::{backend::Backend, serialize::ToSql, sql_types};
     /// use schema::*;
     ///
     /// # fn main() -> QueryResult<()> {
@@ -593,8 +608,8 @@ pub mod helper_types {
     ///
     /// ```rust
     /// # include!("doctest_setup.rs");
-    /// use diesel::{dsl, helper_types::LeftJoinQuerySource};
-    /// # use diesel::{backend::Backend, serialize::ToSql, sql_types};
+    /// use horme::{dsl, helper_types::LeftJoinQuerySource};
+    /// # use horme::{backend::Backend, serialize::ToSql, sql_types};
     /// use schema::*;
     ///
     /// # fn main() -> QueryResult<()> {
@@ -631,27 +646,33 @@ pub mod helper_types {
     /// This also works with tuples and some expressions.
     pub type AliasedFields<S, F> = <F as aliasing::FieldAliasMapper<S>>::Out;
 
-    /// Represents the return type of [`diesel::delete`]
+    #[doc(hidden)]
+    #[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
+    #[deprecated(note = "Use `LoadQuery::RowIter` directly")]
+    pub type LoadIter<'conn, 'query, Q, Conn, U, B = crate::connection::DefaultLoadingMode> =
+        <Q as load_dsl::LoadQuery<'query, Conn, U, B>>::RowIter<'conn>;
+
+    /// Represents the return type of [`horme::delete`]
     #[allow(non_camel_case_types)] // required for `#[auto_type]`
     pub type delete<T> = crate::query_builder::DeleteStatement<
         <T as HasTable>::Table,
         <T as IntoUpdateTarget>::WhereClause,
     >;
 
-    /// Represents the return type of [`diesel::insert_into`]
+    /// Represents the return type of [`horme::insert_into`]
     #[allow(non_camel_case_types)] // required for `#[auto_type]`
     pub type insert_into<T> = crate::query_builder::IncompleteInsertStatement<T>;
 
-    /// Represents the return type of [`diesel::update`]
+    /// Represents the return type of [`horme::update`]
     #[allow(non_camel_case_types)] // required for `#[auto_type]`
     pub type update<T> =
         UpdateStatement<<T as HasTable>::Table, <T as IntoUpdateTarget>::WhereClause>;
 
-    /// Represents the return type of [`diesel::insert_or_ignore_into`]
+    /// Represents the return type of [`horme::insert_or_ignore_into`]
     #[allow(non_camel_case_types)] // required for `#[auto_type]`
     pub type insert_or_ignore_into<T> = crate::query_builder::IncompleteInsertOrIgnoreStatement<T>;
 
-    /// Represents the return type of [`diesel::replace_into`]
+    /// Represents the return type of [`horme::replace_into`]
     #[allow(non_camel_case_types)] // required for `#[auto_type]`
     pub type replace_into<T> = crate::query_builder::IncompleteReplaceStatement<T>;
 
@@ -685,7 +706,7 @@ pub mod helper_types {
 }
 
 pub mod prelude {
-    //! Re-exports important traits and types. Meant to be glob imported when using Diesel.
+    //! Re-exports important traits and types. Meant to be glob imported when using Horme.
 
     #[doc(inline)]
     pub use crate::associations::{Associations, GroupedBy, Identifiable};
@@ -705,6 +726,8 @@ pub mod prelude {
 
     #[doc(inline)]
     pub use crate::expression::functions::define_sql_function;
+    #[cfg(all(feature = "with-deprecated", not(feature = "without-deprecated")))]
+    pub use crate::expression::functions::sql_function;
 
     #[doc(inline)]
     pub use crate::expression::SelectableHelper;
@@ -731,7 +754,7 @@ pub mod prelude {
         QueryResult,
     };
     #[doc(inline)]
-    pub use diesel_derives::table_proc as table;
+    pub use horme_macros::table_proc as table;
 
     #[cfg(feature = "mysql")]
     #[doc(inline)]
@@ -761,4 +784,4 @@ pub use crate::query_builder::functions::{
 };
 pub use crate::result::Error::NotFound;
 
-extern crate self as diesel;
+extern crate self as horme;

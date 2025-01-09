@@ -143,7 +143,7 @@ impl SqlDialect for Pg {
     type AliasSyntax = sql_dialect::alias_syntax::AsAliasSyntax;
 }
 
-impl DieselReserveSpecialization for Pg {}
+impl HormeReserveSpecialization for Pg {}
 impl TrustedBackend for Pg {}
 
 #[derive(Debug, Copy, Clone)]

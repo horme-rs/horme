@@ -1,16 +1,16 @@
 //! Helper types for prepared statement caching
 //!
-//! A primer on prepared statement caching in Diesel
+//! A primer on prepared statement caching in Horme
 //! ------------------------------------------------
 //!
-//! Diesel uses prepared statements for virtually all queries. This is most
+//! Horme uses prepared statements for virtually all queries. This is most
 //! visible in our lack of any sort of "quoting" API. Values must always be
 //! transmitted as bind parameters, we do not support direct interpolation. The
 //! only method in the public API that doesn't require the use of prepared
 //! statements is [`SimpleConnection::batch_execute`](super::SimpleConnection::batch_execute).
 //!
 //! In order to avoid the cost of re-parsing and planning subsequent queries,
-//! by default Diesel caches the prepared statement whenever possible, but
+//! by default Horme caches the prepared statement whenever possible, but
 //! this an be customized by calling [`Connection::set_cache_size`](super::Connection::set_cache_size).
 //! Queries will fall into one of three buckets:
 //!
@@ -53,7 +53,7 @@
 //! database access layers use in the wild is to store the statements in a
 //! hash map, using the SQL as the key.
 //!
-//! However, the majority of queries using Diesel that are safe to cache as
+//! However, the majority of queries using Horme that are safe to cache as
 //! prepared statements will be uniquely identified by their type. For these
 //! queries, we can bypass the query builder entirely. Since our AST is
 //! generally optimized away by the compiler, for these queries the cost of

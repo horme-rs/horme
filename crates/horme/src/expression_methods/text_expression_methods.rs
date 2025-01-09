@@ -24,10 +24,10 @@ pub trait TextExpressionMethods: Expression + Sized {
     /// #
     /// # fn main() {
     /// #     use self::users::dsl::*;
-    /// #     use diesel::insert_into;
+    /// #     use horme::insert_into;
     /// #
     /// #     let connection = &mut connection_no_data();
-    /// #     diesel::sql_query("CREATE TEMPORARY TABLE users (
+    /// #     horme::sql_query("CREATE TEMPORARY TABLE users (
     /// #         id INTEGER PRIMARY KEY,
     /// #         name VARCHAR(255) NOT NULL,
     /// #         hair_color VARCHAR(255)

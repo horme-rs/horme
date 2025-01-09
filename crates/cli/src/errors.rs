@@ -35,7 +35,7 @@ pub enum Error {
     #[cfg(any(feature = "sqlite", feature = "mysql"))]
     UnsupportedType(String),
     #[error(
-        "Diesel only supports tables with primary keys. \
+        "Horme only supports tables with primary keys. \
              Table `{0}` has no primary key"
     )]
     NoPrimaryKeyFound(TableName),

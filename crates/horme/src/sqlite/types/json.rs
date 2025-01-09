@@ -530,7 +530,7 @@ mod tests {
     #[test]
     fn json_to_sql() {
         let conn = &mut connection();
-        let res = diesel::select(json!(true).into_sql::<Json>().eq(&sql("json('true')")))
+        let res = horme::select(json!(true).into_sql::<Json>().eq(&sql("json('true')")))
             .get_result::<bool>(conn)
             .unwrap();
         assert!(res);
@@ -769,7 +769,7 @@ mod tests {
     #[test]
     fn jsonb_to_sql_bool() {
         let conn = &mut connection();
-        let res = diesel::select(json!(true).into_sql::<Jsonb>().eq(&sql("jsonb('true')")))
+        let res = horme::select(json!(true).into_sql::<Jsonb>().eq(&sql("jsonb('true')")))
             .get_result::<bool>(conn)
             .unwrap();
         assert!(res);
@@ -778,7 +778,7 @@ mod tests {
     #[test]
     fn jsonb_to_sql_null() {
         let conn = &mut connection();
-        let res = diesel::select(json!(null).into_sql::<Jsonb>().eq(&sql("jsonb('null')")))
+        let res = horme::select(json!(null).into_sql::<Jsonb>().eq(&sql("jsonb('null')")))
             .get_result::<bool>(conn)
             .unwrap();
         assert!(res);
@@ -787,7 +787,7 @@ mod tests {
     #[test]
     fn jsonb_to_sql_integer() {
         let conn = &mut connection();
-        let res = diesel::select(json!(42).into_sql::<Jsonb>().eq(&sql("jsonb('42')")))
+        let res = horme::select(json!(42).into_sql::<Jsonb>().eq(&sql("jsonb('42')")))
             .get_result::<bool>(conn)
             .unwrap();
         assert!(res);
@@ -796,7 +796,7 @@ mod tests {
     #[test]
     fn jsonb_to_sql_float() {
         let conn = &mut connection();
-        let res = diesel::select(json!(42.23).into_sql::<Jsonb>().eq(&sql("jsonb('42.23')")))
+        let res = horme::select(json!(42.23).into_sql::<Jsonb>().eq(&sql("jsonb('42.23')")))
             .get_result::<bool>(conn)
             .unwrap();
         assert!(res);
@@ -807,7 +807,7 @@ mod tests {
         let conn = &mut connection();
 
         // Test for TEXT (simple string)
-        let res = diesel::select(
+        let res = horme::select(
             json!("hello")
                 .into_sql::<Jsonb>()
                 .eq(&sql("jsonb('\"hello\"')")),
@@ -823,7 +823,7 @@ mod tests {
         let conn = &mut connection();
 
         // Test for TEXTJ (JSON-escaped string, e.g., containing \n or \uXXXX)
-        let res = diesel::select(
+        let res = horme::select(
             json!("hello\nworld")
                 .into_sql::<Jsonb>()
                 .eq(&sql("jsonb('\"hello\\nworld\"')")), // The string is JSON-escaped
@@ -837,7 +837,7 @@ mod tests {
     #[test]
     fn jsonb_to_sql_array() {
         let conn = &mut connection();
-        let res = diesel::select(
+        let res = horme::select(
             json!([1, true, "foo"])
                 .into_sql::<Jsonb>()
                 .eq(&sql("jsonb('[1, true, \"foo\"]')")),
@@ -850,7 +850,7 @@ mod tests {
     #[test]
     fn jsonb_to_sql_object() {
         let conn = &mut connection();
-        let res = diesel::select(
+        let res = horme::select(
             json!({"key": "value"})
                 .into_sql::<Jsonb>()
                 .eq(&sql("jsonb('{\"key\": \"value\"}')")),
@@ -871,7 +871,7 @@ mod tests {
                 },
             }
         });
-        let res = diesel::select(json_value.into_sql::<Jsonb>().eq(&sql(
+        let res = horme::select(json_value.into_sql::<Jsonb>().eq(&sql(
             r#"jsonb('{"outer_key": {"additional_key": true, "inner_key": {"nested_key": 42}}}')"#,
         )))
         .get_result::<bool>(conn)
@@ -886,7 +886,7 @@ mod tests {
             "is_valid": false,
             "key": [1, 2, 3],
         });
-        let res = diesel::select(
+        let res = horme::select(
             json_value
                 .into_sql::<Jsonb>()
                 .eq(&sql(r#"jsonb('{"is_valid": false, "key": [1, 2, 3]}')"#)),
@@ -907,7 +907,7 @@ mod tests {
                 "int_value": 99
             }
         ]);
-        let res = diesel::select(json_value.into_sql::<Jsonb>().eq(&sql(
+        let res = horme::select(json_value.into_sql::<Jsonb>().eq(&sql(
             r#"jsonb('[{"nested_key": "nested_value"}, {"int_value": 99}]')"#,
         )))
         .get_result::<bool>(conn)
@@ -918,7 +918,7 @@ mod tests {
     #[test]
     fn jsonb_from_sql_null() {
         let conn = &mut connection();
-        let res = diesel::select(sql::<Jsonb>("jsonb('null')"))
+        let res = horme::select(sql::<Jsonb>("jsonb('null')"))
             .get_result::<serde_json::Value>(conn)
             .unwrap();
         assert_eq!(res, serde_json::json!(null));
@@ -927,7 +927,7 @@ mod tests {
     #[test]
     fn jsonb_from_sql_true() {
         let conn = &mut connection();
-        let res = diesel::select(sql::<Jsonb>("jsonb('true')"))
+        let res = horme::select(sql::<Jsonb>("jsonb('true')"))
             .get_result::<serde_json::Value>(conn)
             .unwrap();
         assert_eq!(res, serde_json::json!(true));
@@ -936,7 +936,7 @@ mod tests {
     #[test]
     fn jsonb_from_sql_false() {
         let conn = &mut connection();
-        let res = diesel::select(sql::<Jsonb>("jsonb('false')"))
+        let res = horme::select(sql::<Jsonb>("jsonb('false')"))
             .get_result::<serde_json::Value>(conn)
             .unwrap();
         assert_eq!(res, serde_json::json!(false));
@@ -945,7 +945,7 @@ mod tests {
     #[test]
     fn jsonb_from_sql_int() {
         let conn = &mut connection();
-        let res = diesel::select(sql::<Jsonb>("jsonb('42')"))
+        let res = horme::select(sql::<Jsonb>("jsonb('42')"))
             .get_result::<serde_json::Value>(conn)
             .unwrap();
         assert_eq!(res, serde_json::json!(42));
@@ -954,7 +954,7 @@ mod tests {
     #[test]
     fn jsonb_from_sql_float() {
         let conn = &mut connection();
-        let res = diesel::select(sql::<Jsonb>("jsonb('42.23')"))
+        let res = horme::select(sql::<Jsonb>("jsonb('42.23')"))
             .get_result::<serde_json::Value>(conn)
             .unwrap();
         assert_eq!(res, serde_json::json!(42.23));
@@ -963,7 +963,7 @@ mod tests {
     #[test]
     fn jsonb_from_sql_object() {
         let conn = &mut connection();
-        let res = diesel::select(sql::<Jsonb>("jsonb('{\"key\": \"value\"}')"))
+        let res = horme::select(sql::<Jsonb>("jsonb('{\"key\": \"value\"}')"))
             .get_result::<serde_json::Value>(conn)
             .unwrap();
         assert_eq!(res, serde_json::json!({"key": "value"}));
@@ -972,7 +972,7 @@ mod tests {
     #[test]
     fn jsonb_from_sql_array() {
         let conn = &mut connection();
-        let res = diesel::select(sql::<Jsonb>("jsonb('[1, 2, 3]')"))
+        let res = horme::select(sql::<Jsonb>("jsonb('[1, 2, 3]')"))
             .get_result::<serde_json::Value>(conn)
             .unwrap();
         assert_eq!(res, serde_json::json!([1, 2, 3]));
@@ -981,7 +981,7 @@ mod tests {
     #[test]
     fn jsonb_from_sql_nested_objects() {
         let conn = &mut connection();
-        let res = diesel::select(sql::<Jsonb>("jsonb('{\"outer\": {\"inner\": 42}}')"))
+        let res = horme::select(sql::<Jsonb>("jsonb('{\"outer\": {\"inner\": 42}}')"))
             .get_result::<serde_json::Value>(conn)
             .unwrap();
         assert_eq!(res, serde_json::json!({"outer": {"inner": 42}}));
@@ -990,7 +990,7 @@ mod tests {
     #[test]
     fn jsonb_from_sql_nested_arrays() {
         let conn = &mut connection();
-        let res = diesel::select(sql::<Jsonb>("jsonb('[[1, 2], [3, 4]]')"))
+        let res = horme::select(sql::<Jsonb>("jsonb('[[1, 2], [3, 4]]')"))
             .get_result::<serde_json::Value>(conn)
             .unwrap();
         assert_eq!(res, serde_json::json!([[1, 2], [3, 4]]));
@@ -999,7 +999,7 @@ mod tests {
     #[test]
     fn jsonb_from_sql_nested_arrays_in_objects() {
         let conn = &mut connection();
-        let res = diesel::select(sql::<Jsonb>("jsonb('{\"array\": [1, 2, 3]}')"))
+        let res = horme::select(sql::<Jsonb>("jsonb('{\"array\": [1, 2, 3]}')"))
             .get_result::<serde_json::Value>(conn)
             .unwrap();
         assert_eq!(res, serde_json::json!({"array": [1, 2, 3]}));
@@ -1008,7 +1008,7 @@ mod tests {
     #[test]
     fn jsonb_from_sql_nested_objects_in_arrays() {
         let conn = &mut connection();
-        let res = diesel::select(sql::<Jsonb>(
+        let res = horme::select(sql::<Jsonb>(
             "jsonb('[{\"key1\": \"value1\"}, {\"key2\": \"value2\"}]')",
         ))
         .get_result::<serde_json::Value>(conn)
@@ -1022,7 +1022,7 @@ mod tests {
     #[test]
     fn jsonb_from_sql_text() {
         let conn = &mut connection();
-        let res = diesel::select(sql::<Jsonb>("jsonb('\"hello\"')"))
+        let res = horme::select(sql::<Jsonb>("jsonb('\"hello\"')"))
             .get_result::<serde_json::Value>(conn)
             .unwrap();
         assert_eq!(res, serde_json::json!("hello"));
@@ -1031,7 +1031,7 @@ mod tests {
     #[test]
     fn jsonb_from_sql_textj() {
         let conn = &mut connection();
-        let res = diesel::select(sql::<Jsonb>("jsonb('\"hello\\nworld\"')"))
+        let res = horme::select(sql::<Jsonb>("jsonb('\"hello\\nworld\"')"))
             .get_result::<serde_json::Value>(conn)
             .unwrap();
         assert_eq!(res, serde_json::json!("hello\nworld"));
@@ -1040,7 +1040,7 @@ mod tests {
     #[test]
     fn bad_json_from_sql() {
         let conn = &mut connection();
-        let res = diesel::select(json!(true).into_sql::<Json>().eq(&sql("json('boom')")))
+        let res = horme::select(json!(true).into_sql::<Json>().eq(&sql("json('boom')")))
             .get_result::<bool>(conn);
         assert_eq!(res.unwrap_err().to_string(), "malformed JSON");
     }
@@ -1048,7 +1048,7 @@ mod tests {
     #[test]
     fn bad_jsonb_from_sql() {
         let conn = &mut connection();
-        let res = diesel::select(json!(true).into_sql::<Jsonb>().eq(&sql("jsonb('boom')")))
+        let res = horme::select(json!(true).into_sql::<Jsonb>().eq(&sql("jsonb('boom')")))
             .get_result::<bool>(conn);
         assert_eq!(res.unwrap_err().to_string(), "malformed JSON");
     }

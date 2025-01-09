@@ -63,7 +63,7 @@ impl<'stmt, 'query> StatementIterator<'stmt, 'query> {
             unreachable!(
                 "You've reached an impossible internal state. \
                              If you ever see this error message please open \
-                             an issue at https://github.com/diesel-rs/diesel \
+                             an issue at https://github.com/horme-rs/horme \
                              providing example code how to trigger this error."
             )
         }
@@ -107,7 +107,7 @@ impl<'stmt, 'query> Iterator for StatementIterator<'stmt, 'query> {
                         let field_count = stmt
                             .column_count()
                             .try_into()
-                            .expect("Diesel expects to run at least on a 32 bit platform");
+                            .expect("Horme expects to run at least on a 32 bit platform");
                         self.field_count = field_count;
                         let inner = Rc::new(RefCell::new(PrivateSqliteRow::Direct(stmt)));
                         self.inner = Started(inner.clone());
@@ -152,7 +152,7 @@ impl<'stmt, 'query> Iterator for StatementIterator<'stmt, 'query> {
                         unreachable!(
                             "You've reached an impossible internal state. \
                              If you ever see this error message please open \
-                             an issue at https://github.com/diesel-rs/diesel \
+                             an issue at https://github.com/horme-rs/horme \
                              providing example code how to trigger this error."
                         )
                     }

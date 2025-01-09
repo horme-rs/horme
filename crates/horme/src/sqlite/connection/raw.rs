@@ -23,7 +23,7 @@ macro_rules! assert_fail {
     ($fmt:expr $(,$args:tt)*) => {
         eprint!(concat!(
             $fmt,
-            "If you see this message, please open an issue at https://github.com/diesel-rs/diesel/issues/new.\n",
+            "If you see this message, please open an issue at https://github.com/horme-rs/horme/issues/new.\n",
             "Source location: {}:{}\n",
         ), $($args,)* file!(), line!());
         std::process::abort()
@@ -278,7 +278,7 @@ impl Drop for RawConnection {
 
 enum SqliteCallbackError {
     Abort(&'static str),
-    DieselError(crate::result::Error),
+    HormeError(crate::result::Error),
     Panic(String),
 }
 
@@ -287,7 +287,7 @@ impl SqliteCallbackError {
         let s;
         let msg = match self {
             SqliteCallbackError::Abort(msg) => *msg,
-            SqliteCallbackError::DieselError(e) => {
+            SqliteCallbackError::HormeError(e) => {
                 s = e.to_string();
                 &s
             }
@@ -301,7 +301,7 @@ impl SqliteCallbackError {
 
 impl From<crate::result::Error> for SqliteCallbackError {
     fn from(e: crate::result::Error) -> Self {
-        Self::DieselError(e)
+        Self::HormeError(e)
     }
 }
 
@@ -509,7 +509,7 @@ extern "C" fn run_aggregator_final_function<ArgsSqlType, RetSqlType, Args, Ret, 
         // We've checked already that ctx is not null
         let r = unsafe { value.result_of(&mut *ctx) };
         r.map_err(|e| {
-            SqliteCallbackError::DieselError(crate::result::Error::SerializationError(Box::new(e)))
+            SqliteCallbackError::HormeError(crate::result::Error::SerializationError(Box::new(e)))
         })?;
         Ok(())
     })
@@ -611,7 +611,7 @@ where
             );
             std::process::abort()
         }
-        Err(SqliteCallbackError::DieselError(e)) => {
+        Err(SqliteCallbackError::HormeError(e)) => {
             eprintln!(
                 "Collation function {} failed with: {}",
                 user_ptr

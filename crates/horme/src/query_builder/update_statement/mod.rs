@@ -1,7 +1,7 @@
 pub(crate) mod changeset;
 pub(super) mod target;
 
-use crate::backend::DieselReserveSpecialization;
+use crate::backend::HormeReserveSpecialization;
 use crate::dsl::{Filter, IntoBoxed};
 use crate::expression::{
     is_aggregate, AppearsOnTable, Expression, MixedAggregates, SelectableExpression, ValidGrouping,
@@ -30,7 +30,7 @@ impl<T: QuerySource, U> UpdateStatement<T, U, SetNotCalled> {
     /// Provides the `SET` clause of the `UPDATE` statement.
     ///
     /// See [`update`](crate::update()) for usage examples, or [the update
-    /// guide](https://diesel.rs/guides/all-about-updates/) for a more exhaustive
+    /// guide](https://horme.rs/guides/all-about-updates/) for a more exhaustive
     /// set of examples.
     pub fn set<V>(self, values: V) -> UpdateStatement<T, U, V::Changeset>
     where
@@ -52,7 +52,7 @@ impl<T: QuerySource, U> UpdateStatement<T, U, SetNotCalled> {
 /// Represents a complete `UPDATE` statement.
 ///
 /// See [`update`](crate::update()) for usage examples, or [the update
-/// guide](https://diesel.rs/guides/all-about-updates/) for a more exhaustive
+/// guide](https://horme.rs/guides/all-about-updates/) for a more exhaustive
 /// set of examples.
 pub struct UpdateStatement<T: QuerySource, U, V = SetNotCalled, Ret = NoReturningClause> {
     from_clause: T::FromClause,
@@ -81,7 +81,7 @@ impl<T: QuerySource, U, V, Ret> UpdateStatement<T, U, V, Ret> {
     /// # fn main() {
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection();
-    /// let updated_rows = diesel::update(users)
+    /// let updated_rows = horme::update(users)
     ///     .set(name.eq("Jim"))
     ///     .filter(name.eq("Sean"))
     ///     .execute(connection);
@@ -126,7 +126,7 @@ impl<T: QuerySource, U, V, Ret> UpdateStatement<T, U, V, Ret> {
     /// #     let connection = &mut establish_connection();
     /// #     let mut params = HashMap::new();
     /// #     params.insert("tess_has_been_a_jerk", false);
-    /// let mut query = diesel::update(users)
+    /// let mut query = horme::update(users)
     ///     .set(name.eq("Jerk"))
     ///     .into_boxed();
     ///
@@ -190,7 +190,7 @@ where
 
 impl<T, U, V, Ret, DB> QueryFragment<DB> for UpdateStatement<T, U, V, Ret>
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: Backend + HormeReserveSpecialization,
     T: Table,
     T::FromClause: QueryFragment<DB>,
     U: QueryFragment<DB>,
@@ -262,7 +262,7 @@ impl<T: QuerySource, U, V> UpdateStatement<T, U, V, NoReturningClause> {
     /// # fn main() {
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection();
-    /// let updated_name = diesel::update(users.filter(id.eq(1)))
+    /// let updated_name = horme::update(users.filter(id.eq(1)))
     ///     .set(name.eq("Dean"))
     ///     .returning(name)
     ///     .get_result(connection);

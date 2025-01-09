@@ -6,13 +6,13 @@ pub(crate) use self::batch_insert::BatchInsert;
 pub(crate) use self::column_list::ColumnList;
 pub(crate) use self::insert_from_select::InsertFromSelect;
 pub(crate) use self::private::Insert;
-#[diesel_derives::__diesel_public_if(
+#[horme_macros::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 pub(crate) use self::private::{InsertOrIgnore, Replace};
 
 use super::returning_clause::*;
-use crate::backend::{sql_dialect, DieselReserveSpecialization, SqlDialect};
+use crate::backend::{sql_dialect, HormeReserveSpecialization, SqlDialect};
 use crate::expression::grouped::Grouped;
 use crate::expression::operators::Eq;
 use crate::expression::{Expression, NonAggregate, SelectableExpression};
@@ -42,14 +42,14 @@ pub struct IncompleteInsertStatement<T, Op = Insert> {
     operator: Op,
 }
 
-/// Represents the return type of [`diesel::insert_or_ignore_into`](crate::insert_or_ignore_into)
+/// Represents the return type of [`horme::insert_or_ignore_into`](crate::insert_or_ignore_into)
 pub type IncompleteInsertOrIgnoreStatement<T> = IncompleteInsertStatement<T, InsertOrIgnore>;
 
 /// Represents a complete `INSERT OR IGNORE` statement.
 pub type InsertOrIgnoreStatement<T, U, Ret = NoReturningClause> =
     InsertStatement<T, U, InsertOrIgnore, Ret>;
 
-/// Represents the return type of [`diesel::replace_into`](crate::replace_into)
+/// Represents the return type of [`horme::replace_into`](crate::replace_into)
 pub type IncompleteReplaceStatement<T> = IncompleteInsertStatement<T, Replace>;
 
 /// Represents a complete `INSERT OR REPLACE` statement.
@@ -80,10 +80,10 @@ where
     /// # }
     /// #
     /// # fn run_test() -> QueryResult<()> {
-    /// #     use diesel::insert_into;
+    /// #     use horme::insert_into;
     /// #     use self::users::dsl::*;
     /// #     let connection = &mut connection_no_data();
-    /// diesel::sql_query("CREATE TABLE users (
+    /// horme::sql_query("CREATE TABLE users (
     ///     name VARCHAR(255) NOT NULL DEFAULT 'Sean',
     ///     hair_color VARCHAR(255) NOT NULL DEFAULT 'Green'
     /// )").execute(connection)?;
@@ -139,7 +139,7 @@ where
 /// - `Ret`: The `RETURNING` clause of the query. The specific types used to
 ///   represent this are private. You can safely rely on the default type
 ///   representing a query without a `RETURNING` clause.
-#[diesel_derives::__diesel_public_if(
+#[horme_macros::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
     public_fields(operator, target, records, returning)
 )]
@@ -176,7 +176,7 @@ where
 
 impl<T: QuerySource, U, Op, Ret> InsertStatement<T, U, Op, Ret> {
     /// Create a new InsertStatement instance
-    #[diesel_derives::__diesel_public_if(
+    #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     pub(crate) fn new(target: T, records: U, operator: Op, returning: Ret) -> Self {
@@ -222,7 +222,7 @@ impl<T: QuerySource, U, C, Op, Ret> InsertStatement<T, InsertFromSelect<U, C>, O
 
 impl<T, U, Op, Ret, DB> QueryFragment<DB> for InsertStatement<T, U, Op, Ret>
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: Backend + HormeReserveSpecialization,
     T: Table,
     T::FromClause: QueryFragment<DB>,
     U: QueryFragment<DB> + CanInsertInSingleQuery<DB>,
@@ -283,7 +283,7 @@ impl<T: QuerySource, U, Op> InsertStatement<T, U, Op> {
     /// # fn main() {
     /// #     use schema::users::dsl::*;
     /// #     let connection = &mut establish_connection();
-    /// let inserted_names = diesel::insert_into(users)
+    /// let inserted_names = horme::insert_into(users)
     ///     .values(&vec![name.eq("Timmy"), name.eq("Jimmy")])
     ///     .returning(name)
     ///     .get_results(connection)
@@ -414,7 +414,7 @@ where
 
 /// This type represents a values clause used as part of insert statements
 ///
-/// Diesel exposes this type for third party backends so that
+/// Horme exposes this type for third party backends so that
 /// they can implement batch insert support
 #[cfg_attr(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
@@ -474,7 +474,7 @@ where
 }
 
 mod private {
-    use crate::backend::{Backend, DieselReserveSpecialization};
+    use crate::backend::{Backend, HormeReserveSpecialization};
     use crate::query_builder::{AstPass, QueryFragment, QueryId};
     use crate::QueryResult;
 
@@ -483,7 +483,7 @@ mod private {
 
     impl<DB> QueryFragment<DB> for Insert
     where
-        DB: Backend + DieselReserveSpecialization,
+        DB: Backend + HormeReserveSpecialization,
     {
         fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
             out.push_sql("INSERT");

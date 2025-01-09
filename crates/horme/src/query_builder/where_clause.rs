@@ -1,6 +1,6 @@
 use super::from_clause::AsQuerySource;
 use super::*;
-use crate::backend::DieselReserveSpecialization;
+use crate::backend::HormeReserveSpecialization;
 use crate::expression::grouped::Grouped;
 use crate::expression::operators::{And, Or};
 use crate::expression::*;
@@ -32,7 +32,7 @@ pub struct NoWhereClause;
 
 impl<DB> QueryFragment<DB> for NoWhereClause
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: Backend + HormeReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, _: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         Ok(())
@@ -75,7 +75,7 @@ pub struct WhereClause<Expr>(Expr);
 
 impl<DB, Expr> QueryFragment<DB> for WhereClause<Expr>
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: Backend + HormeReserveSpecialization,
     Expr: QueryFragment<DB>,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
@@ -149,7 +149,7 @@ pub enum BoxedWhereClause<'a, DB> {
 
 impl<DB> QueryFragment<DB> for BoxedWhereClause<'_, DB>
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: Backend + HormeReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         match *self {

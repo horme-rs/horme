@@ -12,7 +12,7 @@ mod operators;
 /// SQLite specific expression DSL methods.
 ///
 /// This module will be glob imported by
-/// [`diesel::dsl`](crate::dsl) when compiled with the `feature =
+/// [`horme::dsl`](crate::dsl) when compiled with the `feature =
 /// "sqlite"` flag.
 pub mod dsl {
     #[doc(inline)]

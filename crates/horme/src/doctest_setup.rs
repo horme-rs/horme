@@ -1,10 +1,10 @@
-use diesel::prelude::*;
+use horme::prelude::*;
 use dotenvy::dotenv;
 
 cfg_if::cfg_if! {
     if #[cfg(feature = "postgres")] {
         #[allow(dead_code)]
-        type DB = diesel::pg::Pg;
+        type DB = horme::pg::Pg;
         type DbConnection = PgConnection;
 
         fn database_url_for_env() -> String {
@@ -23,11 +23,11 @@ cfg_if::cfg_if! {
         }
 
         fn clean_tables(connection: &mut PgConnection) {
-            diesel::sql_query("DROP TABLE IF EXISTS users CASCADE").execute(connection).unwrap();
-            diesel::sql_query("DROP TABLE IF EXISTS animals CASCADE").execute(connection).unwrap();
-            diesel::sql_query("DROP TABLE IF EXISTS posts CASCADE").execute(connection).unwrap();
-            diesel::sql_query("DROP TABLE IF EXISTS comments CASCADE").execute(connection).unwrap();
-            diesel::sql_query("DROP TABLE IF EXISTS brands CASCADE").execute(connection).unwrap();
+            horme::sql_query("DROP TABLE IF EXISTS users CASCADE").execute(connection).unwrap();
+            horme::sql_query("DROP TABLE IF EXISTS animals CASCADE").execute(connection).unwrap();
+            horme::sql_query("DROP TABLE IF EXISTS posts CASCADE").execute(connection).unwrap();
+            horme::sql_query("DROP TABLE IF EXISTS comments CASCADE").execute(connection).unwrap();
+            horme::sql_query("DROP TABLE IF EXISTS brands CASCADE").execute(connection).unwrap();
         }
 
         fn connection_no_data() -> PgConnection {
@@ -38,17 +38,17 @@ cfg_if::cfg_if! {
         }
 
         fn create_tables_with_data(connection: &mut PgConnection) {
-            diesel::sql_query("CREATE TABLE users (
+            horme::sql_query("CREATE TABLE users (
                 id SERIAL PRIMARY KEY,
                 name VARCHAR NOT NULL
             )")
                 .execute(connection)
                 .unwrap();
-            diesel::sql_query("INSERT INTO users (name) VALUES ('Sean'), ('Tess')")
+            horme::sql_query("INSERT INTO users (name) VALUES ('Sean'), ('Tess')")
                 .execute(connection)
                 .unwrap();
 
-            diesel::sql_query("CREATE TABLE animals (
+            horme::sql_query("CREATE TABLE animals (
                 id SERIAL PRIMARY KEY,
                 species VARCHAR NOT NULL,
                 legs INTEGER NOT NULL,
@@ -56,32 +56,32 @@ cfg_if::cfg_if! {
             )")
                 .execute(connection)
                 .unwrap();
-            diesel::sql_query("INSERT INTO animals (species, legs, name) VALUES
+            horme::sql_query("INSERT INTO animals (species, legs, name) VALUES
                                ('dog', 4, 'Jack'),
                                ('spider', 8, null)"
             ).execute(connection).unwrap();
 
-            diesel::sql_query("CREATE TABLE posts (
+            horme::sql_query("CREATE TABLE posts (
                 id SERIAL PRIMARY KEY,
                 user_id INTEGER NOT NULL,
                 title VARCHAR NOT NULL
             )").execute(connection).unwrap();
-            diesel::sql_query("INSERT INTO posts (user_id, title) VALUES
+            horme::sql_query("INSERT INTO posts (user_id, title) VALUES
                 (1, 'My first post'),
                 (1, 'About Rust'),
                 (2, 'My first post too')").execute(connection).unwrap();
 
-            diesel::sql_query("CREATE TABLE comments (
+            horme::sql_query("CREATE TABLE comments (
                 id SERIAL PRIMARY KEY,
                 post_id INTEGER NOT NULL,
                 body VARCHAR NOT NULL
             )").execute(connection).unwrap();
-            diesel::sql_query("INSERT INTO comments (post_id, body) VALUES
+            horme::sql_query("INSERT INTO comments (post_id, body) VALUES
                 (1, 'Great post'),
                 (2, 'Yay! I am learning Rust'),
                 (3, 'I enjoyed your post')").execute(connection).unwrap();
 
-            diesel::sql_query("CREATE TABLE brands (
+            horme::sql_query("CREATE TABLE brands (
                 id SERIAL PRIMARY KEY,
                 color VARCHAR NOT NULL DEFAULT 'Green',
                 accent VARCHAR DEFAULT 'Blue'
@@ -96,7 +96,7 @@ cfg_if::cfg_if! {
         }
     } else if #[cfg(feature = "sqlite")] {
         #[allow(dead_code)]
-        type DB = diesel::sqlite::Sqlite;
+        type DB = horme::sqlite::Sqlite;
         type DbConnection = SqliteConnection;
 
         fn database_url_for_env() -> String {
@@ -112,40 +112,40 @@ cfg_if::cfg_if! {
         }
 
         fn create_tables_with_data(connection: &mut SqliteConnection) {
-            diesel::sql_query("CREATE TABLE users (
+            horme::sql_query("CREATE TABLE users (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 name VARCHAR NOT NULL
             )").execute(connection).unwrap();
-            diesel::sql_query("INSERT INTO users (name) VALUES ('Sean'), ('Tess')")
+            horme::sql_query("INSERT INTO users (name) VALUES ('Sean'), ('Tess')")
                 .execute(connection).unwrap();
 
-            diesel::sql_query("CREATE TABLE animals (
+            horme::sql_query("CREATE TABLE animals (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 species VARCHAR NOT NULL,
                 legs INTEGER NOT NULL,
                 name VARCHAR
             )").execute(connection).unwrap();
-            diesel::sql_query("INSERT INTO animals (species, legs, name) VALUES
+            horme::sql_query("INSERT INTO animals (species, legs, name) VALUES
                                ('dog', 4, 'Jack'),
                                ('spider', 8, null)"
             ).execute(connection).unwrap();
 
-            diesel::sql_query("CREATE TABLE posts (
+            horme::sql_query("CREATE TABLE posts (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 user_id INTEGER NOT NULL,
                 title VARCHAR NOT NULL
             )").execute(connection).unwrap();
-            diesel::sql_query("INSERT INTO posts (user_id, title) VALUES
+            horme::sql_query("INSERT INTO posts (user_id, title) VALUES
                 (1, 'My first post'),
                 (1, 'About Rust'),
                 (2, 'My first post too')").execute(connection).unwrap();
 
-            diesel::sql_query("CREATE TABLE comments (
+            horme::sql_query("CREATE TABLE comments (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 post_id INTEGER NOT NULL,
                 body VARCHAR NOT NULL
             )").execute(connection).unwrap();
-            diesel::sql_query("INSERT INTO comments (post_id, body) VALUES
+            horme::sql_query("INSERT INTO comments (post_id, body) VALUES
                 (1, 'Great post'),
                 (2, 'Yay! I am learning Rust'),
                 (3, 'I enjoyed your post')").execute(connection).unwrap();
@@ -159,7 +159,7 @@ cfg_if::cfg_if! {
         }
     } else if #[cfg(feature = "mysql")] {
         #[allow(dead_code)]
-        type DB = diesel::mysql::Mysql;
+        type DB = horme::mysql::Mysql;
         type DbConnection = MysqlConnection;
 
         fn database_url_for_env() -> String {
@@ -181,44 +181,44 @@ cfg_if::cfg_if! {
         }
 
         fn create_tables_with_data(connection: &mut MysqlConnection) {
-            diesel::sql_query("CREATE TEMPORARY TABLE users (
+            horme::sql_query("CREATE TEMPORARY TABLE users (
                 id INTEGER PRIMARY KEY AUTO_INCREMENT,
                 name TEXT NOT NULL
             ) CHARACTER SET utf8mb4").execute(connection).unwrap();
-            diesel::sql_query("INSERT INTO users (name) VALUES ('Sean'), ('Tess')")
+            horme::sql_query("INSERT INTO users (name) VALUES ('Sean'), ('Tess')")
                       .execute(connection).unwrap();
 
-            diesel::sql_query("CREATE TEMPORARY TABLE animals (
+            horme::sql_query("CREATE TEMPORARY TABLE animals (
                 id INTEGER PRIMARY KEY AUTO_INCREMENT,
                 species TEXT NOT NULL,
                 legs INTEGER NOT NULL,
                 name TEXT
             ) CHARACTER SET utf8mb4").execute(connection).unwrap();
-            diesel::sql_query("INSERT INTO animals (species, legs, name) VALUES
+            horme::sql_query("INSERT INTO animals (species, legs, name) VALUES
                                ('dog', 4, 'Jack'),
                                ('spider', 8, null)").execute(connection).unwrap();
 
-            diesel::sql_query("CREATE TEMPORARY TABLE posts (
+            horme::sql_query("CREATE TEMPORARY TABLE posts (
                 id INTEGER PRIMARY KEY AUTO_INCREMENT,
                 user_id INTEGER NOT NULL,
                 title TEXT NOT NULL
             ) CHARACTER SET utf8mb4").execute(connection).unwrap();
-            diesel::sql_query("INSERT INTO posts (user_id, title) VALUES
+            horme::sql_query("INSERT INTO posts (user_id, title) VALUES
                 (1, 'My first post'),
                 (1, 'About Rust'),
                 (2, 'My first post too')").execute(connection).unwrap();
 
-            diesel::sql_query("CREATE TEMPORARY TABLE comments (
+            horme::sql_query("CREATE TEMPORARY TABLE comments (
                 id INTEGER PRIMARY KEY AUTO_INCREMENT,
                 post_id INTEGER NOT NULL,
                 body TEXT NOT NULL
             ) CHARACTER SET utf8mb4").execute(connection).unwrap();
-            diesel::sql_query("INSERT INTO comments (post_id, body) VALUES
+            horme::sql_query("INSERT INTO comments (post_id, body) VALUES
                 (1, 'Great post'),
                 (2, 'Yay! I am learning Rust'),
                 (3, 'I enjoyed your post')").execute(connection).unwrap();
 
-            diesel::sql_query("CREATE TEMPORARY TABLE brands (
+            horme::sql_query("CREATE TEMPORARY TABLE brands (
                 id INTEGER PRIMARY KEY AUTO_INCREMENT,
                 color VARCHAR(255) NOT NULL DEFAULT 'Green',
                 accent VARCHAR(255) DEFAULT 'Blue'
@@ -253,7 +253,7 @@ fn database_url_from_env(backend_specific_env_var: &str) -> String {
 }
 
 mod schema {
-    use diesel::prelude::*;
+    use horme::prelude::*;
 
     table! {
         animals {

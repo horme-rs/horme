@@ -34,7 +34,7 @@ pub fn determine_column_type(
     if let (true, Some(tpe)) = (is_array, horme_alias_without_postgres_coercion) {
         tracing::info!("Cannot coerce varchar[] into text[]");
         eprintln!(
-            "The column `{}` is of type `{}[]`. This will cause problems when using Diesel. You should consider changing the column type to `text[]`.",
+            "The column `{}` is of type `{}[]`. This will cause problems when using Horme. You should consider changing the column type to `text[]`.",
             attr.column_name,
             tpe
         );

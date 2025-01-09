@@ -27,7 +27,7 @@ mod uuid;
 
 /// PostgreSQL specific SQL types
 ///
-/// Note: All types in this module can be accessed through `diesel::sql_types`
+/// Note: All types in this module can be accessed through `horme::sql_types`
 pub mod sql_types {
     use crate::query_builder::QueryId;
     use crate::sql_types::SqlType;
@@ -48,7 +48,7 @@ pub mod sql_types {
     /// [`OID`]: https://www.postgresql.org/docs/current/datatype-oid.html
     #[cfg(feature = "postgres_backend")]
     #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-    #[diesel(postgres_type(oid = 26, array_oid = 1018))]
+    #[horme(postgres_type(oid = 26, array_oid = 1018))]
     pub struct Oid;
 
     /// The ["timestamp with time zone" SQL type][tz], which PostgreSQL abbreviates
@@ -105,7 +105,7 @@ pub mod sql_types {
     )]
     #[cfg(feature = "postgres_backend")]
     #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-    #[diesel(postgres_type(oid = 1184, array_oid = 1185))]
+    #[horme(postgres_type(oid = 1184, array_oid = 1185))]
     pub struct Timestamptz;
 
     /// The [`Array`] SQL type.
@@ -214,14 +214,14 @@ pub mod sql_types {
     /// used in functions jsonb_set_lax
     #[derive(Debug, Clone, Copy, QueryId, SqlType)]
     #[cfg(feature = "postgres_backend")]
-    #[diesel(postgres_type(name = "text"))]
+    #[horme(postgres_type(name = "text"))]
     pub struct NullValueTreatmentEnum;
 
     /// Represent null_value_treatment for jsonb_seet_lax:
     ///     'raise_exception' 'use_json_null' 'delete_key' 'return_target'
     /// used in functions jsonb_seet_lax.
-    #[derive(Debug, Clone, Copy, diesel_derives::AsExpression)]
-    #[diesel(sql_type = NullValueTreatmentEnum)]
+    #[derive(Debug, Clone, Copy, horme_macros::AsExpression)]
+    #[horme(sql_type = NullValueTreatmentEnum)]
     #[allow(clippy::enum_variant_names)]
     pub enum NullValueTreatment {
         /// postgres 'raise_exception'
@@ -238,13 +238,13 @@ pub mod sql_types {
     /// used in functions int4range, int8range, numrange, tsrange, tstzrange, daterange.
     #[derive(Debug, Clone, Copy, QueryId, SqlType)]
     #[cfg(feature = "postgres_backend")]
-    #[diesel(postgres_type(name = "text"))]
+    #[horme(postgres_type(name = "text"))]
     pub struct RangeBoundEnum;
 
     /// Represent postgres range bounds: '[]', '(]', '[)', '()',
     /// used in functions int4range, int8range, numrange, tsrange, tstzrange, daterange.
-    #[derive(Debug, Clone, Copy, diesel_derives::AsExpression)]
-    #[diesel(sql_type = RangeBoundEnum)]
+    #[derive(Debug, Clone, Copy, horme_macros::AsExpression)]
+    #[horme(sql_type = RangeBoundEnum)]
     #[allow(clippy::enum_variant_names)]
     pub enum RangeBound {
         /// postgres '[]'
@@ -297,7 +297,7 @@ pub mod sql_types {
     /// [`Record`]: https://www.postgresql.org/docs/current/rowtypes.html
     #[cfg(feature = "postgres_backend")]
     #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-    #[diesel(postgres_type(oid = 2249, array_oid = 2287))]
+    #[horme(postgres_type(oid = 2249, array_oid = 2287))]
     pub struct Record<ST: 'static>(ST);
 
     /// Alias for [`SmallInt`](crate::sql_types::SmallInt)
@@ -328,10 +328,10 @@ pub mod sql_types {
     /// [`UUID`]: https://www.postgresql.org/docs/current/datatype-uuid.html
     #[cfg(feature = "postgres_backend")]
     #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-    #[diesel(postgres_type(oid = 2950, array_oid = 2951))]
+    #[horme(postgres_type(oid = 2950, array_oid = 2951))]
     pub struct Uuid;
 
-    /// Alias for `Binary`, to ensure `diesel print-schema` works
+    /// Alias for `Binary`, to ensure `horme print-schema` works
     pub type Bytea = crate::sql_types::Binary;
 
     #[doc(hidden)]
@@ -355,7 +355,7 @@ pub mod sql_types {
     ///
     /// ```rust
     /// # include!("../../doctest_setup.rs");
-    /// use diesel::data_types::Cents;
+    /// use horme::data_types::Cents;
     ///
     /// table! {
     ///     items {
@@ -366,10 +366,10 @@ pub mod sql_types {
     /// }
     ///
     /// # fn main() {
-    /// #     use diesel::insert_into;
+    /// #     use horme::insert_into;
     /// #     use self::items::dsl::*;
     /// #     let connection = &mut connection_no_data();
-    /// #     diesel::sql_query("CREATE TABLE items (
+    /// #     horme::sql_query("CREATE TABLE items (
     /// #         id SERIAL PRIMARY KEY,
     /// #         name VARCHAR NOT NULL,
     /// #         price MONEY NOT NULL
@@ -383,7 +383,7 @@ pub mod sql_types {
     /// ```
     #[cfg(feature = "postgres_backend")]
     #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-    #[diesel(postgres_type(oid = 790, array_oid = 791))]
+    #[horme(postgres_type(oid = 790, array_oid = 791))]
     pub struct Money;
 
     /// The [`MACADDR`](https://www.postgresql.org/docs/current/static/datatype-net-types.html) SQL type.
@@ -411,10 +411,10 @@ pub mod sql_types {
     /// }
     ///
     /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
-    /// #     use diesel::insert_into;
+    /// #     use horme::insert_into;
     /// #     use self::devices::dsl::*;
     /// #     let connection = &mut connection_no_data();
-    /// #     diesel::sql_query("CREATE TABLE devices (
+    /// #     horme::sql_query("CREATE TABLE devices (
     /// #         id SERIAL PRIMARY KEY,
     /// #         macaddr MACADDR NOT NULL
     /// #     )").execute(connection)?;
@@ -428,10 +428,10 @@ pub mod sql_types {
     /// ```
     #[cfg(feature = "postgres_backend")]
     #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-    #[diesel(postgres_type(oid = 829, array_oid = 1040))]
+    #[horme(postgres_type(oid = 829, array_oid = 1040))]
     pub struct MacAddr;
 
-    /// Alias for `MacAddr` to be able to use it with `diesel print-schema`.
+    /// Alias for `MacAddr` to be able to use it with `horme print-schema`.
     pub type Macaddr = MacAddr;
 
     /// The [`MACADDR8`](https://www.postgresql.org/docs/current/static/datatype-net-types.html) SQL type.
@@ -459,10 +459,10 @@ pub mod sql_types {
     /// }
     ///
     /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
-    /// #     use diesel::insert_into;
+    /// #     use horme::insert_into;
     /// #     use self::devices::dsl::*;
     /// #     let connection = &mut connection_no_data();
-    /// #     diesel::sql_query("CREATE TABLE devices (
+    /// #     horme::sql_query("CREATE TABLE devices (
     /// #         id SERIAL PRIMARY KEY,
     /// #         macaddr MACADDR8 NOT NULL
     /// #     )").execute(connection)?;
@@ -476,10 +476,10 @@ pub mod sql_types {
     /// ```
     #[cfg(feature = "postgres_backend")]
     #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-    #[diesel(postgres_type(oid = 774, array_oid = 775))]
+    #[horme(postgres_type(oid = 774, array_oid = 775))]
     pub struct MacAddr8;
 
-    /// Alias for `MacAddr` to be able to use it with `diesel print-schema`.
+    /// Alias for `MacAddr` to be able to use it with `horme print-schema`.
     pub type Macaddr8 = MacAddr8;
 
     /// The [`INET`](https://www.postgresql.org/docs/current/static/datatype-net-types.html) SQL type. This type can only be used with `feature = "network-address"` or `feature = "ipnet-address"`.
@@ -531,10 +531,10 @@ pub mod sql_types {
     /// # #[cfg(any(feature = "network-address", feature = "ipnet-address"))]
     /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///
-    /// #     use diesel::insert_into;
+    /// #     use horme::insert_into;
     /// #     use self::clients::dsl::*;
     /// #     let connection = &mut connection_no_data();
-    /// #     diesel::sql_query("CREATE TABLE clients (
+    /// #     horme::sql_query("CREATE TABLE clients (
     /// #         id SERIAL PRIMARY KEY,
     /// #         ip_address INET NOT NULL
     /// #     )").execute(connection)?;
@@ -553,7 +553,7 @@ pub mod sql_types {
     /// ```
     #[cfg(feature = "postgres_backend")]
     #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-    #[diesel(postgres_type(oid = 869, array_oid = 1041))]
+    #[horme(postgres_type(oid = 869, array_oid = 1041))]
     pub struct Inet;
 
     /// The [`CIDR`](https://www.postgresql.org/docs/postgresql/static/datatype-net-types.html) SQL type. This type can only be used with `feature = "network-address"` or `feature = "ipnet-address"`.
@@ -605,10 +605,10 @@ pub mod sql_types {
     /// # #[cfg(any(feature = "network-address", feature = "ipnet-address"))]
     /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
     ///
-    /// #     use diesel::insert_into;
+    /// #     use horme::insert_into;
     /// #     use self::clients::dsl::*;
     /// #     let connection = &mut connection_no_data();
-    /// #     diesel::sql_query("CREATE TABLE clients (
+    /// #     horme::sql_query("CREATE TABLE clients (
     /// #         id SERIAL PRIMARY KEY,
     /// #         ip_address CIDR NOT NULL
     /// #     )").execute(connection)?;
@@ -626,7 +626,7 @@ pub mod sql_types {
     /// ```
     #[cfg(feature = "postgres_backend")]
     #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-    #[diesel(postgres_type(oid = 650, array_oid = 651))]
+    #[horme(postgres_type(oid = 650, array_oid = 651))]
     pub struct Cidr;
 
     /// The [`"char"`] SQL type. This is a PostgreSQL specific type. Used for e.g. [setweight]. [Do not use in user tables].
@@ -647,7 +647,7 @@ pub mod sql_types {
     /// [Do not use in user tables]: https://www.postgresql.org/docs/current/datatype-character.html#DATATYPE-CHARACTER-SPECIAL-TABLE
     #[cfg(feature = "postgres_backend")]
     #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-    #[diesel(postgres_type(oid = 18, array_oid = 1002))]
+    #[horme(postgres_type(oid = 18, array_oid = 1002))]
     pub struct CChar;
 
     /// The [`Citext`] SQL type. This is a PostgreSQL specific type.
@@ -668,7 +668,7 @@ pub mod sql_types {
     /// [`Citext`]: https://www.postgresql.org/docs/current/citext.html
     #[cfg(feature = "postgres_backend")]
     #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-    #[diesel(postgres_type(name = "citext"))]
+    #[horme(postgres_type(name = "citext"))]
     pub struct Citext;
 }
 

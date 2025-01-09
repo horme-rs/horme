@@ -55,7 +55,7 @@ use crate::RunQueryDsl;
 /// # fn run_test() -> QueryResult<()> {
 /// #     use schema::users;
 /// #     let connection = &mut establish_connection();
-/// use diesel::connection::DefaultLoadingMode;
+/// use horme::connection::DefaultLoadingMode;
 /// { // scope to restrict the lifetime of the iterator
 ///     let iter1 = users::table.load_iter::<(i32, String), DefaultLoadingMode>(connection)?;
 ///
@@ -89,7 +89,7 @@ use crate::RunQueryDsl;
 /// # fn run_test() -> QueryResult<()> {
 /// #     use schema::users;
 /// #     let connection = &mut establish_connection();
-/// use diesel::connection::DefaultLoadingMode;
+/// use horme::connection::DefaultLoadingMode;
 ///
 /// let iter1 = users::table.load_iter::<(i32, String), DefaultLoadingMode>(connection)?;
 /// let iter2 = users::table.load_iter::<(i32, String), DefaultLoadingMode>(connection)?;

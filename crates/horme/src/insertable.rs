@@ -1,6 +1,6 @@
 use std::marker::PhantomData;
 
-use crate::backend::{sql_dialect, Backend, DieselReserveSpecialization, SqlDialect};
+use crate::backend::{sql_dialect, Backend, HormeReserveSpecialization, SqlDialect};
 use crate::expression::grouped::Grouped;
 use crate::expression::{AppearsOnTable, Expression};
 use crate::query_builder::{
@@ -18,10 +18,10 @@ use crate::result::QueryResult;
 pub trait Insertable<T> {
     /// The `VALUES` clause to insert these records
     ///
-    /// The types used here are generally internal to Diesel.
+    /// The types used here are generally internal to Horme.
     /// Implementations of this trait should use the `Values`
     /// type of other `Insertable` types.
-    /// For example `<diesel::dsl::Eq<column, &str> as Insertable<table>>::Values`.
+    /// For example `<horme::dsl::Eq<column, &str> as Insertable<table>>::Values`.
     type Values;
 
     /// Construct `Self::Values`
@@ -48,7 +48,7 @@ pub trait Insertable<T> {
     /// # fn run_test() -> QueryResult<()> {
     /// #     use schema::{posts, users};
     /// #     let conn = &mut establish_connection();
-    /// #     diesel::delete(posts::table).execute(conn)?;
+    /// #     horme::delete(posts::table).execute(conn)?;
     /// users::table
     ///     .select((
     ///         users::name.concat("'s First Post"),
@@ -76,7 +76,7 @@ pub trait Insertable<T> {
 }
 
 #[doc(inline)]
-pub use diesel_derives::Insertable;
+pub use horme_macros::Insertable;
 
 pub trait CanInsertInSingleQuery<DB: Backend> {
     /// How many rows will this query insert?
@@ -209,7 +209,7 @@ where
 
 impl<Col, Expr, DB> QueryFragment<DB> for ColumnInsertValue<Col, Expr>
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: Backend + HormeReserveSpecialization,
     Expr: QueryFragment<DB>,
 {
     fn walk_ast<'b>(&'b self, pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {

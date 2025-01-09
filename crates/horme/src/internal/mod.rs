@@ -1,5 +1,5 @@
 //! This module contains API definitions which are not considered
-//! to be part diesels public API
+//! to be part hormes public API
 //!
 //! **DO NOT EXPECT ANY STABILITY GUARANTEES HERE**
 

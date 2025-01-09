@@ -69,7 +69,7 @@ pub(super) use self::result::PgResult;
 /// # fn run_test() -> QueryResult<()> {
 /// #     use schema::users;
 /// #     let connection = &mut establish_connection();
-/// use diesel::connection::DefaultLoadingMode;
+/// use horme::connection::DefaultLoadingMode;
 ///
 /// let iter1 = users::table.load_iter::<(i32, String), DefaultLoadingMode>(connection)?;
 /// let iter2 = users::table.load_iter::<(i32, String), DefaultLoadingMode>(connection)?;
@@ -105,7 +105,7 @@ pub(super) use self::result::PgResult;
 /// # fn run_test() -> QueryResult<()> {
 /// #     use schema::users;
 /// #     let connection = &mut establish_connection();
-/// use diesel::pg::PgRowByRowLoadingMode;
+/// use horme::pg::PgRowByRowLoadingMode;
 ///
 /// let iter1 = users::table.load_iter::<(i32, String), PgRowByRowLoadingMode>(connection)?;
 /// // creating a second iterator generates an compiler error
@@ -513,7 +513,7 @@ impl PgConnection {
             &metadata,
             |sql, is_cached| {
                 let query_name = match is_cached {
-                    PrepareForCache::Yes { counter } => Some(format!("__diesel_stmt_{counter}")),
+                    PrepareForCache::Yes { counter } => Some(format!("__horme_stmt_{counter}")),
                     PrepareForCache::No => None,
                 };
                 Statement::prepare(conn, sql, query_name.as_deref(), &metadata)

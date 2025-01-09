@@ -1,4 +1,4 @@
-use crate::backend::DieselReserveSpecialization;
+use crate::backend::HormeReserveSpecialization;
 use crate::query_builder::*;
 use std::marker::PhantomData;
 
@@ -21,7 +21,7 @@ impl<T> StaticQueryFragmentInstance<T> {
 
 impl<T, DB> QueryFragment<DB> for StaticQueryFragmentInstance<T>
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: Backend + HormeReserveSpecialization,
     T: StaticQueryFragment,
     T::Component: QueryFragment<DB>,
 {
@@ -67,7 +67,7 @@ impl<T, U, M> InfixNode<T, U, M> {
 
 impl<T, U, DB, M> QueryFragment<DB> for InfixNode<T, U, M>
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: Backend + HormeReserveSpecialization,
     T: QueryFragment<DB>,
     U: QueryFragment<DB>,
     M: MiddleFragment<DB>,

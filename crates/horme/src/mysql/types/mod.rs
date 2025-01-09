@@ -275,6 +275,6 @@ impl HasSqlType<Unsigned<BigInt>> for Mysql {
     doc = " [`time::OffsetDateTime`]: https://docs.rs/time/0.3.9/time/struct.OffsetDateTime.html"
 )]
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-#[diesel(mysql_type(name = "DateTime"))]
+#[horme(mysql_type(name = "DateTime"))]
 #[cfg(feature = "mysql_backend")]
 pub struct Datetime;

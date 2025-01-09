@@ -174,8 +174,8 @@ mod test {
     use super::*;
     use crate::backend::Backend;
     use crate::query_builder::QueryBuilder;
-    use diesel::dsl::*;
-    use diesel::*;
+    use horme::dsl::*;
+    use horme::*;
 
     macro_rules! assert_sql {
         ($query:expr, $sql:expr) => {

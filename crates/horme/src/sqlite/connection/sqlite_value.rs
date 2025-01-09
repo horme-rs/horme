@@ -55,7 +55,7 @@ impl<'row, 'stmt, 'query> SqliteValue<'row, 'stmt, 'query> {
             PrivateSqliteRow::Direct(stmt) => stmt.column_value(
                 col_idx
                     .try_into()
-                    .expect("Diesel expects to run at least on a 32 bit platform"),
+                    .expect("Horme expects to run at least on a 32 bit platform"),
             )?,
             PrivateSqliteRow::Duplicated { values, .. } => {
                 values.get(col_idx).and_then(|v| v.as_ref())?.value
@@ -93,7 +93,7 @@ impl<'row, 'stmt, 'query> SqliteValue<'row, 'stmt, 'query> {
             let bytes = slice::from_raw_parts(
                 ptr,
                 len.try_into()
-                    .expect("Diesel expects to run at least on a 32 bit platform"),
+                    .expect("Horme expects to run at least on a 32 bit platform"),
             );
             // The string is guaranteed to be utf8 according to
             // https://www.sqlite.org/c3ref/value_blob.html
@@ -118,7 +118,7 @@ impl<'row, 'stmt, 'query> SqliteValue<'row, 'stmt, 'query> {
                 slice::from_raw_parts(
                     ptr as *const u8,
                     len.try_into()
-                        .expect("Diesel expects to run at least on a 32 bit platform"),
+                        .expect("Horme expects to run at least on a 32 bit platform"),
                 )
             }
         }
@@ -148,7 +148,7 @@ impl<'row, 'stmt, 'query> SqliteValue<'row, 'stmt, 'query> {
             _ => unreachable!(
                 "Sqlite's documentation state that this case ({}) is not reachable. \
                  If you ever see this error message please open an issue at \
-                 https://github.com/diesel-rs/diesel.",
+                 https://github.com/horme-rs/horme.",
                 tpe
             ),
         }
@@ -173,7 +173,7 @@ impl OwnedSqliteValue {
         let value = NonNull::new(value).expect(
             "Sqlite documentation states this returns only null if value is null \
                  or OOM. If you ever see this panic message please open an issue at \
-                 https://github.com/diesel-rs/diesel.",
+                 https://github.com/horme-rs/horme.",
         );
         OwnedSqliteValue { value }
     }

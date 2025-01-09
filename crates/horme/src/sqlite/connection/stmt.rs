@@ -242,8 +242,8 @@ impl Drop for Statement {
 // the following discussions for details about
 // the current version:
 //
-// * https://github.com/weiznich/diesel/pull/7
-// * https://users.rust-lang.org/t/code-review-for-unsafe-code-in-diesel/66798/
+// * https://github.com/weiznich/horme/pull/7
+// * https://users.rust-lang.org/t/code-review-for-unsafe-code-in-horme/66798/
 // * https://github.com/rust-lang/unsafe-code-guidelines/issues/194
 struct BoundStatement<'stmt, 'query> {
     statement: MaybeCached<'stmt, Statement>,
@@ -379,7 +379,7 @@ impl Drop for BoundStatement<'_, '_> {
                     .expect(
                         "Binding a null value should never fail. \
                              If you ever see this error message please open \
-                             an issue at diesels issue tracker containing \
+                             an issue at hormes issue tracker containing \
                              code how to trigger this message.",
                     );
             }
@@ -491,7 +491,7 @@ impl<'stmt, 'query> StatementUse<'stmt, 'query> {
             "The Sqlite documentation states that this is UTF8. \
              If you see this error message something has gone \
              horribly wrong. Please open an issue at the \
-             diesel repository.",
+             horme repository.",
         ) as *const str
     }
 
@@ -504,7 +504,7 @@ impl<'stmt, 'query> StatementUse<'stmt, 'query> {
             .find(|idx| self.field_name(*idx) == Some(field_name))
             .map(|v| {
                 v.try_into()
-                    .expect("Diesel expects to run at least on a 32 bit platform")
+                    .expect("Horme expects to run at least on a 32 bit platform")
             })
     }
 
@@ -521,7 +521,7 @@ impl<'stmt, 'query> StatementUse<'stmt, 'query> {
         });
 
         column_names
-            .get(usize::try_from(idx).expect("Diesel expects to run at least on a 32 bit platform"))
+            .get(usize::try_from(idx).expect("Horme expects to run at least on a 32 bit platform"))
             .and_then(|c| unsafe { c.as_ref() })
     }
 
@@ -543,7 +543,7 @@ mod tests {
     use crate::sql_types::Text;
 
     // this is a regression test for
-    // https://github.com/diesel-rs/diesel/issues/3558
+    // https://github.com/horme-rs/horme/issues/3558
     #[test]
     fn check_out_of_bounds_bind_does_not_panic_on_drop() {
         let mut conn = SqliteConnection::establish(":memory:").unwrap();

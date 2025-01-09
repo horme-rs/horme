@@ -211,6 +211,6 @@ impl ToSql<sql_types::Double, Sqlite> for f64 {
     doc = " [`time::OffsetDateTime`]: https://docs.rs/time/0.3.9/time/struct.OffsetDateTime.html"
 )]
 #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-#[diesel(sqlite_type(name = "Text"))]
+#[horme(sqlite_type(name = "Text"))]
 #[cfg(feature = "sqlite")]
 pub struct Timestamptz;

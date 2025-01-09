@@ -10,7 +10,7 @@ use std::error::Error;
 mod quickcheck_impls;
 
 #[derive(Debug, Default, Clone, PartialEq, Eq, AsExpression, FromSqlRow)]
-#[diesel(sql_type = sql_types::Numeric)]
+#[horme(sql_type = sql_types::Numeric)]
 /// Represents a NUMERIC value, closely mirroring the PG wire protocol
 /// representation
 pub enum PgNumeric {

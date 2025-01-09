@@ -87,7 +87,7 @@ pub trait AppearsInFromClause<QS> {
     type Count;
 }
 
-/// Allows Diesel to implement some internal traits for two tables that are distinct.
+/// Allows Horme to implement some internal traits for two tables that are distinct.
 ///
 /// (Notably, a bunch of [`AppearsInFromClause`] for the tables and their aliases.)
 ///

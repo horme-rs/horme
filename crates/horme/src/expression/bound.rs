@@ -4,10 +4,10 @@ use super::*;
 use crate::query_builder::*;
 use crate::result::QueryResult;
 use crate::serialize::ToSql;
-use crate::sql_types::DieselNumericOps;
+use crate::sql_types::HormeNumericOps;
 
 #[doc(hidden)] // This is used by the `AsExpression` derive
-#[derive(Debug, Clone, Copy, DieselNumericOps)]
+#[derive(Debug, Clone, Copy, HormeNumericOps)]
 pub struct Bound<T, U> {
     pub(crate) item: U,
     _marker: PhantomData<T>,

@@ -266,7 +266,7 @@ macro_rules! impl_copy_from_insertable_helper_for_values_clause {
     }
 }
 
-diesel_derives::__diesel_for_each_tuple!(impl_copy_from_insertable_helper_for_values_clause);
+horme_macros::__horme_for_each_tuple!(impl_copy_from_insertable_helper_for_values_clause);
 
 #[derive(Debug)]
 pub struct InsertableWrapper<I>(Option<I>);
@@ -405,7 +405,7 @@ where
     ///
     /// The `insertable` argument is expected to be a `Vec<I>`, `&[I]` or similar, where `I`
     /// needs to implement `Insertable<T>`. If you use the [`#[derive(Insertable)]`](derive@crate::prelude::Insertable)
-    /// derive macro make sure to also set the `#[diesel(treat_none_as_default_value = false)]` option
+    /// derive macro make sure to also set the `#[horme(treat_none_as_default_value = false)]` option
     /// to disable the default value handling otherwise implemented by `#[derive(Insertable)]`.
     ///
     /// This uses the binary format. It internally configures the correct
@@ -558,7 +558,7 @@ pub struct NotSet;
 /// This function accepts a target table as argument.
 ///
 /// There are two ways to construct a `COPY FROM` statement with
-/// diesel:
+/// horme:
 ///
 /// * By providing a `Vec<I>` where `I` implements `Insertable` for the
 ///   given table
@@ -594,8 +594,8 @@ pub struct NotSet;
 /// # use crate::schema::users;
 ///
 /// #[derive(Insertable)]
-/// #[diesel(table_name = users)]
-/// #[diesel(treat_none_as_default_value = false)]
+/// #[horme(table_name = users)]
+/// #[horme(treat_none_as_default_value = false)]
 /// struct NewUser {
 ///     name: &'static str,
 /// }
@@ -608,7 +608,7 @@ pub struct NotSet;
 ///     NewUser { name: "Father Vito Cornelius" },
 /// ];
 ///
-/// let count = diesel::copy_from(users::table)
+/// let count = horme::copy_from(users::table)
 ///     .from_insertable(&data)
 ///     .execute(connection)?;
 ///
@@ -626,13 +626,13 @@ pub struct NotSet;
 /// # include!("../../../doctest_setup.rs");
 /// # fn run_test() -> QueryResult<()> {
 /// # use crate::schema::users;
-/// use diesel::pg::CopyFormat;
+/// use horme::pg::CopyFormat;
 /// # let connection = &mut establish_connection();
-/// let count = diesel::copy_from(users::table)
+/// let count = horme::copy_from(users::table)
 ///     .from_raw_data(users::table, |copy| {
 ///         writeln!(copy, "3,Diva Plavalaguna").unwrap();
 ///         writeln!(copy, "4,Father Vito Cornelius").unwrap();
-///         diesel::QueryResult::Ok(())
+///         horme::QueryResult::Ok(())
 ///     })
 ///     .with_format(CopyFormat::Csv)
 ///     .execute(connection)?;

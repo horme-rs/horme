@@ -1,10 +1,10 @@
-use crate::backend::{Backend, DieselReserveSpecialization};
+use crate::backend::{Backend, HormeReserveSpecialization};
 use crate::expression::{Expression, ValidGrouping};
 use crate::query_builder::*;
 use crate::result::QueryResult;
-use crate::sql_types::DieselNumericOps;
+use crate::sql_types::HormeNumericOps;
 
-#[derive(Debug, Copy, Clone, QueryId, Default, DieselNumericOps, ValidGrouping)]
+#[derive(Debug, Copy, Clone, QueryId, Default, HormeNumericOps, ValidGrouping)]
 pub struct Grouped<T>(pub T);
 
 impl<T: Expression> Expression for Grouped<T> {
@@ -14,7 +14,7 @@ impl<T: Expression> Expression for Grouped<T> {
 impl<T, DB> QueryFragment<DB> for Grouped<T>
 where
     T: QueryFragment<DB>,
-    DB: Backend + DieselReserveSpecialization,
+    DB: Backend + HormeReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         out.push_sql("(");

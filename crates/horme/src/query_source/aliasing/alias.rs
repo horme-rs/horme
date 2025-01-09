@@ -11,10 +11,10 @@ use crate::result::QueryResult;
 use std::marker::PhantomData;
 
 #[derive(Debug, Clone, Copy, Default)]
-/// Represents an alias within diesel's query builder
+/// Represents an alias within horme's query builder
 ///
 /// See [`alias!`](crate::alias) for more details.
-#[diesel_derives::__diesel_public_if(
+#[horme_macros::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
     public_fields(source)
 )]

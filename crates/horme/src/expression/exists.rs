@@ -21,8 +21,8 @@ use crate::sql_types::Bool;
 /// #
 /// # fn main() {
 /// #     use schema::users::dsl::*;
-/// #     use diesel::select;
-/// #     use diesel::dsl::exists;
+/// #     use horme::select;
+/// #     use horme::dsl::exists;
 /// #     let connection = &mut establish_connection();
 /// let sean_exists = select(exists(users.filter(name.eq("Sean"))))
 ///     .get_result(connection);

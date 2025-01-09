@@ -118,4 +118,4 @@ macro_rules! on_conflict_tuples {
     }
 }
 
-diesel_derives::__diesel_for_each_tuple!(on_conflict_tuples);
+horme_macros::__horme_for_each_tuple!(on_conflict_tuples);

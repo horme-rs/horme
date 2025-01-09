@@ -361,7 +361,7 @@ pub fn build_cli() -> Command {
         .help("Require that the schema file is up to date.")
         .long_help(
             "When `print_schema.file` is specified in your config file, this \
-             flag will cause Diesel CLI to error if any command would result in \
+             flag will cause Horme CLI to error if any command would result in \
              changes to that file. It is recommended that you use this flag when \
              running migrations in CI or production.",
         )

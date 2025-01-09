@@ -113,7 +113,7 @@ where
 /// }
 ///
 /// #[derive(AsChangeset, Identifiable)]
-/// #[diesel(table_name = animals)]
+/// #[horme(table_name = animals)]
 /// struct AnimalForm<'a> {
 ///     id: i32,
 ///     name: &'a str,

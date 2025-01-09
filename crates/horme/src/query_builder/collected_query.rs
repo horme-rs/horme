@@ -1,12 +1,12 @@
 use super::{AstPass, MoveableBindCollector, Query, QueryFragment, QueryId};
-use crate::backend::{Backend, DieselReserveSpecialization};
+use crate::backend::{Backend, HormeReserveSpecialization};
 use crate::result::QueryResult;
 use crate::sql_types::Untyped;
 
 #[derive(Debug)]
 #[must_use = "Queries are only executed when calling `load`, `get_result` or similar."]
 /// A SQL query variant with already collected bind data which can be moved
-#[diesel_derives::__diesel_public_if(
+#[horme_macros::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
 )]
 pub struct CollectedQuery<T> {
@@ -28,7 +28,7 @@ impl<T> CollectedQuery<T> {
 
 impl<DB, T> QueryFragment<DB> for CollectedQuery<T>
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: Backend + HormeReserveSpecialization,
     for<'a> <DB as Backend>::BindCollector<'a>: MoveableBindCollector<DB, BindData = T>,
 {
     fn walk_ast<'b>(&'b self, mut pass: AstPass<'_, 'b, DB>) -> QueryResult<()> {

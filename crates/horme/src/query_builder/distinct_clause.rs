@@ -1,4 +1,4 @@
-use crate::backend::DieselReserveSpecialization;
+use crate::backend::HormeReserveSpecialization;
 use crate::query_builder::*;
 use crate::query_dsl::order_dsl::ValidOrderingForDistinct;
 
@@ -9,7 +9,7 @@ pub struct DistinctClause;
 
 impl<DB> QueryFragment<DB> for NoDistinctClause
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: Backend + HormeReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, _: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         Ok(())
@@ -18,7 +18,7 @@ where
 
 impl<DB> QueryFragment<DB> for DistinctClause
 where
-    DB: Backend + DieselReserveSpecialization,
+    DB: Backend + HormeReserveSpecialization,
 {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, DB>) -> QueryResult<()> {
         out.push_sql("DISTINCT ");

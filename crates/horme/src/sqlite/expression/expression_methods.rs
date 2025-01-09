@@ -91,7 +91,7 @@ pub(in crate::sqlite) mod private {
     use crate::sql_types::{Binary, Json, Jsonb, MaybeNullableType, Nullable, SingleValue, Text};
 
     #[diagnostic::on_unimplemented(
-        message = "`{Self}` is neither `diesel::sql_types::Text` nor `diesel::sql_types::Nullable<Text>`",
+        message = "`{Self}` is neither `horme::sql_types::Text` nor `horme::sql_types::Nullable<Text>`",
         note = "try to provide an expression that produces one of the expected sql types"
     )]
     pub trait TextOrNullableText {}
@@ -100,7 +100,7 @@ pub(in crate::sqlite) mod private {
     impl TextOrNullableText for Nullable<Text> {}
 
     #[diagnostic::on_unimplemented(
-        message = "`{Self}` is neither `diesel::sql_types::Binary` nor `diesel::sql_types::Nullable<Binary>`",
+        message = "`{Self}` is neither `horme::sql_types::Binary` nor `horme::sql_types::Nullable<Binary>`",
         note = "try to provide an expression that produces one of the expected sql types"
     )]
     pub trait BinaryOrNullableBinary {}
@@ -109,7 +109,7 @@ pub(in crate::sqlite) mod private {
     impl BinaryOrNullableBinary for Nullable<Binary> {}
 
     #[diagnostic::on_unimplemented(
-        message = "`{Self}` is neither `diesel::sql_types::Json`, `diesel::sql_types::Jsonb`, `diesel::sql_types::Nullable<Json>` nor `diesel::sql_types::Nullable<Jsonb>`",
+        message = "`{Self}` is neither `horme::sql_types::Json`, `horme::sql_types::Jsonb`, `horme::sql_types::Nullable<Json>` nor `horme::sql_types::Nullable<Jsonb>`",
         note = "try to provide an expression that produces one of the expected sql types"
     )]
     pub trait JsonOrNullableJsonOrJsonbOrNullableJsonb {}
