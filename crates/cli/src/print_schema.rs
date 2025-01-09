@@ -2,6 +2,7 @@ use crate::config;
 use crate::database::{Backend, InferConnection};
 use crate::infer_schema_internals::*;
 
+use horme::Database;
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use std::fmt::{self, Display, Formatter, Write};
@@ -303,7 +304,7 @@ pub fn format_schema(schema: &str) -> Result<String, crate::errors::Error> {
 }
 
 struct CustomTypesForTables {
-    backend: Backend,
+    backend: Database,
     // To be zipped with tables then columns
     types_overrides_sorted: Vec<Vec<Option<ColumnType>>>,
     with_docs: bool,
