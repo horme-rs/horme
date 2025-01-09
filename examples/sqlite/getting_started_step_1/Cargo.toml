@@ -3,7 +3,7 @@ name = "horme_demo_step_1_sqlite"
 version = "0.2.0"
 license = "MIT OR Apache-2.0"
 authors = ["Chrislearn Yong <chris@sonc.ai>"]
-edition = "2018"
+edition = "2021"
 publish = false
 
 [dependencies]
