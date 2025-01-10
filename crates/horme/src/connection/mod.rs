@@ -10,12 +10,15 @@ pub(crate) mod statement_cache;
 pub mod statement_cache;
 mod transaction_manager;
 
-use crate::backend::Backend;
+use std::fmt::Debug; use std::future::Future;
+
+use futures_util::Stream;
+
+use crate::backend::Backend; use crate::row::Row;
 use crate::expression::QueryMetadata;
 use crate::query_builder::{Query, QueryFragment, QueryId};
-use crate::result::*;
+use crate::result::*;use crate::query_builder::AsQuery;
 use crate::sql_types::TypeMetadata;
-use std::fmt::Debug;
 
 #[doc(inline)]
 pub use self::instrumentation::{
@@ -321,7 +324,7 @@ where
     async fn transaction<'a, R, E, F>(&mut self, callback: F) -> Result<R, E>
     where
         F: for<'r> FnOnce(&'r mut Self) -> ScopedBoxFuture<'a, 'r, Result<R, E>> + Send + 'a,
-        E: From<diesel::result::Error> + Send + 'a,
+        E: From<crate::result::Error> + Send + 'a,
         R: Send + 'a,
     {
         Self::TransactionManager::transaction(self, callback).await
@@ -331,7 +334,7 @@ where
     /// tests. Panics if called while inside of a transaction or
     /// if called with a connection containing a broken transaction
     async fn begin_test_transaction(&mut self) -> QueryResult<()> {
-        use diesel::connection::TransactionManagerStatus;
+        use crate::connection::TransactionManagerStatus;
 
         match Self::TransactionManager::transaction_manager_status_mut(self) {
             TransactionManagerStatus::Valid(valid_status) => {

@@ -36,6 +36,7 @@ itoa = { workspace = true, optional = true }
 time = { workspace = true, optional = true, features = ["macros"] }
 horme-macros = { workspace = true }
 downcast-rs = { workspace = true }
+futures-util = { workspace = true }
 
 [dev-dependencies]
 cfg-if = "1"
