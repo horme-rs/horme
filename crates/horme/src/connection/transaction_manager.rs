@@ -13,7 +13,7 @@ use crate::result::{Error, QueryResult};
 /// You will not need to interact with this trait, unless you are writing an
 /// implementation of [`Connection`].
 #[async_trait::async_trait]
-pub trait TransactionManager<Conn: Connection> {
+pub trait TransactionManager<Conn: Connection>: Send {
     /// Data stored as part of the connection implementation
     /// to track the current transaction state of a connection
     type TransactionStateData;

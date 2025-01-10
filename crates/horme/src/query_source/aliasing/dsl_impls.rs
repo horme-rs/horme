@@ -228,8 +228,6 @@ where
     }
 }
 
-impl<S: AliasSource, Conn> RunQueryDsl<Conn> for Alias<S> {}
-
 impl<S> OffsetDsl for Alias<S>
 where
     Self: AsQuery,

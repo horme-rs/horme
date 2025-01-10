@@ -99,11 +99,6 @@ where
 {
 }
 
-impl<Combinator, Rule, Source, Rhs, O, LOf, Conn> RunQueryDsl<Conn>
-    for CombinationClause<Combinator, Rule, Source, Rhs, O, LOf>
-{
-}
-
 impl<Combinator, Rule, Source, Rhs, O, LOf, T> Insertable<T>
     for CombinationClause<Combinator, Rule, Source, Rhs, O, LOf>
 where

@@ -187,8 +187,6 @@ where
     type SqlType = ST;
 }
 
-impl<ST, T, Conn> RunQueryDsl<Conn> for SqlLiteral<ST, T> {}
-
 impl<QS, ST, T> SelectableExpression<QS> for SqlLiteral<ST, T> where Self: Expression {}
 
 impl<QS, ST, T> AppearsOnTable<QS> for SqlLiteral<ST, T> where Self: Expression {}
@@ -367,8 +365,6 @@ impl<QS, Query, Value> SelectableExpression<QS> for UncheckedBind<Query, Value> 
 }
 
 impl<QS, Query, Value> AppearsOnTable<QS> for UncheckedBind<Query, Value> where Self: Expression {}
-
-impl<Query, Value, Conn> RunQueryDsl<Conn> for UncheckedBind<Query, Value> {}
 
 mod private {
     use crate::backend::{Backend, HormeReserveSpecialization};

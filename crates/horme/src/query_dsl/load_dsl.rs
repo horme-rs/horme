@@ -1,6 +1,6 @@
 use futures_util::{future, stream, FutureExt, Stream, StreamExt, TryFutureExt, TryStreamExt};
-use std::pin::Pin;
 use std::future::Future;
+use std::pin::Pin;
 
 use self::private::LoadIter;
 use super::RunQueryDsl;
@@ -106,7 +106,12 @@ pub trait ExecuteDsl<Conn: Connection<Backend = DB>, DB: Backend = <Conn as Conn
     Sized
 {
     /// Execute this command
-    fn execute(query: Self, conn: &mut Conn) -> QueryResult<usize>;
+    fn execute<'conn, 'query>(
+        query: Self,
+        conn: &'conn mut Conn,
+    ) -> Conn::ExecuteFuture<'conn, 'query>
+    where
+        Self: 'query;
 }
 
 use crate::result::Error;
@@ -115,10 +120,16 @@ impl<Conn, DB, T> ExecuteDsl<Conn, DB> for T
 where
     Conn: Connection<Backend = DB>,
     DB: Backend,
-    T: QueryFragment<DB> + QueryId,
+    T: QueryFragment<DB> + QueryId + Send,
 {
-    fn execute(query: T, conn: &mut Conn) -> Result<usize, Error> {
-        conn.execute_returning_count(&query)
+    fn execute<'conn, 'query>(
+        query: Self,
+        conn: &'conn mut Conn,
+    ) -> Conn::ExecuteFuture<'conn, 'query>
+    where
+        Self: 'query,
+    {
+        conn.execute_returning_count(query)
     }
 }
 

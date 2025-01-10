@@ -173,7 +173,6 @@ pub enum InstrumentationEvent<'a> {
 // these constructors exist to
 // keep `#[non_exhaustive]` on all the variants
 // and to gate the constructors on the unstable feature
-#[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 impl<'a> InstrumentationEvent<'a> {
     /// Create a new `InstrumentationEvent::StartEstablishConnection` event
     #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
@@ -212,19 +211,19 @@ impl<'a> InstrumentationEvent<'a> {
     }
 
     /// Create a new `InstrumentationEvent::BeginTransaction` event
-    #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
+    // #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
     pub fn begin_transaction(depth: NonZeroU32) -> Self {
         Self::BeginTransaction { depth }
     }
 
     /// Create a new `InstrumentationEvent::RollbackTransaction` event
-    #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
+    // #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
     pub fn rollback_transaction(depth: NonZeroU32) -> Self {
         Self::RollbackTransaction { depth }
     }
 
     /// Create a new `InstrumentationEvent::CommitTransaction` event
-    #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
+    // #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
     pub fn commit_transaction(depth: NonZeroU32) -> Self {
         Self::CommitTransaction { depth }
     }
