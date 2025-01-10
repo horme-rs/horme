@@ -6,8 +6,8 @@ use std::ops::Index;
 use std::os::raw as libc;
 use std::ptr::NonNull;
 
-use super::stmt::{MysqlFieldMetadata, StatementUse};
-use crate::mysql::connection::stmt::StatementMetadata;
+use super::statement::{MysqlFieldMetadata, StatementUse};
+use crate::mysql::connection::statement::StatementMetadata;
 use crate::mysql::types::date_and_time::MysqlTime;
 use crate::mysql::{MysqlType, MysqlValue};
 use crate::result::QueryResult;
@@ -753,9 +753,9 @@ fn known_buffer_size_for_ffi_type(tpe: ffi::enum_field_types) -> Option<usize> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::connection::stmt_cache::MaybeCached;
+    use crate::connection::statement_cache::MaybeCached;
     use crate::deserialize::FromSql;
-    use crate::mysql::connection::stmt::Statement;
+    use crate::mysql::connection::statement::Statement;
     use crate::prelude::*;
     use crate::sql_types::*;
     #[cfg(feature = "numeric")]

@@ -1,15 +1,15 @@
 mod bind;
 mod raw;
-mod stmt;
+mod statement;
 mod url;
 
 use self::raw::RawConnection;
-use self::stmt::iterator::StatementIterator;
-use self::stmt::Statement;
+use self::statement::iterator::StatementIterator;
+use self::statement::Statement;
 use self::url::ConnectionOptions;
 use super::backend::Mysql;
 use crate::connection::instrumentation::{DebugQuery, DynInstrumentation, StrQueryHelper};
-use crate::connection::stmt_cache::{MaybeCached, StatementCache};
+use crate::connection::statement_cache::{MaybeCached, StatementCache};
 use crate::connection::*;
 use crate::expression::QueryMetadata;
 use crate::query_builder::bind_collector::RawBytesBindCollector;
@@ -17,9 +17,9 @@ use crate::query_builder::*;
 use crate::result::*;
 use crate::RunQueryDsl;
 
-use crate::stmt_cache::{PrepareCallback, StmtCache};
+use crate::statement_cache::{PrepareCallback, StatementCache};
 use crate::{AnsiTransactionManager, Connection, SimpleConnection};
-use horme::connection::stmt_cache::{MaybeCached, StatementCacheKey};
+use horme::connection::statement_cache::{MaybeCached, StatementCacheKey};
 use horme::connection::Instrumentation;
 use horme::connection::InstrumentationEvent;
 use horme::connection::StrQueryHelper;
@@ -34,9 +34,6 @@ use futures_util::{Future, FutureExt, StreamExt, TryStreamExt};
 use mysql_async::prelude::Queryable;
 use mysql_async::{Opts, OptsBuilder, Statement};
 
-mod error_helper;
-mod row;
-mod serialize;
 
 use self::error_helper::ErrorHelper;
 use self::row::MysqlRow;
@@ -133,7 +130,7 @@ use self::serialize::ToSqlHelper;
 /// ```
 pub struct MysqlConnection {
     conn: mysql_async::Conn,
-    stmt_cache: StmtCache<Mysql, Statement>,
+    statement_cache: StatementCache<Mysql, Statement>,
     transaction_manager: AnsiTransactionManager,
     instrumentation: std::sync::Mutex<Option<Box<dyn Instrumentation>>>,
 }
@@ -306,10 +303,10 @@ impl MysqlConnection {
     /// This function constructs a new `AsyncMysqlConnection` based on an existing
     /// [`mysql_async::Conn]`.
     pub async fn try_from(conn: mysql_async::Conn) -> ConnectionResult<Self> {
-        use crate::run_query_dsl::RunQueryDsl;
+        use crate::query_dsl::RunQueryDsl;
         let mut conn = AsyncMysqlConnection {
             conn,
-            stmt_cache: StmtCache::new(),
+            statement_cache: StatementCache::new(),
             transaction_manager: AnsiTransactionManager::default(),
             instrumentation: std::sync::Mutex::new(
                 horme::connection::get_default_instrumentation(),
@@ -349,7 +346,7 @@ impl MysqlConnection {
 
         let AsyncMysqlConnection {
             ref mut conn,
-            ref mut stmt_cache,
+            ref mut statement_cache,
             ref mut transaction_manager,
             ref mut instrumentation,
             ..
@@ -376,7 +373,7 @@ impl MysqlConnection {
                     }
                 };
 
-                let (stmt, conn) = stmt_cache
+                let (stmt, conn) = statement_cache
                     .cached_prepared_statement(
                         cache_key,
                         sql.clone(),
@@ -443,14 +440,14 @@ impl MysqlConnection {
             .map_err(|e| horme::result::ConnectionError::InvalidConnectionUrl(e.to_string()))?;
         let builder = OptsBuilder::from_opts(opts)
             .init(CONNECTION_SETUP_QUERIES.to_vec())
-            .stmt_cache_size(0) // We have our own cache
+            .statement_cache_size(0) // We have our own cache
             .client_found_rows(true); // This allows a consistent behavior between MariaDB/MySQL and PostgreSQL (and is already set in `horme`)
 
         let conn = mysql_async::Conn::new(builder).await.map_err(ErrorHelper)?;
 
         Ok(AsyncMysqlConnection {
             conn,
-            stmt_cache: StmtCache::new(),
+            statement_cache: StatementCache::new(),
             transaction_manager: AnsiTransactionManager::default(),
             instrumentation: std::sync::Mutex::new(None),
         })
@@ -480,7 +477,7 @@ impl PrepareCallback<Statement, MysqlType> for &'_ mut mysql_async::Conn {
         self,
         sql: &str,
         _metadata: &[MysqlType],
-        _is_for_cache: horme::connection::stmt_cache::PrepareForCache,
+        _is_for_cache: horme::connection::statement_cache::PrepareForCache,
     ) -> QueryResult<(Statement, Self)> {
         let s = self.prep(sql).await.map_err(ErrorHelper)?;
         Ok((s, self))
@@ -488,8 +485,8 @@ impl PrepareCallback<Statement, MysqlType> for &'_ mut mysql_async::Conn {
 }
 
 impl LoadConnection<DefaultLoadingMode> for MysqlConnection {
-    type Cursor<'conn, 'query> = self::stmt::iterator::StatementIterator<'conn>;
-    type Row<'conn, 'query> = self::stmt::iterator::MysqlRow;
+    type Cursor<'conn, 'query> = self::statement::iterator::StatementIterator<'conn>;
+    type Row<'conn, 'query> = self::statement::iterator::MysqlRow;
 
     fn load<'conn, 'query, T>(
         &'conn mut self,

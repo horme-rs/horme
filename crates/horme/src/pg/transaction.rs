@@ -1,9 +1,28 @@
-use crate::{AnsiTransactionManager, Connection, TransactionManager};
-use horme::backend::Backend;
-use horme::pg::Pg;
-use horme::query_builder::{AstPass, QueryBuilder, QueryFragment};
-use horme::QueryResult;
 use scoped_futures::ScopedBoxFuture;
+
+use crate::backend::Backend;
+use crate::pg::Pg;
+use crate::query_builder::{AstPass, QueryBuilder, QueryFragment};
+use crate::QueryResult;
+use crate::connection::{AnsiTransactionManager, Connection, TransactionManager};
+
+/// Used to build a transaction, specifying additional details.
+///
+/// This struct is returned by [`PgConnection::build_transaction`].
+/// See the documentation for methods on this struct for usage examples.
+/// See [the PostgreSQL documentation for `SET TRANSACTION`][pg-docs]
+/// for details on the behavior of each option.
+///
+/// [`PgConnection::build_transaction`]: super::PgConnection::build_transaction()
+/// [pg-docs]: https://www.postgresql.org/docs/current/static/sql-set-transaction.html
+#[must_use = "Transaction builder does nothing unless you call `run` on it"]
+#[cfg(feature = "postgres")]
+pub struct TransactionBuilder<'a, C> {
+    connection: &'a mut C,
+    isolation_level: Option<IsolationLevel>,
+    read_mode: Option<ReadMode>,
+    deferrable: Option<Deferrable>,
+}
 
 impl<'a, C> TransactionBuilder<'a, C>
 where
@@ -377,7 +396,7 @@ mod tests {
         let database_url =
             dbg!(std::env::var("DATABASE_URL")
                 .expect("DATABASE_URL must be set in order to run tests"));
-        let mut conn = crate::AsyncPgConnection::establish(&database_url)
+        let mut conn = crate::PgConnection::establish(&database_url)
             .await
             .unwrap();
 

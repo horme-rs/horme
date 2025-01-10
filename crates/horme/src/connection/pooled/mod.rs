@@ -330,7 +330,7 @@ pub trait PoolableConnection: Connection {
             crate::methods::ExecuteDsl<Self>,
         horme::query_builder::SqlQuery: crate::methods::ExecuteDsl<Self>,
     {
-        use crate::run_query_dsl::RunQueryDsl;
+        use crate::query_dsl::RunQueryDsl;
         use horme::IntoSql;
 
         match config {

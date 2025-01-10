@@ -5,7 +5,7 @@ use std::os::raw as libc;
 use std::ptr::{self, NonNull};
 use std::sync::Once;
 
-use super::stmt::Statement;
+use super::statement::Statement;
 use super::url::ConnectionOptions;
 use crate::result::{ConnectionError, ConnectionResult, QueryResult};
 

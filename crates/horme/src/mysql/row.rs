@@ -1,135 +1,18 @@
 #![allow(unsafe_code)] // module uses ffi
+use std::borrow::Cow;
 use std::cell::{Ref, RefCell};
 use std::rc::Rc;
 
+use mysql_async::consts::{ColumnFlags, ColumnType};
+use mysql_async::{Column, Row, Value};
+
 use super::{OutputBinds, Statement, StatementMetadata, StatementUse};
 use crate::backend::Backend;
-use crate::connection::stmt_cache::MaybeCached;
+use crate::connection::statement_cache::MaybeCached;
 use crate::mysql::{Mysql, MysqlType};
 use crate::result::QueryResult;
 use crate::row::*;
 
-#[allow(missing_debug_implementations)]
-pub struct StatementIterator<'a> {
-    stmt: StatementUse<'a>,
-    last_row: Rc<RefCell<PrivateMysqlRow>>,
-    metadata: Rc<StatementMetadata>,
-    len: usize,
-}
-
-impl<'a> StatementIterator<'a> {
-    pub fn from_stmt(
-        stmt: MaybeCached<'a, Statement>,
-        types: &[Option<MysqlType>],
-    ) -> QueryResult<Self> {
-        let metadata = stmt.metadata()?;
-
-        let mut output_binds = OutputBinds::from_output_types(types, &metadata);
-
-        let mut stmt = stmt.execute_statement(&mut output_binds)?;
-        let size = unsafe { stmt.result_size() }?;
-
-        Ok(StatementIterator {
-            metadata: Rc::new(metadata),
-            last_row: Rc::new(RefCell::new(PrivateMysqlRow::Direct(output_binds))),
-            len: size,
-            stmt,
-        })
-    }
-}
-
-impl Iterator for StatementIterator<'_> {
-    type Item = QueryResult<MysqlRow>;
-
-    fn next(&mut self) -> Option<Self::Item> {
-        // check if we own the only instance of the bind buffer
-        // if that's the case we can reuse the underlying allocations
-        // if that's not the case, we need to copy the output bind buffers
-        // to somewhere else
-        let res = if let Some(binds) = Rc::get_mut(&mut self.last_row) {
-            if let PrivateMysqlRow::Direct(ref mut binds) = RefCell::get_mut(binds) {
-                self.stmt.populate_row_buffers(binds)
-            } else {
-                // any other state than `PrivateMysqlRow::Direct` is invalid here
-                // and should not happen. If this ever happens this is a logic error
-                // in the code above
-                unreachable!(
-                    "You've reached an impossible internal state. \
-                     If you ever see this error message please open \
-                     an issue at https://github.com/horme-rs/horme \
-                     providing example code how to trigger this error."
-                )
-            }
-        } else {
-            // The shared bind buffer is in use by someone else,
-            // this means we copy out the values and replace the used reference
-            // by the copied values. After this we can advance the statement
-            // another step
-            let mut last_row = {
-                let mut last_row = match self.last_row.try_borrow_mut() {
-                    Ok(o) => o,
-                    Err(_e) => {
-                        return Some(Err(crate::result::Error::DeserializationError(
-                            "Failed to reborrow row. Try to release any `MysqlField` or `MysqlValue` \
-                             that exists at this point"
-                                .into(),
-                        )));
-                    }
-                };
-                let last_row = &mut *last_row;
-                let duplicated = last_row.duplicate();
-                std::mem::replace(last_row, duplicated)
-            };
-            let res = if let PrivateMysqlRow::Direct(ref mut binds) = last_row {
-                self.stmt.populate_row_buffers(binds)
-            } else {
-                // any other state than `PrivateMysqlRow::Direct` is invalid here
-                // and should not happen. If this ever happens this is a logic error
-                // in the code above
-                unreachable!(
-                    "You've reached an impossible internal state. \
-                     If you ever see this error message please open \
-                     an issue at https://github.com/horme-rs/horme \
-                     providing example code how to trigger this error."
-                )
-            };
-            self.last_row = Rc::new(RefCell::new(last_row));
-            res
-        };
-
-        match res {
-            Ok(Some(())) => {
-                self.len = self.len.saturating_sub(1);
-                Some(Ok(MysqlRow {
-                    metadata: self.metadata.clone(),
-                    row: self.last_row.clone(),
-                }))
-            }
-            Ok(None) => None,
-            Err(e) => {
-                self.len = self.len.saturating_sub(1);
-                Some(Err(e))
-            }
-        }
-    }
-
-    fn size_hint(&self) -> (usize, Option<usize>) {
-        (self.len(), Some(self.len()))
-    }
-
-    fn count(self) -> usize
-    where
-        Self: Sized,
-    {
-        self.len()
-    }
-}
-
-impl ExactSizeIterator for StatementIterator<'_> {
-    fn len(&self) -> usize {
-        self.len
-    }
-}
 
 pub struct MysqlRow(pub(super) Row);
 
@@ -271,7 +154,6 @@ impl<'a> RowIndex<&'a str> for MysqlRow {
             .map(|(idx, _)| idx)
     }
 }
-
 
 pub struct MysqlField<'a> {
     value: Option<Cow<'a, [u8]>>,

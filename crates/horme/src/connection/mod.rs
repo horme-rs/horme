@@ -5,16 +5,17 @@ pub(crate) mod instrumentation;
     not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"),
     any(feature = "sqlite", feature = "postgres", feature = "mysql")
 ))]
-pub(crate) mod stmt_cache;
+pub(crate) mod statement_cache;
 mod transaction_manager;
 
 use futures_util::Stream;
-use scoped_futures::{ScopedFutureExt, ScopedBoxFuture};
+use scoped_futures::{ScopedBoxFuture, ScopedFutureExt};
 use std::fmt::Debug;
 use std::future::Future;
 
 use crate::backend::Backend;
 use crate::expression::QueryMetadata;
+use crate::pg::PgMetadataLookup;
 use crate::query_builder::AsQuery;
 use crate::query_builder::{Query, QueryFragment, QueryId};
 use crate::result::*;
@@ -247,7 +248,6 @@ where
     /// See the documentation for that backend's connection class
     /// for details about what it accepts and how it behaves.
     async fn establish(database_url: &str) -> ConnectionResult<Self>;
-
 
     /// Executes the given function inside of a database transaction
     ///

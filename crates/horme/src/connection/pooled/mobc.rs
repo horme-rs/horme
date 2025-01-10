@@ -14,9 +14,9 @@
 //! # }
 //! #
 //! # #[cfg(feature = "postgres")]
-//! # fn get_config() -> AsyncDieselConnectionManager<horme_async::AsyncPgConnection> {
+//! # fn get_config() -> AsyncDieselConnectionManager<horme_async::PgConnection> {
 //! #     let db_url = database_url_from_env("PG_DATABASE_URL");
-//! let config = AsyncDieselConnectionManager::<horme_async::AsyncPgConnection>::new(db_url);
+//! let config = AsyncDieselConnectionManager::<horme_async::PgConnection>::new(db_url);
 //! #     config
 //! #  }
 //! #
@@ -38,7 +38,7 @@
 //! #     use schema::users::dsl::*;
 //! #     let config = get_config();
 //! # #[cfg(feature = "postgres")]
-//! let pool: Pool<AsyncPgConnection> = Pool::new(config);
+//! let pool: Pool<PgConnection> = Pool::new(config);
 //! # #[cfg(not(feature = "postgres"))]
 //! # let pool = Pool::new(config);
 //! let mut conn = pool.get().await?;

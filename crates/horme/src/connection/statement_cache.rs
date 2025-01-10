@@ -10,9 +10,8 @@
 //! statements is [`SimpleConnection::batch_execute`](super::SimpleConnection::batch_execute).
 //!
 //! In order to avoid the cost of re-parsing and planning subsequent queries,
-//! by default Horme caches the prepared statement whenever possible, but
-//! this an be customized by calling [`Connection::set_cache_size`](super::Connection::set_cache_size).
-//! Queries will fall into one of three buckets:
+//! Horme caches the prepared statement whenever possible. Queries will fall
+//! into one of three buckets:
 //!
 //! - Unsafe to cache
 //! - Cached by SQL
@@ -95,33 +94,97 @@
 
 use std::any::TypeId;
 use std::borrow::Cow;
+use std::collections::HashMap;
 use std::hash::Hash;
 use std::ops::{Deref, DerefMut};
 
-use strategy::{StatementCacheStrategy, WithCacheStrategy, WithoutCacheStrategy};
+use futures_util::{future, FutureExt};
 
 use crate::backend::Backend;
-use crate::connection::InstrumentationEvent;
+use crate::connection::{Instrumentation, InstrumentationEvent};
 use crate::query_builder::*;
 use crate::result::QueryResult;
 
-use super::{CacheSize, Instrumentation};
+#[derive(Default)]
+pub struct StatementCache<DB: Backend, S> {
+    cache: HashMap<StatementCacheKey<DB>, S>,
+}
 
-/// Various interfaces and implementations to control connection statement caching.
-#[allow(unreachable_pub)]
-pub mod strategy;
+type PrepareFuture<'a, F, S> = future::Either<
+    future::Ready<QueryResult<(MaybeCached<'a, S>, F)>>,
+    future::BoxFuture<'a, QueryResult<(MaybeCached<'a, S>, F)>>,
+>;
 
-/// A prepared statement cache
-#[allow(missing_debug_implementations, unreachable_pub)]
-#[cfg_attr(
-    docsrs,
-    doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
-)]
-pub struct StatementCache<DB: Backend, Statement> {
-    cache: Box<dyn StatementCacheStrategy<DB, Statement>>,
-    // increment every time a query is cached
-    // some backends might use it to create unique prepared statement names
-    cache_counter: u64,
+#[async_trait::async_trait]
+pub trait PrepareCallback<S, M>: Sized {
+    async fn prepare(
+        self,
+        sql: &str,
+        metadata: &[M],
+        is_for_cache: PrepareForCache,
+    ) -> QueryResult<(S, Self)>;
+}
+
+impl<S, DB: Backend> StatementCache<DB, S> {
+    pub fn new() -> Self {
+        Self {
+            cache: HashMap::new(),
+        }
+    }
+
+    pub fn cached_prepared_statement<'a, F>(
+        &'a mut self,
+        cache_key: StatementCacheKey<DB>,
+        sql: String,
+        is_query_safe_to_cache: bool,
+        metadata: &[DB::TypeMetadata],
+        prepare_fn: F,
+        instrumentation: &std::sync::Mutex<Option<Box<dyn Instrumentation>>>,
+    ) -> PrepareFuture<'a, F, S>
+    where
+        S: Send,
+        DB::QueryBuilder: Default,
+        DB::TypeMetadata: Clone + Send + Sync,
+        F: PrepareCallback<S, DB::TypeMetadata> + Send + 'a,
+        StatementCacheKey<DB>: Hash + Eq,
+    {
+        use std::collections::hash_map::Entry::{Occupied, Vacant};
+
+        if !is_query_safe_to_cache {
+            let metadata = metadata.to_vec();
+            let f = async move {
+                let stmt = prepare_fn
+                    .prepare(&sql, &metadata, PrepareForCache::No)
+                    .await?;
+                Ok((MaybeCached::CannotCache(stmt.0), stmt.1))
+            }
+            .boxed();
+            return future::Either::Right(f);
+        }
+
+        match self.cache.entry(cache_key) {
+            Occupied(entry) => future::Either::Left(future::ready(Ok((
+                MaybeCached::Cached(entry.into_mut()),
+                prepare_fn,
+            )))),
+            Vacant(entry) => {
+                let metadata = metadata.to_vec();
+                instrumentation
+                    .lock()
+                    .unwrap_or_else(|p| p.into_inner())
+                    .on_connection_event(InstrumentationEvent::cache_query(&sql));
+                let f = async move {
+                    let statement = prepare_fn
+                        .prepare(&sql, &metadata, PrepareForCache::Yes)
+                        .await?;
+
+                    Ok((MaybeCached::Cached(entry.insert(statement.0)), statement.1))
+                }
+                .boxed();
+                future::Either::Right(f)
+            }
+        }
+    }
 }
 
 /// A helper type that indicates if a certain query
@@ -132,122 +195,17 @@ pub struct StatementCache<DB: Backend, Statement> {
 /// preparing the statement
 #[derive(Debug, Clone, Copy)]
 #[cfg_attr(
-    docsrs,
+    doc_cfg,
     doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
 )]
 #[allow(unreachable_pub)]
 pub enum PrepareForCache {
-    /// The statement will be cached    
-    Yes {
-        /// Counter might be used as unique identifier for prepared statement.
-        #[allow(dead_code)]
-        counter: u64,
-    },
+    /// The statement will be cached
+    Yes,
     /// The statement won't be cached
     No,
 }
 
-#[allow(clippy::new_without_default, unreachable_pub)]
-impl<DB, Statement> StatementCache<DB, Statement>
-where
-    DB: Backend + 'static,
-    Statement: 'static,
-    DB::TypeMetadata: Clone,
-    DB::QueryBuilder: Default,
-    StatementCacheKey<DB>: Hash + Eq,
-{
-    /// Create a new prepared statement cache using [`CacheSize::Unbounded`] as caching strategy.
-    #[allow(unreachable_pub)]
-    pub fn new() -> Self {
-        StatementCache {
-            cache: Box::new(WithCacheStrategy::default()),
-            cache_counter: 0,
-        }
-    }
-
-    /// Set caching strategy from predefined implementations
-    pub fn set_cache_size(&mut self, size: CacheSize) {
-        if self.cache.cache_size() != size {
-            self.cache = match size {
-                CacheSize::Unbounded => Box::new(WithCacheStrategy::default()),
-                CacheSize::Disabled => Box::new(WithoutCacheStrategy::default()),
-            }
-        }
-    }
-
-    /// Setting custom caching strategy. It is used in tests, to verify caching logic
-    #[allow(dead_code)]
-    pub(crate) fn set_strategy<Strategy>(&mut self, s: Strategy)
-    where
-        Strategy: StatementCacheStrategy<DB, Statement> + 'static,
-    {
-        self.cache = Box::new(s);
-    }
-
-    /// Prepare a query as prepared statement
-    ///
-    /// This functions returns a prepared statement corresponding to the
-    /// query passed as `source` with the bind values passed as `bind_types`.
-    /// If the query is already cached inside this prepared statement cache
-    /// the cached prepared statement will be returned, otherwise `prepare_fn`
-    /// will be called to create a new prepared statement for this query source.
-    /// The first parameter of the callback contains the query string, the second
-    /// parameter indicates if the constructed prepared statement will be cached or not.
-    /// See the [module](self) documentation for details
-    /// about which statements are cached and which are not cached.
-    #[allow(unreachable_pub)]
-    pub fn cached_statement<T, F>(
-        &mut self,
-        source: &T,
-        backend: &DB,
-        bind_types: &[DB::TypeMetadata],
-        mut prepare_fn: F,
-        instrumentation: &mut dyn Instrumentation,
-    ) -> QueryResult<MaybeCached<'_, Statement>>
-    where
-        T: QueryFragment<DB> + QueryId,
-        F: FnMut(&str, PrepareForCache) -> QueryResult<Statement>,
-    {
-        Self::cached_statement_non_generic(
-            self.cache.as_mut(),
-            T::query_id(),
-            source,
-            backend,
-            bind_types,
-            &mut |sql, is_cached| {
-                if is_cached {
-                    instrumentation.on_connection_event(InstrumentationEvent::CacheQuery { sql });
-                    self.cache_counter += 1;
-                    prepare_fn(
-                        sql,
-                        PrepareForCache::Yes {
-                            counter: self.cache_counter,
-                        },
-                    )
-                } else {
-                    prepare_fn(sql, PrepareForCache::No)
-                }
-            },
-        )
-    }
-
-    /// Reduce the amount of monomorphized code by factoring this via dynamic dispatch
-    fn cached_statement_non_generic<'a>(
-        cache: &'a mut dyn StatementCacheStrategy<DB, Statement>,
-        maybe_type_id: Option<TypeId>,
-        source: &dyn QueryFragmentForCachedStatement<DB>,
-        backend: &DB,
-        bind_types: &[DB::TypeMetadata],
-        prepare_fn: &mut dyn FnMut(&str, bool) -> QueryResult<Statement>,
-    ) -> QueryResult<MaybeCached<'a, Statement>> {
-        let cache_key = StatementCacheKey::for_source(maybe_type_id, source, bind_types, backend)?;
-        if !source.is_safe_to_cache_prepared(backend)? {
-            let sql = cache_key.sql(source, backend)?;
-            return prepare_fn(&sql, false).map(MaybeCached::CannotCache);
-        }
-        cache.get(cache_key, backend, source, prepare_fn)
-    }
-}
 
 /// Implemented for all `QueryFragment`s, dedicated to dynamic dispatch within the context of
 /// `statement_cache`
@@ -260,13 +218,11 @@ where
 /// function as a function that simply returns a constant `String`.
 #[allow(unreachable_pub)]
 #[cfg_attr(
-    docsrs,
+    doc_cfg,
     doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
 )]
 pub trait QueryFragmentForCachedStatement<DB> {
-    /// Convert the query fragment into a SQL string for the given backend
     fn construct_sql(&self, backend: &DB) -> QueryResult<String>;
-    /// Check whether it's safe to cache the query
     fn is_safe_to_cache_prepared(&self, backend: &DB) -> QueryResult<bool>;
 }
 impl<T, DB> QueryFragmentForCachedStatement<DB> for T
@@ -280,7 +236,6 @@ where
         self.to_sql(&mut query_builder, backend)?;
         Ok(query_builder.finish())
     }
-
     fn is_safe_to_cache_prepared(&self, backend: &DB) -> QueryResult<bool> {
         <T as QueryFragment<DB>>::is_safe_to_cache_prepared(self, backend)
     }
@@ -292,7 +247,7 @@ where
 /// that does not depend on [`ToOwned`]
 #[allow(missing_debug_implementations, unreachable_pub)]
 #[cfg_attr(
-    docsrs,
+    doc_cfg,
     doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
 )]
 #[non_exhaustive]
@@ -303,7 +258,7 @@ pub enum MaybeCached<'a, T: 'a> {
     Cached(&'a mut T),
 }
 
-impl<T> Deref for MaybeCached<'_, T> {
+impl<'a, T> Deref for MaybeCached<'a, T> {
     type Target = T;
 
     fn deref(&self) -> &Self::Target {
@@ -314,7 +269,7 @@ impl<T> Deref for MaybeCached<'_, T> {
     }
 }
 
-impl<T> DerefMut for MaybeCached<'_, T> {
+impl<'a, T> DerefMut for MaybeCached<'a, T> {
     fn deref_mut(&mut self) -> &mut Self::Target {
         match *self {
             MaybeCached::CannotCache(ref mut x) => x,
@@ -332,7 +287,7 @@ impl<T> DerefMut for MaybeCached<'_, T> {
 #[allow(missing_debug_implementations, unreachable_pub)]
 #[derive(Hash, PartialEq, Eq)]
 #[cfg_attr(
-    docsrs,
+    doc_cfg,
     doc(cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"))
 )]
 pub enum StatementCacheKey<DB: Backend> {

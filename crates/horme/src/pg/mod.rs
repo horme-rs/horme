@@ -10,6 +10,7 @@ mod types;
 pub(crate) mod backend;
 #[cfg(feature = "postgres")]
 pub(crate) mod connection;
+mod error_helper;
 mod metadata_lookup;
 pub(crate) mod query_builder;
 pub(crate) mod serialize;
@@ -41,7 +42,6 @@ pub use self::backend::FailedToLookupTypeError;
 #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 pub use self::metadata_lookup::{GetPgMetadataCache, PgMetadataCache, PgMetadataCacheKey};
 #[doc(inline)]
-#[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
 pub use self::value::TypeOidLookup;
 
 /// Data structures for PG types which have no corresponding Rust type

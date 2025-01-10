@@ -5,7 +5,7 @@ use std::os::raw as libc;
 use std::ptr::NonNull;
 
 use super::bind::{OutputBinds, PreparedStatementBinds};
-use crate::connection::stmt_cache::MaybeCached;
+use crate::connection::statement_cache::MaybeCached;
 use crate::mysql::MysqlType;
 use crate::result::{DatabaseErrorKind, Error, QueryResult};
 

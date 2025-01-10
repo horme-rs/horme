@@ -1,58 +1,60 @@
+use std::rc::Rc;
+use std::{error::Error, num::NonZeroU32};
+
+use tokio_postgres::{types::Type, Row};
+
 use super::result::PgResult;
 use crate::backend::Backend;
 use crate::pg::value::TypeOidLookup;
 use crate::pg::{Pg, PgValue};
 use crate::row::*;
-use std::rc::Rc;
 
-#[derive(Clone)]
-#[allow(missing_debug_implementations)]
 pub struct PgRow {
-    db_result: Rc<PgResult>,
-    row_idx: usize,
+    row: Row,
 }
 
 impl PgRow {
-    pub(crate) fn new(db_result: Rc<PgResult>, row_idx: usize) -> Self {
-        PgRow { db_result, row_idx }
+    pub(super) fn new(row: Row) -> Self {
+        Self { row }
     }
 }
-
 impl RowSealed for PgRow {}
 
-impl<'a> Row<'a, Pg> for PgRow {
-    type Field<'f>
-        = PgField<'f>
-    where
-        'a: 'f,
-        Self: 'f;
+impl<'a> crate::row::Row<'a, crate::pg::Pg> for PgRow {
     type InnerPartialRow = Self;
+    type Field<'b>
+        = PgField<'b>
+    where
+        Self: 'b,
+        'a: 'b;
 
     fn field_count(&self) -> usize {
-        self.db_result.column_count()
+        self.row.len()
     }
 
     fn get<'b, I>(&'b self, idx: I) -> Option<Self::Field<'b>>
     where
         'a: 'b,
-        Self: RowIndex<I>,
+        Self: crate::row::RowIndex<I>,
     {
         let idx = self.idx(idx)?;
         Some(PgField {
-            db_result: &self.db_result,
-            row_idx: self.row_idx,
-            col_idx: idx,
+            row: &self.row,
+            idx,
         })
     }
 
-    fn partial_row(&self, range: std::ops::Range<usize>) -> PartialRow<'_, Self::InnerPartialRow> {
+    fn partial_row(
+        &self,
+        range: std::ops::Range<usize>,
+    ) -> crate::row::PartialRow<Self::InnerPartialRow> {
         PartialRow::new(self, range)
     }
 }
 
 impl RowIndex<usize> for PgRow {
     fn idx(&self, idx: usize) -> Option<usize> {
-        if idx < self.field_count() {
+        if idx < self.row.len() {
             Some(idx)
         } else {
             None
@@ -61,32 +63,51 @@ impl RowIndex<usize> for PgRow {
 }
 
 impl<'a> RowIndex<&'a str> for PgRow {
-    fn idx(&self, field_name: &'a str) -> Option<usize> {
-        (0..self.field_count()).find(|idx| self.db_result.column_name(*idx) == Some(field_name))
+    fn idx(&self, idx: &'a str) -> Option<usize> {
+        self.row.columns().iter().position(|c| c.name() == idx)
     }
 }
 
-#[allow(missing_debug_implementations)]
 pub struct PgField<'a> {
-    db_result: &'a PgResult,
-    row_idx: usize,
-    col_idx: usize,
+    row: &'a Row,
+    idx: usize,
 }
 
-impl<'a> Field<'a, Pg> for PgField<'a> {
+impl<'a> Field<'a, horme::pg::Pg> for PgField<'a> {
     fn field_name(&self) -> Option<&str> {
-        self.db_result.column_name(self.col_idx)
+        Some(self.row.columns()[self.idx].name())
     }
 
-    fn value(&self) -> Option<<Pg as Backend>::RawValue<'_>> {
-        let raw = self.db_result.get(self.row_idx, self.col_idx)?;
-
-        Some(PgValue::new_internal(raw, self))
+    fn value(&self) -> Option<<horme::pg::Pg as Backend>::RawValue<'_>> {
+        let DieselFromSqlWrapper(value) = self.row.get(self.idx);
+        value
     }
 }
 
-impl TypeOidLookup for PgField<'_> {
-    fn lookup(&self) -> std::num::NonZeroU32 {
-        self.db_result.column_type(self.col_idx)
+#[repr(transparent)]
+struct TyWrapper(Type);
+
+impl horme::pg::TypeOidLookup for TyWrapper {
+    fn lookup(&self) -> NonZeroU32 {
+        NonZeroU32::new(self.0.oid()).unwrap()
+    }
+}
+
+struct DieselFromSqlWrapper<'a>(Option<horme::pg::PgValue<'a>>);
+
+impl<'a> tokio_postgres::types::FromSql<'a> for DieselFromSqlWrapper<'a> {
+    fn from_sql(ty: &Type, raw: &'a [u8]) -> Result<Self, Box<dyn Error + 'static + Send + Sync>> {
+        let ty = unsafe { &*(ty as *const Type as *const TyWrapper) };
+        Ok(DieselFromSqlWrapper(Some(horme::pg::PgValue::new(
+            raw, ty,
+        ))))
+    }
+
+    fn accepts(ty: &Type) -> bool {
+        ty.oid() != 0
+    }
+
+    fn from_sql_null(_ty: &Type) -> Result<Self, Box<dyn Error + Sync + Send>> {
+        Ok(DieselFromSqlWrapper(None))
     }
 }

@@ -3,37 +3,45 @@ pub(crate) mod cursor;
 mod raw;
 mod result;
 mod row;
-mod stmt;
+mod statement;
 
+use std::collections::{HashMap, HashSet};
 use std::ffi::CString;
-use std::fmt::Debug;use std::sync::Arc;
+use std::fmt::Debug;
 use std::os::raw as libc;
+use std::sync::Arc;
 
-use stmt_cache::PrepareForCache;
+use futures_util::future::{BoxFuture, Either};
+use futures_util::stream::{BoxStream, TryStreamExt};
+use futures_util::{Future, FutureExt, StreamExt, TryFutureExt};
+use tokio::sync::Mutex;
+use tokio::sync::{broadcast, oneshot};
+use tokio_postgres::types::{ToSql, Type};
+use tokio_postgres::Statement;
 
+use self::statement_cache::StatementCacheKey;
 use self::copy::{CopyFromSink, CopyToBuffer};
 use self::cursor::*;
 use self::private::ConnectionAndTransactionManager;
 use self::raw::{PgTransactionStatus, RawConnection};
-use self::stmt::Statement;
+use self::row::PgRow;
+use self::statement_cache::{MaybeCached, PrepareCallback, PrepareForCache, StatementCache};
 use crate::connection::instrumentation::{
     DebugQuery, DynInstrumentation, Instrumentation, StrQueryHelper,
 };
-use crate::connection::stmt_cache::{MaybeCached, StatementCache};
 use crate::connection::*;
 use crate::expression::QueryMetadata;
-use crate::pg::metadata_lookup::{GetPgMetadataCache, PgMetadataCache};
+use crate::pg::error_helper::ErrorHelper;
+use crate::pg::metadata_lookup::{GetPgMetadataCache, PgMetadataCache, PgMetadataCacheKey};
 use crate::pg::query_builder::copy::InternalCopyFromQuery;
-use crate::pg::{Pg, TransactionBuilder};
+use crate::pg::serialize::ToSqlHelper;
+use crate::pg::PgQueryBuilder;
+use crate::pg::{Pg, PgMetadataLookup, PgTypeMetadata, TransactionBuilder};
 use crate::query_builder::bind_collector::RawBytesBindCollector;
 use crate::query_builder::*;
 use crate::result::ConnectionError::CouldntSetupConfiguration;
 use crate::result::*;
 use crate::RunQueryDsl;
-mod error_helper;
-mod row;
-mod serialize;
-mod transaction_builder;
 
 use super::query_builder::copy::{CopyFromExpression, CopyTarget, CopyToCommand};
 
@@ -110,11 +118,11 @@ const FAKE_OID: u32 = 0;
 ///
 /// ## TLS
 ///
-/// Connections created by [`AsyncPgConnection::establish`] do not support TLS.
+/// Connections created by [`PgConnection::establish`] do not support TLS.
 ///
 /// TLS support for tokio_postgres connections is implemented by external crates, e.g. [tokio_postgres_rustls].
 ///
-/// [`AsyncPgConnection::try_from_client_and_connection`] can be used to construct a connection from an existing
+/// [`PgConnection::try_from_client_and_connection`] can be used to construct a connection from an existing
 /// [`tokio_postgres::Connection`] with TLS enabled.
 ///
 /// [tokio_postgres_rustls]: https://docs.rs/tokio-postgres-rustls/0.12.0/tokio_postgres_rustls/
@@ -122,7 +130,7 @@ const FAKE_OID: u32 = 0;
 #[cfg(feature = "postgres")]
 pub struct PgConnection {
     conn: Arc<tokio_postgres::Client>,
-    stmt_cache: Arc<Mutex<StmtCache<horme::pg::Pg, Statement>>>,
+    statement_cache: Arc<Mutex<StatementCache<horme::pg::Pg, Statement>>>,
     transaction_state: Arc<Mutex<AnsiTransactionManager>>,
     metadata_cache: Arc<Mutex<PgMetadataCache>>,
     connection_future: Option<broadcast::Receiver<Arc<tokio_postgres::Error>>>,
@@ -132,7 +140,7 @@ pub struct PgConnection {
 }
 
 #[async_trait::async_trait]
-impl SimpleConnection for AsyncPgConnection {
+impl SimpleConnection for PgConnection {
     async fn batch_execute(&mut self, query: &str) -> QueryResult<()> {
         self.record_instrumentation(InstrumentationEvent::start_query(&StrQueryHelper::new(
             query,
@@ -151,6 +159,11 @@ impl SimpleConnection for AsyncPgConnection {
         r
     }
 }
+/// A [`PgConnection`] specific loading mode to load rows one by one
+///
+/// See the documentation of [`PgConnection`] for details
+#[derive(Debug, Copy, Clone)]
+pub struct PgRowByRowLoadingMode;
 
 #[async_trait::async_trait]
 impl Connection for PgConnection {
@@ -271,7 +284,7 @@ impl PgConnection {
         TransactionBuilder::new(self)
     }
 
-    /// Construct a new `AsyncPgConnection` instance from an existing [`tokio_postgres::Client`]
+    /// Construct a new `PgConnection` instance from an existing [`tokio_postgres::Client`]
     pub async fn try_from(conn: tokio_postgres::Client) -> ConnectionResult<Self> {
         Self::setup(
             conn,
@@ -284,7 +297,7 @@ impl PgConnection {
         .await
     }
 
-    /// Constructs a new `AsyncPgConnection` from an existing [`tokio_postgres::Client`] and
+    /// Constructs a new `PgConnection` from an existing [`tokio_postgres::Client`] and
     /// [`tokio_postgres::Connection`]
     pub async fn try_from_client_and_connection<S>(
         client: tokio_postgres::Client,
@@ -314,7 +327,7 @@ impl PgConnection {
     ) -> ConnectionResult<Self> {
         let mut conn = Self {
             conn: Arc::new(conn),
-            stmt_cache: Arc::new(Mutex::new(StmtCache::new())),
+            statement_cache: Arc::new(Mutex::new(StatementCache::new())),
             transaction_state: Arc::new(Mutex::new(AnsiTransactionManager::default())),
             metadata_cache: Arc::new(Mutex::new(PgMetadataCache::new())),
             connection_future,
@@ -333,7 +346,7 @@ impl PgConnection {
     }
 
     async fn set_config_options(&mut self) -> QueryResult<()> {
-        use crate::run_query_dsl::RunQueryDsl;
+        use crate::query_dsl::RunQueryDsl;
 
         futures_util::try_join!(
             horme::sql_query("SET TIME ZONE 'UTC'").execute(self),
@@ -399,7 +412,7 @@ impl PgConnection {
         R: Send,
     {
         let raw_connection = self.conn.clone();
-        let stmt_cache = self.stmt_cache.clone();
+        let statement_cache = self.statement_cache.clone();
         let metadata_cache = self.metadata_cache.clone();
         let tm = self.transaction_state.clone();
         let instrumentation = self.instrumentation.clone();
@@ -476,8 +489,8 @@ impl PgConnection {
                 },
             };
             let stmt = {
-                let mut stmt_cache = stmt_cache.lock().await;
-                stmt_cache
+                let mut statement_cache = statement_cache.lock().await;
+                statement_cache
                     .cached_prepared_statement(
                         key,
                         sql.clone(),
@@ -531,40 +544,40 @@ impl Drop for PgConnection {
     }
 }
 
-impl<B> LoadConnection<B> for PgConnection
-where
-    Self: self::private::PgLoadingMode<B>,
-{
-    type Cursor<'conn, 'query> = <Self as self::private::PgLoadingMode<B>>::Cursor<'conn, 'query>;
-    type Row<'conn, 'query> = <Self as self::private::PgLoadingMode<B>>::Row<'conn, 'query>;
+// impl<B> LoadConnection<B> for PgConnection
+// where
+//     Self: self::private::PgLoadingMode<B>,
+// {
+//     type Cursor<'conn, 'query> = <Self as self::private::PgLoadingMode<B>>::Cursor<'conn, 'query>;
+//     type Row<'conn, 'query> = <Self as self::private::PgLoadingMode<B>>::Row<'conn, 'query>;
 
-    fn load<'conn, 'query, T>(
-        &'conn mut self,
-        source: T,
-    ) -> QueryResult<Self::Cursor<'conn, 'query>>
-    where
-        T: Query + QueryFragment<Self::Backend> + QueryId + 'query,
-        Self::Backend: QueryMetadata<T::SqlType>,
-    {
-        self.with_prepared_query(source, false, |stmt, params, conn, source| {
-            use self::private::PgLoadingMode;
-            let result = stmt.execute(&mut conn.raw_connection, &params, Self::USE_ROW_BY_ROW_MODE);
-            let result = update_transaction_manager_status(
-                result,
-                conn,
-                &crate::debug_query(&source),
-                false,
-            )?;
-            Self::get_cursor(conn, result, source)
-        })
-    }
-}
+//     fn load<'conn, 'query, T>(
+//         &'conn mut self,
+//         source: T,
+//     ) -> QueryResult<Self::Cursor<'conn, 'query>>
+//     where
+//         T: Query + QueryFragment<Self::Backend> + QueryId + 'query,
+//         Self::Backend: QueryMetadata<T::SqlType>,
+//     {
+//         self.with_prepared_query(source, false, |stmt, params, conn, source| {
+//             use self::private::PgLoadingMode;
+//             let result = stmt.execute(&mut conn.raw_connection, &params, Self::USE_ROW_BY_ROW_MODE);
+//             let result = update_transaction_manager_status(
+//                 result,
+//                 conn,
+//                 &crate::debug_query(&source),
+//                 false,
+//             )?;
+//             Self::get_cursor(conn, result, source)
+//         })
+//     }
+// }
 
-impl GetPgMetadataCache for PgConnection {
-    fn get_metadata_cache(&mut self) -> &mut PgMetadataCache {
-        &mut self.metadata_cache
-    }
-}
+// impl GetPgMetadataCache for PgConnection {
+//     fn get_metadata_cache(&mut self) -> &mut PgMetadataCache {
+//         &mut self.metadata_cache
+//     }
+// }
 
 async fn load_prepared(
     conn: Arc<tokio_postgres::Client>,
@@ -607,77 +620,6 @@ fn update_transaction_manager_status<T>(
         transaction_manager
             .status
             .set_requires_rollback_maybe_up_to_top_level(true)
-    }
-    query_result
-}
-
-#[inline(always)]
-fn update_transaction_manager_status<T>(
-    query_result: QueryResult<T>,
-    conn: &mut ConnectionAndTransactionManager,
-    source: &dyn DebugQuery,
-    final_call: bool,
-) -> QueryResult<T> {
-    /// avoid monomorphizing for every result type - this part will not be inlined
-    fn non_generic_inner(conn: &mut ConnectionAndTransactionManager, is_err: bool) {
-        let raw_conn: &mut RawConnection = &mut conn.raw_connection;
-        let tm: &mut AnsiTransactionManager = &mut conn.transaction_state;
-        // libpq keeps track of the transaction status internally, and that is accessible
-        // via `transaction_status`. We can use that to update the AnsiTransactionManager
-        // status
-        match raw_conn.transaction_status() {
-            PgTransactionStatus::InError => {
-                tm.status.set_requires_rollback_maybe_up_to_top_level(true)
-            }
-            PgTransactionStatus::Unknown => tm.status.set_in_error(),
-            PgTransactionStatus::Idle => {
-                // This is useful in particular for commit attempts (even
-                // if `COMMIT` errors it still exits transaction)
-
-                // This may repair the transaction manager
-                tm.status = TransactionManagerStatus::Valid(Default::default())
-            }
-            PgTransactionStatus::InTransaction => {
-                let transaction_status = &mut tm.status;
-                // If we weren't an error, it is possible that we were a transaction start
-                // -> we should tolerate any state
-                if is_err {
-                    // An error may not have us enter a transaction, so if we weren't in one
-                    // we may not be in one now
-                    if !matches!(transaction_status, TransactionManagerStatus::Valid(valid_tm) if valid_tm.transaction_depth().is_some())
-                    {
-                        // -> transaction manager is broken
-                        transaction_status.set_in_error()
-                    }
-                } else {
-                    // If transaction was InError before, but now it's not (because we attempted
-                    // a rollback), we may pretend it's fixed because
-                    // if it isn't Postgres *will* tell us again.
-
-                    // Fun fact: if we have not received an `InTransaction` status however,
-                    // postgres will *not* warn us that transaction is broken when attempting to
-                    // commit, so we may think that commit has succeeded but in fact it hasn't.
-                    tm.status.set_requires_rollback_maybe_up_to_top_level(false)
-                }
-            }
-            PgTransactionStatus::Active => {
-                // This is a transient state for libpq - nothing we can deduce here.
-            }
-        }
-    }
-    non_generic_inner(conn, query_result.is_err());
-    if let Err(ref e) = query_result {
-        conn.instrumentation
-            .on_connection_event(InstrumentationEvent::FinishQuery {
-                query: source,
-                error: Some(e),
-            });
-    } else if final_call {
-        conn.instrumentation
-            .on_connection_event(InstrumentationEvent::FinishQuery {
-                query: source,
-                error: None,
-            });
     }
     query_result
 }
@@ -977,7 +919,7 @@ async fn drive_future<R>(
             Either::Left((res, _)) => res,
             // we got an error from the background task
             // return it to the user
-            Either::Right((Ok(e), _)) => Err(self::error_helper::from_tokio_postgres_error(e)),
+            Either::Right((Ok(e), _)) => Err(crate::pg::error_helper::from_tokio_postgres_error(e)),
             // seems like the background thread died for whatever reason
             Either::Right((Err(e), _)) => Err(horme::result::Error::DatabaseError(
                 DatabaseErrorKind::UnableToSendCommand,
@@ -1019,7 +961,7 @@ where
     feature = "mobc",
     feature = "r2d2"
 ))]
-impl crate::pooled_connection::PoolableConnection for AsyncPgConnection {
+impl crate::pooled_connection::PoolableConnection for PgConnection {
     fn is_broken(&mut self) -> bool {
         use crate::TransactionManager;
 
@@ -1027,10 +969,71 @@ impl crate::pooled_connection::PoolableConnection for AsyncPgConnection {
     }
 }
 
+mod private {
+    use super::*;
+
+    #[allow(missing_debug_implementations)]
+    pub struct ConnectionAndTransactionManager {
+        pub(super) raw_connection: RawConnection,
+        pub(super) transaction_state: AnsiTransactionManager,
+        pub(super) instrumentation: DynInstrumentation,
+    }
+
+    pub trait PgLoadingMode<B> {
+        const USE_ROW_BY_ROW_MODE: bool;
+        type Cursor<'conn, 'query>: Iterator<Item = QueryResult<Self::Row<'conn, 'query>>>;
+        type Row<'conn, 'query>: crate::row::Row<'conn, Pg>;
+
+        fn get_cursor<'conn, 'query>(
+            raw_connection: &'conn mut ConnectionAndTransactionManager,
+            result: PgResult,
+            source: impl QueryFragment<Pg> + 'query,
+        ) -> QueryResult<Self::Cursor<'conn, 'query>>;
+    }
+
+    impl PgLoadingMode<DefaultLoadingMode> for PgConnection {
+        const USE_ROW_BY_ROW_MODE: bool = false;
+        type Cursor<'conn, 'query> = Cursor;
+        type Row<'conn, 'query> = self::row::PgRow;
+
+        fn get_cursor<'conn, 'query>(
+            conn: &'conn mut ConnectionAndTransactionManager,
+            result: PgResult,
+            source: impl QueryFragment<Pg> + 'query,
+        ) -> QueryResult<Self::Cursor<'conn, 'query>> {
+            update_transaction_manager_status(
+                Cursor::new(result, &mut conn.raw_connection),
+                conn,
+                &crate::debug_query(&source),
+                true,
+            )
+        }
+    }
+
+    impl PgLoadingMode<PgRowByRowLoadingMode> for PgConnection {
+        const USE_ROW_BY_ROW_MODE: bool = true;
+        type Cursor<'conn, 'query> = RowByRowCursor<'conn, 'query>;
+        type Row<'conn, 'query> = self::row::PgRow;
+
+        fn get_cursor<'conn, 'query>(
+            raw_connection: &'conn mut ConnectionAndTransactionManager,
+            result: PgResult,
+            source: impl QueryFragment<Pg> + 'query,
+        ) -> QueryResult<Self::Cursor<'conn, 'query>> {
+            Ok(RowByRowCursor::new(
+                result,
+                raw_connection,
+                Box::new(source),
+            ))
+        }
+    }
+}
+
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::run_query_dsl::RunQueryDsl;
+    use crate::query_dsl::RunQueryDsl;
     use horme::sql_types::Integer;
     use horme::IntoSql;
 
@@ -1038,9 +1041,7 @@ mod tests {
     async fn pipelining() {
         let database_url =
             std::env::var("DATABASE_URL").expect("DATABASE_URL must be set in order to run tests");
-        let mut conn = crate::AsyncPgConnection::establish(&database_url)
-            .await
-            .unwrap();
+        let mut conn = crate::PgConnection::establish(&database_url).await.unwrap();
 
         let q1 = horme::select(1_i32.into_sql::<Integer>());
         let q2 = horme::select(2_i32.into_sql::<Integer>());

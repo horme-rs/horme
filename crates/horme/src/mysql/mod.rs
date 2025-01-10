@@ -7,6 +7,9 @@
 pub(crate) mod backend;
 #[cfg(feature = "mysql")]
 mod connection;
+mod error_helper;
+mod row;
+mod serialize;
 mod value;
 
 pub(crate) mod query_builder;

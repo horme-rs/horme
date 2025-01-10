@@ -1441,7 +1441,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// [`update`](horme::update()) and [`delete`](horme::delete()) where the number of
     /// affected rows is often enough information.
     ///
-    /// When asking the database to return data from a query, [`load`](crate::run_query_dsl::RunQueryDsl::load()) should
+    /// When asking the database to return data from a query, [`load`](crate::query_dsl::RunQueryDsl::load()) should
     /// probably be used instead.
     ///
     /// # Example
@@ -1497,7 +1497,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     ///
     /// [`Queryable`]: horme::deserialize::Queryable
     /// [`QueryableByName`]: horme::deserialize::QueryableByName
-    /// [`execute`]: crate::run_query_dsl::RunQueryDsl::execute()
+    /// [`execute`]: crate::query_dsl::RunQueryDsl::execute()
     /// [`sql_query`]: horme::sql_query()
     ///
     /// # Examples
@@ -1623,7 +1623,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     ///
     /// [`Queryable`]: horme::deserialize::Queryable
     /// [`QueryableByName`]: horme::deserialize::QueryableByName
-    /// [`execute`]: crate::run_query_dsl::RunQueryDsl::execute()
+    /// [`execute`]: crate::query_dsl::RunQueryDsl::execute()
     /// [`sql_query`]: horme::sql_query()
     ///
     /// # Examples
@@ -1828,7 +1828,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// This method is an alias for [`load`], but with a name that makes more
     /// sense for insert, update, and delete statements.
     ///
-    /// [`load`]: crate::run_query_dsl::RunQueryDsl::load()
+    /// [`load`]: crate::query_dsl::RunQueryDsl::load()
     fn get_results<'query, 'conn, U>(
         self,
         conn: &'conn mut Conn,
