@@ -1,7 +1,7 @@
-use diesel::mysql::data_types::MysqlTime;
-use diesel::mysql::MysqlType;
-use diesel::mysql::MysqlValue;
-use diesel::QueryResult;
+use horme::mysql::data_types::MysqlTime;
+use horme::mysql::MysqlType;
+use horme::mysql::MysqlValue;
+use horme::QueryResult;
 use mysql_async::{Params, Value};
 use std::convert::TryInto;
 
@@ -11,7 +11,7 @@ pub(super) struct ToSqlHelper {
 }
 
 fn to_value((metadata, bind): (MysqlType, Option<Vec<u8>>)) -> QueryResult<Value> {
-    let cast_helper = |e| diesel::result::Error::SerializationError(Box::new(e));
+    let cast_helper = |e| horme::result::Error::SerializationError(Box::new(e));
     let v = match bind {
         Some(bind) => match metadata {
             MysqlType::Tiny => Value::Int(i8::from_be_bytes([bind[0]]) as i64),
@@ -33,9 +33,9 @@ fn to_value((metadata, bind): (MysqlType, Option<Vec<u8>>)) -> QueryResult<Value
             MysqlType::Double => Value::Double(f64::from_ne_bytes(bind.try_into().unwrap())),
 
             MysqlType::Time => {
-                let time: MysqlTime = diesel::deserialize::FromSql::<
-                    diesel::sql_types::Time,
-                    diesel::mysql::Mysql,
+                let time: MysqlTime = horme::deserialize::FromSql::<
+                    horme::sql_types::Time,
+                    horme::mysql::Mysql,
                 >::from_sql(MysqlValue::new(&bind, metadata))
                 .expect("This does not fail");
                 Value::Time(
@@ -48,9 +48,9 @@ fn to_value((metadata, bind): (MysqlType, Option<Vec<u8>>)) -> QueryResult<Value
                 )
             }
             MysqlType::Date | MysqlType::DateTime | MysqlType::Timestamp => {
-                let time: MysqlTime = diesel::deserialize::FromSql::<
-                    diesel::sql_types::Timestamp,
-                    diesel::mysql::Mysql,
+                let time: MysqlTime = horme::deserialize::FromSql::<
+                    horme::sql_types::Timestamp,
+                    horme::mysql::Mysql,
                 >::from_sql(MysqlValue::new(&bind, metadata))
                 .expect("This does not fail");
                 Value::Date(
@@ -77,7 +77,7 @@ fn to_value((metadata, bind): (MysqlType, Option<Vec<u8>>)) -> QueryResult<Value
 }
 
 impl TryFrom<ToSqlHelper> for Params {
-    type Error = diesel::result::Error;
+    type Error = horme::result::Error;
 
     fn try_from(ToSqlHelper { metadata, binds }: ToSqlHelper) -> Result<Self, Self::Error> {
         let values = metadata

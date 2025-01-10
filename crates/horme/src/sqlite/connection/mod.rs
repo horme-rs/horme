@@ -276,9 +276,9 @@ impl SqliteConnection {
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// use diesel::result::Error;
+    /// use horme::result::Error;
     /// use scoped_futures::ScopedFutureExt;
-    /// use diesel_async::{RunQueryDsl, AsyncConnection};
+    /// use horme_async::{RunQueryDsl, Connection};
     /// #
     /// # #[tokio::main(flavor = "current_thread")]
     /// # async fn main() {
@@ -289,7 +289,7 @@ impl SqliteConnection {
     /// #     use schema::users::dsl::*;
     /// #     let conn = &mut connection_no_transaction().await;
     /// conn.immediate_transaction(|conn| async move {
-    ///     diesel::insert_into(users)
+    ///     horme::insert_into(users)
     ///         .values(name.eq("Ruby"))
     ///         .execute(conn)
     ///         .await?;
@@ -304,7 +304,7 @@ impl SqliteConnection {
     pub async fn immediate_transaction<'a, R, E, F>(&mut self, f: F) -> Result<R, E>
     where
         F: for<'r> FnOnce(&'r mut Self) -> ScopedBoxFuture<'a, 'r, Result<R, E>> + Send + 'a,
-        E: From<diesel::result::Error> + Send + 'a,
+        E: From<horme::result::Error> + Send + 'a,
         R: Send + 'a,
     {
         self.transaction_sql(f, "BEGIN IMMEDIATE").await
@@ -322,9 +322,9 @@ impl SqliteConnection {
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// use diesel::result::Error;
+    /// use horme::result::Error;
     /// use scoped_futures::ScopedFutureExt;
-    /// use diesel_async::{RunQueryDsl, AsyncConnection};
+    /// use horme_async::{RunQueryDsl, Connection};
     /// #
     /// # #[tokio::main(flavor = "current_thread")]
     /// # async fn main() {
@@ -335,7 +335,7 @@ impl SqliteConnection {
     /// #     use schema::users::dsl::*;
     /// #     let conn = &mut connection_no_transaction().await;
     /// conn.exclusive_transaction(|conn| async move {
-    ///     diesel::insert_into(users)
+    ///     horme::insert_into(users)
     ///         .values(name.eq("Ruby"))
     ///         .execute(conn)
     ///         .await?;
@@ -350,7 +350,7 @@ impl SqliteConnection {
     pub async fn exclusive_transaction<'a, R, E, F>(&mut self, f: F) -> Result<R, E>
     where
         F: for<'r> FnOnce(&'r mut Self) -> ScopedBoxFuture<'a, 'r, Result<R, E>> + Send + 'a,
-        E: From<diesel::result::Error> + Send + 'a,
+        E: From<horme::result::Error> + Send + 'a,
         R: Send + 'a,
     {
         self.transaction_sql(f, "BEGIN EXCLUSIVE").await
@@ -359,7 +359,7 @@ impl SqliteConnection {
     async fn transaction_sql<'a, R, E, F>(&mut self, f: F, sql: &'static str) -> Result<R, E>
     where
         F: for<'r> FnOnce(&'r mut Self) -> ScopedBoxFuture<'a, 'r, Result<R, E>> + Send + 'a,
-        E: From<diesel::result::Error> + Send + 'a,
+        E: From<horme::result::Error> + Send + 'a,
         R: Send + 'a,
     {
         self.spawn_blocking(|conn| AnsiTransactionManager::begin_transaction_sql(conn, sql))

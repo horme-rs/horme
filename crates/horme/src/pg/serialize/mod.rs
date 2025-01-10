@@ -3,7 +3,7 @@ mod write_tuple;
 pub use self::write_tuple::WriteTuple;
 
 
-use diesel::pg::PgTypeMetadata;
+use horme::pg::PgTypeMetadata;
 use tokio_postgres::types::{private::BytesMut, IsNull, Type, WrongType};
 
 #[derive(Debug)]

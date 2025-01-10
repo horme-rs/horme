@@ -175,9 +175,9 @@ impl<'a> Row<'a, Mysql> for MysqlRow {
     fn get<'b, I>(&'b self, idx: I) -> Option<Self::Field<'b>>
     where
         'a: 'b,
-        Self: diesel::row::RowIndex<I>,
+        Self: horme::row::RowIndex<I>,
     {
-        let idx = diesel::row::RowIndex::idx(self, idx)?;
+        let idx = horme::row::RowIndex::idx(self, idx)?;
         let value = self.0.as_ref(idx)?;
         let column = &self.0.columns_ref()[idx];
         let buffer = match value {
@@ -279,7 +279,7 @@ pub struct MysqlField<'a> {
     name: Cow<'a, str>,
 }
 
-impl<'a> diesel::row::Field<'a, Mysql> for MysqlField<'_> {
+impl<'a> horme::row::Field<'a, Mysql> for MysqlField<'_> {
     fn field_name(&self) -> Option<&str> {
         Some(&*self.name)
     }

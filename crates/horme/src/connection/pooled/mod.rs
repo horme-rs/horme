@@ -1,15 +1,15 @@
-//! This module contains support using diesel-async with
+//! This module contains support using horme-async with
 //! various async rust connection pooling solutions
 //!
 //! See the concrete pool implementations for examples:
 //! * [deadpool](self::deadpool)
 //! * [bb8](self::bb8)
 //! * [mobc](self::mobc)
-use crate::{AsyncConnection, SimpleAsyncConnection};
+use crate::{Connection, SimpleConnection};
 use crate::{TransactionManager, UpdateAndFetchResults};
-use diesel::associations::HasTable;
-use diesel::connection::Instrumentation;
-use diesel::QueryResult;
+use horme::associations::HasTable;
+use horme::connection::Instrumentation;
+use horme::QueryResult;
 use futures_util::{future, FutureExt};
 use std::borrow::Cow;
 use std::fmt;
@@ -26,10 +26,10 @@ pub mod mobc;
 #[derive(Debug)]
 pub enum PoolError {
     /// An error occurred establishing the connection
-    ConnectionError(diesel::result::ConnectionError),
+    ConnectionError(horme::result::ConnectionError),
 
     /// An error occurred pinging the database
-    QueryError(diesel::result::Error),
+    QueryError(horme::result::Error),
 }
 
 impl fmt::Display for PoolError {
@@ -45,7 +45,7 @@ impl std::error::Error for PoolError {}
 
 /// Type of the custom setup closure passed to [`ManagerConfig::custom_setup`]
 pub type SetupCallback<C> =
-    Box<dyn Fn(&str) -> future::BoxFuture<diesel::ConnectionResult<C>> + Send + Sync>;
+    Box<dyn Fn(&str) -> future::BoxFuture<horme::ConnectionResult<C>> + Send + Sync>;
 
 /// Type of the recycle check callback for the [`RecyclingMethod::CustomFunction`] variant
 pub type RecycleCheckCallback<C> =
@@ -103,7 +103,7 @@ pub struct ManagerConfig<C> {
 
 impl<C> Default for ManagerConfig<C>
 where
-    C: AsyncConnection + 'static,
+    C: Connection + 'static,
 {
     fn default() -> Self {
         Self {
@@ -113,7 +113,7 @@ where
     }
 }
 
-/// An connection manager for use with diesel-async.
+/// An connection manager for use with horme-async.
 ///
 /// See the concrete pool implementations for examples:
 /// * [deadpool](self::deadpool)
@@ -137,14 +137,14 @@ impl<C> fmt::Debug for AsyncDieselConnectionManager<C> {
 
 impl<C> AsyncDieselConnectionManager<C>
 where
-    C: AsyncConnection + 'static,
+    C: Connection + 'static,
 {
     /// Returns a new connection manager,
     /// which establishes connections to the given database URL.
     #[must_use]
     pub fn new(connection_url: impl Into<String>) -> Self
     where
-        C: AsyncConnection + 'static,
+        C: Connection + 'static,
     {
         Self::new_with_config(connection_url, Default::default())
     }
@@ -165,45 +165,45 @@ where
 }
 
 #[async_trait::async_trait]
-impl<C> SimpleAsyncConnection for C
+impl<C> SimpleConnection for C
 where
     C: DerefMut + Send,
-    C::Target: SimpleAsyncConnection + Send,
+    C::Target: SimpleConnection + Send,
 {
-    async fn batch_execute(&mut self, query: &str) -> diesel::QueryResult<()> {
+    async fn batch_execute(&mut self, query: &str) -> horme::QueryResult<()> {
         let conn = self.deref_mut();
         conn.batch_execute(query).await
     }
 }
 
 #[async_trait::async_trait]
-impl<C> AsyncConnection for C
+impl<C> Connection for C
 where
     C: DerefMut + Send,
-    C::Target: AsyncConnection,
+    C::Target: Connection,
 {
     type ExecuteFuture<'conn, 'query> =
-        <C::Target as AsyncConnection>::ExecuteFuture<'conn, 'query>;
-    type LoadFuture<'conn, 'query> = <C::Target as AsyncConnection>::LoadFuture<'conn, 'query>;
-    type Stream<'conn, 'query> = <C::Target as AsyncConnection>::Stream<'conn, 'query>;
-    type Row<'conn, 'query> = <C::Target as AsyncConnection>::Row<'conn, 'query>;
+        <C::Target as Connection>::ExecuteFuture<'conn, 'query>;
+    type LoadFuture<'conn, 'query> = <C::Target as Connection>::LoadFuture<'conn, 'query>;
+    type Stream<'conn, 'query> = <C::Target as Connection>::Stream<'conn, 'query>;
+    type Row<'conn, 'query> = <C::Target as Connection>::Row<'conn, 'query>;
 
-    type Backend = <C::Target as AsyncConnection>::Backend;
+    type Backend = <C::Target as Connection>::Backend;
 
     type TransactionManager =
-        PoolTransactionManager<<C::Target as AsyncConnection>::TransactionManager>;
+        PoolTransactionManager<<C::Target as Connection>::TransactionManager>;
 
-    async fn establish(_database_url: &str) -> diesel::ConnectionResult<Self> {
-        Err(diesel::result::ConnectionError::BadConnection(
+    async fn establish(_database_url: &str) -> horme::ConnectionResult<Self> {
+        Err(horme::result::ConnectionError::BadConnection(
             String::from("Cannot directly establish a pooled connection"),
         ))
     }
 
     fn load<'conn, 'query, T>(&'conn mut self, source: T) -> Self::LoadFuture<'conn, 'query>
     where
-        T: diesel::query_builder::AsQuery + 'query,
-        T::Query: diesel::query_builder::QueryFragment<Self::Backend>
-            + diesel::query_builder::QueryId
+        T: horme::query_builder::AsQuery + 'query,
+        T::Query: horme::query_builder::QueryFragment<Self::Backend>
+            + horme::query_builder::QueryId
             + 'query,
     {
         let conn = self.deref_mut();
@@ -215,8 +215,8 @@ where
         source: T,
     ) -> Self::ExecuteFuture<'conn, 'query>
     where
-        T: diesel::query_builder::QueryFragment<Self::Backend>
-            + diesel::query_builder::QueryId
+        T: horme::query_builder::QueryFragment<Self::Backend>
+            + horme::query_builder::QueryId
             + 'query,
     {
         let conn = self.deref_mut();
@@ -230,7 +230,7 @@ where
         conn.transaction_state()
     }
 
-    async fn begin_test_transaction(&mut self) -> diesel::QueryResult<()> {
+    async fn begin_test_transaction(&mut self) -> horme::QueryResult<()> {
         self.deref_mut().begin_test_transaction().await
     }
 
@@ -251,26 +251,26 @@ pub struct PoolTransactionManager<TM>(std::marker::PhantomData<TM>);
 impl<C, TM> TransactionManager<C> for PoolTransactionManager<TM>
 where
     C: DerefMut + Send,
-    C::Target: AsyncConnection<TransactionManager = TM>,
+    C::Target: Connection<TransactionManager = TM>,
     TM: TransactionManager<C::Target>,
 {
     type TransactionStateData = TM::TransactionStateData;
 
-    async fn begin_transaction(conn: &mut C) -> diesel::QueryResult<()> {
+    async fn begin_transaction(conn: &mut C) -> horme::QueryResult<()> {
         TM::begin_transaction(&mut **conn).await
     }
 
-    async fn rollback_transaction(conn: &mut C) -> diesel::QueryResult<()> {
+    async fn rollback_transaction(conn: &mut C) -> horme::QueryResult<()> {
         TM::rollback_transaction(&mut **conn).await
     }
 
-    async fn commit_transaction(conn: &mut C) -> diesel::QueryResult<()> {
+    async fn commit_transaction(conn: &mut C) -> horme::QueryResult<()> {
         TM::commit_transaction(&mut **conn).await
     }
 
     fn transaction_manager_status_mut(
         conn: &mut C,
-    ) -> &mut diesel::connection::TransactionManagerStatus {
+    ) -> &mut horme::connection::TransactionManagerStatus {
         TM::transaction_manager_status_mut(&mut **conn)
     }
 
@@ -283,7 +283,7 @@ where
 impl<Changes, Output, Conn> UpdateAndFetchResults<Changes, Output> for Conn
 where
     Conn: DerefMut + Send,
-    Changes: diesel::prelude::Identifiable + HasTable + Send,
+    Changes: horme::prelude::Identifiable + HasTable + Send,
     Conn::Target: UpdateAndFetchResults<Changes, Output>,
 {
     async fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output>
@@ -294,54 +294,54 @@ where
     }
 }
 
-#[derive(diesel::query_builder::QueryId)]
+#[derive(horme::query_builder::QueryId)]
 struct CheckConnectionQuery;
 
-impl<DB> diesel::query_builder::QueryFragment<DB> for CheckConnectionQuery
+impl<DB> horme::query_builder::QueryFragment<DB> for CheckConnectionQuery
 where
-    DB: diesel::backend::Backend,
+    DB: horme::backend::Backend,
 {
     fn walk_ast<'b>(
         &'b self,
-        mut pass: diesel::query_builder::AstPass<'_, 'b, DB>,
-    ) -> diesel::QueryResult<()> {
+        mut pass: horme::query_builder::AstPass<'_, 'b, DB>,
+    ) -> horme::QueryResult<()> {
         pass.push_sql("SELECT 1");
         Ok(())
     }
 }
 
-impl diesel::query_builder::Query for CheckConnectionQuery {
-    type SqlType = diesel::sql_types::Integer;
+impl horme::query_builder::Query for CheckConnectionQuery {
+    type SqlType = horme::sql_types::Integer;
 }
 
-impl<C> diesel::query_dsl::RunQueryDsl<C> for CheckConnectionQuery {}
+impl<C> horme::query_dsl::RunQueryDsl<C> for CheckConnectionQuery {}
 
 #[doc(hidden)]
 #[async_trait::async_trait]
-pub trait PoolableConnection: AsyncConnection {
+pub trait PoolableConnection: Connection {
     /// Check if a connection is still valid
     ///
     /// The default implementation will perform a check based on the provided
     /// recycling method variant
-    async fn ping(&mut self, config: &RecyclingMethod<Self>) -> diesel::QueryResult<()>
+    async fn ping(&mut self, config: &RecyclingMethod<Self>) -> horme::QueryResult<()>
     where
         for<'a> Self: 'a,
-        diesel::dsl::select<diesel::dsl::AsExprOf<i32, diesel::sql_types::Integer>>:
+        horme::dsl::select<horme::dsl::AsExprOf<i32, horme::sql_types::Integer>>:
             crate::methods::ExecuteDsl<Self>,
-        diesel::query_builder::SqlQuery: crate::methods::ExecuteDsl<Self>,
+        horme::query_builder::SqlQuery: crate::methods::ExecuteDsl<Self>,
     {
         use crate::run_query_dsl::RunQueryDsl;
-        use diesel::IntoSql;
+        use horme::IntoSql;
 
         match config {
             RecyclingMethod::Fast => Ok(()),
             RecyclingMethod::Verified => {
-                diesel::select(1_i32.into_sql::<diesel::sql_types::Integer>())
+                horme::select(1_i32.into_sql::<horme::sql_types::Integer>())
                     .execute(self)
                     .await
                     .map(|_| ())
             }
-            RecyclingMethod::CustomQuery(query) => diesel::sql_query(query.as_ref())
+            RecyclingMethod::CustomQuery(query) => horme::sql_query(query.as_ref())
                 .execute(self)
                 .await
                 .map(|_| ()),

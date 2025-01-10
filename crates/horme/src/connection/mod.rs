@@ -10,14 +10,17 @@ pub(crate) mod statement_cache;
 pub mod statement_cache;
 mod transaction_manager;
 
-use std::fmt::Debug; use std::future::Future;
-
 use futures_util::Stream;
+use scoped_futures::{ScopedFutureExt, ScopedBoxFuture};
+use std::fmt::Debug;
+use std::future::Future;
 
-use crate::backend::Backend; use crate::row::Row;
+use crate::backend::Backend;
 use crate::expression::QueryMetadata;
+use crate::query_builder::AsQuery;
 use crate::query_builder::{Query, QueryFragment, QueryId};
-use crate::result::*;use crate::query_builder::AsQuery;
+use crate::result::*;
+use crate::row::Row;
 use crate::sql_types::TypeMetadata;
 
 #[doc(inline)]
@@ -61,12 +64,13 @@ pub enum CacheSize {
 /// Perform simple operations on a backend.
 ///
 /// You should likely use [`Connection`] instead.
+#[async_trait::async_trait]
 pub trait SimpleConnection {
     /// Execute multiple SQL statements within the same string.
     ///
     /// This function is used to execute migrations,
     /// which may contain more than one SQL statement.
-    fn batch_execute(&mut self, query: &str) -> QueryResult<()>;
+    async fn batch_execute(&mut self, query: &str) -> QueryResult<()>;
 }
 
 /// A connection to a database
@@ -216,19 +220,21 @@ pub trait SimpleConnection {
 /// As these implementations will vary depending on the backend being used,
 /// we cannot give concrete examples here. We recommend looking at our existing
 /// implementations to see how you can implement your own connection.
+#[async_trait::async_trait]
 pub trait Connection: SimpleConnection + Sized + Send
 where
     // This trait bound is there so that implementing a new connection is
     // gated behind the `i-implement-a-third-party-backend-and-opt-into-breaking-changes`
     // feature flag
     Self: ConnectionSealed,
-{ /// The future returned by `AsyncConnection::execute`
+{
+    /// The future returned by `Connection::execute`
     type ExecuteFuture<'conn, 'query>: Future<Output = QueryResult<usize>> + Send;
-    /// The future returned by `AsyncConnection::load`
+    /// The future returned by `Connection::load`
     type LoadFuture<'conn, 'query>: Future<Output = QueryResult<Self::Stream<'conn, 'query>>> + Send;
-    /// The inner stream returned by `AsyncConnection::load`
+    /// The inner stream returned by `Connection::load`
     type Stream<'conn, 'query>: Stream<Item = QueryResult<Self::Row<'conn, 'query>>> + Send;
-    /// The row type used by the stream returned by `AsyncConnection::load`
+    /// The row type used by the stream returned by `Connection::load`
     type Row<'conn, 'query>: Row<'conn, Self::Backend>;
 
     /// The backend this type connects to
@@ -244,6 +250,7 @@ where
     /// for details about what it accepts and how it behaves.
     async fn establish(database_url: &str) -> ConnectionResult<Self>;
 
+
     /// Executes the given function inside of a database transaction
     ///
     /// This function executes the provided closure `f` inside a database
@@ -255,7 +262,7 @@ where
     /// If the transaction fails to commit due to a `SerializationFailure` or a
     /// `ReadOnlyTransaction` a rollback will be attempted.
     /// If the rollback fails, the error will be returned in a
-    /// [`Error::RollbackErrorOnCommit`](diesel::result::Error::RollbackErrorOnCommit),
+    /// [`Error::RollbackErrorOnCommit`](horme::result::Error::RollbackErrorOnCommit),
     /// from which you will be able to extract both the original commit error and
     /// the rollback error.
     /// In addition, the connection will be considered broken
@@ -278,9 +285,9 @@ where
     ///
     /// ```rust
     /// # include!("doctest_setup.rs");
-    /// use diesel::result::Error;
+    /// use horme::result::Error;
     /// use scoped_futures::ScopedFutureExt;
-    /// use diesel_async::{RunQueryDsl, AsyncConnection};
+    /// use horme_async::{RunQueryDsl, Connection};
     ///
     /// # #[tokio::main(flavor = "current_thread")]
     /// # async fn main() {
@@ -291,7 +298,7 @@ where
     /// #     use schema::users::dsl::*;
     /// #     let conn = &mut establish_connection().await;
     /// conn.transaction::<_, Error, _>(|conn| async move {
-    ///     diesel::insert_into(users)
+    ///     horme::insert_into(users)
     ///         .values(name.eq("Ruby"))
     ///         .execute(conn)
     ///         .await?;
@@ -303,7 +310,7 @@ where
     /// }.scope_boxed()).await?;
     ///
     /// conn.transaction::<(), _, _>(|conn| async move {
-    ///     diesel::insert_into(users)
+    ///     horme::insert_into(users)
     ///         .values(name.eq("Pascal"))
     ///         .execute(conn)
     ///         .await?;
@@ -358,9 +365,9 @@ where
     ///
     /// ```rust
     /// # include!("doctest_setup.rs");
-    /// use diesel::result::Error;
+    /// use horme::result::Error;
     /// use scoped_futures::ScopedFutureExt;
-    /// use diesel_async::{RunQueryDsl, AsyncConnection};
+    /// use horme_async::{RunQueryDsl, Connection};
     ///
     /// # #[tokio::main(flavor = "current_thread")]
     /// # async fn main() {
@@ -371,7 +378,7 @@ where
     /// #     use schema::users::dsl::*;
     /// #     let conn = &mut establish_connection().await;
     /// conn.test_transaction::<_, Error, _>(|conn| async move {
-    ///     diesel::insert_into(users)
+    ///     horme::insert_into(users)
     ///         .values(name.eq("Ruby"))
     ///         .execute(conn)
     ///         .await?;
@@ -432,7 +439,7 @@ where
 
     // These functions allow the associated types (`ExecuteFuture`, `LoadFuture`, etc.) to
     // compile without a `where Self: '_` clause. This is needed the because bound causes
-    // lifetime issues when using `transaction()` with generic `AsyncConnection`s.
+    // lifetime issues when using `transaction()` with generic `Connection`s.
     //
     // See: https://github.com/rust-lang/rust/issues/87479
     #[doc(hidden)]

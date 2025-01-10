@@ -1,9 +1,9 @@
-use diesel::{result::DatabaseErrorKind, ConnectionError};
+use horme::{result::DatabaseErrorKind, ConnectionError};
 use mysql_async::Error;
 
 pub(super) struct ErrorHelper(pub(super) Error);
 
-impl From<ErrorHelper> for diesel::result::Error {
+impl From<ErrorHelper> for horme::result::Error {
     fn from(ErrorHelper(e): ErrorHelper) -> Self {
         match e {
             Error::Server(e) => {
@@ -17,9 +17,9 @@ impl From<ErrorHelper> for diesel::result::Error {
                     3819 => DatabaseErrorKind::CheckViolation,
                     _ => DatabaseErrorKind::Unknown,
                 };
-                diesel::result::Error::DatabaseError(kind, Box::new(e.message) as _)
+                horme::result::Error::DatabaseError(kind, Box::new(e.message) as _)
             }
-            e => diesel::result::Error::DatabaseError(
+            e => horme::result::Error::DatabaseError(
                 DatabaseErrorKind::Unknown,
                 Box::new(e.to_string()) as _,
             ),
@@ -27,7 +27,7 @@ impl From<ErrorHelper> for diesel::result::Error {
     }
 }
 
-impl From<ErrorHelper> for diesel::result::ConnectionError {
+impl From<ErrorHelper> for horme::result::ConnectionError {
     fn from(ErrorHelper(e): ErrorHelper) -> Self {
         match e {
             Error::Driver(e) => ConnectionError::BadConnection(e.to_string()),

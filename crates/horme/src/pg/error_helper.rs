@@ -1,7 +1,7 @@
 use std::error::Error;
 use std::sync::Arc;
 
-use diesel::ConnectionError;
+use horme::ConnectionError;
 
 pub(super) struct ErrorHelper(pub(super) tokio_postgres::Error);
 
@@ -11,7 +11,7 @@ impl From<ErrorHelper> for ConnectionError {
     }
 }
 
-impl From<ErrorHelper> for diesel::result::Error {
+impl From<ErrorHelper> for horme::result::Error {
     fn from(ErrorHelper(postgres_error): ErrorHelper) -> Self {
         from_tokio_postgres_error(Arc::new(postgres_error))
     }
@@ -19,8 +19,8 @@ impl From<ErrorHelper> for diesel::result::Error {
 
 pub(super) fn from_tokio_postgres_error(
     postgres_error: Arc<tokio_postgres::Error>,
-) -> diesel::result::Error {
-    use diesel::result::DatabaseErrorKind::*;
+) -> horme::result::Error {
+    use horme::result::DatabaseErrorKind::*;
     use tokio_postgres::error::SqlState;
 
     match postgres_error.code() {
@@ -35,7 +35,7 @@ pub(super) fn from_tokio_postgres_error(
                 _ => Unknown,
             };
 
-            diesel::result::Error::DatabaseError(
+            horme::result::Error::DatabaseError(
                 kind,
                 Box::new(PostgresDbErrorWrapper(
                     postgres_error
@@ -45,7 +45,7 @@ pub(super) fn from_tokio_postgres_error(
                 )) as _,
             )
         }
-        None => diesel::result::Error::DatabaseError(
+        None => horme::result::Error::DatabaseError(
             UnableToSendCommand,
             Box::new(postgres_error.to_string()),
         ),
@@ -54,7 +54,7 @@ pub(super) fn from_tokio_postgres_error(
 
 struct PostgresDbErrorWrapper(tokio_postgres::error::DbError);
 
-impl diesel::result::DatabaseErrorInformation for PostgresDbErrorWrapper {
+impl horme::result::DatabaseErrorInformation for PostgresDbErrorWrapper {
     fn message(&self) -> &str {
         self.0.message()
     }

@@ -18,16 +18,16 @@ use crate::result::*;
 use crate::RunQueryDsl;
 
 use crate::stmt_cache::{PrepareCallback, StmtCache};
-use crate::{AnsiTransactionManager, AsyncConnection, SimpleAsyncConnection};
-use diesel::connection::statement_cache::{MaybeCached, StatementCacheKey};
-use diesel::connection::Instrumentation;
-use diesel::connection::InstrumentationEvent;
-use diesel::connection::StrQueryHelper;
-use diesel::mysql::{Mysql, MysqlQueryBuilder, MysqlType};
-use diesel::query_builder::QueryBuilder;
-use diesel::query_builder::{bind_collector::RawBytesBindCollector, QueryFragment, QueryId};
-use diesel::result::{ConnectionError, ConnectionResult};
-use diesel::QueryResult;
+use crate::{AnsiTransactionManager, Connection, SimpleConnection};
+use horme::connection::statement_cache::{MaybeCached, StatementCacheKey};
+use horme::connection::Instrumentation;
+use horme::connection::InstrumentationEvent;
+use horme::connection::StrQueryHelper;
+use horme::mysql::{Mysql, MysqlQueryBuilder, MysqlType};
+use horme::query_builder::QueryBuilder;
+use horme::query_builder::{bind_collector::RawBytesBindCollector, QueryFragment, QueryId};
+use horme::result::{ConnectionError, ConnectionResult};
+use horme::QueryResult;
 use futures_util::future::BoxFuture;
 use futures_util::stream::{self, BoxStream};
 use futures_util::{Future, FutureExt, StreamExt, TryStreamExt};
@@ -150,7 +150,7 @@ const CONNECTION_SETUP_QUERIES: &[&str] = &[
 unsafe impl Send for MysqlConnection {}
 
 impl SimpleConnection for MysqlConnection {
-    async fn batch_execute(&mut self, query: &str) -> diesel::QueryResult<()> {
+    async fn batch_execute(&mut self, query: &str) -> horme::QueryResult<()> {
         self.instrumentation()
             .on_connection_event(InstrumentationEvent::start_query(&StrQueryHelper::new(
                 query,
@@ -181,8 +181,8 @@ impl Connection for MysqlConnection {
 
     type TransactionManager = AnsiTransactionManager;
 
-    async fn establish(database_url: &str) -> diesel::ConnectionResult<Self> {
-        let mut instrumentation = diesel::connection::get_default_instrumentation();
+    async fn establish(database_url: &str) -> horme::ConnectionResult<Self> {
+        let mut instrumentation = horme::connection::get_default_instrumentation();
         instrumentation.on_connection_event(InstrumentationEvent::start_establish_connection(
             database_url,
         ));
@@ -198,9 +198,9 @@ impl Connection for MysqlConnection {
 
     fn load<'conn, 'query, T>(&'conn mut self, source: T) -> Self::LoadFuture<'conn, 'query>
     where
-        T: diesel::query_builder::AsQuery,
-        T::Query: diesel::query_builder::QueryFragment<Self::Backend>
-            + diesel::query_builder::QueryId
+        T: horme::query_builder::AsQuery,
+        T::Query: horme::query_builder::QueryFragment<Self::Backend>
+            + horme::query_builder::QueryId
             + 'query,
     {
         self.with_prepared_statement(source.as_query(), |conn, stmt, binds| async move {
@@ -209,7 +209,7 @@ impl Connection for MysqlConnection {
                 MaybeCached::CannotCache(ref s) => s.clone(),
                 _ => unreachable!(
                     "Diesel has only two variants here at the time of writing.\n\
-                     If you ever see this error message please open in issue in the diesel-async issue tracker"
+                     If you ever see this error message please open in issue in the horme-async issue tracker"
                 ),
             };
 
@@ -218,7 +218,7 @@ impl Connection for MysqlConnection {
             let yielder = async move {
                 let r = Self::poll_result_stream(conn, stmt_for_exec, binds, tx).await;
                 // We need to close any non-cached statement explicitly here as otherwise
-                // we might error out on too many open statements. See https://github.com/weiznich/diesel_async/issues/26
+                // we might error out on too many open statements. See https://github.com/weiznich/horme_async/issues/26
                 // for details
                 //
                 // This might be problematic for cases where the stream is dropped before the end is reached
@@ -255,15 +255,15 @@ impl Connection for MysqlConnection {
         source: T,
     ) -> Self::ExecuteFuture<'conn, 'query>
     where
-        T: diesel::query_builder::QueryFragment<Self::Backend>
-            + diesel::query_builder::QueryId
+        T: horme::query_builder::QueryFragment<Self::Backend>
+            + horme::query_builder::QueryId
             + 'query,
     {
         self.with_prepared_statement(source, |conn, stmt, binds| async move {
             let params = mysql_async::Params::try_from(binds)?;
             conn.exec_drop(&*stmt, params).await.map_err(ErrorHelper)?;
             // We need to close any non-cached statement explicitly here as otherwise
-            // we might error out on too many open statements. See https://github.com/weiznich/diesel_async/issues/26
+            // we might error out on too many open statements. See https://github.com/weiznich/horme_async/issues/26
             // for details
             //
             // This might be problematic for cases where the stream is dropped before the end is reached
@@ -278,7 +278,7 @@ impl Connection for MysqlConnection {
             }
             conn.affected_rows()
                 .try_into()
-                .map_err(|e| diesel::result::Error::DeserializationError(Box::new(e)))
+                .map_err(|e| horme::result::Error::DeserializationError(Box::new(e)))
         })
     }
 
@@ -301,7 +301,7 @@ impl Connection for MysqlConnection {
 }
 
 impl MysqlConnection {
-    /// Wrap an existing [`mysql_async::Conn`] into a async diesel mysql connection
+    /// Wrap an existing [`mysql_async::Conn`] into a async horme mysql connection
     ///
     /// This function constructs a new `AsyncMysqlConnection` based on an existing
     /// [`mysql_async::Conn]`.
@@ -312,12 +312,12 @@ impl MysqlConnection {
             stmt_cache: StmtCache::new(),
             transaction_manager: AnsiTransactionManager::default(),
             instrumentation: std::sync::Mutex::new(
-                diesel::connection::get_default_instrumentation(),
+                horme::connection::get_default_instrumentation(),
             ),
         };
 
         for stmt in CONNECTION_SETUP_QUERIES {
-            diesel::sql_query(*stmt)
+            horme::sql_query(*stmt)
                 .execute(&mut conn)
                 .await
                 .map_err(ConnectionError::CouldntSetupConfiguration)?;
@@ -339,7 +339,7 @@ impl MysqlConnection {
         F: Future<Output = QueryResult<R>> + Send,
     {
         self.instrumentation()
-            .on_connection_event(InstrumentationEvent::start_query(&diesel::debug_query(
+            .on_connection_event(InstrumentationEvent::start_query(&horme::debug_query(
                 &query,
             )));
         let mut bind_collector = RawBytesBindCollector::<Mysql>::new();
@@ -420,17 +420,17 @@ impl MysqlConnection {
             .await
             .map_err(ErrorHelper)?
             .ok_or_else(|| {
-                diesel::result::Error::DeserializationError(Box::new(
-                    diesel::result::UnexpectedEndOfRow,
+                horme::result::Error::DeserializationError(Box::new(
+                    horme::result::UnexpectedEndOfRow,
                 ))
             })?
-            .map_err(|e| diesel::result::Error::from(ErrorHelper(e)));
+            .map_err(|e| horme::result::Error::from(ErrorHelper(e)));
 
         while let Some(row) = stream.next().await {
             let row = row?;
             tx.send(Ok(row))
                 .await
-                .map_err(|e| diesel::result::Error::DeserializationError(Box::new(e)))?;
+                .map_err(|e| horme::result::Error::DeserializationError(Box::new(e)))?;
         }
 
         Ok(())
@@ -440,11 +440,11 @@ impl MysqlConnection {
         database_url: &str,
     ) -> Result<AsyncMysqlConnection, ConnectionError> {
         let opts = Opts::from_url(database_url)
-            .map_err(|e| diesel::result::ConnectionError::InvalidConnectionUrl(e.to_string()))?;
+            .map_err(|e| horme::result::ConnectionError::InvalidConnectionUrl(e.to_string()))?;
         let builder = OptsBuilder::from_opts(opts)
             .init(CONNECTION_SETUP_QUERIES.to_vec())
             .stmt_cache_size(0) // We have our own cache
-            .client_found_rows(true); // This allows a consistent behavior between MariaDB/MySQL and PostgreSQL (and is already set in `diesel`)
+            .client_found_rows(true); // This allows a consistent behavior between MariaDB/MySQL and PostgreSQL (and is already set in `horme`)
 
         let conn = mysql_async::Conn::new(builder).await.map_err(ErrorHelper)?;
 
@@ -462,8 +462,8 @@ fn update_transaction_manager_status<T>(
     query_result: QueryResult<T>,
     transaction_manager: &mut AnsiTransactionManager,
 ) -> QueryResult<T> {
-    if let Err(diesel::result::Error::DatabaseError(
-        diesel::result::DatabaseErrorKind::SerializationFailure,
+    if let Err(horme::result::Error::DatabaseError(
+        horme::result::DatabaseErrorKind::SerializationFailure,
         _,
     )) = query_result
     {
@@ -480,7 +480,7 @@ impl PrepareCallback<Statement, MysqlType> for &'_ mut mysql_async::Conn {
         self,
         sql: &str,
         _metadata: &[MysqlType],
-        _is_for_cache: diesel::connection::statement_cache::PrepareForCache,
+        _is_for_cache: horme::connection::statement_cache::PrepareForCache,
     ) -> QueryResult<(Statement, Self)> {
         let s = self.prep(sql).await.map_err(ErrorHelper)?;
         Ok((s, self))
@@ -609,7 +609,7 @@ impl crate::pooled_connection::PoolableConnection for MysqlConnection {}
 mod tests {
     extern crate dotenvy;
     use crate::RunQueryDsl;
-    mod diesel_async {
+    mod horme_async {
         pub use crate::*;
     }
     include!("../doctest_setup.rs");
@@ -627,7 +627,7 @@ mod tests {
         let stmt_count = 16382 + 10;
 
         for i in 0..stmt_count {
-            diesel::insert_into(users::table)
+            horme::insert_into(users::table)
                 .values(Some(users::name.eq(format!("User{i}"))))
                 .execute(&mut conn)
                 .await
@@ -635,7 +635,7 @@ mod tests {
         }
 
         #[derive(QueryableByName)]
-        #[diesel(table_name = users)]
+        #[horme(table_name = users)]
         #[allow(dead_code)]
         struct User {
             id: i32,
@@ -643,8 +643,8 @@ mod tests {
         }
 
         for i in 0..stmt_count {
-            diesel::sql_query("SELECT id, name FROM users WHERE name = ?")
-                .bind::<diesel::sql_types::Text, _>(format!("User{i}"))
+            horme::sql_query("SELECT id, name FROM users WHERE name = ?")
+                .bind::<horme::sql_types::Text, _>(format!("User{i}"))
                 .load::<User>(&mut conn)
                 .await
                 .unwrap();

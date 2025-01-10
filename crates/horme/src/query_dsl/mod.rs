@@ -11,6 +11,9 @@
 //! [expression_methods]: super::expression_methods
 //! [dsl]: super::dsl
 
+use futures_util::{future, stream, FutureExt, Stream, StreamExt, TryFutureExt, TryStreamExt};
+use std::pin::Pin;
+
 use crate::backend::Backend;
 use crate::connection::Connection;
 use crate::expression::count::CountStar;
@@ -1389,15 +1392,56 @@ pub trait QueryDsl: Sized {
 
 impl<T: Table> QueryDsl for T {}
 
+/// The return types produced by the various [`RunQueryDsl`] methods
+///
+// We cannot box these types as this would require specifying a lifetime,
+// but concrete connection implementations might want to have control
+// about that so that they can support multiple simultaneous queries on
+// the same connection
+#[allow(type_alias_bounds)] // we need these bounds otherwise we cannot use GAT's
+pub mod return_futures {
+    use super::methods::LoadQuery;
+    use horme::QueryResult;
+    use futures_util::{future, stream};
+    use std::pin::Pin;
+
+    /// The future returned by [`RunQueryDsl::load`](super::RunQueryDsl::load)
+    /// and [`RunQueryDsl::get_results`](super::RunQueryDsl::get_results)
+    ///
+    /// This is essentially `impl Future<Output = QueryResult<Vec<U>>>`
+    pub type LoadFuture<'conn, 'query, Q: LoadQuery<'query, Conn, U>, Conn, U> = future::AndThen<
+        Q::LoadFuture<'conn>,
+        stream::TryCollect<Q::Stream<'conn>, Vec<U>>,
+        fn(Q::Stream<'conn>) -> stream::TryCollect<Q::Stream<'conn>, Vec<U>>,
+    >;
+
+    /// The future returned by [`RunQueryDsl::get_result`](super::RunQueryDsl::get_result)
+    ///
+    /// This is essentially `impl Future<Output = QueryResult<U>>`
+    pub type GetResult<'conn, 'query, Q: LoadQuery<'query, Conn, U>, Conn, U> = future::AndThen<
+        Q::LoadFuture<'conn>,
+        future::Map<
+            stream::StreamFuture<Pin<Box<Q::Stream<'conn>>>>,
+            fn((Option<QueryResult<U>>, Pin<Box<Q::Stream<'conn>>>)) -> QueryResult<U>,
+        >,
+        fn(
+            Q::Stream<'conn>,
+        ) -> future::Map<
+            stream::StreamFuture<Pin<Box<Q::Stream<'conn>>>>,
+            fn((Option<QueryResult<U>>, Pin<Box<Q::Stream<'conn>>>)) -> QueryResult<U>,
+        >,
+    >;
+}
+
 /// Methods used to execute queries.
 pub trait RunQueryDsl<Conn>: Sized {
     /// Executes the given command, returning the number of rows affected.
     ///
-    /// `execute` is usually used in conjunction with [`insert_into`](crate::insert_into()),
-    /// [`update`](crate::update()) and [`delete`](crate::delete()) where the number of
+    /// `execute` is usually used in conjunction with [`insert_into`](horme::insert_into()),
+    /// [`update`](horme::update()) and [`delete`](horme::delete()) where the number of
     /// affected rows is often enough information.
     ///
-    /// When asking the database to return data from a query, [`load`](crate::query_dsl::RunQueryDsl::load()) should
+    /// When asking the database to return data from a query, [`load`](crate::run_query_dsl::RunQueryDsl::load()) should
     /// probably be used instead.
     ///
     /// # Example
@@ -1405,30 +1449,37 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// ```rust
     /// # include!("../doctest_setup.rs");
     /// #
-    /// # fn main() {
-    /// #     run_test();
+    /// use horme_async::RunQueryDsl;
+    ///
+    /// # #[tokio::main(flavor = "current_thread")]
+    /// # async fn main() {
+    /// #     run_test().await;
     /// # }
     /// #
-    /// # fn run_test() -> QueryResult<()> {
+    /// # async fn run_test() -> QueryResult<()> {
     /// #     use horme::insert_into;
     /// #     use schema::users::dsl::*;
-    /// #     let connection = &mut establish_connection();
+    /// #     let connection = &mut establish_connection().await;
     /// let inserted_rows = insert_into(users)
     ///     .values(name.eq("Ruby"))
-    ///     .execute(connection)?;
+    ///     .execute(connection)
+    ///     .await?;
     /// assert_eq!(1, inserted_rows);
     ///
+    /// # #[cfg(not(feature = "sqlite"))]
     /// let inserted_rows = insert_into(users)
     ///     .values(&vec![name.eq("Jim"), name.eq("James")])
-    ///     .execute(connection)?;
+    ///     .execute(connection)
+    ///     .await?;
+    /// # #[cfg(not(feature = "sqlite"))]
     /// assert_eq!(2, inserted_rows);
     /// #     Ok(())
     /// # }
     /// ```
-    fn execute(self, conn: &mut Conn) -> QueryResult<usize>
+    fn execute<'conn, 'query>(self, conn: &'conn mut Conn) -> Conn::ExecuteFuture<'conn, 'query>
     where
-        Conn: Connection,
-        Self: methods::ExecuteDsl<Conn>,
+        Conn: Connection + Send,
+        Self: methods::ExecuteDsl<Conn> + 'query,
     {
         methods::ExecuteDsl::execute(self, conn)
     }
@@ -1444,23 +1495,10 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// For insert, update, and delete operations where only a count of affected is needed,
     /// [`execute`] should be used instead.
     ///
-    /// [`Queryable`]: crate::deserialize::Queryable
-    /// [`QueryableByName`]: crate::deserialize::QueryableByName
-    /// [`execute`]: crate::query_dsl::RunQueryDsl::execute()
-    /// [`sql_query`]: crate::sql_query()
-    ///
-    /// ## How to resolve compiler errors while loading data from the database
-    ///
-    /// In case you getting uncomprehensable compiler errors while loading data
-    /// from the database into a type using [`#[derive(Queryable)]`](derive@crate::prelude::Queryable)
-    /// you might want to consider
-    /// using  [`#[derive(Selectable)]`](derive@crate::prelude::Selectable) +
-    /// `#[horme(check_for_backend(YourBackendType))]`
-    /// to check for mismatching fields at compile time. This drastically improves
-    /// the quality of the generated error messages by pointing to concrete type mismatches at
-    /// field level.You need to specify the concrete database backend
-    /// this specific struct is indented to be used with, as otherwise rustc cannot correctly
-    /// identify the required deserialization implementation.
+    /// [`Queryable`]: horme::deserialize::Queryable
+    /// [`QueryableByName`]: horme::deserialize::QueryableByName
+    /// [`execute`]: crate::run_query_dsl::RunQueryDsl::execute()
+    /// [`sql_query`]: horme::sql_query()
     ///
     /// # Examples
     ///
@@ -1469,16 +1507,21 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// ```rust
     /// # include!("../doctest_setup.rs");
     /// #
-    /// # fn main() {
-    /// #     run_test();
+    /// use horme_async::{RunQueryDsl, Connection};
+    ///
+    /// #
+    /// # #[tokio::main(flavor = "current_thread")]
+    /// # async fn main() {
+    /// #     run_test().await;
     /// # }
     /// #
-    /// # fn run_test() -> QueryResult<()> {
+    /// # async fn run_test() -> QueryResult<()> {
     /// #     use horme::insert_into;
     /// #     use schema::users::dsl::*;
-    /// #     let connection = &mut establish_connection();
+    /// #     let connection = &mut establish_connection().await;
     /// let data = users.select(name)
-    ///     .load::<String>(connection)?;
+    ///     .load::<String>(connection)
+    ///     .await?;
     /// assert_eq!(vec!["Sean", "Tess"], data);
     /// #     Ok(())
     /// # }
@@ -1488,17 +1531,21 @@ pub trait RunQueryDsl<Conn>: Sized {
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
+    /// use horme_async::RunQueryDsl;
+    ///
     /// #
-    /// # fn main() {
-    /// #     run_test();
+    /// # #[tokio::main(flavor = "current_thread")]
+    /// # async fn main() {
+    /// #     run_test().await;
     /// # }
     /// #
-    /// # fn run_test() -> QueryResult<()> {
+    /// # async fn run_test() -> QueryResult<()> {
     /// #     use horme::insert_into;
     /// #     use schema::users::dsl::*;
-    /// #     let connection = &mut establish_connection();
+    /// #     let connection = &mut establish_connection().await;
     /// let data = users
-    ///     .load::<(i32, String)>(connection)?;
+    ///     .load::<(i32, String)>(connection)
+    ///     .await?;
     /// let expected_data = vec![
     ///     (1, String::from("Sean")),
     ///     (2, String::from("Tess")),
@@ -1512,6 +1559,8 @@ pub trait RunQueryDsl<Conn>: Sized {
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
+    /// use horme_async::RunQueryDsl;
+    ///
     /// #
     /// #[derive(Queryable, PartialEq, Debug)]
     /// struct User {
@@ -1519,16 +1568,18 @@ pub trait RunQueryDsl<Conn>: Sized {
     ///     name: String,
     /// }
     ///
-    /// # fn main() {
-    /// #     run_test();
+    /// # #[tokio::main(flavor = "current_thread")]
+    /// # async fn main() {
+    /// #     run_test().await;
     /// # }
     /// #
-    /// # fn run_test() -> QueryResult<()> {
+    /// # async fn run_test() -> QueryResult<()> {
     /// #     use horme::insert_into;
     /// #     use schema::users::dsl::*;
-    /// #     let connection = &mut establish_connection();
+    /// #     let connection = &mut establish_connection().await;
     /// let data = users
-    ///     .load::<User>(connection)?;
+    ///     .load::<User>(connection)
+    ///     .await?;
     /// let expected_data = vec![
     ///     User { id: 1, name: String::from("Sean") },
     ///     User { id: 2, name: String::from("Tess") },
@@ -1537,34 +1588,32 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// #     Ok(())
     /// # }
     /// ```
-    fn load<'query, U>(self, conn: &mut Conn) -> QueryResult<Vec<U>>
+    fn load<'query, 'conn, U>(
+        self,
+        conn: &'conn mut Conn,
+    ) -> return_futures::LoadFuture<'conn, 'query, Self, Conn, U>
     where
-        Self: LoadQuery<'query, Conn, U>,
+        U: Send,
+        Conn: Connection,
+        Self: methods::LoadQuery<'query, Conn, U> + 'query,
     {
-        self.internal_load(conn)?.collect()
+        fn collect_result<U, S>(stream: S) -> stream::TryCollect<S, Vec<U>>
+        where
+            S: Stream<Item = QueryResult<U>>,
+        {
+            stream.try_collect()
+        }
+        self.internal_load(conn).and_then(collect_result::<U, _>)
     }
 
-    /// Executes the given query, returning an [`Iterator`] with the returned rows.
+    /// Executes the given query, returning a [`Stream`] with the returned rows.
     ///
-    /// The iterator's item is [`QueryResult<U>`](crate::result::QueryResult).
-    ///
-    /// You should normally prefer to use [`RunQueryDsl::load`] instead. This method
+    /// **You should normally prefer to use [`RunQueryDsl::load`] instead**. This method
     /// is provided for situations where the result needs to be collected into a different
     /// container than a [`Vec`]
     ///
     /// When using the query builder, the return type can be
     /// a tuple of the values, or a struct which implements [`Queryable`].
-    /// This type is specified by the first generic type of this function.
-    ///
-    /// The second generic type parameter specifies the so called loading mode,
-    /// which describes how the connection implementation loads data from the database.
-    /// All connections should provide a implementation for
-    /// [`DefaultLoadingMode`](crate::connection::DefaultLoadingMode).
-    ///
-    /// They may provide additional modes. Checkout the documentation of the concrete
-    /// connection types for details. For connection implementations that provide
-    /// more than one loading mode it is **required** to specify this generic parameter.
-    /// This is currently true for `PgConnection`.
     ///
     /// When this method is called on [`sql_query`],
     /// the return type can only be a struct which implements [`QueryableByName`]
@@ -1572,10 +1621,10 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// For insert, update, and delete operations where only a count of affected is needed,
     /// [`execute`] should be used instead.
     ///
-    /// [`Queryable`]: crate::deserialize::Queryable
-    /// [`QueryableByName`]: crate::deserialize::QueryableByName
-    /// [`execute`]: crate::query_dsl::RunQueryDsl::execute()
-    /// [`sql_query`]: crate::sql_query()
+    /// [`Queryable`]: horme::deserialize::Queryable
+    /// [`QueryableByName`]: horme::deserialize::QueryableByName
+    /// [`execute`]: crate::run_query_dsl::RunQueryDsl::execute()
+    /// [`sql_query`]: horme::sql_query()
     ///
     /// # Examples
     ///
@@ -1584,19 +1633,26 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// ```rust
     /// # include!("../doctest_setup.rs");
     /// #
-    /// # fn main() {
-    /// #     run_test();
+    /// use horme_async::RunQueryDsl;
+    ///
+    /// # #[tokio::main(flavor = "current_thread")]
+    /// # async fn main() {
+    /// #     run_test().await;
     /// # }
     /// #
-    /// # fn run_test() -> QueryResult<()> {
+    /// # async fn run_test() -> QueryResult<()> {
     /// #     use horme::insert_into;
     /// #     use schema::users::dsl::*;
-    /// #     let connection = &mut establish_connection();
-    /// use horme::connection::DefaultLoadingMode;
-    ///
+    /// #     use futures_util::stream::TryStreamExt;
+    /// #     let connection = &mut establish_connection().await;
     /// let data = users.select(name)
-    ///     .load_iter::<String, DefaultLoadingMode>(connection)?
-    ///     .collect::<QueryResult<Vec<_>>>()?;
+    ///     .load_stream::<String>(connection)
+    ///     .await?
+    ///     .try_fold(Vec::new(), |mut acc, item| {
+    ///          acc.push(item);
+    ///          futures_util::future::ready(Ok(acc))
+    ///      })
+    ///     .await?;
     /// assert_eq!(vec!["Sean", "Tess"], data);
     /// #     Ok(())
     /// # }
@@ -1606,20 +1662,26 @@ pub trait RunQueryDsl<Conn>: Sized {
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
+    /// use horme_async::RunQueryDsl;
     /// #
-    /// # fn main() {
-    /// #     run_test();
+    /// # #[tokio::main(flavor = "current_thread")]
+    /// # async fn main() {
+    /// #     run_test().await;
     /// # }
     /// #
-    /// # fn run_test() -> QueryResult<()> {
+    /// # async fn run_test() -> QueryResult<()> {
     /// #     use horme::insert_into;
     /// #     use schema::users::dsl::*;
-    /// #     let connection = &mut establish_connection();
-    /// use horme::connection::DefaultLoadingMode;
-    ///
+    /// #     use futures_util::stream::TryStreamExt;
+    /// #     let connection = &mut establish_connection().await;
     /// let data = users
-    ///     .load_iter::<(i32, String), DefaultLoadingMode>(connection)?
-    ///     .collect::<QueryResult<Vec<_>>>()?;
+    ///     .load_stream::<(i32, String)>(connection)
+    ///     .await?
+    ///     .try_fold(Vec::new(), |mut acc, item| {
+    ///          acc.push(item);
+    ///          futures_util::future::ready(Ok(acc))
+    ///      })
+    ///     .await?;
     /// let expected_data = vec![
     ///     (1, String::from("Sean")),
     ///     (2, String::from("Tess")),
@@ -1634,25 +1696,32 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// ```rust
     /// # include!("../doctest_setup.rs");
     /// #
+    /// use horme_async::RunQueryDsl;
+    ///
     /// #[derive(Queryable, PartialEq, Debug)]
     /// struct User {
     ///     id: i32,
     ///     name: String,
     /// }
     ///
-    /// # fn main() {
-    /// #     run_test();
+    /// # #[tokio::main(flavor = "current_thread")]
+    /// # async fn main() {
+    /// #     run_test().await;
     /// # }
     /// #
-    /// # fn run_test() -> QueryResult<()> {
+    /// # async fn run_test() -> QueryResult<()> {
     /// #     use horme::insert_into;
     /// #     use schema::users::dsl::*;
-    /// #     let connection = &mut establish_connection();
-    /// use horme::connection::DefaultLoadingMode;
-    ///
+    /// #     use futures_util::stream::TryStreamExt;
+    /// #     let connection = &mut establish_connection().await;
     /// let data = users
-    ///     .load_iter::<User, DefaultLoadingMode>(connection)?
-    ///     .collect::<QueryResult<Vec<_>>>()?;
+    ///     .load_stream::<User>(connection)
+    ///     .await?
+    ///     .try_fold(Vec::new(), |mut acc, item| {
+    ///          acc.push(item);
+    ///          futures_util::future::ready(Ok(acc))
+    ///      })
+    ///     .await?;
     /// let expected_data = vec![
     ///     User { id: 1, name: String::from("Sean") },
     ///     User { id: 2, name: String::from("Tess") },
@@ -1661,13 +1730,11 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// #     Ok(())
     /// # }
     /// ```
-    fn load_iter<'conn, 'query: 'conn, U, B>(
-        self,
-        conn: &'conn mut Conn,
-    ) -> QueryResult<Self::RowIter<'conn>>
+    fn load_stream<'conn, 'query, U>(self, conn: &'conn mut Conn) -> Self::LoadFuture<'conn>
     where
+        Conn: Connection,
         U: 'conn,
-        Self: LoadQuery<'query, Conn, U, B> + 'conn,
+        Self: methods::LoadQuery<'query, Conn, U> + 'query,
     {
         self.internal_load(conn)
     }
@@ -1689,42 +1756,71 @@ pub trait RunQueryDsl<Conn>: Sized {
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
+    /// use horme_async::RunQueryDsl;
+    ///
     /// #
-    /// # fn main() {
-    /// #     run_test();
+    /// # #[tokio::main(flavor = "current_thread")]
+    /// # async fn main() {
+    /// #     run_test().await;
     /// # }
     /// #
     /// # #[cfg(feature = "postgres")]
-    /// # fn run_test() -> QueryResult<()> {
+    /// # async fn run_test() -> QueryResult<()> {
     /// #     use horme::{insert_into, update};
     /// #     use schema::users::dsl::*;
-    /// #     let connection = &mut establish_connection();
+    /// #     let connection = &mut establish_connection().await;
     /// let inserted_row = insert_into(users)
     ///     .values(name.eq("Ruby"))
-    ///     .get_result(connection)?;
+    ///     .get_result(connection)
+    ///     .await?;
     /// assert_eq!((3, String::from("Ruby")), inserted_row);
     ///
     /// // This will return `NotFound`, as there is no user with ID 4
     /// let update_result = update(users.find(4))
     ///     .set(name.eq("Jim"))
-    ///     .get_result::<(i32, String)>(connection);
+    ///     .get_result::<(i32, String)>(connection)
+    ///     .await;
     /// assert_eq!(Err(horme::NotFound), update_result);
     /// #     Ok(())
     /// # }
     /// #
     /// # #[cfg(not(feature = "postgres"))]
-    /// # fn run_test() -> QueryResult<()> {
+    /// # async fn run_test() -> QueryResult<()> {
     /// #     Ok(())
     /// # }
     /// ```
-    fn get_result<'query, U>(self, conn: &mut Conn) -> QueryResult<U>
+    fn get_result<'query, 'conn, U>(
+        self,
+        conn: &'conn mut Conn,
+    ) -> return_futures::GetResult<'conn, 'query, Self, Conn, U>
     where
-        Self: LoadQuery<'query, Conn, U>,
+        U: Send + 'conn,
+        Conn: Connection,
+        Self: methods::LoadQuery<'query, Conn, U> + 'query,
     {
-        match self.internal_load(conn)?.next() {
-            Some(v) => v,
-            None => Err(crate::result::Error::NotFound),
+        #[allow(clippy::type_complexity)]
+        fn get_next_stream_element<S, U>(
+            stream: S,
+        ) -> future::Map<
+            stream::StreamFuture<Pin<Box<S>>>,
+            fn((Option<QueryResult<U>>, Pin<Box<S>>)) -> QueryResult<U>,
+        >
+        where
+            S: Stream<Item = QueryResult<U>>,
+        {
+            fn map_option_to_result<U, S>(
+                (o, _): (Option<QueryResult<U>>, Pin<Box<S>>),
+            ) -> QueryResult<U> {
+                match o {
+                    Some(s) => s,
+                    None => Err(horme::result::Error::NotFound),
+                }
+            }
+
+            Box::pin(stream).into_future().map(map_option_to_result)
         }
+
+        self.load_stream(conn).and_then(get_next_stream_element)
     }
 
     /// Runs the command, returning an `Vec` with the affected rows.
@@ -1732,10 +1828,15 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// This method is an alias for [`load`], but with a name that makes more
     /// sense for insert, update, and delete statements.
     ///
-    /// [`load`]: crate::query_dsl::RunQueryDsl::load()
-    fn get_results<'query, U>(self, conn: &mut Conn) -> QueryResult<Vec<U>>
+    /// [`load`]: crate::run_query_dsl::RunQueryDsl::load()
+    fn get_results<'query, 'conn, U>(
+        self,
+        conn: &'conn mut Conn,
+    ) -> return_futures::LoadFuture<'conn, 'query, Self, Conn, U>
     where
-        Self: LoadQuery<'query, Conn, U>,
+        U: Send,
+        Conn: Connection,
+        Self: methods::LoadQuery<'query, Conn, U> + 'query,
     {
         self.load(conn)
     }
@@ -1752,40 +1853,50 @@ pub trait RunQueryDsl<Conn>: Sized {
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// # fn main() {
+    /// use horme_async::RunQueryDsl;
+    ///
+    /// #
+    /// # #[tokio::main(flavor = "current_thread")]
+    /// # async fn main() {
     /// #     run_test();
     /// # }
     /// #
-    /// # fn run_test() -> QueryResult<()> {
+    /// # async fn run_test() -> QueryResult<()> {
     /// #     use schema::users::dsl::*;
-    /// #     let connection = &mut establish_connection();
-    /// horme::insert_into(users)
-    ///     .values(&vec![name.eq("Sean"), name.eq("Pascal")])
-    ///     .execute(connection)?;
+    /// #     let connection = &mut establish_connection().await;
+    /// for n in &["Sean", "Pascal"] {
+    ///     horme::insert_into(users)
+    ///         .values(name.eq(n))
+    ///         .execute(connection)
+    ///         .await?;
+    /// }
     ///
-    /// let first_name = users.order(id).select(name).first(connection);
+    /// let first_name = users.order(id)
+    ///     .select(name)
+    ///     .first(connection)
+    ///     .await;
     /// assert_eq!(Ok(String::from("Sean")), first_name);
     ///
     /// let not_found = users
     ///     .filter(name.eq("Foo"))
-    ///     .first::<(i32, String)>(connection);
+    ///     .first::<(i32, String)>(connection)
+    ///     .await;
     /// assert_eq!(Err(horme::NotFound), not_found);
     /// #     Ok(())
     /// # }
     /// ```
-    fn first<'query, U>(self, conn: &mut Conn) -> QueryResult<U>
+    fn first<'query, 'conn, U>(
+        self,
+        conn: &'conn mut Conn,
+    ) -> return_futures::GetResult<'conn, 'query, horme::dsl::Limit<Self>, Conn, U>
     where
-        Self: methods::LimitDsl,
-        Limit<Self>: LoadQuery<'query, Conn, U>,
+        U: Send + 'conn,
+        Conn: Connection,
+        Self: horme::query_dsl::methods::LimitDsl,
+        horme::dsl::Limit<Self>: methods::LoadQuery<'query, Conn, U> + Send + 'query,
     {
-        methods::LimitDsl::limit(self, 1).get_result(conn)
+        horme::query_dsl::methods::LimitDsl::limit(self, 1).get_result(conn)
     }
 }
 
-// Note: We could have a blanket `AsQuery` impl here, which would apply to
-// everything we want it to. However, when a query is invalid, we specifically
-// want the error to happen on the where clause of the method instead of trait
-// resolution. Otherwise our users will get an error saying `<3 page long type>:
-// ExecuteDsl is not satisfied` instead of a specific error telling them what
-// part of their query is wrong.
-impl<T, Conn> RunQueryDsl<Conn> for T where T: Table {}
+impl<T, Conn> RunQueryDsl<Conn> for T {}

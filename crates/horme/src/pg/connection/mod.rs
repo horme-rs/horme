@@ -81,7 +81,7 @@ const FAKE_OID: u32 = 0;
 ///
 /// ```rust
 /// # include!("../doctest_setup.rs");
-/// use diesel_async::RunQueryDsl;
+/// use horme_async::RunQueryDsl;
 ///
 /// #
 /// # #[tokio::main(flavor = "current_thread")]
@@ -90,10 +90,10 @@ const FAKE_OID: u32 = 0;
 /// # }
 /// #
 /// # async fn run_test() -> QueryResult<()> {
-/// #     use diesel::sql_types::{Text, Integer};
+/// #     use horme::sql_types::{Text, Integer};
 /// #     let conn = &mut establish_connection().await;
-///       let q1 = diesel::select(1_i32.into_sql::<Integer>());
-///       let q2 = diesel::select(2_i32.into_sql::<Integer>());
+///       let q1 = horme::select(1_i32.into_sql::<Integer>());
+///       let q2 = horme::select(2_i32.into_sql::<Integer>());
 ///
 ///       // construct multiple futures for different queries
 ///       let f1 = q1.get_result::<i32>(conn);
@@ -122,7 +122,7 @@ const FAKE_OID: u32 = 0;
 #[cfg(feature = "postgres")]
 pub struct PgConnection {
     conn: Arc<tokio_postgres::Client>,
-    stmt_cache: Arc<Mutex<StmtCache<diesel::pg::Pg, Statement>>>,
+    stmt_cache: Arc<Mutex<StmtCache<horme::pg::Pg, Statement>>>,
     transaction_state: Arc<Mutex<AnsiTransactionManager>>,
     metadata_cache: Arc<Mutex<PgMetadataCache>>,
     connection_future: Option<broadcast::Receiver<Arc<tokio_postgres::Error>>>,
@@ -132,7 +132,7 @@ pub struct PgConnection {
 }
 
 #[async_trait::async_trait]
-impl SimpleAsyncConnection for AsyncPgConnection {
+impl SimpleConnection for AsyncPgConnection {
     async fn batch_execute(&mut self, query: &str) -> QueryResult<()> {
         self.record_instrumentation(InstrumentationEvent::start_query(&StrQueryHelper::new(
             query,
@@ -158,11 +158,11 @@ impl Connection for PgConnection {
     type ExecuteFuture<'conn, 'query> = BoxFuture<'query, QueryResult<usize>>;
     type Stream<'conn, 'query> = BoxStream<'static, QueryResult<PgRow>>;
     type Row<'conn, 'query> = PgRow;
-    type Backend = diesel::pg::Pg;
+    type Backend = horme::pg::Pg;
     type TransactionManager = AnsiTransactionManager;
 
     async fn establish(database_url: &str) -> ConnectionResult<Self> {
-        let mut instrumentation = diesel::connection::get_default_instrumentation();
+        let mut instrumentation = horme::connection::get_default_instrumentation();
         instrumentation.on_connection_event(InstrumentationEvent::start_establish_connection(
             database_url,
         ));
@@ -278,7 +278,7 @@ impl PgConnection {
             None,
             None,
             Arc::new(std::sync::Mutex::new(
-                diesel::connection::get_default_instrumentation(),
+                horme::connection::get_default_instrumentation(),
             )),
         )
         .await
@@ -300,7 +300,7 @@ impl PgConnection {
             Some(error_rx),
             Some(shutdown_tx),
             Arc::new(std::sync::Mutex::new(
-                diesel::connection::get_default_instrumentation(),
+                horme::connection::get_default_instrumentation(),
             )),
         )
         .await
@@ -336,8 +336,8 @@ impl PgConnection {
         use crate::run_query_dsl::RunQueryDsl;
 
         futures_util::try_join!(
-            diesel::sql_query("SET TIME ZONE 'UTC'").execute(self),
-            diesel::sql_query("SET CLIENT_ENCODING TO 'UTF8'").execute(self),
+            horme::sql_query("SET TIME ZONE 'UTC'").execute(self),
+            horme::sql_query("SET CLIENT_ENCODING TO 'UTF8'").execute(self),
         )?;
         Ok(())
     }
@@ -356,11 +356,11 @@ impl PgConnection {
         callback: fn(Arc<tokio_postgres::Client>, Statement, Vec<ToSqlHelper>) -> F,
     ) -> BoxFuture<'a, QueryResult<R>>
     where
-        T: QueryFragment<diesel::pg::Pg> + QueryId,
+        T: QueryFragment<horme::pg::Pg> + QueryId,
         F: Future<Output = QueryResult<R>> + Send + 'a,
         R: Send,
     {
-        self.record_instrumentation(InstrumentationEvent::start_query(&diesel::debug_query(
+        self.record_instrumentation(InstrumentationEvent::start_query(&horme::debug_query(
             &query,
         )));
         // we explicilty descruct the query here before going into the async block
@@ -463,7 +463,7 @@ impl PgConnection {
                     replace_fake_oid(&mut bind_collector.binds, &real_oids, bind_index, byte_index)
                         .ok_or_else(|| {
                             Error::SerializationError(
-                                format!("diesel_async failed to replace a type OID serialized in bind value {bind_index}").into(),
+                                format!("horme_async failed to replace a type OID serialized in bind value {bind_index}").into(),
                             )
                         })?;
                 }
@@ -574,7 +574,7 @@ async fn load_prepared(
     let res = conn.query_raw(&stmt, binds).await.map_err(ErrorHelper)?;
 
     Ok(res
-        .map_err(|e| diesel::result::Error::from(ErrorHelper(e)))
+        .map_err(|e| horme::result::Error::from(ErrorHelper(e)))
         .map_ok(PgRow::new)
         .boxed())
 }
@@ -593,7 +593,7 @@ async fn execute_prepared(
         .await
         .map_err(ErrorHelper)?;
     res.try_into()
-        .map_err(|e| diesel::result::Error::DeserializationError(Box::new(e)))
+        .map_err(|e| horme::result::Error::DeserializationError(Box::new(e)))
 }
 
 #[inline(always)]
@@ -601,7 +601,7 @@ fn update_transaction_manager_status<T>(
     query_result: QueryResult<T>,
     transaction_manager: &mut AnsiTransactionManager,
 ) -> QueryResult<T> {
-    if let Err(diesel::result::Error::DatabaseError(DatabaseErrorKind::SerializationFailure, _)) =
+    if let Err(horme::result::Error::DatabaseError(DatabaseErrorKind::SerializationFailure, _)) =
         query_result
     {
         transaction_manager
@@ -733,14 +733,14 @@ impl PrepareCallback<Statement, PgTypeMetadata> for Arc<tokio_postgres::Client> 
 fn type_from_oid(t: &PgTypeMetadata) -> QueryResult<Type> {
     let oid = t
         .oid()
-        .map_err(|e| diesel::result::Error::SerializationError(Box::new(e) as _))?;
+        .map_err(|e| horme::result::Error::SerializationError(Box::new(e) as _))?;
 
     if let Some(tpe) = Type::from_oid(oid) {
         return Ok(tpe);
     }
 
     Ok(Type::new(
-        format!("diesel_custom_type_{oid}"),
+        format!("horme_custom_type_{oid}"),
         oid,
         tokio_postgres::types::Kind::Simple,
         "public".into(),
@@ -754,17 +754,17 @@ struct BindData {
     bind_collector: RawBytesBindCollector<Pg>,
 }
 
-fn construct_bind_data(query: &dyn QueryFragment<diesel::pg::Pg>) -> BindData {
+fn construct_bind_data(query: &dyn QueryFragment<horme::pg::Pg>) -> BindData {
     // we don't resolve custom types here yet, we do that later
     // in the async block below as we might need to perform lookup
     // queries for that.
     //
-    // We apply this workaround to prevent requiring all the diesel
+    // We apply this workaround to prevent requiring all the horme
     // serialization code to beeing async
     //
     // We give out constant fake oids here to optimize for the "happy" path
     // without custom type lookup
-    let mut bind_collector_0 = RawBytesBindCollector::<diesel::pg::Pg>::new();
+    let mut bind_collector_0 = RawBytesBindCollector::<horme::pg::Pg>::new();
     let mut metadata_lookup_0 = PgAsyncMetadataLookup {
         custom_oid: false,
         generated_oids: None,
@@ -796,7 +796,7 @@ fn construct_bind_data(query: &dyn QueryFragment<diesel::pg::Pg>) -> BindData {
             })
             .max()
             .unwrap_or_default();
-        let mut bind_collector_1 = RawBytesBindCollector::<diesel::pg::Pg>::new();
+        let mut bind_collector_1 = RawBytesBindCollector::<horme::pg::Pg>::new();
         let mut metadata_lookup_1 = PgAsyncMetadataLookup {
             custom_oid: false,
             generated_oids: Some(HashMap::new()),
@@ -968,8 +968,8 @@ fn replace_fake_oid(
 
 async fn drive_future<R>(
     connection_future: Option<broadcast::Receiver<Arc<tokio_postgres::Error>>>,
-    client_future: impl Future<Output = Result<R, diesel::result::Error>>,
-) -> Result<R, diesel::result::Error> {
+    client_future: impl Future<Output = Result<R, horme::result::Error>>,
+) -> Result<R, horme::result::Error> {
     if let Some(mut connection_future) = connection_future {
         let client_future = std::pin::pin!(client_future);
         let connection_future = std::pin::pin!(connection_future.recv());
@@ -979,7 +979,7 @@ async fn drive_future<R>(
             // return it to the user
             Either::Right((Ok(e), _)) => Err(self::error_helper::from_tokio_postgres_error(e)),
             // seems like the background thread died for whatever reason
-            Either::Right((Err(e), _)) => Err(diesel::result::Error::DatabaseError(
+            Either::Right((Err(e), _)) => Err(horme::result::Error::DatabaseError(
                 DatabaseErrorKind::UnableToSendCommand,
                 Box::new(e.to_string()),
             )),
@@ -1031,8 +1031,8 @@ impl crate::pooled_connection::PoolableConnection for AsyncPgConnection {
 mod tests {
     use super::*;
     use crate::run_query_dsl::RunQueryDsl;
-    use diesel::sql_types::Integer;
-    use diesel::IntoSql;
+    use horme::sql_types::Integer;
+    use horme::IntoSql;
 
     #[tokio::test]
     async fn pipelining() {
@@ -1042,8 +1042,8 @@ mod tests {
             .await
             .unwrap();
 
-        let q1 = diesel::select(1_i32.into_sql::<Integer>());
-        let q2 = diesel::select(2_i32.into_sql::<Integer>());
+        let q1 = horme::select(1_i32.into_sql::<Integer>());
+        let q2 = horme::select(2_i32.into_sql::<Integer>());
 
         let f1 = q1.get_result::<i32>(&mut conn);
         let f2 = q2.get_result::<i32>(&mut conn);

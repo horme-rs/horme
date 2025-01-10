@@ -13,6 +13,7 @@ edition.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+async-trait = {workspace = true}
 byteorder = { workspace = true, optional = true }
 chrono = { workspace = true, optional = true, default-features = false, features = ["clock", "std"] }
 libc = { workspace = true, optional = true }
@@ -37,6 +38,7 @@ time = { workspace = true, optional = true, features = ["macros"] }
 horme-macros = { workspace = true }
 downcast-rs = { workspace = true }
 futures-util = { workspace = true }
+scoped-futures = { workspace = true, features = ["std"] }
 
 [dev-dependencies]
 cfg-if = "1"

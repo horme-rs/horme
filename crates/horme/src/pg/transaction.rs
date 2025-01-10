@@ -1,13 +1,13 @@
-use crate::{AnsiTransactionManager, AsyncConnection, TransactionManager};
-use diesel::backend::Backend;
-use diesel::pg::Pg;
-use diesel::query_builder::{AstPass, QueryBuilder, QueryFragment};
-use diesel::QueryResult;
+use crate::{AnsiTransactionManager, Connection, TransactionManager};
+use horme::backend::Backend;
+use horme::pg::Pg;
+use horme::query_builder::{AstPass, QueryBuilder, QueryFragment};
+use horme::QueryResult;
 use scoped_futures::ScopedBoxFuture;
 
 impl<'a, C> TransactionBuilder<'a, C>
 where
-    C: AsyncConnection<Backend = Pg, TransactionManager = AnsiTransactionManager>,
+    C: Connection<Backend = Pg, TransactionManager = AnsiTransactionManager>,
 {
     pub(crate) fn new(connection: &'a mut C) -> Self {
         Self {
@@ -24,15 +24,15 @@ where
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// # use diesel::sql_query;
-    /// use diesel_async::RunQueryDsl;
+    /// # use horme::sql_query;
+    /// use horme_async::RunQueryDsl;
     /// #
     /// # #[tokio::main(flavor = "current_thread")]
     /// # async fn main() {
     /// #     run_test().await.unwrap();
     /// # }
     /// #
-    /// # diesel::table! {
+    /// # horme::table! {
     /// #     users_for_read_only {
     /// #         id -> Integer,
     /// #         name -> Text,
@@ -49,11 +49,11 @@ where
     /// #     )").execute(conn).await?;
     /// conn.build_transaction()
     ///     .read_only()
-    ///     .run::<_, diesel::result::Error, _>(|conn| Box::pin(async move {
+    ///     .run::<_, horme::result::Error, _>(|conn| Box::pin(async move {
     ///         let read_attempt = users.select(name).load::<String>(conn).await;
     ///         assert!(read_attempt.is_ok());
     ///
-    ///         let write_attempt = diesel::insert_into(users)
+    ///         let write_attempt = horme::insert_into(users)
     ///             .values(name.eq("Ruby"))
     ///             .execute(conn)
     ///             .await;
@@ -79,9 +79,9 @@ where
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// # use diesel::result::Error::RollbackTransaction;
-    /// # use diesel::sql_query;
-    /// use diesel_async::RunQueryDsl;
+    /// # use horme::result::Error::RollbackTransaction;
+    /// # use horme::sql_query;
+    /// use horme_async::RunQueryDsl;
     ///
     /// #
     /// # #[tokio::main(flavor = "current_thread")]
@@ -102,7 +102,7 @@ where
     ///         let read_attempt = users.select(name).load::<String>(conn).await;
     ///         assert!(read_attempt.is_ok());
     ///
-    ///         let write_attempt = diesel::insert_into(users)
+    ///         let write_attempt = horme::insert_into(users)
     ///             .values(name.eq("Ruby"))
     ///             .execute(conn)
     ///             .await;

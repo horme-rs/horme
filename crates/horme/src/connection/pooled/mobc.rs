@@ -1,12 +1,12 @@
-//! A pool implementation for `diesel-async` based on [`mobc`]
+//! A pool implementation for `horme-async` based on [`mobc`]
 //!
 //! ```rust
 //! # include!("../doctest_setup.rs");
-//! use diesel::result::Error;
+//! use horme::result::Error;
 //! use futures_util::FutureExt;
-//! use diesel_async::pooled_connection::AsyncDieselConnectionManager;
-//! use diesel_async::pooled_connection::mobc::Pool;
-//! use diesel_async::{RunQueryDsl, AsyncConnection};
+//! use horme_async::pooled_connection::AsyncDieselConnectionManager;
+//! use horme_async::pooled_connection::mobc::Pool;
+//! use horme_async::{RunQueryDsl, Connection};
 //!
 //! # #[tokio::main(flavor = "current_thread")]
 //! # async fn main() {
@@ -14,23 +14,23 @@
 //! # }
 //! #
 //! # #[cfg(feature = "postgres")]
-//! # fn get_config() -> AsyncDieselConnectionManager<diesel_async::AsyncPgConnection> {
+//! # fn get_config() -> AsyncDieselConnectionManager<horme_async::AsyncPgConnection> {
 //! #     let db_url = database_url_from_env("PG_DATABASE_URL");
-//! let config = AsyncDieselConnectionManager::<diesel_async::AsyncPgConnection>::new(db_url);
+//! let config = AsyncDieselConnectionManager::<horme_async::AsyncPgConnection>::new(db_url);
 //! #     config
 //! #  }
 //! #
 //! # #[cfg(feature = "mysql")]
-//! # fn get_config() -> AsyncDieselConnectionManager<diesel_async::AsyncMysqlConnection> {
+//! # fn get_config() -> AsyncDieselConnectionManager<horme_async::AsyncMysqlConnection> {
 //! #     let db_url = database_url_from_env("MYSQL_DATABASE_URL");
-//! #    let config = AsyncDieselConnectionManager::<diesel_async::AsyncMysqlConnection>::new(db_url);
+//! #    let config = AsyncDieselConnectionManager::<horme_async::AsyncMysqlConnection>::new(db_url);
 //! #     config
 //! #  }
 //! #
 //! # #[cfg(feature = "sqlite")]
-//! # fn get_config() -> AsyncDieselConnectionManager<diesel_async::sync_connection_wrapper::SyncConnectionWrapper<diesel::SqliteConnection>> {
+//! # fn get_config() -> AsyncDieselConnectionManager<horme_async::sync_connection_wrapper::SyncConnectionWrapper<horme::SqliteConnection>> {
 //! #     let db_url = database_url_from_env("SQLITE_DATABASE_URL");
-//! #     let config = AsyncDieselConnectionManager::<diesel_async::sync_connection_wrapper::SyncConnectionWrapper<diesel::SqliteConnection>>::new(db_url);
+//! #     let config = AsyncDieselConnectionManager::<horme_async::sync_connection_wrapper::SyncConnectionWrapper<horme::SqliteConnection>>::new(db_url);
 //! #     config
 //! # }
 //! #
@@ -50,29 +50,29 @@
 //! # }
 //! ```
 use super::{AsyncDieselConnectionManager, PoolError, PoolableConnection};
-use diesel::query_builder::QueryFragment;
+use horme::query_builder::QueryFragment;
 use mobc::Manager;
 
-/// Type alias for using [`mobc::Pool`] with [`diesel-async`]
+/// Type alias for using [`mobc::Pool`] with [`horme-async`]
 ///
 ///
 /// This is **not** equal to [`mobc::Pool`]. It already uses the correct
 /// connection manager and expects only the connection type as generic argument
 pub type Pool<C> = mobc::Pool<AsyncDieselConnectionManager<C>>;
 
-/// Type alias for using [`mobc::Connection`] with [`diesel-async`]
+/// Type alias for using [`mobc::Connection`] with [`horme-async`]
 pub type PooledConnection<C> = mobc::Connection<AsyncDieselConnectionManager<C>>;
 
-/// Type alias for using [`mobc::Builder`] with [`diesel-async`]
+/// Type alias for using [`mobc::Builder`] with [`horme-async`]
 pub type Builder<C> = mobc::Builder<AsyncDieselConnectionManager<C>>;
 
 #[async_trait::async_trait]
 impl<C> Manager for AsyncDieselConnectionManager<C>
 where
     C: PoolableConnection + 'static,
-    diesel::dsl::select<diesel::dsl::AsExprOf<i32, diesel::sql_types::Integer>>:
+    horme::dsl::select<horme::dsl::AsExprOf<i32, horme::sql_types::Integer>>:
         crate::methods::ExecuteDsl<C>,
-    diesel::query_builder::SqlQuery: QueryFragment<C::Backend>,
+    horme::query_builder::SqlQuery: QueryFragment<C::Backend>,
 {
     type Connection = C;
 
