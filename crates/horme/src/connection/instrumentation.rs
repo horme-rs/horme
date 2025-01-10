@@ -27,7 +27,7 @@ pub(crate) struct StrQueryHelper<'query> {
     s: &'query str,
 }
 
-impl StrQueryHelper<'_> {
+impl<'query> StrQueryHelper<'query> {
     /// Construct a new `StrQueryHelper`
     #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"

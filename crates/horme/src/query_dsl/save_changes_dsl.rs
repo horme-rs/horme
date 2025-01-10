@@ -17,6 +17,8 @@ use crate::result::QueryResult;
 #[cfg(any(feature = "sqlite", feature = "postgres", feature = "mysql"))]
 use crate::Table;
 
+use crate::query_dsl::methods;
+
 /// A trait defining how to update a record and fetch the updated entry
 /// on a certain backend.
 ///
@@ -36,16 +38,31 @@ pub trait UpdateAndFetchResults<Changes, Output>: Connection {
 use crate::pg::PgConnection;
 
 #[cfg(feature = "postgres")]
-impl<'b, Changes, Output> UpdateAndFetchResults<Changes, Output> for PgConnection
+#[async_trait::async_trait]
+impl<'b, Changes, Output, Tab, V> UpdateAndFetchResults<Changes, Output>
+    for crate::PgConnection
 where
-    Changes: Copy + AsChangeset<Target = <Changes as HasTable>::Table> + IntoUpdateTarget,
-    Update<Changes, Changes>: LoadQuery<'b, PgConnection, Output>,
-    <Changes::Table as Table>::AllColumns: ValidGrouping<()>,
-    <<Changes::Table as Table>::AllColumns as ValidGrouping<()>>::IsAggregate:
-        MixedAggregates<is_aggregate::No, Output = is_aggregate::No>,
+    Output: Send,
+    Changes:
+        Copy + AsChangeset<Target = Tab> + Send + crate::associations::Identifiable<Table = Tab>,
+    Tab: crate::Table + crate::query_dsl::methods::FindDsl<Changes::Id> + 'b,
+    crate::dsl::Find<Tab, Changes::Id>: IntoUpdateTarget<Table = Tab, WhereClause = V>,
+    crate::query_builder::UpdateStatement<Tab, V, Changes::Changeset>:
+    crate::query_builder::AsQuery,
+        crate::dsl::Update<Changes, Changes>: methods::LoadQuery<'b, Self, Output>,
+    V: Send + 'b,
+    Changes::Changeset: Send + 'b,
+    Tab::FromClause: Send,
 {
-    fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output> {
-        crate::update(changeset).set(changeset).get_result(self)
+    async fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output>
+    where
+        Changes: 'async_trait,
+        Changes::Changeset: 'async_trait,
+    {
+        crate::update(changeset)
+            .set(changeset)
+            .get_result(self)
+            .await
     }
 }
 

@@ -220,13 +220,7 @@ pub trait SimpleConnection {
 /// we cannot give concrete examples here. We recommend looking at our existing
 /// implementations to see how you can implement your own connection.
 #[async_trait::async_trait]
-pub trait Connection: SimpleConnection + Sized + Send
-where
-    // This trait bound is there so that implementing a new connection is
-    // gated behind the `i-implement-a-third-party-backend-and-opt-into-breaking-changes`
-    // feature flag
-    Self: ConnectionSealed,
-{
+pub trait Connection: SimpleConnection + Sized + Send {
     /// The future returned by `Connection::execute`
     type ExecuteFuture<'conn, 'query>: Future<Output = QueryResult<usize>> + Send;
     /// The future returned by `Connection::load`
