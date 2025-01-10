@@ -753,7 +753,7 @@ fn known_buffer_size_for_ffi_type(tpe: ffi::enum_field_types) -> Option<usize> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::connection::statement_cache::MaybeCached;
+    use crate::connection::stmt_cache::MaybeCached;
     use crate::deserialize::FromSql;
     use crate::mysql::connection::stmt::Statement;
     use crate::prelude::*;

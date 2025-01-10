@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use super::{OutputBinds, Statement, StatementMetadata, StatementUse};
 use crate::backend::Backend;
-use crate::connection::statement_cache::MaybeCached;
+use crate::connection::stmt_cache::MaybeCached;
 use crate::mysql::{Mysql, MysqlType};
 use crate::result::QueryResult;
 use crate::row::*;

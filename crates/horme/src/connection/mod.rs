@@ -5,9 +5,7 @@ pub(crate) mod instrumentation;
     not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"),
     any(feature = "sqlite", feature = "postgres", feature = "mysql")
 ))]
-pub(crate) mod statement_cache;
-#[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
-pub mod statement_cache;
+pub(crate) mod stmt_cache;
 mod transaction_manager;
 
 use futures_util::Stream;

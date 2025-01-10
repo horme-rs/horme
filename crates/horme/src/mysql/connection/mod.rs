@@ -9,7 +9,7 @@ use self::stmt::Statement;
 use self::url::ConnectionOptions;
 use super::backend::Mysql;
 use crate::connection::instrumentation::{DebugQuery, DynInstrumentation, StrQueryHelper};
-use crate::connection::statement_cache::{MaybeCached, StatementCache};
+use crate::connection::stmt_cache::{MaybeCached, StatementCache};
 use crate::connection::*;
 use crate::expression::QueryMetadata;
 use crate::query_builder::bind_collector::RawBytesBindCollector;
@@ -19,7 +19,7 @@ use crate::RunQueryDsl;
 
 use crate::stmt_cache::{PrepareCallback, StmtCache};
 use crate::{AnsiTransactionManager, Connection, SimpleConnection};
-use horme::connection::statement_cache::{MaybeCached, StatementCacheKey};
+use horme::connection::stmt_cache::{MaybeCached, StatementCacheKey};
 use horme::connection::Instrumentation;
 use horme::connection::InstrumentationEvent;
 use horme::connection::StrQueryHelper;
@@ -480,7 +480,7 @@ impl PrepareCallback<Statement, MysqlType> for &'_ mut mysql_async::Conn {
         self,
         sql: &str,
         _metadata: &[MysqlType],
-        _is_for_cache: horme::connection::statement_cache::PrepareForCache,
+        _is_for_cache: horme::connection::stmt_cache::PrepareForCache,
     ) -> QueryResult<(Statement, Self)> {
         let s = self.prep(sql).await.map_err(ErrorHelper)?;
         Ok((s, self))

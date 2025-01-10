@@ -9,7 +9,7 @@ use std::ffi::CString;
 use std::fmt::Debug;use std::sync::Arc;
 use std::os::raw as libc;
 
-use statement_cache::PrepareForCache;
+use stmt_cache::PrepareForCache;
 
 use self::copy::{CopyFromSink, CopyToBuffer};
 use self::cursor::*;
@@ -19,7 +19,7 @@ use self::stmt::Statement;
 use crate::connection::instrumentation::{
     DebugQuery, DynInstrumentation, Instrumentation, StrQueryHelper,
 };
-use crate::connection::statement_cache::{MaybeCached, StatementCache};
+use crate::connection::stmt_cache::{MaybeCached, StatementCache};
 use crate::connection::*;
 use crate::expression::QueryMetadata;
 use crate::pg::metadata_lookup::{GetPgMetadataCache, PgMetadataCache};

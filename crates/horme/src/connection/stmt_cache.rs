@@ -108,7 +108,7 @@ use std::collections::HashMap;
 use std::hash::Hash;
 
 use horme::backend::Backend;
-use horme::connection::statement_cache::{MaybeCached, PrepareForCache, StatementCacheKey};
+use horme::connection::stmt_cache::{MaybeCached, PrepareForCache, StatementCacheKey};
 use horme::connection::Instrumentation;
 use horme::connection::InstrumentationEvent;
 use horme::QueryResult;

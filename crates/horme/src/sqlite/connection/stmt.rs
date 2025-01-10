@@ -2,7 +2,7 @@
 use super::bind_collector::{InternalSqliteBindValue, SqliteBindCollector};
 use super::raw::RawConnection;
 use super::sqlite_value::OwnedSqliteValue;
-use crate::connection::statement_cache::{MaybeCached, PrepareForCache};
+use crate::connection::stmt_cache::{MaybeCached, PrepareForCache};
 use crate::connection::Instrumentation;
 use crate::query_builder::{QueryFragment, QueryId};
 use crate::result::Error::DatabaseError;
