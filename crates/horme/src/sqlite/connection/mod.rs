@@ -268,73 +268,116 @@ impl SqliteConnection {
     ///
     /// This method will return an error if a transaction is already open.
     ///
+    /// **WARNING:** Canceling the returned future does currently **not**
+    /// close an already open transaction. You may end up with a connection
+    /// containing a dangling transaction.
+    ///
     /// # Example
     ///
     /// ```rust
-    /// # include!("../../doctest_setup.rs");
+    /// # include!("../doctest_setup.rs");
+    /// use diesel::result::Error;
+    /// use scoped_futures::ScopedFutureExt;
+    /// use diesel_async::{RunQueryDsl, AsyncConnection};
     /// #
-    /// # fn main() {
-    /// #     run_test().unwrap();
+    /// # #[tokio::main(flavor = "current_thread")]
+    /// # async fn main() {
+    /// #     run_test().await.unwrap();
     /// # }
     /// #
-    /// # fn run_test() -> QueryResult<()> {
-    /// #     let mut conn = SqliteConnection::establish(":memory:").unwrap();
-    /// conn.immediate_transaction(|conn| {
-    ///     // Do stuff in a transaction
+    /// # async fn run_test() -> QueryResult<()> {
+    /// #     use schema::users::dsl::*;
+    /// #     let conn = &mut connection_no_transaction().await;
+    /// conn.immediate_transaction(|conn| async move {
+    ///     diesel::insert_into(users)
+    ///         .values(name.eq("Ruby"))
+    ///         .execute(conn)
+    ///         .await?;
+    ///
+    ///     let all_names = users.select(name).load::<String>(conn).await?;
+    ///     assert_eq!(vec!["Sean", "Tess", "Ruby"], all_names);
+    ///
     ///     Ok(())
-    /// })
+    /// }.scope_boxed()).await
     /// # }
     /// ```
-    pub fn immediate_transaction<T, E, F>(&mut self, f: F) -> Result<T, E>
+    pub async fn immediate_transaction<'a, R, E, F>(&mut self, f: F) -> Result<R, E>
     where
-        F: FnOnce(&mut Self) -> Result<T, E>,
-        E: From<Error>,
+        F: for<'r> FnOnce(&'r mut Self) -> ScopedBoxFuture<'a, 'r, Result<R, E>> + Send + 'a,
+        E: From<diesel::result::Error> + Send + 'a,
+        R: Send + 'a,
     {
-        self.transaction_sql(f, "BEGIN IMMEDIATE")
+        self.transaction_sql(f, "BEGIN IMMEDIATE").await
     }
 
     /// Run a transaction with `BEGIN EXCLUSIVE`
     ///
     /// This method will return an error if a transaction is already open.
     ///
+    /// **WARNING:** Canceling the returned future does currently **not**
+    /// close an already open transaction. You may end up with a connection
+    /// containing a dangling transaction.
+    ///
     /// # Example
     ///
     /// ```rust
-    /// # include!("../../doctest_setup.rs");
+    /// # include!("../doctest_setup.rs");
+    /// use diesel::result::Error;
+    /// use scoped_futures::ScopedFutureExt;
+    /// use diesel_async::{RunQueryDsl, AsyncConnection};
     /// #
-    /// # fn main() {
-    /// #     run_test().unwrap();
+    /// # #[tokio::main(flavor = "current_thread")]
+    /// # async fn main() {
+    /// #     run_test().await.unwrap();
     /// # }
     /// #
-    /// # fn run_test() -> QueryResult<()> {
-    /// #     let mut conn = SqliteConnection::establish(":memory:").unwrap();
-    /// conn.exclusive_transaction(|conn| {
-    ///     // Do stuff in a transaction
+    /// # async fn run_test() -> QueryResult<()> {
+    /// #     use schema::users::dsl::*;
+    /// #     let conn = &mut connection_no_transaction().await;
+    /// conn.exclusive_transaction(|conn| async move {
+    ///     diesel::insert_into(users)
+    ///         .values(name.eq("Ruby"))
+    ///         .execute(conn)
+    ///         .await?;
+    ///
+    ///     let all_names = users.select(name).load::<String>(conn).await?;
+    ///     assert_eq!(vec!["Sean", "Tess", "Ruby"], all_names);
+    ///
     ///     Ok(())
-    /// })
+    /// }.scope_boxed()).await
     /// # }
     /// ```
-    pub fn exclusive_transaction<T, E, F>(&mut self, f: F) -> Result<T, E>
+    pub async fn exclusive_transaction<'a, R, E, F>(&mut self, f: F) -> Result<R, E>
     where
-        F: FnOnce(&mut Self) -> Result<T, E>,
-        E: From<Error>,
+        F: for<'r> FnOnce(&'r mut Self) -> ScopedBoxFuture<'a, 'r, Result<R, E>> + Send + 'a,
+        E: From<diesel::result::Error> + Send + 'a,
+        R: Send + 'a,
     {
-        self.transaction_sql(f, "BEGIN EXCLUSIVE")
+        self.transaction_sql(f, "BEGIN EXCLUSIVE").await
     }
 
-    fn transaction_sql<T, E, F>(&mut self, f: F, sql: &str) -> Result<T, E>
+    async fn transaction_sql<'a, R, E, F>(&mut self, f: F, sql: &'static str) -> Result<R, E>
     where
-        F: FnOnce(&mut Self) -> Result<T, E>,
-        E: From<Error>,
+        F: for<'r> FnOnce(&'r mut Self) -> ScopedBoxFuture<'a, 'r, Result<R, E>> + Send + 'a,
+        E: From<diesel::result::Error> + Send + 'a,
+        R: Send + 'a,
     {
-        AnsiTransactionManager::begin_transaction_sql(&mut *self, sql)?;
-        match f(&mut *self) {
+        self.spawn_blocking(|conn| AnsiTransactionManager::begin_transaction_sql(conn, sql))
+            .await?;
+
+        match f(&mut *self).await {
             Ok(value) => {
-                AnsiTransactionManager::commit_transaction(&mut *self)?;
+                SyncTransactionManagerWrapper::<AnsiTransactionManager>::commit_transaction(
+                    &mut *self,
+                )
+                .await?;
                 Ok(value)
             }
             Err(e) => {
-                AnsiTransactionManager::rollback_transaction(&mut *self)?;
+                SyncTransactionManagerWrapper::<AnsiTransactionManager>::rollback_transaction(
+                    &mut *self,
+                )
+                .await?;
                 Err(e)
             }
         }

@@ -1,38 +1,14 @@
-#![allow(dead_code)]
-use crate::backend::Backend;
-use crate::connection::{AnsiTransactionManager, TransactionManager};
-use crate::pg::Pg;
-use crate::prelude::*;
-use crate::query_builder::{AstPass, QueryBuilder, QueryFragment};
-use crate::result::Error;
-
-/// Used to build a transaction, specifying additional details.
-///
-/// This struct is returned by [`.build_transaction`].
-/// See the documentation for methods on this struct for usage examples.
-/// See [the PostgreSQL documentation for `SET TRANSACTION`][pg-docs]
-/// for details on the behavior of each option.
-///
-/// [`.build_transaction`]: PgConnection::build_transaction()
-/// [pg-docs]: https://www.postgresql.org/docs/current/static/sql-set-transaction.html
-#[allow(missing_debug_implementations)] // False positive. Connection isn't Debug.
-#[must_use = "Transaction builder does nothing unless you call `run` on it"]
-#[cfg(feature = "postgres_backend")]
-pub struct TransactionBuilder<'a, C> {
-    connection: &'a mut C,
-    isolation_level: Option<IsolationLevel>,
-    read_mode: Option<ReadMode>,
-    deferrable: Option<Deferrable>,
-}
+use crate::{AnsiTransactionManager, AsyncConnection, TransactionManager};
+use diesel::backend::Backend;
+use diesel::pg::Pg;
+use diesel::query_builder::{AstPass, QueryBuilder, QueryFragment};
+use diesel::QueryResult;
+use scoped_futures::ScopedBoxFuture;
 
 impl<'a, C> TransactionBuilder<'a, C>
 where
-    C: Connection<Backend = Pg, TransactionManager = AnsiTransactionManager>,
+    C: AsyncConnection<Backend = Pg, TransactionManager = AnsiTransactionManager>,
 {
-    /// Creates a new TransactionBuilder.
-    #[horme_macros::__horme_public_if(
-        feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
-    )]
     pub(crate) fn new(connection: &'a mut C) -> Self {
         Self {
             connection,
@@ -48,41 +24,44 @@ where
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// # use horme::sql_query;
+    /// # use diesel::sql_query;
+    /// use diesel_async::RunQueryDsl;
     /// #
-    /// # fn main() {
-    /// #     run_test().unwrap();
+    /// # #[tokio::main(flavor = "current_thread")]
+    /// # async fn main() {
+    /// #     run_test().await.unwrap();
     /// # }
     /// #
-    /// # table! {
+    /// # diesel::table! {
     /// #     users_for_read_only {
     /// #         id -> Integer,
     /// #         name -> Text,
     /// #     }
     /// # }
     /// #
-    /// # fn run_test() -> QueryResult<()> {
+    /// # async fn run_test() -> QueryResult<()> {
     /// #     use users_for_read_only::table as users;
     /// #     use users_for_read_only::columns::*;
-    /// #     let conn = &mut connection_no_transaction();
+    /// #     let conn = &mut connection_no_transaction().await;
     /// #     sql_query("CREATE TABLE IF NOT EXISTS users_for_read_only (
     /// #       id SERIAL PRIMARY KEY,
     /// #       name TEXT NOT NULL
-    /// #     )").execute(conn)?;
+    /// #     )").execute(conn).await?;
     /// conn.build_transaction()
     ///     .read_only()
-    ///     .run::<_, horme::result::Error, _>(|conn| {
-    ///         let read_attempt = users.select(name).load::<String>(conn);
+    ///     .run::<_, diesel::result::Error, _>(|conn| Box::pin(async move {
+    ///         let read_attempt = users.select(name).load::<String>(conn).await;
     ///         assert!(read_attempt.is_ok());
     ///
-    ///         let write_attempt = horme::insert_into(users)
+    ///         let write_attempt = diesel::insert_into(users)
     ///             .values(name.eq("Ruby"))
-    ///             .execute(conn);
+    ///             .execute(conn)
+    ///             .await;
     ///         assert!(write_attempt.is_err());
     ///
     ///         Ok(())
-    ///     })?;
-    /// #     sql_query("DROP TABLE users_for_read_only").execute(conn)?;
+    ///     }) as _).await?;
+    /// #     sql_query("DROP TABLE users_for_read_only").execute(conn).await?;
     /// #     Ok(())
     /// # }
     /// ```
@@ -100,36 +79,41 @@ where
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// # use horme::result::Error::RollbackTransaction;
-    /// # use horme::sql_query;
+    /// # use diesel::result::Error::RollbackTransaction;
+    /// # use diesel::sql_query;
+    /// use diesel_async::RunQueryDsl;
+    ///
     /// #
-    /// # fn main() {
-    /// #     assert_eq!(run_test(), Err(RollbackTransaction));
+    /// # #[tokio::main(flavor = "current_thread")]
+    /// # async fn main() {
+    /// #     assert_eq!(run_test().await, Err(RollbackTransaction));
     /// # }
     /// #
-    /// # fn run_test() -> QueryResult<()> {
+    /// # async fn run_test() -> QueryResult<()> {
     /// #     use schema::users::dsl::*;
-    /// #     let conn = &mut connection_no_transaction();
+    /// #     let conn = &mut connection_no_transaction().await;
     /// conn.build_transaction()
     ///     .read_write()
-    ///     .run(|conn| {
+    ///     .run(|conn| Box::pin( async move {
     /// #         sql_query("CREATE TABLE IF NOT EXISTS users (
     /// #             id SERIAL PRIMARY KEY,
     /// #             name TEXT NOT NULL
-    /// #         )").execute(conn)?;
-    ///         let read_attempt = users.select(name).load::<String>(conn);
+    /// #         )").execute(conn).await?;
+    ///         let read_attempt = users.select(name).load::<String>(conn).await;
     ///         assert!(read_attempt.is_ok());
     ///
-    ///         let write_attempt = horme::insert_into(users)
+    ///         let write_attempt = diesel::insert_into(users)
     ///             .values(name.eq("Ruby"))
-    ///             .execute(conn);
+    ///             .execute(conn)
+    ///             .await;
     ///         assert!(write_attempt.is_ok());
     ///
     /// #       Err(RollbackTransaction)
     /// #       /*
     ///         Ok(())
     /// #       */
-    ///     })
+    ///     }) as _)
+    ///     .await
     /// # }
     /// ```
     pub fn read_write(mut self) -> Self {
@@ -144,16 +128,18 @@ where
     /// ```rust
     /// # include!("../doctest_setup.rs");
     /// #
-    /// # fn main() {
-    /// #     run_test().unwrap();
+    /// # #[tokio::main(flavor = "current_thread")]
+    /// # async fn main() {
+    /// #     run_test().await.unwrap();
     /// # }
     /// #
-    /// # fn run_test() -> QueryResult<()> {
+    /// # async fn run_test() -> QueryResult<()> {
     /// #     use schema::users::dsl::*;
-    /// #     let conn = &mut connection_no_transaction();
+    /// #     let conn = &mut connection_no_transaction().await;
     /// conn.build_transaction()
     ///     .deferrable()
-    ///     .run(|conn| Ok(()))
+    ///     .run(|conn| Box::pin(async { Ok(()) }))
+    ///     .await
     /// # }
     /// ```
     pub fn deferrable(mut self) -> Self {
@@ -171,16 +157,18 @@ where
     /// ```rust
     /// # include!("../doctest_setup.rs");
     /// #
-    /// # fn main() {
-    /// #     run_test().unwrap();
+    /// # #[tokio::main(flavor = "current_thread")]
+    /// # async fn main() {
+    /// #     run_test().await.unwrap();
     /// # }
     /// #
-    /// # fn run_test() -> QueryResult<()> {
+    /// # async fn run_test() -> QueryResult<()> {
     /// #     use schema::users::dsl::*;
-    /// #     let conn = &mut connection_no_transaction();
+    /// #     let conn = &mut connection_no_transaction().await;
     /// conn.build_transaction()
     ///     .not_deferrable()
-    ///     .run(|conn| Ok(()))
+    ///     .run(|conn| Box::pin(async { Ok(()) }) as _)
+    ///     .await
     /// # }
     /// ```
     pub fn not_deferrable(mut self) -> Self {
@@ -198,16 +186,18 @@ where
     /// ```rust
     /// # include!("../doctest_setup.rs");
     /// #
-    /// # fn main() {
-    /// #     run_test().unwrap();
+    /// # #[tokio::main(flavor = "current_thread")]
+    /// # async fn main() {
+    /// #     run_test().await.unwrap();
     /// # }
     /// #
-    /// # fn run_test() -> QueryResult<()> {
+    /// # async fn run_test() -> QueryResult<()> {
     /// #     use schema::users::dsl::*;
-    /// #     let conn = &mut connection_no_transaction();
+    /// #     let conn = &mut connection_no_transaction().await;
     /// conn.build_transaction()
     ///     .read_committed()
-    ///     .run(|conn| Ok(()))
+    ///     .run(|conn| Box::pin(async { Ok(()) }) as _)
+    ///     .await
     /// # }
     /// ```
     pub fn read_committed(mut self) -> Self {
@@ -222,16 +212,18 @@ where
     /// ```rust
     /// # include!("../doctest_setup.rs");
     /// #
-    /// # fn main() {
-    /// #     run_test().unwrap();
+    /// # #[tokio::main(flavor = "current_thread")]
+    /// # async fn main() {
+    /// #     run_test().await.unwrap();
     /// # }
     /// #
-    /// # fn run_test() -> QueryResult<()> {
+    /// # async fn run_test() -> QueryResult<()> {
     /// #     use schema::users::dsl::*;
-    /// #     let conn = &mut connection_no_transaction();
+    /// #     let conn = &mut connection_no_transaction().await;
     /// conn.build_transaction()
     ///     .repeatable_read()
-    ///     .run(|conn| Ok(()))
+    ///     .run(|conn| Box::pin(async { Ok(()) }) as _)
+    ///     .await
     /// # }
     /// ```
     pub fn repeatable_read(mut self) -> Self {
@@ -246,16 +238,18 @@ where
     /// ```rust
     /// # include!("../doctest_setup.rs");
     /// #
-    /// # fn main() {
-    /// #     run_test().unwrap();
+    /// # #[tokio::main(flavor = "current_thread")]
+    /// # async fn main() {
+    /// #     run_test().await.unwrap();
     /// # }
     /// #
-    /// # fn run_test() -> QueryResult<()> {
+    /// # async fn run_test() -> QueryResult<()> {
     /// #     use schema::users::dsl::*;
-    /// #     let conn = &mut connection_no_transaction();
+    /// #     let conn = &mut connection_no_transaction().await;
     /// conn.build_transaction()
     ///     .serializable()
-    ///     .run(|conn| Ok(()))
+    ///     .run(|conn| Box::pin(async { Ok(()) }) as _)
+    ///     .await
     /// # }
     /// ```
     pub fn serializable(mut self) -> Self {
@@ -266,53 +260,39 @@ where
     /// Runs the given function inside of the transaction
     /// with the parameters given to this builder.
     ///
-    /// This function executes the provided closure `f` inside a database
-    /// transaction. If there is already an open transaction for the current
-    /// connection it will return an error. The connection is committed if
-    /// the closure returns `Ok(_)`, it will be rolled back if it returns `Err(_)`.
-    /// For both cases the original result value will be returned from this function.
+    /// Returns an error if the connection is already inside a transaction,
+    /// or if the transaction fails to commit or rollback
     ///
-    /// If the transaction fails to commit and requires a rollback according to Postgres,
-    /// (e.g. serialization failure) a rollback will be attempted.
-    /// If the rollback fails, the error will be returned in a
-    /// [`Error::RollbackErrorOnCommit`](crate::result::Error::RollbackErrorOnCommit),
-    /// from which you will be able to extract both the original commit error and
-    /// the rollback error.
-    /// In addition, the connection will be considered broken
-    /// as it contains a uncommitted unabortable open transaction. Any further
-    /// interaction with the transaction system will result in an returned error
-    /// in this case.
-    pub fn run<T, E, F>(&mut self, f: F) -> Result<T, E>
+    /// If the transaction fails to commit due to a `SerializationFailure` or a
+    /// `ReadOnlyTransaction` a rollback will be attempted. If the rollback succeeds,
+    /// the original error will be returned, otherwise the error generated by the rollback
+    /// will be returned. In the second case the connection should be considered broken
+    /// as it contains a uncommitted unabortable open transaction.
+    pub async fn run<'b, T, E, F>(&mut self, f: F) -> Result<T, E>
     where
-        F: FnOnce(&mut C) -> Result<T, E>,
-        E: From<Error>,
+        F: for<'r> FnOnce(&'r mut C) -> ScopedBoxFuture<'b, 'r, Result<T, E>> + Send + 'a,
+        T: 'b,
+        E: From<horme::result::Error> + 'b,
     {
         let mut query_builder = <Pg as Backend>::QueryBuilder::default();
         self.to_sql(&mut query_builder, &Pg)?;
         let sql = query_builder.finish();
 
-        AnsiTransactionManager::begin_transaction_sql(&mut *self.connection, &sql)?;
-        match f(&mut *self.connection) {
+        AnsiTransactionManager::begin_transaction_sql(&mut *self.connection, &sql).await?;
+        match f(&mut *self.connection).await {
             Ok(value) => {
-                AnsiTransactionManager::commit_transaction(&mut *self.connection)?;
+                AnsiTransactionManager::commit_transaction(&mut *self.connection).await?;
                 Ok(value)
             }
-            Err(user_error) => {
-                match AnsiTransactionManager::rollback_transaction(&mut *self.connection) {
-                    Ok(()) => Err(user_error),
-                    Err(Error::BrokenTransactionManager) => {
-                        // In this case we are probably more interested by the
-                        // original error, which likely caused this
-                        Err(user_error)
-                    }
-                    Err(rollback_error) => Err(rollback_error.into()),
-                }
+            Err(e) => {
+                AnsiTransactionManager::rollback_transaction(&mut *self.connection).await?;
+                Err(e)
             }
         }
     }
 }
 
-impl<C> QueryFragment<Pg> for TransactionBuilder<'_, C> {
+impl<'a, C> QueryFragment<Pg> for TransactionBuilder<'a, C> {
     fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, Pg>) -> QueryResult<()> {
         out.push_sql("BEGIN TRANSACTION");
         if let Some(ref isolation_level) = self.isolation_level {
@@ -379,58 +359,63 @@ impl QueryFragment<Pg> for Deferrable {
     }
 }
 
-#[test]
-fn test_transaction_builder_generates_correct_sql() {
-    extern crate dotenvy;
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-    macro_rules! assert_sql {
-        ($query:expr, $sql:expr) => {
-            let mut query_builder = <Pg as Backend>::QueryBuilder::default();
-            $query.to_sql(&mut query_builder, &Pg).unwrap();
-            let sql = query_builder.finish();
-            assert_eq!(sql, $sql);
-        };
+    #[tokio::test]
+    async fn test_transaction_builder_generates_correct_sql() {
+        macro_rules! assert_sql {
+            ($query:expr, $sql:expr) => {
+                let mut query_builder = <Pg as Backend>::QueryBuilder::default();
+                $query.to_sql(&mut query_builder, &Pg).unwrap();
+                let sql = query_builder.finish();
+                assert_eq!(sql, $sql);
+            };
+        }
+
+        let database_url =
+            dbg!(std::env::var("DATABASE_URL")
+                .expect("DATABASE_URL must be set in order to run tests"));
+        let mut conn = crate::AsyncPgConnection::establish(&database_url)
+            .await
+            .unwrap();
+
+        assert_sql!(conn.build_transaction(), "BEGIN TRANSACTION");
+        assert_sql!(
+            conn.build_transaction().read_only(),
+            "BEGIN TRANSACTION READ ONLY"
+        );
+        assert_sql!(
+            conn.build_transaction().read_write(),
+            "BEGIN TRANSACTION READ WRITE"
+        );
+        assert_sql!(
+            conn.build_transaction().deferrable(),
+            "BEGIN TRANSACTION DEFERRABLE"
+        );
+        assert_sql!(
+            conn.build_transaction().not_deferrable(),
+            "BEGIN TRANSACTION NOT DEFERRABLE"
+        );
+        assert_sql!(
+            conn.build_transaction().read_committed(),
+            "BEGIN TRANSACTION ISOLATION LEVEL READ COMMITTED"
+        );
+        assert_sql!(
+            conn.build_transaction().repeatable_read(),
+            "BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ"
+        );
+        assert_sql!(
+            conn.build_transaction().serializable(),
+            "BEGIN TRANSACTION ISOLATION LEVEL SERIALIZABLE"
+        );
+        assert_sql!(
+            conn.build_transaction()
+                .serializable()
+                .deferrable()
+                .read_only(),
+            "BEGIN TRANSACTION ISOLATION LEVEL SERIALIZABLE READ ONLY DEFERRABLE"
+        );
     }
-
-    let database_url = dotenvy::var("PG_DATABASE_URL")
-        .or_else(|_| dotenvy::var("DATABASE_URL"))
-        .expect("DATABASE_URL must be set in order to run tests");
-    let mut conn = PgConnection::establish(&database_url).unwrap();
-
-    assert_sql!(conn.build_transaction(), "BEGIN TRANSACTION");
-    assert_sql!(
-        conn.build_transaction().read_only(),
-        "BEGIN TRANSACTION READ ONLY"
-    );
-    assert_sql!(
-        conn.build_transaction().read_write(),
-        "BEGIN TRANSACTION READ WRITE"
-    );
-    assert_sql!(
-        conn.build_transaction().deferrable(),
-        "BEGIN TRANSACTION DEFERRABLE"
-    );
-    assert_sql!(
-        conn.build_transaction().not_deferrable(),
-        "BEGIN TRANSACTION NOT DEFERRABLE"
-    );
-    assert_sql!(
-        conn.build_transaction().read_committed(),
-        "BEGIN TRANSACTION ISOLATION LEVEL READ COMMITTED"
-    );
-    assert_sql!(
-        conn.build_transaction().repeatable_read(),
-        "BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ"
-    );
-    assert_sql!(
-        conn.build_transaction().serializable(),
-        "BEGIN TRANSACTION ISOLATION LEVEL SERIALIZABLE"
-    );
-    assert_sql!(
-        conn.build_transaction()
-            .serializable()
-            .deferrable()
-            .read_only(),
-        "BEGIN TRANSACTION ISOLATION LEVEL SERIALIZABLE READ ONLY DEFERRABLE"
-    );
 }
