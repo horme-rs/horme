@@ -122,7 +122,7 @@ impl CopyToMarker for CopyToOptions {
 /// [`load_raw`]: CopyToQuery::load_raw
 #[derive(Debug)]
 #[must_use = "`COPY TO` statements are only executed when calling `.load()` or `load_raw()`."]
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 pub struct CopyToQuery<T, O> {
     target: T,
     options: O,
@@ -576,7 +576,7 @@ where
 /// #    run_test().unwrap();
 /// # }
 /// ```
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 pub fn copy_to<T>(target: T) -> CopyToQuery<T, NotSet>
 where
     T: CopyTarget,

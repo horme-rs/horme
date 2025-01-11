@@ -17,7 +17,7 @@ mod foreign_derives {
     struct ByteArrayProxy([u8; 6]);
 }
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 impl FromSql<MacAddr, Pg> for [u8; 6] {
     fn from_sql(value: PgValue<'_>) -> deserialize::Result<Self> {
         value
@@ -27,7 +27,7 @@ impl FromSql<MacAddr, Pg> for [u8; 6] {
     }
 }
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 impl ToSql<MacAddr, Pg> for [u8; 6] {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Pg>) -> serialize::Result {
         out.write_all(&self[..])

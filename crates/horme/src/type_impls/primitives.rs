@@ -22,9 +22,9 @@ mod foreign_impls {
     struct BoolProxy(bool);
 
     #[derive(FromSqlRow)]
-    #[cfg_attr(feature = "mysql_backend", derive(AsExpression))]
+    #[cfg_attr(feature = "backend-mysql", derive(AsExpression))]
     #[horme(foreign_derive)]
-    #[cfg_attr(feature = "mysql_backend", horme(sql_type = crate::sql_types::TinyInt))]
+    #[cfg_attr(feature = "backend-mysql", horme(sql_type = crate::sql_types::TinyInt))]
     struct I8Proxy(i8);
 
     #[derive(AsExpression, FromSqlRow)]
@@ -44,37 +44,37 @@ mod foreign_impls {
 
     #[derive(FromSqlRow)]
     #[cfg_attr(
-        any(feature = "mysql_backend", feature = "postgres_backend"),
+        any(feature = "backend-mysql", feature = "backend-postgres"),
         derive(AsExpression)
     )]
     #[horme(foreign_derive)]
     #[cfg_attr(
-        feature = "mysql_backend",
+        feature = "backend-mysql",
         horme(sql_type = crate::sql_types::Unsigned<crate::sql_types::TinyInt>)
     )]
-    #[cfg_attr(feature = "postgres_backend", horme(foreign_derive, sql_type = crate::sql_types::CChar))]
+    #[cfg_attr(feature = "backend-postgres", horme(foreign_derive, sql_type = crate::sql_types::CChar))]
     struct U8Proxy(u8);
 
     #[derive(FromSqlRow)]
-    #[cfg_attr(feature = "mysql_backend", derive(AsExpression))]
+    #[cfg_attr(feature = "backend-mysql", derive(AsExpression))]
     #[horme(foreign_derive)]
-    #[cfg_attr(feature = "mysql_backend", horme(sql_type = crate::sql_types::Unsigned<SmallInt>))]
+    #[cfg_attr(feature = "backend-mysql", horme(sql_type = crate::sql_types::Unsigned<SmallInt>))]
     struct U16Proxy(u16);
 
     #[derive(FromSqlRow)]
     #[cfg_attr(
-        any(feature = "mysql_backend", feature = "postgres_backend"),
+        any(feature = "backend-mysql", feature = "backend-postgres"),
         derive(AsExpression)
     )]
     #[horme(foreign_derive)]
-    #[cfg_attr(feature = "mysql_backend", horme(sql_type = crate::sql_types::Unsigned<Integer>))]
-    #[cfg_attr(feature = "postgres_backend", horme(sql_type = crate::sql_types::Oid))]
+    #[cfg_attr(feature = "backend-mysql", horme(sql_type = crate::sql_types::Unsigned<Integer>))]
+    #[cfg_attr(feature = "backend-postgres", horme(sql_type = crate::sql_types::Oid))]
     struct U32Proxy(u32);
 
     #[derive(FromSqlRow)]
-    #[cfg_attr(feature = "mysql_backend", derive(AsExpression))]
+    #[cfg_attr(feature = "backend-mysql", derive(AsExpression))]
     #[horme(foreign_derive)]
-    #[cfg_attr(feature = "mysql_backend", horme(sql_type = crate::sql_types::Unsigned<BigInt>))]
+    #[cfg_attr(feature = "backend-mysql", horme(sql_type = crate::sql_types::Unsigned<BigInt>))]
     struct U64Proxy(u64);
 
     #[derive(AsExpression, FromSqlRow)]
@@ -93,7 +93,7 @@ mod foreign_impls {
     #[cfg_attr(feature = "sqlite", horme(sql_type = crate::sql_types::Date))]
     #[cfg_attr(feature = "sqlite", horme(sql_type = crate::sql_types::Time))]
     #[cfg_attr(feature = "sqlite", horme(sql_type = crate::sql_types::Timestamp))]
-    #[cfg_attr(feature = "postgres_backend", horme(sql_type = crate::sql_types::Citext))]
+    #[cfg_attr(feature = "backend-postgres", horme(sql_type = crate::sql_types::Citext))]
     struct StringProxy(String);
 
     #[derive(AsExpression)]
@@ -102,7 +102,7 @@ mod foreign_impls {
     #[cfg_attr(feature = "sqlite", horme(sql_type = crate::sql_types::Date))]
     #[cfg_attr(feature = "sqlite", horme(sql_type = crate::sql_types::Time))]
     #[cfg_attr(feature = "sqlite", horme(sql_type = crate::sql_types::Timestamp))]
-    #[cfg_attr(feature = "postgres_backend", horme(sql_type = crate::sql_types::Citext))]
+    #[cfg_attr(feature = "backend-postgres", horme(sql_type = crate::sql_types::Citext))]
     struct StrProxy(str);
 
     #[derive(FromSqlRow)]

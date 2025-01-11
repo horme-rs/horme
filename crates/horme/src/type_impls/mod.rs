@@ -3,8 +3,8 @@ mod decimal;
 #[cfg(all(
     feature = "serde_json",
     any(
-        feature = "postgres_backend",
-        feature = "mysql_backend",
+        feature = "backend-postgres",
+        feature = "backend-mysql",
         feature = "sqlite"
     )
 ))]

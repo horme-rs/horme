@@ -19,7 +19,6 @@ chrono = { workspace = true, optional = true, default-features = false, features
 libc = { workspace = true, optional = true }
 libsqlite3-sys = { workspace = true, optional = true, features = ["bundled_bindings"] }
 mysqlclient-sys = { workspace = true, optional = true }
-pq-sys = { workspace = true, optional = true }
 quickcheck = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 url = { workspace = true, optional = true }
@@ -43,10 +42,10 @@ tokio = { workspace = true, optional = true, features = ["rt", "rt-multi-thread"
 tokio-postgres = { workspace = true }
 
 [dev-dependencies]
-cfg-if = "1"
-dotenvy = "0.15"
-ipnetwork = ">=0.12.2, <0.21.0"
-quickcheck = "1.0.3"
+cfg-if = { workspace = true }
+dotenvy = { workspace = true }
+ipnetwork = { workspace = true }
+quickcheck = { workspace = true }
 
 [features]
 default = ["32-column-tables"]
@@ -57,14 +56,14 @@ huge-tables = ["64-column-tables"]
 32-column-tables = ["horme-macros/32-column-tables"]
 64-column-tables = ["32-column-tables", "horme-macros/64-column-tables"]
 128-column-tables = ["64-column-tables", "horme-macros/128-column-tables"]
-postgres = ["pq-sys", "postgres_backend", "tokio"]
+postgres = ["backend-postgres", "tokio"]
 sqlite = ["libsqlite3-sys", "horme-macros/sqlite", "time?/formatting", "time?/parsing"]
-mysql = ["mysqlclient-sys", "url", "percent-encoding", "bitflags", "mysql_backend", "tokio"]
+mysql = ["mysqlclient-sys", "url", "percent-encoding", "bitflags", "backend-mysql", "tokio"]
 network-address = ["ipnetwork", "libc"]
 ipnet-address = ["ipnet", "libc"]
 numeric = ["num-bigint", "bigdecimal", "num-traits", "num-integer"]
-postgres_backend = ["horme-macros/postgres", "bitflags", "byteorder", "itoa"]
-mysql_backend = ["horme-macros/mysql", "byteorder"]
+backend-postgres = ["horme-macros/postgres", "bitflags", "byteorder", "itoa"]
+backend-mysql = ["horme-macros/mysql", "byteorder"]
 returning_clauses_for_sqlite_3_35 = []
 i-implement-a-third-party-backend-and-opt-into-breaking-changes = []
 nightly-error-messages = []

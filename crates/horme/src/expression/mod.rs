@@ -71,7 +71,7 @@ pub(crate) mod dsl {
     #[doc(inline)]
     pub use super::sql_literal::sql;
 
-    #[cfg(feature = "postgres_backend")]
+    #[cfg(feature = "backend-postgres")]
     pub use crate::pg::expression::dsl::*;
 
     #[cfg(feature = "sqlite")]
@@ -89,7 +89,7 @@ pub(crate) mod dsl {
     /// The return type of [`date(expr)`](crate::dsl::date())
     pub type date<Expr> = super::functions::date_and_time::date<Expr>;
 
-    #[cfg(feature = "mysql_backend")]
+    #[cfg(feature = "backend-mysql")]
     pub use crate::mysql::query_builder::DuplicatedKeys;
 }
 
@@ -1054,5 +1054,5 @@ impl<QS, ST, DB, GB, IsAggregate> ValidGrouping<GB>
 // Only people who directly implement `AsExpressionList` would break, but I expect that to be
 // nobody.
 #[doc(hidden)]
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 pub use crate::pg::expression::array::IntoArrayExpression as AsExpressionList;

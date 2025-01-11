@@ -46,7 +46,7 @@ pub mod sql_types {
     /// [`FromSql`]: crate::deserialize::FromSql
     /// [`u32`]: https://doc.rust-lang.org/nightly/std/primitive.u32.html
     /// [`OID`]: https://www.postgresql.org/docs/current/datatype-oid.html
-    #[cfg(feature = "postgres_backend")]
+    #[cfg(feature = "backend-postgres")]
     #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
     #[horme(postgres_type(oid = 26, array_oid = 1018))]
     pub struct Oid;
@@ -103,7 +103,7 @@ pub mod sql_types {
         not(feature = "time"),
         doc = " [`time::OffsetDateTime`]: https://docs.rs/time/0.3.9/time/struct.OffsetDateTime.html"
     )]
-    #[cfg(feature = "postgres_backend")]
+    #[cfg(feature = "backend-postgres")]
     #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
     #[horme(postgres_type(oid = 1184, array_oid = 1185))]
     pub struct Timestamptz;
@@ -128,7 +128,7 @@ pub mod sql_types {
     /// [slice]: https://doc.rust-lang.org/nightly/std/primitive.slice.html
     /// [`Array`]: https://www.postgresql.org/docs/current/arrays.html
     #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-    #[cfg(feature = "postgres_backend")]
+    #[cfg(feature = "backend-postgres")]
     pub struct Array<ST: 'static>(ST);
 
     /// The [`Range`] SQL type.
@@ -158,7 +158,7 @@ pub mod sql_types {
     /// [`RangeToInclusive<T>`]: std::ops::RangeToInclusive
     /// [`Range`]: https://www.postgresql.org/docs/current/rangetypes.html
     #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-    #[cfg(feature = "postgres_backend")]
+    #[cfg(feature = "backend-postgres")]
     pub struct Range<ST: 'static>(ST);
 
     #[doc(hidden)]
@@ -193,7 +193,7 @@ pub mod sql_types {
     /// [slice]: https://doc.rust-lang.org/nightly/std/primitive.slice.html
     /// [`Multirange`]: https://www.postgresql.org/docs/current/rangetypes.html
     #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
-    #[cfg(feature = "postgres_backend")]
+    #[cfg(feature = "backend-postgres")]
     pub struct Multirange<ST: 'static>(ST);
 
     #[doc(hidden)]
@@ -213,7 +213,7 @@ pub mod sql_types {
     ///     'raise_exception' 'use_json_null' 'delete_key' 'return_target'
     /// used in functions jsonb_set_lax
     #[derive(Debug, Clone, Copy, QueryId, SqlType)]
-    #[cfg(feature = "postgres_backend")]
+    #[cfg(feature = "backend-postgres")]
     #[horme(postgres_type(name = "text"))]
     pub struct NullValueTreatmentEnum;
 
@@ -237,7 +237,7 @@ pub mod sql_types {
     /// This is a wrapper for [`RangeBound`] to represent range bounds: '[]', '(]', '[)', '()',
     /// used in functions int4range, int8range, numrange, tsrange, tstzrange, daterange.
     #[derive(Debug, Clone, Copy, QueryId, SqlType)]
-    #[cfg(feature = "postgres_backend")]
+    #[cfg(feature = "backend-postgres")]
     #[horme(postgres_type(name = "text"))]
     pub struct RangeBoundEnum;
 
@@ -295,21 +295,21 @@ pub mod sql_types {
     ///
     /// [`WriteTuple`]: super::super::super::serialize::WriteTuple
     /// [`Record`]: https://www.postgresql.org/docs/current/rowtypes.html
-    #[cfg(feature = "postgres_backend")]
+    #[cfg(feature = "backend-postgres")]
     #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
     #[horme(postgres_type(oid = 2249, array_oid = 2287))]
     pub struct Record<ST: 'static>(ST);
 
     /// Alias for [`SmallInt`](crate::sql_types::SmallInt)
-    #[cfg(feature = "postgres_backend")]
+    #[cfg(feature = "backend-postgres")]
     pub type SmallSerial = crate::sql_types::SmallInt;
 
     /// Alias for [`Integer`](crate::sql_types::Integer)
-    #[cfg(feature = "postgres_backend")]
+    #[cfg(feature = "backend-postgres")]
     pub type Serial = crate::sql_types::Integer;
 
     /// Alias for [`BigInt`](crate::sql_types::BigInt)
-    #[cfg(feature = "postgres_backend")]
+    #[cfg(feature = "backend-postgres")]
     pub type BigSerial = crate::sql_types::BigInt;
 
     /// The [`UUID`] SQL type. This type can only be used with `feature = "uuid"`
@@ -326,7 +326,7 @@ pub mod sql_types {
     /// [`FromSql`]: crate::deserialize::FromSql
     /// [Uuid]: https://docs.rs/uuid/*/uuid/struct.Uuid.html
     /// [`UUID`]: https://www.postgresql.org/docs/current/datatype-uuid.html
-    #[cfg(feature = "postgres_backend")]
+    #[cfg(feature = "backend-postgres")]
     #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
     #[horme(postgres_type(oid = 2950, array_oid = 2951))]
     pub struct Uuid;
@@ -381,7 +381,7 @@ pub mod sql_types {
     /// assert_eq!(Ok(Cents(123_456)), inserted_price);
     /// # }
     /// ```
-    #[cfg(feature = "postgres_backend")]
+    #[cfg(feature = "backend-postgres")]
     #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
     #[horme(postgres_type(oid = 790, array_oid = 791))]
     pub struct Money;
@@ -426,7 +426,7 @@ pub mod sql_types {
     /// #     Ok(())
     /// # }
     /// ```
-    #[cfg(feature = "postgres_backend")]
+    #[cfg(feature = "backend-postgres")]
     #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
     #[horme(postgres_type(oid = 829, array_oid = 1040))]
     pub struct MacAddr;
@@ -474,7 +474,7 @@ pub mod sql_types {
     /// #     Ok(())
     /// # }
     /// ```
-    #[cfg(feature = "postgres_backend")]
+    #[cfg(feature = "backend-postgres")]
     #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
     #[horme(postgres_type(oid = 774, array_oid = 775))]
     pub struct MacAddr8;
@@ -551,7 +551,7 @@ pub mod sql_types {
     /// # #[cfg(not(any(feature = "network-address", feature = "ipnet-address")))]
     /// # fn main() {}
     /// ```
-    #[cfg(feature = "postgres_backend")]
+    #[cfg(feature = "backend-postgres")]
     #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
     #[horme(postgres_type(oid = 869, array_oid = 1041))]
     pub struct Inet;
@@ -624,7 +624,7 @@ pub mod sql_types {
     /// # #[cfg(not(any(feature = "network-address", feature = "ipnet-address")))]
     /// # fn main() {}
     /// ```
-    #[cfg(feature = "postgres_backend")]
+    #[cfg(feature = "backend-postgres")]
     #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
     #[horme(postgres_type(oid = 650, array_oid = 651))]
     pub struct Cidr;
@@ -645,7 +645,7 @@ pub mod sql_types {
     /// [`"char"`]: https://www.postgresql.org/docs/current/datatype-character.html#DATATYPE-CHARACTER-SPECIAL-TABLE
     /// [setweight]: https://www.postgresql.org/docs/current/functions-textsearch.html
     /// [Do not use in user tables]: https://www.postgresql.org/docs/current/datatype-character.html#DATATYPE-CHARACTER-SPECIAL-TABLE
-    #[cfg(feature = "postgres_backend")]
+    #[cfg(feature = "backend-postgres")]
     #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
     #[horme(postgres_type(oid = 18, array_oid = 1002))]
     pub struct CChar;
@@ -666,7 +666,7 @@ pub mod sql_types {
     /// [`ToSql`]: crate::serialize::ToSql
     /// [`FromSql`]: crate::deserialize::FromSql
     /// [`Citext`]: https://www.postgresql.org/docs/current/citext.html
-    #[cfg(feature = "postgres_backend")]
+    #[cfg(feature = "backend-postgres")]
     #[derive(Debug, Clone, Copy, Default, QueryId, SqlType)]
     #[horme(postgres_type(name = "citext"))]
     pub struct Citext;

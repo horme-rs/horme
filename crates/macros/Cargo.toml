@@ -12,21 +12,18 @@ rust-version.workspace = true
 edition.workspace = true
 
 [dependencies]
-syn = { version = "2.0", features = ["extra-traits", "parsing", "derive", "fold", "full"] }
-quote = "1.0.9"
-proc-macro2 = "1.0.27"
+syn = { workspace = true, features = ["extra-traits", "parsing", "derive", "fold", "full"] }
+quote = { workspace = true }
+proc-macro2 = { workspace = true }
 horme-table-macro-syntax = { workspace = true }
-darling = "0.20"
-either = "1"
-heck = "0.4"
+darling = { workspace = true }
+either = { workspace = true }
+heck = { workspace = true }
 
 [dev-dependencies]
-cfg-if = "1"
-dotenvy = "0.15"
-
-[dev-dependencies.horme]
-version = "~0.2.0"
-path = "../horme"
+cfg-if = { workspace = true }
+dotenvy = { workspace = true }
+horme = { workspace = true }
 
 [lib]
 proc-macro = true

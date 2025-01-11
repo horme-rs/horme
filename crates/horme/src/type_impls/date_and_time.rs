@@ -31,20 +31,20 @@ mod chrono {
     #[horme(foreign_derive)]
     #[horme(sql_type = Timestamp)]
     #[cfg_attr(
-        feature = "postgres_backend",
+        feature = "backend-postgres",
         horme(sql_type = crate::sql_types::Timestamptz)
     )]
-    #[cfg_attr(feature = "mysql_backend", horme(sql_type = crate::sql_types::Datetime))]
+    #[cfg_attr(feature = "backend-mysql", horme(sql_type = crate::sql_types::Datetime))]
     struct NaiveDateTimeProxy(NaiveDateTime);
 
     #[derive(FromSqlRow)]
     #[horme(foreign_derive)]
     #[cfg_attr(
-        any(feature = "postgres_backend", feature = "sqlite"),
+        any(feature = "backend-postgres", feature = "sqlite"),
         derive(AsExpression)
     )]
     #[cfg_attr(
-        feature = "postgres_backend",
+        feature = "backend-postgres",
         horme(sql_type = crate::sql_types::Timestamptz)
     )]
     #[cfg_attr(feature = "sqlite", horme(sql_type = crate::sql_types::TimestamptzSqlite))]
@@ -78,27 +78,27 @@ mod time {
     #[horme(foreign_derive)]
     #[horme(sql_type = Timestamp)]
     #[cfg_attr(
-        feature = "postgres_backend",
+        feature = "backend-postgres",
         horme(sql_type = crate::sql_types::Timestamptz)
     )]
-    #[cfg_attr(feature = "mysql_backend", horme(sql_type = crate::sql_types::Datetime))]
+    #[cfg_attr(feature = "backend-mysql", horme(sql_type = crate::sql_types::Datetime))]
     struct NaiveDateTimeProxy(PrimitiveDateTime);
 
     #[derive(FromSqlRow)]
     #[horme(foreign_derive)]
     #[cfg_attr(
         any(
-            feature = "postgres_backend",
+            feature = "backend-postgres",
             feature = "sqlite",
-            feature = "mysql_backend"
+            feature = "backend-mysql"
         ),
         derive(AsExpression)
     )]
     #[cfg_attr(
-        feature = "postgres_backend",
+        feature = "backend-postgres",
         horme(sql_type = crate::sql_types::Timestamptz)
     )]
     #[cfg_attr(feature = "sqlite", horme(sql_type = crate::sql_types::TimestamptzSqlite))]
-    #[cfg_attr(feature = "mysql_backend", horme(sql_type = crate::sql_types::Datetime))]
+    #[cfg_attr(feature = "backend-mysql", horme(sql_type = crate::sql_types::Datetime))]
     struct DateTimeProxy(OffsetDateTime);
 }

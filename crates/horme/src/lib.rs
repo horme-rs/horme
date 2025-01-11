@@ -156,28 +156,25 @@
 //!   [dependencies]
 //!   libsqlite3-sys = { version = "0.29", features = ["bundled"] }
 //!   ```
-//! - `postgres`: This feature enables the horme postgres backend. This features implies `postgres_backend`
+//! - `postgres`: This feature enables the horme postgres backend. This features implies `backend-postgres`
 //!   Enabling this feature requires a compatible copy of `libpq` for your target architecture.
-//!   Alternatively, you can add `pq-sys` with the `bundled` feature as a dependency to your
-//!   crate so libpq will be bundled:
 //!   ```toml
 //!   [dependencies]
-//!   pq-sys = { version = "0.6", features = ["bundled"] }
 //!   openssl-sys = { version = "0.9.100", features = ["vendored"] }
 //!   ```
-//! - `mysql`: This feature enables the horme mysql backend. This feature implies `mysql_backend`.
+//! - `mysql`: This feature enables the horme mysql backend. This feature implies `backend-mysql`.
 //!   Enabling this feature requires a compatible copy of `libmysqlclient` for your target architecture.
 //!   Alternatively, you can add `mysqlclient-sys` with the `bundled` feature as a dependency to your
 //!   crate so libmysqlclient will be bundled:
 //!   ```toml
 //!   [dependencies]
 //!   mysqlclient-sys = { version = "0.4", features = ["bundled"] }
-//! - `postgres_backend`: This feature enables those parts of hormes postgres backend, that are not dependent
+//! - `backend-postgres`: This feature enables those parts of hormes postgres backend, that are not dependent
 //!   on `libpq`. Horme does not provide any connection implementation with only this feature enabled.
 //!   This feature can be used to implement a custom implementation of hormes `Connection` trait for the
 //!   postgres backend outside of horme itself, while reusing the existing query dsl extensions for the
 //!   postgres backend
-//! - `mysql_backend`: This feature enables those parts of hormes mysql backend, that are not dependent
+//! - `backend-mysql`: This feature enables those parts of hormes mysql backend, that are not dependent
 //!   on `libmysqlclient`. Horme does not provide any connection implementation with only this feature enabled.
 //!   This feature can be used to implement a custom implementation of hormes `Connection` trait for the
 //!   mysql backend outside of horme itself, while reusing the existing query dsl extensions for the
@@ -301,9 +298,9 @@ pub mod sql_types;
 pub mod migration;
 pub mod row;
 
-#[cfg(feature = "mysql_backend")]
+#[cfg(feature = "backend-mysql")]
 pub mod mysql;
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 pub mod pg;
 #[cfg(feature = "sqlite")]
 pub mod sqlite;
@@ -332,11 +329,11 @@ pub mod dsl {
     #[doc(inline)]
     pub use horme_macros::auto_type;
 
-    #[cfg(feature = "postgres_backend")]
+    #[cfg(feature = "backend-postgres")]
     #[doc(inline)]
     pub use crate::pg::expression::extensions::OnlyDsl;
 
-    #[cfg(feature = "postgres_backend")]
+    #[cfg(feature = "backend-postgres")]
     #[doc(inline)]
     pub use crate::pg::expression::extensions::TablesampleDsl;
 }
@@ -465,7 +462,7 @@ pub mod helper_types {
     pub type Distinct<Source> = <Source as DistinctDsl>::Output;
 
     /// Represents the return type of [`.distinct_on(expr)`](crate::prelude::QueryDsl::distinct_on)
-    #[cfg(feature = "postgres_backend")]
+    #[cfg(feature = "backend-postgres")]
     pub type DistinctOn<Source, Expr> = <Source as DistinctOnDsl<Expr>>::Output;
 
     /// Represents the return type of [`.single_value()`](SingleValueDsl::single_value)

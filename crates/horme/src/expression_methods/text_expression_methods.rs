@@ -156,8 +156,8 @@ mod private {
     impl TextOrNullableText for Text {}
     impl TextOrNullableText for Nullable<Text> {}
 
-    #[cfg(feature = "postgres_backend")]
+    #[cfg(feature = "backend-postgres")]
     impl TextOrNullableText for crate::pg::sql_types::Citext {}
-    #[cfg(feature = "postgres_backend")]
+    #[cfg(feature = "backend-postgres")]
     impl TextOrNullableText for Nullable<crate::pg::sql_types::Citext> {}
 }

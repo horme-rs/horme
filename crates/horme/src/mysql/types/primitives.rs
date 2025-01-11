@@ -44,7 +44,7 @@ fn f64_to_i64(f: f64) -> deserialize::Result<i64> {
     }
 }
 
-#[cfg(feature = "mysql_backend")]
+#[cfg(feature = "backend-mysql")]
 impl FromSql<SmallInt, Mysql> for i16 {
     fn from_sql(value: MysqlValue<'_>) -> deserialize::Result<Self> {
         match value.numeric_value()? {
@@ -75,7 +75,7 @@ impl FromSql<SmallInt, Mysql> for i16 {
     }
 }
 
-#[cfg(feature = "mysql_backend")]
+#[cfg(feature = "backend-mysql")]
 impl FromSql<Integer, Mysql> for i32 {
     fn from_sql(value: MysqlValue<'_>) -> deserialize::Result<Self> {
         match value.numeric_value()? {
@@ -106,7 +106,7 @@ impl FromSql<Integer, Mysql> for i32 {
     }
 }
 
-#[cfg(feature = "mysql_backend")]
+#[cfg(feature = "backend-mysql")]
 impl FromSql<BigInt, Mysql> for i64 {
     fn from_sql(value: MysqlValue<'_>) -> deserialize::Result<Self> {
         match value.numeric_value()? {
@@ -121,7 +121,7 @@ impl FromSql<BigInt, Mysql> for i64 {
     }
 }
 
-#[cfg(feature = "mysql_backend")]
+#[cfg(feature = "backend-mysql")]
 impl FromSql<Float, Mysql> for f32 {
     fn from_sql(value: MysqlValue<'_>) -> deserialize::Result<Self> {
         match value.numeric_value()? {
@@ -138,7 +138,7 @@ impl FromSql<Float, Mysql> for f32 {
     }
 }
 
-#[cfg(feature = "mysql_backend")]
+#[cfg(feature = "backend-mysql")]
 impl FromSql<Double, Mysql> for f64 {
     fn from_sql(value: MysqlValue<'_>) -> deserialize::Result<Self> {
         match value.numeric_value()? {
@@ -158,7 +158,7 @@ impl FromSql<Double, Mysql> for f64 {
 /// impl in terms of `String`, but don't want to allocate. We have to return a
 /// raw pointer instead of a reference with a lifetime due to the structure of
 /// `FromSql`
-#[cfg(feature = "mysql_backend")]
+#[cfg(feature = "backend-mysql")]
 impl FromSql<Text, Mysql> for *const str {
     fn from_sql(value: MysqlValue<'_>) -> deserialize::Result<Self> {
         let string = str::from_utf8(value.as_bytes())?;
@@ -166,7 +166,7 @@ impl FromSql<Text, Mysql> for *const str {
     }
 }
 
-#[cfg(feature = "mysql_backend")]
+#[cfg(feature = "backend-mysql")]
 impl Queryable<Text, Mysql> for *const str {
     type Row = Self;
 
@@ -180,14 +180,14 @@ impl Queryable<Text, Mysql> for *const str {
 /// impl in terms of `Vec<u8>`, but don't want to allocate. We have to return a
 /// raw pointer instead of a reference with a lifetime due to the structure of
 /// `FromSql`
-#[cfg(feature = "mysql_backend")]
+#[cfg(feature = "backend-mysql")]
 impl FromSql<Binary, Mysql> for *const [u8] {
     fn from_sql(value: MysqlValue<'_>) -> deserialize::Result<Self> {
         Ok(value.as_bytes() as *const [u8])
     }
 }
 
-#[cfg(feature = "mysql_backend")]
+#[cfg(feature = "backend-mysql")]
 impl Queryable<Binary, Mysql> for *const [u8] {
     type Row = Self;
 

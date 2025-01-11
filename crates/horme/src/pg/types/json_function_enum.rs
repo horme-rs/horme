@@ -5,7 +5,7 @@ use crate::pg::Pg;
 use crate::serialize::{self, IsNull, Output, ToSql};
 use crate::sql_types::*;
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 impl ToSql<NullValueTreatmentEnum, Pg> for NullValueTreatment {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Pg>) -> serialize::Result {
         let literal = match self {

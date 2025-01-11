@@ -18,7 +18,7 @@ fn pg_epoch() -> NaiveDateTime {
         .expect("This is a valid input")
 }
 
-#[cfg(all(feature = "chrono", feature = "postgres_backend"))]
+#[cfg(all(feature = "chrono", feature = "backend-postgres"))]
 impl FromSql<Timestamp, Pg> for NaiveDateTime {
     fn from_sql(bytes: PgValue<'_>) -> deserialize::Result<Self> {
         let PgTimestamp(offset) = FromSql::<Timestamp, Pg>::from_sql(bytes)?;
@@ -32,7 +32,7 @@ impl FromSql<Timestamp, Pg> for NaiveDateTime {
     }
 }
 
-#[cfg(all(feature = "chrono", feature = "postgres_backend"))]
+#[cfg(all(feature = "chrono", feature = "backend-postgres"))]
 impl ToSql<Timestamp, Pg> for NaiveDateTime {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Pg>) -> serialize::Result {
         let time = match (self.signed_duration_since(pg_epoch())).num_microseconds() {
@@ -47,28 +47,28 @@ impl ToSql<Timestamp, Pg> for NaiveDateTime {
     }
 }
 
-#[cfg(all(feature = "chrono", feature = "postgres_backend"))]
+#[cfg(all(feature = "chrono", feature = "backend-postgres"))]
 impl FromSql<Timestamptz, Pg> for NaiveDateTime {
     fn from_sql(bytes: PgValue<'_>) -> deserialize::Result<Self> {
         FromSql::<Timestamp, Pg>::from_sql(bytes)
     }
 }
 
-#[cfg(all(feature = "chrono", feature = "postgres_backend"))]
+#[cfg(all(feature = "chrono", feature = "backend-postgres"))]
 impl ToSql<Timestamptz, Pg> for NaiveDateTime {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Pg>) -> serialize::Result {
         ToSql::<Timestamp, Pg>::to_sql(self, out)
     }
 }
 
-#[cfg(all(feature = "chrono", feature = "postgres_backend"))]
+#[cfg(all(feature = "chrono", feature = "backend-postgres"))]
 impl Defaultable for NaiveDateTime {
     fn default_value() -> Self {
         Self::default()
     }
 }
 
-#[cfg(all(feature = "chrono", feature = "postgres_backend"))]
+#[cfg(all(feature = "chrono", feature = "backend-postgres"))]
 impl FromSql<Timestamptz, Pg> for DateTime<Utc> {
     fn from_sql(bytes: PgValue<'_>) -> deserialize::Result<Self> {
         let naive_date_time = <NaiveDateTime as FromSql<Timestamptz, Pg>>::from_sql(bytes)?;
@@ -76,14 +76,14 @@ impl FromSql<Timestamptz, Pg> for DateTime<Utc> {
     }
 }
 
-#[cfg(all(feature = "chrono", feature = "postgres_backend"))]
+#[cfg(all(feature = "chrono", feature = "backend-postgres"))]
 impl Defaultable for DateTime<Utc> {
     fn default_value() -> Self {
         Self::default()
     }
 }
 
-#[cfg(all(feature = "chrono", feature = "postgres_backend"))]
+#[cfg(all(feature = "chrono", feature = "backend-postgres"))]
 impl FromSql<Timestamptz, Pg> for DateTime<Local> {
     fn from_sql(bytes: PgValue<'_>) -> deserialize::Result<Self> {
         let naive_date_time = <NaiveDateTime as FromSql<Timestamptz, Pg>>::from_sql(bytes)?;
@@ -91,14 +91,14 @@ impl FromSql<Timestamptz, Pg> for DateTime<Local> {
     }
 }
 
-#[cfg(all(feature = "chrono", feature = "postgres_backend"))]
+#[cfg(all(feature = "chrono", feature = "backend-postgres"))]
 impl Defaultable for DateTime<Local> {
     fn default_value() -> Self {
         Self::default()
     }
 }
 
-#[cfg(all(feature = "chrono", feature = "postgres_backend"))]
+#[cfg(all(feature = "chrono", feature = "backend-postgres"))]
 impl<TZ: TimeZone> ToSql<Timestamptz, Pg> for DateTime<TZ> {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Pg>) -> serialize::Result {
         ToSql::<Timestamptz, Pg>::to_sql(&self.naive_utc(), &mut out.reborrow())
@@ -109,7 +109,7 @@ fn midnight() -> NaiveTime {
     NaiveTime::from_hms_opt(0, 0, 0).expect("This is a valid hms spec")
 }
 
-#[cfg(all(feature = "chrono", feature = "postgres_backend"))]
+#[cfg(all(feature = "chrono", feature = "backend-postgres"))]
 impl ToSql<Time, Pg> for NaiveTime {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Pg>) -> serialize::Result {
         let duration = self.signed_duration_since(midnight());
@@ -120,7 +120,7 @@ impl ToSql<Time, Pg> for NaiveTime {
     }
 }
 
-#[cfg(all(feature = "chrono", feature = "postgres_backend"))]
+#[cfg(all(feature = "chrono", feature = "backend-postgres"))]
 impl FromSql<Time, Pg> for NaiveTime {
     fn from_sql(bytes: PgValue<'_>) -> deserialize::Result<Self> {
         let PgTime(offset) = FromSql::<Time, Pg>::from_sql(bytes)?;
@@ -133,7 +133,7 @@ fn pg_epoch_date() -> NaiveDate {
     NaiveDate::from_ymd_opt(2000, 1, 1).expect("This is in supported range of chrono dates")
 }
 
-#[cfg(all(feature = "chrono", feature = "postgres_backend"))]
+#[cfg(all(feature = "chrono", feature = "backend-postgres"))]
 impl ToSql<Date, Pg> for NaiveDate {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Pg>) -> serialize::Result {
         let days_since_epoch = self.signed_duration_since(pg_epoch_date()).num_days();
@@ -141,7 +141,7 @@ impl ToSql<Date, Pg> for NaiveDate {
     }
 }
 
-#[cfg(all(feature = "chrono", feature = "postgres_backend"))]
+#[cfg(all(feature = "chrono", feature = "backend-postgres"))]
 impl FromSql<Date, Pg> for NaiveDate {
     fn from_sql(bytes: PgValue<'_>) -> deserialize::Result<Self> {
         let PgDate(offset) = FromSql::<Date, Pg>::from_sql(bytes)?;
@@ -160,7 +160,7 @@ impl FromSql<Date, Pg> for NaiveDate {
     }
 }
 
-#[cfg(all(feature = "chrono", feature = "postgres_backend"))]
+#[cfg(all(feature = "chrono", feature = "backend-postgres"))]
 impl Defaultable for NaiveDate {
     fn default_value() -> Self {
         Self::default()
@@ -171,7 +171,7 @@ const DAYS_PER_MONTH: i32 = 30;
 const SECONDS_PER_DAY: i64 = 60 * 60 * 24;
 const MICROSECONDS_PER_SECOND: i64 = 1_000_000;
 
-#[cfg(all(feature = "chrono", feature = "postgres_backend"))]
+#[cfg(all(feature = "chrono", feature = "backend-postgres"))]
 impl ToSql<Interval, Pg> for Duration {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Pg>) -> serialize::Result {
         let microseconds: i64 = if let Some(v) = self.num_microseconds() {
@@ -196,7 +196,7 @@ impl ToSql<Interval, Pg> for Duration {
     }
 }
 
-#[cfg(all(feature = "chrono", feature = "postgres_backend"))]
+#[cfg(all(feature = "chrono", feature = "backend-postgres"))]
 impl FromSql<Interval, Pg> for Duration {
     fn from_sql(bytes: PgValue<'_>) -> deserialize::Result<Self> {
         let interval: PgInterval = FromSql::<Interval, Pg>::from_sql(bytes)?;

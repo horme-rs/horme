@@ -17,7 +17,7 @@ use crate::sql_types::{Date, Time, Timestamp, Timestamptz};
 // Postgres timestamps start from January 1st 2000.
 const PG_EPOCH: PrimitiveDateTime = datetime!(2000-1-1 0:00:00);
 
-#[cfg(all(feature = "time", feature = "postgres_backend"))]
+#[cfg(all(feature = "time", feature = "backend-postgres"))]
 impl FromSql<Timestamp, Pg> for PrimitiveDateTime {
     fn from_sql(bytes: PgValue<'_>) -> deserialize::Result<Self> {
         let PgTimestamp(offset) = FromSql::<Timestamp, Pg>::from_sql(bytes)?;
@@ -31,7 +31,7 @@ impl FromSql<Timestamp, Pg> for PrimitiveDateTime {
     }
 }
 
-#[cfg(all(feature = "time", feature = "postgres_backend"))]
+#[cfg(all(feature = "time", feature = "backend-postgres"))]
 impl ToSql<Timestamp, Pg> for PrimitiveDateTime {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Pg>) -> serialize::Result {
         let micros = (*self - PG_EPOCH).whole_microseconds();
@@ -43,28 +43,28 @@ impl ToSql<Timestamp, Pg> for PrimitiveDateTime {
     }
 }
 
-#[cfg(all(feature = "time", feature = "postgres_backend"))]
+#[cfg(all(feature = "time", feature = "backend-postgres"))]
 impl FromSql<Timestamptz, Pg> for PrimitiveDateTime {
     fn from_sql(bytes: PgValue<'_>) -> deserialize::Result<Self> {
         FromSql::<Timestamp, Pg>::from_sql(bytes)
     }
 }
 
-#[cfg(all(feature = "time", feature = "postgres_backend"))]
+#[cfg(all(feature = "time", feature = "backend-postgres"))]
 impl ToSql<Timestamptz, Pg> for PrimitiveDateTime {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Pg>) -> serialize::Result {
         ToSql::<Timestamp, Pg>::to_sql(self, out)
     }
 }
 
-#[cfg(all(feature = "time", feature = "postgres_backend"))]
+#[cfg(all(feature = "time", feature = "backend-postgres"))]
 impl Defaultable for PrimitiveDateTime {
     fn default_value() -> Self {
         PG_EPOCH
     }
 }
 
-#[cfg(all(feature = "time", feature = "postgres_backend"))]
+#[cfg(all(feature = "time", feature = "backend-postgres"))]
 impl FromSql<Timestamptz, Pg> for OffsetDateTime {
     fn from_sql(bytes: PgValue<'_>) -> deserialize::Result<Self> {
         let primitive_date_time = <PrimitiveDateTime as FromSql<Timestamptz, Pg>>::from_sql(bytes)?;
@@ -72,7 +72,7 @@ impl FromSql<Timestamptz, Pg> for OffsetDateTime {
     }
 }
 
-#[cfg(all(feature = "time", feature = "postgres_backend"))]
+#[cfg(all(feature = "time", feature = "backend-postgres"))]
 impl ToSql<Timestamptz, Pg> for OffsetDateTime {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Pg>) -> serialize::Result {
         let as_utc = self.to_offset(UtcOffset::UTC);
@@ -81,14 +81,14 @@ impl ToSql<Timestamptz, Pg> for OffsetDateTime {
     }
 }
 
-#[cfg(all(feature = "time", feature = "postgres_backend"))]
+#[cfg(all(feature = "time", feature = "backend-postgres"))]
 impl Defaultable for OffsetDateTime {
     fn default_value() -> Self {
         datetime!(2000-01-01 0:00:00 UTC)
     }
 }
 
-#[cfg(all(feature = "time", feature = "postgres_backend"))]
+#[cfg(all(feature = "time", feature = "backend-postgres"))]
 impl ToSql<Time, Pg> for NaiveTime {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Pg>) -> serialize::Result {
         let duration = *self - NaiveTime::MIDNIGHT;
@@ -99,7 +99,7 @@ impl ToSql<Time, Pg> for NaiveTime {
     }
 }
 
-#[cfg(all(feature = "time", feature = "postgres_backend"))]
+#[cfg(all(feature = "time", feature = "backend-postgres"))]
 impl FromSql<Time, Pg> for NaiveTime {
     fn from_sql(bytes: PgValue<'_>) -> deserialize::Result<Self> {
         let PgTime(offset) = FromSql::<Time, Pg>::from_sql(bytes)?;
@@ -110,7 +110,7 @@ impl FromSql<Time, Pg> for NaiveTime {
 
 const PG_EPOCH_DATE: NaiveDate = date!(2000 - 1 - 1);
 
-#[cfg(all(feature = "time", feature = "postgres_backend"))]
+#[cfg(all(feature = "time", feature = "backend-postgres"))]
 impl ToSql<Date, Pg> for NaiveDate {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Pg>) -> serialize::Result {
         let days_since_epoch = (*self - PG_EPOCH_DATE).whole_days();
@@ -118,7 +118,7 @@ impl ToSql<Date, Pg> for NaiveDate {
     }
 }
 
-#[cfg(all(feature = "time", feature = "postgres_backend"))]
+#[cfg(all(feature = "time", feature = "backend-postgres"))]
 impl FromSql<Date, Pg> for NaiveDate {
     fn from_sql(bytes: PgValue<'_>) -> deserialize::Result<Self> {
         let PgDate(offset) = FromSql::<Date, Pg>::from_sql(bytes)?;
@@ -133,7 +133,7 @@ impl FromSql<Date, Pg> for NaiveDate {
     }
 }
 
-#[cfg(all(feature = "time", feature = "postgres_backend"))]
+#[cfg(all(feature = "time", feature = "backend-postgres"))]
 impl Defaultable for NaiveDate {
     fn default_value() -> Self {
         PG_EPOCH_DATE

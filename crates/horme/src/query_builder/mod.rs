@@ -126,13 +126,13 @@ pub(crate) use self::select_statement::SelectStatement;
 
 pub(crate) use self::insert_statement::ColumnList;
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 pub use crate::pg::query_builder::only::Only;
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 pub use crate::pg::query_builder::tablesample::{Tablesample, TablesampleMethod};
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 pub(crate) use self::bind_collector::ByteWrapper;
 use crate::backend::Backend;
 use crate::result::QueryResult;

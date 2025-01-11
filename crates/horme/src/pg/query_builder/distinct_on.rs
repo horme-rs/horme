@@ -13,7 +13,7 @@ use horme::query_builder::order_clause::OrderClause;
 
 /// Represents `DISTINCT ON (...)`
 #[derive(Debug, Clone, Copy, QueryId)]
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 pub struct DistinctOnClause<T>(pub(crate) T);
 
 impl<T> ValidOrderingForDistinct<DistinctOnClause<T>> for NoOrderClause {}

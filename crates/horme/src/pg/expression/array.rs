@@ -60,7 +60,7 @@ where
 
 /// Return type of [`array(tuple_or_subselect)`](super::dsl::array)
 #[allow(non_camel_case_types)]
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 pub type array<ST, T> = <T as IntoArrayExpression<ST>>::ArrayExpression;
 
 /// Trait for types which can be converted into an expression of type `Array`

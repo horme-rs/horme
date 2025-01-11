@@ -16,7 +16,7 @@ use crate::prelude::*;
 /// Custom implementations of `Connection<Backend = Pg>` should not implement this trait directly.
 /// Instead `GetPgMetadataCache` should be implemented, afterwards the generic implementation will provide
 /// the necessary functions to perform the type lookup.
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 pub trait PgMetadataLookup {
     /// Determine the type metadata for the given `type_name`
     ///

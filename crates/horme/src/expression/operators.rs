@@ -794,7 +794,7 @@ where
             allowed for all backends"
 )]
 #[cfg_attr(
-    feature = "postgres_backend",
+    feature = "backend-postgres",
     diagnostic::on_unimplemented(
         note = "Expressions of the type `horme::sql_types::Binary` and `horme::sql_types::Nullable<Binary>` are \n\
             allowed for the PostgreSQL backend"
@@ -804,7 +804,7 @@ pub trait LikeIsAllowedForType<ST>: Backend {}
 
 impl<DB> LikeIsAllowedForType<crate::sql_types::Text> for DB where DB: Backend {}
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 impl LikeIsAllowedForType<crate::pg::sql_types::Citext> for crate::pg::Pg {}
 
 impl<T, DB> LikeIsAllowedForType<crate::sql_types::Nullable<T>> for DB where

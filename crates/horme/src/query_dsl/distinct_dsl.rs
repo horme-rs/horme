@@ -1,5 +1,5 @@
 use crate::dsl;
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 use crate::expression::SelectableExpression;
 use crate::expression::TypedExpressionType;
 use crate::expression::ValidGrouping;
@@ -43,7 +43,7 @@ where
 /// to call `distinct_on` from generic code.
 ///
 /// [`QueryDsl`]: crate::QueryDsl
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 pub trait DistinctOnDsl<Selection> {
     /// The type returned by `.distinct_on`
     type Output;
@@ -52,7 +52,7 @@ pub trait DistinctOnDsl<Selection> {
     fn distinct_on(self, selection: Selection) -> dsl::DistinctOn<Self, Selection>;
 }
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 impl<T, Selection> DistinctOnDsl<Selection> for T
 where
     Selection: SelectableExpression<T>,

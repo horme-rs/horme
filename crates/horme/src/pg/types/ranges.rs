@@ -27,7 +27,7 @@ bitflags::bitflags! {
 
 macro_rules! range_as_expression {
     ($ty:ty; $sql_type:ty) => {
-        #[cfg(feature = "postgres_backend")]
+        #[cfg(feature = "backend-postgres")]
         // this simplifies the macro implementation
         // as some macro calls use this lifetime
         #[allow(clippy::extra_unused_lifetimes)]
@@ -71,7 +71,7 @@ range_as_expression!(&'a std::ops::RangeTo<T>; Range<ST>);
 range_as_expression!(std::ops::RangeTo<T>; Nullable<Range<ST>>);
 range_as_expression!(&'a std::ops::RangeTo<T>; Nullable<Range<ST>>);
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 impl<T, ST> FromSql<Range<ST>, Pg> for (Bound<T>, Bound<T>)
 where
     T: FromSql<ST, Pg> + Defaultable,
@@ -114,7 +114,7 @@ where
     }
 }
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 impl<T, ST> Queryable<Range<ST>, Pg> for (Bound<T>, Bound<T>)
 where
     T: FromSql<ST, Pg> + Defaultable,
@@ -126,7 +126,7 @@ where
     }
 }
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 fn to_sql<ST, T>(
     start: Bound<&T>,
     end: Bound<&T>,
@@ -179,7 +179,7 @@ where
     Ok(IsNull::No)
 }
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 impl<ST, T> ToSql<Range<ST>, Pg> for (Bound<T>, Bound<T>)
 where
     T: ToSql<ST, Pg>,
@@ -192,7 +192,7 @@ where
 use std::ops::RangeBounds;
 macro_rules! range_std_to_sql {
     ($ty:ty) => {
-        #[cfg(feature = "postgres_backend")]
+        #[cfg(feature = "backend-postgres")]
         impl<ST, T> ToSql<Range<ST>, Pg> for $ty
         where
             ST: 'static,
@@ -213,7 +213,7 @@ range_std_to_sql!(std::ops::RangeToInclusive<T>);
 
 macro_rules! range_to_sql_nullable {
     ($ty:ty) => {
-        #[cfg(feature = "postgres_backend")]
+        #[cfg(feature = "backend-postgres")]
         impl<ST, T> ToSql<Nullable<Range<ST>>, Pg> for $ty
         where
             ST: 'static,
@@ -232,14 +232,14 @@ range_to_sql_nullable!(std::ops::RangeFrom<T>);
 range_to_sql_nullable!(std::ops::RangeTo<T>);
 range_to_sql_nullable!(std::ops::RangeToInclusive<T>);
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 impl HasSqlType<Int4range> for Pg {
     fn metadata(_: &mut Self::MetadataLookup) -> PgTypeMetadata {
         PgTypeMetadata::new(3904, 3905)
     }
 }
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 impl HasSqlType<Numrange> for Pg {
     fn metadata(_: &mut Self::MetadataLookup) -> PgTypeMetadata {
         PgTypeMetadata::new(3906, 3907)
@@ -252,28 +252,28 @@ impl HasSqlType<Tsrange> for Pg {
     }
 }
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 impl HasSqlType<Tstzrange> for Pg {
     fn metadata(_: &mut Self::MetadataLookup) -> PgTypeMetadata {
         PgTypeMetadata::new(3910, 3911)
     }
 }
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 impl HasSqlType<Daterange> for Pg {
     fn metadata(_: &mut Self::MetadataLookup) -> PgTypeMetadata {
         PgTypeMetadata::new(3912, 3913)
     }
 }
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 impl HasSqlType<Int8range> for Pg {
     fn metadata(_: &mut Self::MetadataLookup) -> PgTypeMetadata {
         PgTypeMetadata::new(3926, 3927)
     }
 }
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 impl ToSql<RangeBoundEnum, Pg> for RangeBound {
     fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Pg>) -> serialize::Result {
         let literal = match self {

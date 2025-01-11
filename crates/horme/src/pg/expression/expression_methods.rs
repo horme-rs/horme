@@ -18,7 +18,7 @@ use crate::sql_types::{Array, Inet, Integer, Range, SqlType, Text, VarChar};
 use crate::EscapeExpressionMethods;
 
 /// PostgreSQL specific methods which are present on all expressions.
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 pub trait PgExpressionMethods: Expression + Sized {
     /// Creates a PostgreSQL `IS NOT DISTINCT FROM` expression.
     ///
@@ -163,7 +163,7 @@ pub trait PgExpressionMethods: Expression + Sized {
 impl<T: Expression> PgExpressionMethods for T {}
 
 /// PostgreSQL specific methods present on timestamp expressions.
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 pub trait PgTimestampExpressionMethods: Expression + Sized {
     /// Creates a PostgreSQL "AT TIME ZONE" expression.
     ///
@@ -232,7 +232,7 @@ pub trait PgTimestampExpressionMethods: Expression + Sized {
 impl<T: Expression> PgTimestampExpressionMethods for T where T::SqlType: DateTimeLike {}
 
 /// PostgreSQL specific methods present on array expressions.
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 pub trait PgArrayExpressionMethods: Expression + Sized {
     /// Creates a PostgreSQL `&&` expression.
     ///
@@ -516,7 +516,7 @@ where
 /// This trait is only implemented for `Asc` and `Desc`. Although `.asc` is
 /// implicit if no order is given, you will need to call `.asc()` explicitly in
 /// order to call these methods.
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 pub trait PgSortExpressionMethods: Sized {
     /// Specify that nulls should come before other values in this ordering.
     ///
@@ -619,7 +619,7 @@ impl<T> PgSortExpressionMethods for Asc<T> {}
 impl<T> PgSortExpressionMethods for Desc<T> {}
 
 /// PostgreSQL specific methods present on text expressions.
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 pub trait PgTextExpressionMethods: Expression + Sized {
     /// Creates a  PostgreSQL `ILIKE` expression
     ///
@@ -1106,7 +1106,7 @@ impl<T, U> EscapeExpressionMethods for Grouped<NotSimilarTo<T, U>> {
 }
 
 /// PostgreSQL specific methods present on range expressions.
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 pub trait PgRangeExpressionMethods: Expression + Sized {
     /// Creates a PostgreSQL `@>` expression.
     ///
@@ -1986,7 +1986,7 @@ where
 }
 
 /// PostgreSQL specific methods present between CIDR/INET expressions
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 pub trait PgNetExpressionMethods: Expression + Sized {
     /// Creates a PostgreSQL `>>` expression.
     ///
@@ -2457,7 +2457,7 @@ where
 }
 
 /// PostgreSQL specific methods present on JSONB expressions.
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 pub trait PgJsonbExpressionMethods: Expression + Sized {
     /// Creates a PostgreSQL `||` expression.
     ///
@@ -3076,7 +3076,7 @@ where
 }
 
 /// PostgreSQL specific methods present on JSON and JSONB expressions.
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 pub trait PgAnyJsonExpressionMethods: Expression + Sized {
     /// Creates a PostgreSQL `->` expression.
     ///
@@ -3449,7 +3449,7 @@ where
 }
 
 /// PostgreSQL specific methods present on Binary expressions.
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 pub trait PgBinaryExpressionMethods: Expression + Sized {
     /// Concatenates two PostgreSQL byte arrays using the `||` operator.
     ///

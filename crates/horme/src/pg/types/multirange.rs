@@ -13,7 +13,7 @@ use crate::sql_types::*;
 // from `SELECT oid, typname FROM pg_catalog.pg_type where typname LIKE '%multirange'`;
 macro_rules! multirange_has_sql_type {
     ($ty:ty, $oid:expr, $array_oid:expr) => {
-        #[cfg(feature = "postgres_backend")]
+        #[cfg(feature = "backend-postgres")]
         impl HasSqlType<$ty> for Pg {
             fn metadata(_: &mut Self::MetadataLookup) -> PgTypeMetadata {
                 PgTypeMetadata::new($oid, $array_oid)
@@ -30,7 +30,7 @@ multirange_has_sql_type!(Tstzmultirange, 4534, 6153);
 
 macro_rules! multirange_as_expression {
     ($ty:ty, $sql_type:ty) => {
-        #[cfg(feature = "postgres_backend")]
+        #[cfg(feature = "backend-postgres")]
         // this simplifies the macro implementation
         // as some macro calls use this lifetime
         #[allow(clippy::extra_unused_lifetimes)]
@@ -65,7 +65,7 @@ multirange_as_expressions!(std::ops::RangeToInclusive<T>);
 multirange_as_expressions!(std::ops::RangeFrom<T>);
 multirange_as_expressions!(std::ops::RangeTo<T>);
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 impl<T, ST> FromSql<Multirange<ST>, Pg> for Vec<(Bound<T>, Bound<T>)>
 where
     T: FromSql<ST, Pg> + Defaultable,
@@ -108,7 +108,7 @@ where
     Ok(IsNull::No)
 }
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 impl<T, ST> ToSql<Multirange<ST>, Pg> for [(Bound<T>, Bound<T>)]
 where
     T: ToSql<ST, Pg>,
@@ -118,7 +118,7 @@ where
     }
 }
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 impl<T, ST> ToSql<Multirange<ST>, Pg> for Vec<(Bound<T>, Bound<T>)>
 where
     T: ToSql<ST, Pg>,
@@ -132,7 +132,7 @@ where
 use std::ops::RangeBounds;
 macro_rules! multirange_std_to_sql {
     ($ty:ty) => {
-        #[cfg(feature = "postgres_backend")]
+        #[cfg(feature = "backend-postgres")]
         impl<ST, T> ToSql<Multirange<ST>, Pg> for [$ty]
         where
             ST: 'static,
@@ -146,7 +146,7 @@ macro_rules! multirange_std_to_sql {
             }
         }
 
-        #[cfg(feature = "postgres_backend")]
+        #[cfg(feature = "backend-postgres")]
         impl<T, ST> ToSql<Multirange<ST>, Pg> for Vec<$ty>
         where
             T: ToSql<ST, Pg>,

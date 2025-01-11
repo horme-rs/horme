@@ -8,7 +8,7 @@ use crate::query_builder::bind_collector::ByteWrapper;
 use crate::serialize::{self, IsNull, Output, ToSql};
 use crate::sql_types::{Array, HasSqlType, Nullable};
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 impl<T> HasSqlType<Array<T>> for Pg
 where
     Pg: HasSqlType<T>,
@@ -21,7 +21,7 @@ where
     }
 }
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 impl<T, ST> FromSql<Array<ST>, Pg> for Vec<T>
 where
     T: FromSql<ST, Pg>,
@@ -63,7 +63,7 @@ use crate::expression::AsExpression;
 
 macro_rules! array_as_expression {
     ($ty:ty, $sql_type:ty) => {
-        #[cfg(feature = "postgres_backend")]
+        #[cfg(feature = "backend-postgres")]
         // this simplifies the macro implementation
         // as some macro calls use this lifetime
         #[allow(clippy::extra_unused_lifetimes)]
@@ -88,7 +88,7 @@ array_as_expression!(&'a Vec<T>, Nullable<Array<ST>>);
 array_as_expression!(&'a &'b Vec<T>, Array<ST>);
 array_as_expression!(&'a &'b Vec<T>, Nullable<Array<ST>>);
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 impl<ST, T> ToSql<Array<ST>, Pg> for [T]
 where
     Pg: HasSqlType<ST>,
@@ -129,7 +129,7 @@ where
     }
 }
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 impl<ST, T> ToSql<Nullable<Array<ST>>, Pg> for [T]
 where
     [T]: ToSql<Array<ST>, Pg>,
@@ -140,7 +140,7 @@ where
     }
 }
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 impl<ST, T> ToSql<Array<ST>, Pg> for Vec<T>
 where
     ST: 'static,
@@ -152,7 +152,7 @@ where
     }
 }
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 impl<ST, T> ToSql<Nullable<Array<ST>>, Pg> for Vec<T>
 where
     ST: 'static,

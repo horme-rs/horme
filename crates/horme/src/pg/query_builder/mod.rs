@@ -15,7 +15,7 @@ pub use self::distinct_on::OrderDecorator;
 /// The PostgreSQL query builder
 #[allow(missing_debug_implementations)]
 #[derive(Default)]
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 pub struct PgQueryBuilder {
     sql: String,
     bind_idx: u32,

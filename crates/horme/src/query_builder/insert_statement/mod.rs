@@ -504,7 +504,7 @@ mod private {
         }
     }
 
-    #[cfg(feature = "mysql_backend")]
+    #[cfg(feature = "backend-mysql")]
     impl QueryFragment<crate::mysql::Mysql> for InsertOrIgnore {
         fn walk_ast<'b>(
             &'b self,
@@ -530,7 +530,7 @@ mod private {
         }
     }
 
-    #[cfg(feature = "mysql_backend")]
+    #[cfg(feature = "backend-mysql")]
     impl QueryFragment<crate::mysql::Mysql> for Replace {
         fn walk_ast<'b>(
             &'b self,

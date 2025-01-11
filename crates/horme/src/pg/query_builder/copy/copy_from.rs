@@ -371,7 +371,7 @@ where
 /// [`from_insertable`]: CopyFromQuery::from_insertable
 #[derive(Debug)]
 #[must_use = "`COPY FROM` statements are only executed when calling `.execute()`."]
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 pub struct CopyFromQuery<T, Action> {
     table: T,
     action: Action,
@@ -645,7 +645,7 @@ pub struct NotSet;
 /// #    run_test().unwrap();
 /// # }
 /// ```
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 pub fn copy_from<T>(table: T) -> CopyFromQuery<T, NotSet>
 where
     T: Table,

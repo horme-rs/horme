@@ -362,7 +362,7 @@ pub struct ParenthesisWrapper<T> {
     inner: T,
 }
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 mod postgres {
     use super::*;
     use crate::pg::Pg;
@@ -384,7 +384,7 @@ mod postgres {
     impl SupportsCombinationClause<Except, All> for Pg {}
 }
 
-#[cfg(feature = "mysql_backend")]
+#[cfg(feature = "backend-mysql")]
 mod mysql {
     use super::*;
     use crate::mysql::Mysql;

@@ -477,7 +477,7 @@ pub struct Json;
 /// # #[cfg(all(
 /// #   feature = "serde_json",
 /// #   any(
-/// #       feature = "postgres_backend",
+/// #       feature = "backend-postgres",
 /// #       all(feature = "sqlite", feature = "returning_clauses_for_sqlite_3_35"),
 /// #   )
 /// # ))]
@@ -485,7 +485,7 @@ pub struct Json;
 /// #     use horme::insert_into;
 /// #     use self::contacts::dsl::*;
 /// #     let connection = &mut connection_no_data();
-/// # #[cfg(feature = "postgres_backend")]
+/// # #[cfg(feature = "backend-postgres")]
 /// #     horme::sql_query("CREATE TABLE contacts (
 /// #         id SERIAL PRIMARY KEY,
 /// #         name VARCHAR NOT NULL,
@@ -513,7 +513,7 @@ pub struct Json;
 /// # #[cfg(not(all(
 /// #   feature = "serde_json",
 /// #   any(
-/// #       feature = "postgres_backend",
+/// #       feature = "backend-postgres",
 /// #       all(feature = "sqlite", feature = "returning_clauses_for_sqlite_3_35"),
 /// #   )
 /// # )))]
@@ -548,11 +548,11 @@ where
 }
 
 #[doc(inline)]
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 pub use crate::pg::sql_types::*;
 
 #[doc(inline)]
-#[cfg(feature = "mysql_backend")]
+#[cfg(feature = "backend-mysql")]
 pub use crate::mysql::sql_types::{Datetime, Unsigned};
 
 #[doc(inline)]

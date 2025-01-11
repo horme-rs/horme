@@ -18,18 +18,18 @@ impl SqlOrd for sql_types::Time {}
 impl SqlOrd for sql_types::Timestamp {}
 impl<T> SqlOrd for sql_types::Nullable<T> where T: SqlOrd + SqlType<IsNull = is_nullable::NotNull> {}
 
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 impl SqlOrd for sql_types::Timestamptz {}
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 impl SqlOrd for sql_types::Citext {}
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 impl<T: SqlOrd> SqlOrd for sql_types::Array<T> {}
 
-#[cfg(feature = "mysql_backend")]
+#[cfg(feature = "backend-mysql")]
 impl SqlOrd for sql_types::Datetime {}
-#[cfg(feature = "mysql_backend")]
+#[cfg(feature = "backend-mysql")]
 impl SqlOrd for sql_types::Unsigned<sql_types::SmallInt> {}
-#[cfg(feature = "mysql_backend")]
+#[cfg(feature = "backend-mysql")]
 impl SqlOrd for sql_types::Unsigned<sql_types::Integer> {}
-#[cfg(feature = "mysql_backend")]
+#[cfg(feature = "backend-mysql")]
 impl SqlOrd for sql_types::Unsigned<sql_types::BigInt> {}

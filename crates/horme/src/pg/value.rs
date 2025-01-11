@@ -4,7 +4,7 @@ use std::ops::Range;
 /// Raw postgres value as received from the database
 #[derive(Clone, Copy)]
 #[allow(missing_debug_implementations)]
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 pub struct PgValue<'a> {
     raw_value: &'a [u8],
     type_oid_lookup: &'a dyn TypeOidLookup,

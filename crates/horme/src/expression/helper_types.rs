@@ -177,7 +177,7 @@ pub type Fields<Alias, Fields> = <Fields as crate::query_source::aliasing::Field
 pub use super::functions::helper_types::*;
 
 #[doc(inline)]
-#[cfg(feature = "postgres_backend")]
+#[cfg(feature = "backend-postgres")]
 #[allow(unreachable_pub)]
 pub use crate::pg::expression::helper_types::*;
 
