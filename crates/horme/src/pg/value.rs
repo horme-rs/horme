@@ -69,7 +69,7 @@ impl<'a> PgValue<'a> {
     /// Create a new instance of `PgValue` based on a byte buffer
     /// and a way to receive information about the type of the value
     /// represented by the buffer
-    #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
+    // #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
     pub fn new(raw_value: &'a [u8], type_oid_lookup: &'a dyn TypeOidLookup) -> Self {
         Self::new_internal(raw_value, type_oid_lookup)
     }

@@ -3,7 +3,6 @@ use std::{error::Error, num::NonZeroU32};
 
 use tokio_postgres::{types::Type, Row};
 
-use super::result::PgResult;
 use crate::backend::Backend;
 use crate::pg::value::TypeOidLookup;
 use crate::pg::{Pg, PgValue};
@@ -79,7 +78,7 @@ impl<'a> Field<'a, horme::pg::Pg> for PgField<'a> {
     }
 
     fn value(&self) -> Option<<horme::pg::Pg as Backend>::RawValue<'_>> {
-        let DieselFromSqlWrapper(value) = self.row.get(self.idx);
+        let HormeFromSqlWrapper(value) = self.row.get(self.idx);
         value
     }
 }
@@ -93,13 +92,13 @@ impl horme::pg::TypeOidLookup for TyWrapper {
     }
 }
 
-struct DieselFromSqlWrapper<'a>(Option<horme::pg::PgValue<'a>>);
+struct HormeFromSqlWrapper<'a>(Option<horme::pg::PgValue<'a>>);
 
-impl<'a> tokio_postgres::types::FromSql<'a> for DieselFromSqlWrapper<'a> {
+impl<'a> tokio_postgres::types::FromSql<'a> for HormeFromSqlWrapper<'a> {
     #![allow(unsafe_code)]
     fn from_sql(ty: &Type, raw: &'a [u8]) -> Result<Self, Box<dyn Error + 'static + Send + Sync>> {
         let ty = unsafe { &*(ty as *const Type as *const TyWrapper) };
-        Ok(DieselFromSqlWrapper(Some(horme::pg::PgValue::new(
+        Ok(HormeFromSqlWrapper(Some(horme::pg::PgValue::new(
             raw, ty,
         ))))
     }
@@ -109,6 +108,6 @@ impl<'a> tokio_postgres::types::FromSql<'a> for DieselFromSqlWrapper<'a> {
     }
 
     fn from_sql_null(_ty: &Type) -> Result<Self, Box<dyn Error + Sync + Send>> {
-        Ok(DieselFromSqlWrapper(None))
+        Ok(HormeFromSqlWrapper(None))
     }
 }

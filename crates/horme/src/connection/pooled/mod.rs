@@ -120,22 +120,22 @@ where
 /// * [bb8](self::bb8)
 /// * [mobc](self::mobc)
 #[allow(dead_code)]
-pub struct AsyncDieselConnectionManager<C> {
+pub struct ConnectionManager<C> {
     connection_url: String,
     manager_config: ManagerConfig<C>,
 }
 
-impl<C> fmt::Debug for AsyncDieselConnectionManager<C> {
+impl<C> fmt::Debug for ConnectionManager<C> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             f,
-            "AsyncDieselConnectionManager<{}>",
+            "ConnectionManager<{}>",
             std::any::type_name::<C>()
         )
     }
 }
 
-impl<C> AsyncDieselConnectionManager<C>
+impl<C> ConnectionManager<C>
 where
     C: Connection + 'static,
 {

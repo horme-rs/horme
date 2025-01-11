@@ -1,6 +1,8 @@
 use std::io::BufRead;
 use std::marker::PhantomData;
 
+use futures_util::stream::BoxStream;
+
 use super::CommonOptions;
 use super::CopyFormat;
 use super::CopyTarget;
@@ -129,13 +131,13 @@ pub struct CopyToQuery<T, O> {
 #[cfg(feature = "postgres")]
 struct CopyRow<'a> {
     buffers: Vec<Option<&'a [u8]>>,
-    result: &'a crate::pg::connection::PgResult,
+    result: &'a BoxStream<'static, QueryResult<PgRow>>,
 }
 
 #[cfg(feature = "postgres")]
 struct CopyField<'a> {
     field: &'a Option<&'a [u8]>,
-    result: &'a crate::pg::connection::PgResult,
+    result: &'a BoxStream<'static, QueryResult<PgRow>>,
     col_idx: usize,
 }
 

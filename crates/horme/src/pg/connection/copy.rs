@@ -4,8 +4,9 @@ use std::io::Read;
 use std::io::Write;
 
 use super::raw::RawConnection;
-use super::result::PgResult;
+use crate::pg::connection::PgRow;
 use crate::QueryResult;
+use futures_util::stream::BoxStream;
 
 #[allow(missing_debug_implementations)] // `PgConnection` is not debug
 pub(in crate::pg) struct CopyFromSink<'conn> {
@@ -41,11 +42,14 @@ pub struct CopyToBuffer<'conn> {
     ptr: *mut ffi::c_char,
     offset: usize,
     len: usize,
-    result: PgResult,
+    result: BoxStream<'static, QueryResult<PgRow>>,
 }
 
 impl<'conn> CopyToBuffer<'conn> {
-    pub(super) fn new(conn: &'conn mut RawConnection, result: PgResult) -> Self {
+    pub(super) fn new(
+        conn: &'conn mut RawConnection,
+        result: BoxStream<'static, QueryResult<PgRow>>,
+    ) -> Self {
         Self {
             conn,
             ptr: std::ptr::null_mut(),
@@ -65,7 +69,7 @@ impl<'conn> CopyToBuffer<'conn> {
         }
     }
 
-    pub(crate) fn get_result(&self) -> &PgResult {
+    pub(crate) fn get_result(&self) -> &BoxStream<'static, QueryResult<PgRow>> {
         &self.result
     }
 }

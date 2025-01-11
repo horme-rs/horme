@@ -1,9 +1,5 @@
-pub(super) mod copy;
-pub(crate) mod cursor;
-mod raw;
-mod result;
+
 mod row;
-mod statement;
 
 use std::collections::{HashMap, HashSet};
 use std::ffi::CString;
@@ -20,10 +16,6 @@ use tokio_postgres::types::{ToSql, Type};
 use tokio_postgres::Statement;
 
 use self::statement_cache::StatementCacheKey;
-use self::copy::{CopyFromSink, CopyToBuffer};
-use self::cursor::*;
-use self::private::ConnectionAndTransactionManager;
-use self::raw::{PgTransactionStatus, RawConnection};
 use self::row::PgRow;
 use self::statement_cache::{MaybeCached, PrepareCallback, PrepareForCache, StatementCache};
 use crate::connection::instrumentation::{
@@ -33,7 +25,6 @@ use crate::connection::*;
 use crate::expression::QueryMetadata;
 use crate::pg::error_helper::ErrorHelper;
 use crate::pg::metadata_lookup::{GetPgMetadataCache, PgMetadataCache, PgMetadataCacheKey};
-use crate::pg::query_builder::copy::InternalCopyFromQuery;
 use crate::pg::serialize::ToSqlHelper;
 use crate::pg::PgQueryBuilder;
 use crate::pg::{Pg, PgMetadataLookup, PgTypeMetadata, TransactionBuilder};
@@ -43,9 +34,7 @@ use crate::result::ConnectionError::CouldntSetupConfiguration;
 use crate::result::*;
 use crate::RunQueryDsl;
 
-use super::query_builder::copy::{CopyFromExpression, CopyTarget, CopyToCommand};
-
-pub(super) use self::result::PgResult;
+// use super::query_builder::copy::{CopyFromExpression, CopyTarget, CopyToCommand};
 
 const FAKE_OID: u32 = 0;
 
@@ -252,6 +241,7 @@ impl Connection for PgConnection {
         self.instrumentation = Arc::new(std::sync::Mutex::new(Some(Box::new(instrumentation))));
     }
 }
+
 
 impl PgConnection {
     /// Build a transaction, specifying additional details such as isolation level
@@ -544,40 +534,11 @@ impl Drop for PgConnection {
     }
 }
 
-// impl<B> LoadConnection<B> for PgConnection
-// where
-//     Self: self::private::PgLoadingMode<B>,
-// {
-//     type Cursor<'conn, 'query> = <Self as self::private::PgLoadingMode<B>>::Cursor<'conn, 'query>;
-//     type Row<'conn, 'query> = <Self as self::private::PgLoadingMode<B>>::Row<'conn, 'query>;
-
-//     fn load<'conn, 'query, T>(
-//         &'conn mut self,
-//         source: T,
-//     ) -> QueryResult<Self::Cursor<'conn, 'query>>
-//     where
-//         T: Query + QueryFragment<Self::Backend> + QueryId + 'query,
-//         Self::Backend: QueryMetadata<T::SqlType>,
-//     {
-//         self.with_prepared_query(source, false, |stmt, params, conn, source| {
-//             use self::private::PgLoadingMode;
-//             let result = stmt.execute(&mut conn.raw_connection, &params, Self::USE_ROW_BY_ROW_MODE);
-//             let result = update_transaction_manager_status(
-//                 result,
-//                 conn,
-//                 &crate::debug_query(&source),
-//                 false,
-//             )?;
-//             Self::get_cursor(conn, result, source)
-//         })
-//     }
-// }
-
-// impl GetPgMetadataCache for PgConnection {
-//     fn get_metadata_cache(&mut self) -> &mut PgMetadataCache {
-//         &mut self.metadata_cache
-//     }
-// }
+impl GetPgMetadataCache for PgConnection {
+    fn get_metadata_cache(&mut self) -> Arc<Mutex<PgMetadataCache>> {
+         self.metadata_cache.clone()
+    }
+}
 
 async fn load_prepared(
     conn: Arc<tokio_postgres::Client>,
@@ -635,21 +596,21 @@ impl crate::r2d2::R2D2Connection for PgConnection {
     }
 }
 
-impl MultiConnectionHelper for PgConnection {
-    fn to_any<'a>(
-        lookup: &mut <Self::Backend as crate::sql_types::TypeMetadata>::MetadataLookup,
-    ) -> &mut (dyn std::any::Any + 'a) {
-        lookup.as_any()
-    }
+// impl MultiConnectionHelper for PgConnection {
+//     fn to_any<'a>(
+//         lookup: &mut <Self::Backend as crate::sql_types::TypeMetadata>::MetadataLookup,
+//     ) -> &mut (dyn std::any::Any + 'a) {
+//         lookup.as_any()
+//     }
 
-    fn from_any(
-        lookup: &mut dyn std::any::Any,
-    ) -> Option<&mut <Self::Backend as crate::sql_types::TypeMetadata>::MetadataLookup> {
-        lookup
-            .downcast_mut::<Self>()
-            .map(|conn| conn as &mut dyn super::PgMetadataLookup)
-    }
-}
+//     fn from_any(
+//         lookup: &mut dyn std::any::Any,
+//     ) -> Option<&mut <Self::Backend as crate::sql_types::TypeMetadata>::MetadataLookup> {
+//         lookup
+//             .downcast_mut::<Self>()
+//             .map(|conn| conn as &mut dyn super::PgMetadataLookup)
+//     }
+// }
 
 #[async_trait::async_trait]
 impl PrepareCallback<Statement, PgTypeMetadata> for Arc<tokio_postgres::Client> {
@@ -968,66 +929,6 @@ impl crate::pooled_connection::PoolableConnection for PgConnection {
 
         Self::TransactionManager::is_broken_transaction_manager(self) || self.conn.is_closed()
     }
-}
-
-mod private {
-    use super::*;
-
-    #[allow(missing_debug_implementations)]
-    pub struct ConnectionAndTransactionManager {
-        pub(super) raw_connection: RawConnection,
-        pub(super) transaction_state: AnsiTransactionManager,
-        pub(super) instrumentation: DynInstrumentation,
-    }
-
-    pub trait PgLoadingMode<B> {
-        const USE_ROW_BY_ROW_MODE: bool;
-        type Cursor<'conn, 'query>: Iterator<Item = QueryResult<Self::Row<'conn, 'query>>>;
-        type Row<'conn, 'query>: crate::row::Row<'conn, Pg>;
-
-        fn get_cursor<'conn, 'query>(
-            raw_connection: &'conn mut ConnectionAndTransactionManager,
-            result: PgResult,
-            source: impl QueryFragment<Pg> + 'query,
-        ) -> QueryResult<Self::Cursor<'conn, 'query>>;
-    }
-
-    impl PgLoadingMode<DefaultLoadingMode> for PgConnection {
-        const USE_ROW_BY_ROW_MODE: bool = false;
-        type Cursor<'conn, 'query> = Cursor;
-        type Row<'conn, 'query> = self::row::PgRow;
-
-        fn get_cursor<'conn, 'query>(
-            conn: &'conn mut ConnectionAndTransactionManager,
-            result: PgResult,
-            source: impl QueryFragment<Pg> + 'query,
-        ) -> QueryResult<Self::Cursor<'conn, 'query>> {
-            update_transaction_manager_status(
-                Cursor::new(result, &mut conn.raw_connection),
-                conn,
-                &crate::debug_query(&source),
-                true,
-            )
-        }
-    }
-
-    // impl PgLoadingMode<PgRowByRowLoadingMode> for PgConnection {
-    //     const USE_ROW_BY_ROW_MODE: bool = true;
-    //     type Cursor<'conn, 'query> = RowByRowCursor<'conn, 'query>;
-    //     type Row<'conn, 'query> = self::row::PgRow;
-
-    //     fn get_cursor<'conn, 'query>(
-    //         raw_connection: &'conn mut ConnectionAndTransactionManager,
-    //         result: PgResult,
-    //         source: impl QueryFragment<Pg> + 'query,
-    //     ) -> QueryResult<Self::Cursor<'conn, 'query>> {
-    //         Ok(RowByRowCursor::new(
-    //             result,
-    //             raw_connection,
-    //             Box::new(source),
-    //         ))
-    //     }
-    // }
 }
 
 

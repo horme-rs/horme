@@ -4,7 +4,7 @@
 //! # include!("../doctest_setup.rs");
 //! use horme::result::Error;
 //! use futures_util::FutureExt;
-//! use horme_async::pooled_connection::AsyncDieselConnectionManager;
+//! use horme_async::pooled_connection::ConnectionManager;
 //! use horme_async::pooled_connection::bb8::Pool;
 //! use horme_async::{RunQueryDsl, Connection};
 //!
@@ -14,23 +14,23 @@
 //! # }
 //! #
 //! # #[cfg(feature = "postgres")]
-//! # fn get_config() -> AsyncDieselConnectionManager<horme_async::PgConnection> {
+//! # fn get_config() -> ConnectionManager<horme_async::PgConnection> {
 //! #     let db_url = database_url_from_env("PG_DATABASE_URL");
-//! let config = AsyncDieselConnectionManager::<horme_async::PgConnection>::new(db_url);
+//! let config = ConnectionManager::<horme_async::PgConnection>::new(db_url);
 //! #     config
 //! #  }
 //! #
 //! # #[cfg(feature = "mysql")]
-//! # fn get_config() -> AsyncDieselConnectionManager<horme_async::AsyncMysqlConnection> {
+//! # fn get_config() -> ConnectionManager<horme_async::AsyncMysqlConnection> {
 //! #     let db_url = database_url_from_env("MYSQL_DATABASE_URL");
-//! #     let config = AsyncDieselConnectionManager::<horme_async::AsyncMysqlConnection>::new(db_url);
+//! #     let config = ConnectionManager::<horme_async::AsyncMysqlConnection>::new(db_url);
 //! #     config
 //! #  }
 //! #
 //! # #[cfg(feature = "sqlite")]
-//! # fn get_config() -> AsyncDieselConnectionManager<horme_async::sync_connection_wrapper::SyncConnectionWrapper<horme::SqliteConnection>> {
+//! # fn get_config() -> ConnectionManager<horme_async::sync_connection_wrapper::SyncConnectionWrapper<horme::SqliteConnection>> {
 //! #     let db_url = database_url_from_env("SQLITE_DATABASE_URL");
-//! #     let config = AsyncDieselConnectionManager::<horme_async::sync_connection_wrapper::SyncConnectionWrapper<horme::SqliteConnection>>::new(db_url);
+//! #     let config = ConnectionManager::<horme_async::sync_connection_wrapper::SyncConnectionWrapper<horme::SqliteConnection>>::new(db_url);
 //! #     config
 //! # }
 //! #
@@ -51,7 +51,7 @@
 //! # }
 //! ```
 
-use super::{AsyncDieselConnectionManager, PoolError, PoolableConnection};
+use super::{ConnectionManager, PoolError, PoolableConnection};
 use bb8::ManageConnection;
 use horme::query_builder::QueryFragment;
 
@@ -59,13 +59,13 @@ use horme::query_builder::QueryFragment;
 ///
 /// This is **not** equal to [`bb8::Pool`]. It already uses the correct
 /// connection manager and expects only the connection type as generic argument
-pub type Pool<C> = bb8::Pool<AsyncDieselConnectionManager<C>>;
+pub type Pool<C> = bb8::Pool<ConnectionManager<C>>;
 /// Type alias for using [`bb8::PooledConnection`] with [`horme-async`]
-pub type PooledConnection<'a, C> = bb8::PooledConnection<'a, AsyncDieselConnectionManager<C>>;
+pub type PooledConnection<'a, C> = bb8::PooledConnection<'a, ConnectionManager<C>>;
 /// Type alias for using [`bb8::RunError`] with [`horme-async`]
 pub type RunError = bb8::RunError<super::PoolError>;
 
-impl<C> ManageConnection for AsyncDieselConnectionManager<C>
+impl<C> ManageConnection for ConnectionManager<C>
 where
     C: PoolableConnection + 'static,
     horme::dsl::select<horme::dsl::AsExprOf<i32, horme::sql_types::Integer>>:

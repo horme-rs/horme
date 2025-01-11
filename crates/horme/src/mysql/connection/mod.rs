@@ -205,7 +205,7 @@ impl Connection for MysqlConnection {
                 MaybeCached::Cached(ref s) => (*s).clone(),
                 MaybeCached::CannotCache(ref s) => s.clone(),
                 _ => unreachable!(
-                    "Diesel has only two variants here at the time of writing.\n\
+                    "Horme has only two variants here at the time of writing.\n\
                      If you ever see this error message please open in issue in the horme-async issue tracker"
                 ),
             };

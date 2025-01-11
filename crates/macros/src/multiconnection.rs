@@ -397,7 +397,7 @@ fn generate_connection_impl(
             fn load<'conn, 'query, T>(
                 &'conn mut self,
                 source: T,
-            ) -> horme::result::QueryResult<Self::Cursor<'conn, 'query>>
+            ) -> crate::result::QueryResult<Self::Cursor<'conn, 'query>>
             where
                 T: horme::query_builder::Query + horme::query_builder::QueryFragment<Self::Backend> + horme::query_builder::QueryId + 'query,
                 Self::Backend: horme::expression::QueryMetadata<T::SqlType>,

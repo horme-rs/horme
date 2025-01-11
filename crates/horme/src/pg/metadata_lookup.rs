@@ -1,19 +1,15 @@
 // FIXME: Remove this attribute once false positive is resolved.
 #![allow(unused_parens)]
-// conditionally allow deprecated items to allow using the
-// "deprecated" table! macro
-#![cfg_attr(
-    any(feature = "huge-tables", feature = "large-tables"),
-    allow(deprecated)
-)]
+
+use std::borrow::Cow;
+use std::collections::HashMap;
+use std::sync::Arc;
+use tokio::sync::Mutex;
 
 use super::backend::{FailedToLookupTypeError, InnerPgTypeMetadata};
 use super::{Pg, PgTypeMetadata};
 use crate::connection::{DefaultLoadingMode, LoadConnection};
 use crate::prelude::*;
-
-use std::borrow::Cow;
-use std::collections::HashMap;
 
 /// Determines the OID of types at runtime
 ///
@@ -55,21 +51,22 @@ where
             type_name: Cow::Borrowed(type_name),
         };
 
-        {
-            let metadata_cache = self.get_metadata_cache();
-
-            if let Some(metadata) = metadata_cache.lookup_type(&cache_key) {
-                return metadata;
-            }
-        }
-
         tokio::task::block_in_place(move || {
             tokio::runtime::Handle::current().block_on(async move {
+                {
+                    let metadata_cache = self.get_metadata_cache();
+                    let metadata_cache = &mut *metadata_cache.lock().await;
+
+                    if let Some(metadata) = metadata_cache.lookup_type(&cache_key) {
+                        return metadata;
+                    }
+                }
                 let r = lookup_type(&cache_key, self).await;
                 match r {
                     Ok(type_metadata) => {
-                        self.get_metadata_cache()
-                            .store_type(cache_key, type_metadata);
+                        let metadata_cache = self.get_metadata_cache();
+                        let metadata_cache = &mut *metadata_cache.lock().await;
+                        metadata_cache.store_type(cache_key, type_metadata);
                         PgTypeMetadata(Ok(type_metadata))
                     }
                     Err(_e) => PgTypeMetadata(Err(FailedToLookupTypeError::new_internal(
@@ -98,7 +95,7 @@ where
 )]
 pub trait GetPgMetadataCache {
     /// Get the `PgMetadataCache`
-    fn get_metadata_cache(&mut self) -> &mut PgMetadataCache;
+    fn get_metadata_cache(&mut self) -> Arc<Mutex<PgMetadataCache>>;
 }
 
 async fn lookup_type<T: Connection<Backend = Pg> + LoadConnection<DefaultLoadingMode>>(
