@@ -63,21 +63,21 @@ where
             }
         }
 
-        let r = tokio::task::block_in_place(move || {
-            tokio::runtime::Handle::current()
-                .block_on(async move { lookup_type(&cache_key, self).await })
-        });
-
-        match r {
-            Ok(type_metadata) => {
-                self.get_metadata_cache()
-                    .store_type(cache_key, type_metadata);
-                PgTypeMetadata(Ok(type_metadata))
-            }
-            Err(_e) => PgTypeMetadata(Err(FailedToLookupTypeError::new_internal(
-                cache_key.into_owned(),
-            ))),
-        }
+        tokio::task::block_in_place(move || {
+            tokio::runtime::Handle::current().block_on(async move {
+                let r = lookup_type(&cache_key, self).await;
+                match r {
+                    Ok(type_metadata) => {
+                        self.get_metadata_cache()
+                            .store_type(cache_key, type_metadata);
+                        PgTypeMetadata(Ok(type_metadata))
+                    }
+                    Err(_e) => PgTypeMetadata(Err(FailedToLookupTypeError::new_internal(
+                        cache_key.into_owned(),
+                    ))),
+                }
+            })
+        })
     }
 
     fn as_any<'a>(&mut self) -> &mut (dyn std::any::Any + 'a)
