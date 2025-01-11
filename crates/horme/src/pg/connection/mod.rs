@@ -840,7 +840,7 @@ impl<F> PgMetadataLookup for PgAsyncMetadataLookup<F>
 where
     F: FnMut(&str, Option<&str>) -> (u32, u32) + 'static,
 {
-    async fn lookup_type(&mut self, type_name: &str, schema: Option<&str>) -> PgTypeMetadata {
+    fn lookup_type(&mut self, type_name: &str, schema: Option<&str>) -> PgTypeMetadata {
         self.custom_oid = true;
 
         let oid = if let Some(map) = &mut self.generated_oids {
@@ -1011,23 +1011,23 @@ mod private {
         }
     }
 
-    impl PgLoadingMode<PgRowByRowLoadingMode> for PgConnection {
-        const USE_ROW_BY_ROW_MODE: bool = true;
-        type Cursor<'conn, 'query> = RowByRowCursor<'conn, 'query>;
-        type Row<'conn, 'query> = self::row::PgRow;
+    // impl PgLoadingMode<PgRowByRowLoadingMode> for PgConnection {
+    //     const USE_ROW_BY_ROW_MODE: bool = true;
+    //     type Cursor<'conn, 'query> = RowByRowCursor<'conn, 'query>;
+    //     type Row<'conn, 'query> = self::row::PgRow;
 
-        fn get_cursor<'conn, 'query>(
-            raw_connection: &'conn mut ConnectionAndTransactionManager,
-            result: PgResult,
-            source: impl QueryFragment<Pg> + 'query,
-        ) -> QueryResult<Self::Cursor<'conn, 'query>> {
-            Ok(RowByRowCursor::new(
-                result,
-                raw_connection,
-                Box::new(source),
-            ))
-        }
-    }
+    //     fn get_cursor<'conn, 'query>(
+    //         raw_connection: &'conn mut ConnectionAndTransactionManager,
+    //         result: PgResult,
+    //         source: impl QueryFragment<Pg> + 'query,
+    //     ) -> QueryResult<Self::Cursor<'conn, 'query>> {
+    //         Ok(RowByRowCursor::new(
+    //             result,
+    //             raw_connection,
+    //             Box::new(source),
+    //         ))
+    //     }
+    // }
 }
 
 

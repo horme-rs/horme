@@ -93,7 +93,7 @@ impl PgTypeMetadata {
     ///
     /// Otherwise refer to [PgMetadataLookup] for a way to automatically
     /// implement the corresponding lookup functionality
-    #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
+    // #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
     pub fn from_result(r: Result<(u32, u32), FailedToLookupTypeError>) -> Self {
         Self(r.map(|(oid, array_oid)| InnerPgTypeMetadata { oid, array_oid }))
     }
