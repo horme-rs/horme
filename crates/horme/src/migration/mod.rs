@@ -183,6 +183,7 @@ pub const CREATE_MIGRATIONS_TABLE: &str = include_str!("setup_migration_table.sq
 /// A trait indicating that a connection could be used to manage migrations
 ///
 /// Only custom backend implementations need to think about this trait
+#[async_trait::async_trait]
 pub trait MigrationConnection: Connection {
     /// Setup the following table:
     ///
@@ -195,29 +196,30 @@ pub trait MigrationConnection: Connection {
     ///      }
     /// }
     /// ```
-    fn setup(&mut self) -> QueryResult<usize>;
+    async fn setup(&mut self) -> QueryResult<usize>;
 }
 
 #[cfg(feature = "postgres")]
+#[async_trait::async_trait]
 impl MigrationConnection for crate::pg::PgConnection {
-    fn setup(&mut self) -> QueryResult<usize> {
+    async fn setup(&mut self) -> QueryResult<usize> {
         use crate::RunQueryDsl;
-        crate::sql_query(CREATE_MIGRATIONS_TABLE).execute(self)
+        crate::sql_query(CREATE_MIGRATIONS_TABLE).execute(self).await
     }
 }
 
 #[cfg(feature = "mysql")]
 impl MigrationConnection for crate::mysql::MysqlConnection {
-    fn setup(&mut self) -> QueryResult<usize> {
+    async fn setup(&mut self) -> QueryResult<usize> {
         use crate::RunQueryDsl;
-        crate::sql_query(CREATE_MIGRATIONS_TABLE).execute(self)
+        crate::sql_query(CREATE_MIGRATIONS_TABLE).execute(self).await
     }
 }
 
 #[cfg(feature = "sqlite")]
 impl MigrationConnection for crate::sqlite::SqliteConnection {
-    fn setup(&mut self) -> QueryResult<usize> {
+    async fn setup(&mut self) -> QueryResult<usize> {
         use crate::RunQueryDsl;
-        crate::sql_query(CREATE_MIGRATIONS_TABLE).execute(self)
+        crate::sql_query(CREATE_MIGRATIONS_TABLE).execute(self).await
     }
 }

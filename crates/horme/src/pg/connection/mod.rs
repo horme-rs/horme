@@ -835,11 +835,12 @@ struct PgAsyncMetadataLookup<F: FnMut(&str, Option<&str>) -> (u32, u32) + 'stati
     oid_generator: F,
 }
 
+#[async_trait::async_trait]
 impl<F> PgMetadataLookup for PgAsyncMetadataLookup<F>
 where
     F: FnMut(&str, Option<&str>) -> (u32, u32) + 'static,
 {
-    fn lookup_type(&mut self, type_name: &str, schema: Option<&str>) -> PgTypeMetadata {
+    async fn lookup_type(&mut self, type_name: &str, schema: Option<&str>) -> PgTypeMetadata {
         self.custom_oid = true;
 
         let oid = if let Some(map) = &mut self.generated_oids {

@@ -421,6 +421,7 @@ where
     }
 }
 
+#[async_trait::async_trait]
 impl<Changes, Output, M> crate::query_dsl::UpdateAndFetchResults<Changes, Output>
     for PooledConnection<M>
 where
@@ -428,7 +429,7 @@ where
     M::Connection: crate::query_dsl::UpdateAndFetchResults<Changes, Output>,
     Self: Connection,
 {
-    fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output> {
+    async fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output> {
         (**self).update_and_fetch(changeset)
     }
 }

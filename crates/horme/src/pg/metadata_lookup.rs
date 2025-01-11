@@ -21,13 +21,14 @@ use std::collections::HashMap;
 /// Instead `GetPgMetadataCache` should be implemented, afterwards the generic implementation will provide
 /// the necessary functions to perform the type lookup.
 #[cfg(feature = "postgres_backend")]
+#[async_trait::async_trait]
 pub trait PgMetadataLookup {
     /// Determine the type metadata for the given `type_name`
     ///
     /// This function should only be used for user defined types, or types which
     /// come from an extension. This function may perform a SQL query to look
     /// up the type. For built-in types, a static OID should be preferred.
-    fn lookup_type(&mut self, type_name: &str, schema: Option<&str>) -> PgTypeMetadata;
+    async fn lookup_type(&mut self, type_name: &str, schema: Option<&str>) -> PgTypeMetadata;
 
     /// Convert this lookup instance to a `std::any::Any` pointer
     ///
@@ -45,11 +46,12 @@ pub trait PgMetadataLookup {
     }
 }
 
+#[async_trait::async_trait]
 impl<T> PgMetadataLookup for T
 where
     T: Connection<Backend = Pg> + GetPgMetadataCache + LoadConnection<DefaultLoadingMode>,
 {
-    fn lookup_type(&mut self, type_name: &str, schema: Option<&str>) -> PgTypeMetadata {
+    async fn lookup_type(&mut self, type_name: &str, schema: Option<&str>) -> PgTypeMetadata {
         let cache_key = PgMetadataCacheKey {
             schema: schema.map(Cow::Borrowed),
             type_name: Cow::Borrowed(type_name),
@@ -63,7 +65,7 @@ where
             }
         }
 
-        let r = lookup_type(&cache_key, self);
+        let r = lookup_type(&cache_key, self).await;
 
         match r {
             Ok(type_metadata) => {
@@ -98,7 +100,7 @@ pub trait GetPgMetadataCache {
     fn get_metadata_cache(&mut self) -> &mut PgMetadataCache;
 }
 
-fn lookup_type<T: Connection<Backend = Pg> + LoadConnection<DefaultLoadingMode>>(
+async fn lookup_type<T: Connection<Backend = Pg> + LoadConnection<DefaultLoadingMode>>(
     cache_key: &PgMetadataCacheKey<'_>,
     conn: &mut T,
 ) -> QueryResult<InnerPgTypeMetadata> {
@@ -111,7 +113,7 @@ fn lookup_type<T: Connection<Backend = Pg> + LoadConnection<DefaultLoadingMode>>
             .inner_join(pg_namespace::table)
             .filter(pg_type::typname.eq(&cache_key.type_name))
             .filter(pg_namespace::nspname.eq(schema))
-            .first(conn)?
+            .first(conn).await?
     } else {
         // We don't have a schema here. A type with the same name could exists
         // in more than one schema at once, even in more than one schema that
@@ -124,7 +126,7 @@ fn lookup_type<T: Connection<Backend = Pg> + LoadConnection<DefaultLoadingMode>>
                     .bind::<crate::sql_types::Text, _>(&cache_key.type_name)
                     .sql(")::regtype::oid")),
             )
-            .first(conn)?
+            .first(conn).await?
     };
 
     Ok(metadata)

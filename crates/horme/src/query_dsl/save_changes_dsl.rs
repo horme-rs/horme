@@ -29,9 +29,12 @@ use crate::query_dsl::methods;
 /// For implementing this trait for a custom backend:
 /// * The `Changes` generic parameter represents the changeset that should be stored
 /// * The `Output` generic parameter represents the type of the response.
+#[async_trait::async_trait]
 pub trait UpdateAndFetchResults<Changes, Output>: Connection {
     /// See the traits documentation.
-    fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output>;
+    async fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output>
+    where
+        Changes: 'async_trait;
 }
 
 #[cfg(feature = "postgres")]
@@ -70,6 +73,7 @@ where
 use crate::sqlite::SqliteConnection;
 
 #[cfg(feature = "sqlite")]
+#[async_trait::async_trait]
 impl<'b, Changes, Output> UpdateAndFetchResults<Changes, Output> for SqliteConnection
 where
     Changes: Copy + Identifiable,
@@ -81,7 +85,7 @@ where
     <<Changes::Table as Table>::AllColumns as ValidGrouping<()>>::IsAggregate:
         MixedAggregates<is_aggregate::No, Output = is_aggregate::No>,
 {
-    fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output> {
+    async fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output> {
         crate::update(changeset).set(changeset).execute(self)?;
         Changes::table().find(changeset.id()).get_result(self)
     }
@@ -91,6 +95,7 @@ where
 use crate::mysql::MysqlConnection;
 
 #[cfg(feature = "mysql")]
+#[async_trait::async_trait]
 impl<'b, Changes, Output> UpdateAndFetchResults<Changes, Output> for MysqlConnection
 where
     Changes: Copy + Identifiable,
@@ -102,7 +107,7 @@ where
     <<Changes::Table as Table>::AllColumns as ValidGrouping<()>>::IsAggregate:
         MixedAggregates<is_aggregate::No, Output = is_aggregate::No>,
 {
-    fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output> {
+    async fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output> {
         crate::update(changeset).set(changeset).execute(self)?;
         Changes::table().find(changeset.id()).get_result(self)
     }
@@ -155,14 +160,15 @@ where
 /// #     Ok(())
 /// # }
 /// ```
+#[async_trait::async_trait]
 pub trait SaveChangesDsl<Conn> {
     /// See the trait documentation.
-    fn save_changes<T>(self, connection: &mut Conn) -> QueryResult<T>
+    async fn save_changes<T>(self, connection: &mut Conn) -> QueryResult<T>
     where
         Self: Sized,
         Conn: UpdateAndFetchResults<Self, T>,
     {
-        connection.update_and_fetch(self)
+        connection.update_and_fetch(self).await
     }
 }
 

@@ -96,6 +96,7 @@ impl horme::pg::TypeOidLookup for TyWrapper {
 struct DieselFromSqlWrapper<'a>(Option<horme::pg::PgValue<'a>>);
 
 impl<'a> tokio_postgres::types::FromSql<'a> for DieselFromSqlWrapper<'a> {
+    #![allow(unsafe_code)]
     fn from_sql(ty: &Type, raw: &'a [u8]) -> Result<Self, Box<dyn Error + 'static + Send + Sync>> {
         let ty = unsafe { &*(ty as *const Type as *const TyWrapper) };
         Ok(DieselFromSqlWrapper(Some(horme::pg::PgValue::new(

@@ -175,13 +175,13 @@ pub enum InstrumentationEvent<'a> {
 // and to gate the constructors on the unstable feature
 impl<'a> InstrumentationEvent<'a> {
     /// Create a new `InstrumentationEvent::StartEstablishConnection` event
-    #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
+    // #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
     pub fn start_establish_connection(url: &'a str) -> Self {
         Self::StartEstablishConnection { url }
     }
 
     /// Create a new `InstrumentationEvent::FinishEstablishConnection` event
-    #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
+    // #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
     pub fn finish_establish_connection(
         url: &'a str,
         error: Option<&'a crate::result::ConnectionError>,
@@ -190,19 +190,19 @@ impl<'a> InstrumentationEvent<'a> {
     }
 
     /// Create a new `InstrumentationEvent::StartQuery` event
-    #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
+    // #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
     pub fn start_query(query: &'a dyn DebugQuery) -> Self {
         Self::StartQuery { query }
     }
 
     /// Create a new `InstrumentationEvent::CacheQuery` event
-    #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
+    // #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
     pub fn cache_query(sql: &'a str) -> Self {
         Self::CacheQuery { sql }
     }
 
     /// Create a new `InstrumentationEvent::FinishQuery` event
-    #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
+    // #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
     pub fn finish_query(
         query: &'a dyn DebugQuery,
         error: Option<&'a crate::result::Error>,
