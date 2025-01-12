@@ -42,8 +42,7 @@ use crate::pg::PgConnection;
 
 #[cfg(feature = "postgres")]
 #[async_trait::async_trait]
-impl<'b, Changes, Output, Tab, V> UpdateAndFetchResults<Changes, Output>
-    for crate::PgConnection
+impl<'b, Changes, Output, Tab, V> UpdateAndFetchResults<Changes, Output> for crate::PgConnection
 where
     Output: Send,
     Changes:
@@ -51,8 +50,8 @@ where
     Tab: crate::Table + crate::query_dsl::methods::FindDsl<Changes::Id> + 'b,
     crate::dsl::Find<Tab, Changes::Id>: IntoUpdateTarget<Table = Tab, WhereClause = V>,
     crate::query_builder::UpdateStatement<Tab, V, Changes::Changeset>:
-    crate::query_builder::AsQuery,
-        crate::dsl::Update<Changes, Changes>: methods::LoadQuery<'b, Self, Output>,
+        crate::query_builder::AsQuery,
+    crate::dsl::Update<Changes, Changes>: methods::LoadQuery<'b, Self, Output>,
     V: Send + 'b,
     Changes::Changeset: Send + 'b,
     Tab::FromClause: Send,
@@ -98,16 +97,27 @@ use crate::mysql::MysqlConnection;
 #[async_trait::async_trait]
 impl<'b, Changes, Output> UpdateAndFetchResults<Changes, Output> for MysqlConnection
 where
-    Changes: Copy + Identifiable,
-    Changes: AsChangeset<Target = <Changes as HasTable>::Table> + IntoUpdateTarget,
-    Changes::Table: FindDsl<Changes::Id>,
-    Update<Changes, Changes>: ExecuteDsl<MysqlConnection>,
-    Find<Changes::Table, Changes::Id>: LoadQuery<'b, MysqlConnection, Output>,
-    <Changes::Table as Table>::AllColumns: ValidGrouping<()>,
-    <<Changes::Table as Table>::AllColumns as ValidGrouping<()>>::IsAggregate:
-        MixedAggregates<is_aggregate::No, Output = is_aggregate::No>,
+Output: Send,
+Changes: Copy + crate::Identifiable + Send,
+Changes: AsChangeset<Target = <Changes as HasTable>::Table> + IntoUpdateTarget,
+Changes::Table: crate::query_dsl::methods::FindDsl<Changes::Id> + Send,
+Changes::WhereClause: Send,
+Changes::Changeset: Send,
+Changes::Id: Send,
+crate::dsl::Update<Changes, Changes>: methods::ExecuteDsl<crate::MysqlConnection>,
+crate::dsl::Find<Changes::Table, Changes::Id>:
+    methods::LoadQuery<'b, crate::MysqlConnection, Output> + Send + 'b,
+<Changes::Table as crate::Table>::AllColumns: crate::expression::ValidGrouping<()>,
+<<Changes::Table as crate::Table>::AllColumns as crate::expression::ValidGrouping<()>>::IsAggregate: crate::expression::MixedAggregates<
+crate::expression::is_aggregate::No,
+    Output = crate::expression::is_aggregate::No,
+>,
+<Changes::Table as crate::query_source::QuerySource>::FromClause: Send,
 {
-    async fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output> {
+    async fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output>
+    where
+        Changes: 'async_trait, {
+        use crate::query_dsl::methods::FindDsl;
         crate::update(changeset).set(changeset).execute(self).await?;
         Changes::table().find(changeset.id()).get_result(self).await
     }
