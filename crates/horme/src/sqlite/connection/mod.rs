@@ -18,6 +18,7 @@ pub use self::sqlite_value::SqliteValue;
 use std::os::raw as libc;
 
 use async_trait::async_trait;
+use scoped_futures::ScopedBoxFuture;
 
 use self::raw::RawConnection;
 use self::statement_iterator::*;
