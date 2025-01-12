@@ -5,19 +5,17 @@ use horme::prelude::{
     BelongingToDsl, ExpressionMethods, GroupedBy, Identifiable, Insertable, QueryDsl, Queryable,
     QueryableByName,
 };
-use horme_async::AsyncConnection;
-use horme_async::RunQueryDsl;
+use horme::{Connection, RunQueryDsl};
 use tokio::runtime::Runtime;
 
 #[cfg(feature = "postgres")]
-type TestConnection = horme_async::AsyncPgConnection;
+type TestConnection = horme::PgConnection;
 
 #[cfg(feature = "mysql")]
-type TestConnection = horme_async::AsyncMysqlConnection;
+type TestConnection = horme::MysqlConnection;
 
 #[cfg(feature = "sqlite")]
-type TestConnection =
-    horme_async::sync_connection_wrapper::SyncConnectionWrapper<horme::SqliteConnection>;
+type TestConnection = horme::SqliteConnection;
 
 table! {
     users {
@@ -124,7 +122,7 @@ async fn connection() -> TestConnection {
     let connection_url = dotenvy::var("MYSQL_DATABASE_URL")
         .or_else(|_| dotenvy::var("DATABASE_URL"))
         .expect("DATABASE_URL must be set in order to run tests");
-    let mut conn = horme_async::AsyncMysqlConnection::establish(&connection_url)
+    let mut conn = horme::MysqlConnection::establish(&connection_url)
         .await
         .unwrap();
     horme::sql_query("SET FOREIGN_KEY_CHECKS = 0;")
@@ -156,7 +154,7 @@ async fn connection() -> TestConnection {
     let connection_url = dotenvy::var("PG_DATABASE_URL")
         .or_else(|_| dotenvy::var("DATABASE_URL"))
         .expect("DATABASE_URL must be set in order to run tests");
-    let mut conn = horme_async::AsyncPgConnection::establish(&connection_url)
+    let mut conn = horme::AsyncPgConnection::establish(&connection_url)
         .await
         .unwrap();
     horme::sql_query("TRUNCATE TABLE comments CASCADE")
@@ -177,9 +175,7 @@ async fn connection() -> TestConnection {
 #[cfg(feature = "sqlite")]
 async fn connection() -> TestConnection {
     dotenvy::dotenv().ok();
-    let mut conn = horme_async::sync_connection_wrapper::SyncConnectionWrapper::<
-        horme::SqliteConnection,
-    >::establish(":memory:")
+    let mut conn = horme::SqliteConnection::establish(":memory:")
     .await
     .unwrap();
     for migration in super::SQLITE_MIGRATION_SQL {
@@ -246,7 +242,7 @@ async fn insert_users<F: Fn(usize) -> Option<&'static str> + Send, const N: usiz
     conn: &mut TestConnection,
     hair_color_init: F,
 ) {
-    use horme_async::scoped_futures::ScopedFutureExt;
+    use horme::scoped_futures::ScopedFutureExt;
 
     conn.transaction(|conn| {
         async move {

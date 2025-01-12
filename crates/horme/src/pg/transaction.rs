@@ -44,7 +44,7 @@ where
     /// ```rust
     /// # include!("../doctest_setup.rs");
     /// # use horme::sql_query;
-    /// use horme_async::RunQueryDsl;
+    /// use horme::RunQueryDsl;
     /// #
     /// # #[tokio::main(flavor = "current_thread")]
     /// # async fn main() {
@@ -100,7 +100,7 @@ where
     /// # include!("../doctest_setup.rs");
     /// # use horme::result::Error::RollbackTransaction;
     /// # use horme::sql_query;
-    /// use horme_async::RunQueryDsl;
+    /// use horme::RunQueryDsl;
     ///
     /// #
     /// # #[tokio::main(flavor = "current_thread")]

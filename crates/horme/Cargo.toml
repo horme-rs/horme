@@ -16,9 +16,12 @@ rust-version.workspace = true
 async-trait = { workspace = true }
 byteorder = { workspace = true, optional = true }
 chrono = { workspace = true, optional = true, default-features = false, features = ["clock", "std"] }
+futures-channel = { version = "0.3.17", default-features = false, features = ["std", "sink"], optional = true }
 libc = { workspace = true, optional = true }
 libsqlite3-sys = { workspace = true, optional = true, features = ["bundled_bindings"] }
 mysqlclient-sys = { workspace = true, optional = true }
+mysql_async = { workspace = true, optional = true, default-features = false, features = ["minimal-rust"] }
+mysql_common = { workspace = true, optional = true, default-features = false }
 quickcheck = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 url = { workspace = true, optional = true }
@@ -58,7 +61,7 @@ huge-tables = ["64-column-tables"]
 128-column-tables = ["64-column-tables", "horme-macros/128-column-tables"]
 postgres = ["backend-postgres", "tokio"]
 sqlite = ["libsqlite3-sys", "horme-macros/sqlite", "time?/formatting", "time?/parsing"]
-mysql = ["mysqlclient-sys", "url", "percent-encoding", "bitflags", "backend-mysql", "tokio"]
+mysql = ["mysqlclient-sys", "mysql_async", "mysql_common", "url", "percent-encoding", "bitflags", "backend-mysql", "tokio", "futures-channel"]
 network-address = ["ipnetwork", "libc"]
 ipnet-address = ["ipnet", "libc"]
 numeric = ["num-bigint", "bigdecimal", "num-traits", "num-integer"]

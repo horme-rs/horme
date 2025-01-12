@@ -1449,7 +1449,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// ```rust
     /// # include!("../doctest_setup.rs");
     /// #
-    /// use horme_async::RunQueryDsl;
+    /// use horme::RunQueryDsl;
     ///
     /// # #[tokio::main(flavor = "current_thread")]
     /// # async fn main() {
@@ -1507,7 +1507,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// ```rust
     /// # include!("../doctest_setup.rs");
     /// #
-    /// use horme_async::{RunQueryDsl, Connection};
+    /// use horme::{RunQueryDsl, Connection};
     ///
     /// #
     /// # #[tokio::main(flavor = "current_thread")]
@@ -1531,7 +1531,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// use horme_async::RunQueryDsl;
+    /// use horme::RunQueryDsl;
     ///
     /// #
     /// # #[tokio::main(flavor = "current_thread")]
@@ -1559,7 +1559,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// use horme_async::RunQueryDsl;
+    /// use horme::RunQueryDsl;
     ///
     /// #
     /// #[derive(Queryable, PartialEq, Debug)]
@@ -1633,7 +1633,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// ```rust
     /// # include!("../doctest_setup.rs");
     /// #
-    /// use horme_async::RunQueryDsl;
+    /// use horme::RunQueryDsl;
     ///
     /// # #[tokio::main(flavor = "current_thread")]
     /// # async fn main() {
@@ -1662,7 +1662,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// use horme_async::RunQueryDsl;
+    /// use horme::RunQueryDsl;
     /// #
     /// # #[tokio::main(flavor = "current_thread")]
     /// # async fn main() {
@@ -1696,7 +1696,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     /// ```rust
     /// # include!("../doctest_setup.rs");
     /// #
-    /// use horme_async::RunQueryDsl;
+    /// use horme::RunQueryDsl;
     ///
     /// #[derive(Queryable, PartialEq, Debug)]
     /// struct User {
@@ -1756,7 +1756,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// use horme_async::RunQueryDsl;
+    /// use horme::RunQueryDsl;
     ///
     /// #
     /// # #[tokio::main(flavor = "current_thread")]
@@ -1853,7 +1853,7 @@ pub trait RunQueryDsl<Conn>: Sized {
     ///
     /// ```rust
     /// # include!("../doctest_setup.rs");
-    /// use horme_async::RunQueryDsl;
+    /// use horme::RunQueryDsl;
     ///
     /// #
     /// # #[tokio::main(flavor = "current_thread")]

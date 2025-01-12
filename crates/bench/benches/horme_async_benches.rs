@@ -1,19 +1,20 @@
-use super::Bencher;
+
 use horme::insert_into;
 use horme::prelude::{
     allow_tables_to_appear_in_same_query, joinable, table, AsChangeset, Associations,
     BelongingToDsl, ExpressionMethods, GroupedBy, Identifiable, Insertable, QueryDsl, Queryable,
     QueryableByName,
 };
-use horme_async::AsyncConnection;
-use horme_async::RunQueryDsl;
+use horme::{Connection, RunQueryDsl};
 use tokio::runtime::Runtime;
 
+use super::Bencher;
+
 #[cfg(feature = "postgres")]
-type TestConnection = horme_async::AsyncPgConnection;
+type TestConnection = horme::AsyncPgConnection;
 
 #[cfg(feature = "mysql")]
-type TestConnection = horme_async::AsyncMysqlConnection;
+type TestConnection = horme::MysqlConnection;
 
 table! {
     users {
@@ -120,7 +121,7 @@ async fn connection() -> TestConnection {
     let connection_url = dotenvy::var("MYSQL_DATABASE_URL")
         .or_else(|_| dotenvy::var("DATABASE_URL"))
         .expect("DATABASE_URL must be set in order to run tests");
-    let mut conn = horme_async::AsyncMysqlConnection::establish(&connection_url)
+    let mut conn = horme::MysqlConnection::establish(&connection_url)
         .await
         .unwrap();
     horme::sql_query("SET FOREIGN_KEY_CHECKS = 0;")
@@ -152,7 +153,7 @@ async fn connection() -> TestConnection {
     let connection_url = dotenvy::var("PG_DATABASE_URL")
         .or_else(|_| dotenvy::var("DATABASE_URL"))
         .expect("DATABASE_URL must be set in order to run tests");
-    let mut conn = horme_async::AsyncPgConnection::establish(&connection_url)
+    let mut conn = horme::PgConnection::establish(&connection_url)
         .await
         .unwrap();
     horme::sql_query("TRUNCATE TABLE comments CASCADE")

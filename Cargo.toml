@@ -58,10 +58,12 @@ chrono = { version = "0.4", default-features = false, features = ["clock", "std"
 darling = "0.20"
 dotenvy = { version = "0.15", default-features = true }
 either = "1"
+futures-channel = { version = "0.3.17" }
 heck = "0.5"
 libc = { version = "0.2" }
 libsqlite3-sys = { version = "0.30", features = ["bundled_bindings"] }
 mysqlclient-sys = { version = "0.4" }
+mysql_async = { version = "0.35", default-features = false }
 ipnet = { version = "2" }
 ipnetwork = { version = ">=0.12.2, <0.21.0" }
 itoa = { version = "1" }

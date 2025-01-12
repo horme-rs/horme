@@ -1,43 +1,28 @@
-mod bind;
-mod raw;
-mod statement;
 mod url;
 
-use self::raw::RawConnection;
-use self::statement::iterator::StatementIterator;
-use self::statement::Statement;
-use self::url::ConnectionOptions;
-use super::backend::Mysql;
-use crate::connection::instrumentation::{DebugQuery, DynInstrumentation, StrQueryHelper};
-use crate::connection::statement_cache::{MaybeCached, StatementCache};
-use crate::connection::*;
-use crate::expression::QueryMetadata;
-use crate::query_builder::bind_collector::RawBytesBindCollector;
-use crate::query_builder::*;
-use crate::result::*;
-use crate::RunQueryDsl;
-
-use crate::statement_cache::{PrepareCallback, StatementCache};
-use crate::{AnsiTransactionManager, Connection, SimpleConnection};
-use horme::connection::statement_cache::{MaybeCached, StatementCacheKey};
-use horme::connection::Instrumentation;
-use horme::connection::InstrumentationEvent;
-use horme::connection::StrQueryHelper;
-use horme::mysql::{Mysql, MysqlQueryBuilder, MysqlType};
-use horme::query_builder::QueryBuilder;
-use horme::query_builder::{bind_collector::RawBytesBindCollector, QueryFragment, QueryId};
-use horme::result::{ConnectionError, ConnectionResult};
-use horme::QueryResult;
 use futures_util::future::BoxFuture;
 use futures_util::stream::{self, BoxStream};
 use futures_util::{Future, FutureExt, StreamExt, TryStreamExt};
 use mysql_async::prelude::Queryable;
 use mysql_async::{Opts, OptsBuilder, Statement};
 
-
-use self::error_helper::ErrorHelper;
-use self::row::MysqlRow;
-use self::serialize::ToSqlHelper;
+use self::url::ConnectionOptions;
+use crate::connection::instrumentation::{DebugQuery, DynInstrumentation, StrQueryHelper};
+use crate::connection::statement_cache::{
+    MaybeCached, PrepareCallback, StatementCache, StatementCacheKey,
+};
+use crate::connection::{
+    AnsiTransactionManager, Instrumentation, InstrumentationEvent, SimpleConnection,
+};
+use crate::expression::QueryMetadata;
+use crate::mysql::error_helper::ErrorHelper;
+use crate::mysql::row::MysqlRow;
+use crate::mysql::serialize::ToSqlHelper;
+use crate::mysql::{Mysql, MysqlQueryBuilder, MysqlType};
+use crate::query_builder::bind_collector::RawBytesBindCollector;
+use crate::query_builder::{QueryBuilder, QueryFragment, QueryId};
+use crate::result::{ConnectionError, ConnectionResult};
+use crate::{Connection, QueryResult};
 
 #[cfg(feature = "mysql")]
 #[allow(missing_debug_implementations, missing_copy_implementations)]
@@ -146,6 +131,7 @@ const CONNECTION_SETUP_QUERIES: &[&str] = &[
 #[allow(unsafe_code)]
 unsafe impl Send for MysqlConnection {}
 
+#[async_trait::async_trait]
 impl SimpleConnection for MysqlConnection {
     async fn batch_execute(&mut self, query: &str) -> horme::QueryResult<()> {
         self.instrumentation()
@@ -167,8 +153,7 @@ impl SimpleConnection for MysqlConnection {
     }
 }
 
-impl ConnectionSealed for MysqlConnection {}
-
+#[async_trait::async_trait]
 impl Connection for MysqlConnection {
     type ExecuteFuture<'conn, 'query> = BoxFuture<'conn, QueryResult<usize>>;
     type LoadFuture<'conn, 'query> = BoxFuture<'conn, QueryResult<Self::Stream<'conn, 'query>>>;
@@ -300,17 +285,15 @@ impl Connection for MysqlConnection {
 impl MysqlConnection {
     /// Wrap an existing [`mysql_async::Conn`] into a async horme mysql connection
     ///
-    /// This function constructs a new `AsyncMysqlConnection` based on an existing
+    /// This function constructs a new `MysqlConnection` based on an existing
     /// [`mysql_async::Conn]`.
     pub async fn try_from(conn: mysql_async::Conn) -> ConnectionResult<Self> {
         use crate::query_dsl::RunQueryDsl;
-        let mut conn = AsyncMysqlConnection {
+        let mut conn = MysqlConnection {
             conn,
             statement_cache: StatementCache::new(),
             transaction_manager: AnsiTransactionManager::default(),
-            instrumentation: std::sync::Mutex::new(
-                horme::connection::get_default_instrumentation(),
-            ),
+            instrumentation: std::sync::Mutex::new(horme::connection::get_default_instrumentation()),
         };
 
         for stmt in CONNECTION_SETUP_QUERIES {
@@ -344,7 +327,7 @@ impl MysqlConnection {
             .collect_binds(&mut bind_collector, &mut (), &Mysql)
             .map(|()| bind_collector);
 
-        let AsyncMysqlConnection {
+        let MysqlConnection {
             ref mut conn,
             ref mut statement_cache,
             ref mut transaction_manager,
@@ -435,17 +418,17 @@ impl MysqlConnection {
 
     async fn establish_connection_inner(
         database_url: &str,
-    ) -> Result<AsyncMysqlConnection, ConnectionError> {
+    ) -> Result<MysqlConnection, ConnectionError> {
         let opts = Opts::from_url(database_url)
             .map_err(|e| horme::result::ConnectionError::InvalidConnectionUrl(e.to_string()))?;
         let builder = OptsBuilder::from_opts(opts)
             .init(CONNECTION_SETUP_QUERIES.to_vec())
-            .statement_cache_size(0) // We have our own cache
-            .client_found_rows(true); // This allows a consistent behavior between MariaDB/MySQL and PostgreSQL (and is already set in `horme`)
+            .stmt_cache_size(0) // We have our own cache
+            .client_found_rows(true); // This allows a consistent behavior between MariaDB/MySQL and PostgreSQL (and is already set in `diesel`)
 
         let conn = mysql_async::Conn::new(builder).await.map_err(ErrorHelper)?;
 
-        Ok(AsyncMysqlConnection {
+        Ok(MysqlConnection {
             conn,
             statement_cache: StatementCache::new(),
             transaction_manager: AnsiTransactionManager::default(),
@@ -484,36 +467,36 @@ impl PrepareCallback<Statement, MysqlType> for &'_ mut mysql_async::Conn {
     }
 }
 
-impl LoadConnection<DefaultLoadingMode> for MysqlConnection {
-    type Cursor<'conn, 'query> = self::statement::iterator::StatementIterator<'conn>;
-    type Row<'conn, 'query> = self::statement::iterator::MysqlRow;
+// impl LoadConnection<DefaultLoadingMode> for MysqlConnection {
+//     type Cursor<'conn, 'query> = self::statement::iterator::StatementIterator<'conn>;
+//     type Row<'conn, 'query> = self::statement::iterator::MysqlRow;
 
-    fn load<'conn, 'query, T>(
-        &'conn mut self,
-        source: T,
-    ) -> QueryResult<Self::Cursor<'conn, 'query>>
-    where
-        T: Query + QueryFragment<Self::Backend> + QueryId + 'query,
-        Self::Backend: QueryMetadata<T::SqlType>,
-    {
-        update_transaction_manager_status(
-            prepared_query(
-                &source,
-                &mut self.statement_cache,
-                &mut self.raw_connection,
-                &mut *self.instrumentation,
-            )
-            .and_then(|stmt| {
-                let mut metadata = Vec::new();
-                Mysql::row_metadata(&mut (), &mut metadata);
-                StatementIterator::from_stmt(stmt, &metadata)
-            }),
-            &mut self.transaction_state,
-            &mut self.instrumentation,
-            &crate::debug_query(&source),
-        )
-    }
-}
+//     fn load<'conn, 'query, T>(
+//         &'conn mut self,
+//         source: T,
+//     ) -> QueryResult<Self::Cursor<'conn, 'query>>
+//     where
+//         T: Query + QueryFragment<Self::Backend> + QueryId + 'query,
+//         Self::Backend: QueryMetadata<T::SqlType>,
+//     {
+//         update_transaction_manager_status(
+//             prepared_query(
+//                 &source,
+//                 &mut self.statement_cache,
+//                 &mut self.raw_connection,
+//                 &mut *self.instrumentation,
+//             )
+//             .and_then(|stmt| {
+//                 let mut metadata = Vec::new();
+//                 Mysql::row_metadata(&mut (), &mut metadata);
+//                 StatementIterator::from_stmt(stmt, &metadata)
+//             }),
+//             &mut self.transaction_state,
+//             &mut self.instrumentation,
+//             &crate::debug_query(&source),
+//         )
+//     }
+// }
 
 #[cfg(feature = "r2d2")]
 impl crate::r2d2::R2D2Connection for MysqlConnection {
@@ -526,73 +509,46 @@ impl crate::r2d2::R2D2Connection for MysqlConnection {
     }
 }
 
-impl MultiConnectionHelper for MysqlConnection {
-    fn to_any<'a>(
-        lookup: &mut <Self::Backend as crate::sql_types::TypeMetadata>::MetadataLookup,
-    ) -> &mut (dyn std::any::Any + 'a) {
-        lookup
-    }
+// impl MultiConnectionHelper for MysqlConnection {
+//     fn to_any<'a>(
+//         lookup: &mut <Self::Backend as crate::sql_types::TypeMetadata>::MetadataLookup,
+//     ) -> &mut (dyn std::any::Any + 'a) {
+//         lookup
+//     }
 
-    fn from_any(
-        lookup: &mut dyn std::any::Any,
-    ) -> Option<&mut <Self::Backend as crate::sql_types::TypeMetadata>::MetadataLookup> {
-        lookup.downcast_mut()
-    }
-}
+//     fn from_any(
+//         lookup: &mut dyn std::any::Any,
+//     ) -> Option<&mut <Self::Backend as crate::sql_types::TypeMetadata>::MetadataLookup> {
+//         lookup.downcast_mut()
+//     }
+// }
 
-fn prepared_query<'a, T: QueryFragment<Mysql> + QueryId>(
-    source: &'_ T,
-    statement_cache: &'a mut StatementCache<Mysql, Statement>,
-    raw_connection: &'a mut RawConnection,
-    instrumentation: &mut dyn Instrumentation,
-) -> QueryResult<MaybeCached<'a, Statement>> {
-    instrumentation.on_connection_event(InstrumentationEvent::StartQuery {
-        query: &crate::debug_query(source),
-    });
-    let mut stmt = statement_cache.cached_statement(
-        source,
-        &Mysql,
-        &[],
-        |sql, _| raw_connection.prepare(sql),
-        instrumentation,
-    )?;
+// fn prepared_query<'a, T: QueryFragment<Mysql> + QueryId>(
+//     source: &'_ T,
+//     statement_cache: &'a mut StatementCache<Mysql, Statement>,
+//     raw_connection: &'a mut RawConnection,
+//     instrumentation: &mut dyn Instrumentation,
+// ) -> QueryResult<MaybeCached<'a, Statement>> {
+//     instrumentation.on_connection_event(InstrumentationEvent::StartQuery {
+//         query: &crate::debug_query(source),
+//     });
+//     let mut stmt = statement_cache.cached_statement(
+//         source,
+//         &Mysql,
+//         &[],
+//         |sql, _| raw_connection.prepare(sql),
+//         instrumentation,
+//     )?;
 
-    let mut bind_collector = RawBytesBindCollector::new();
-    source.collect_binds(&mut bind_collector, &mut (), &Mysql)?;
-    let binds = bind_collector
-        .metadata
-        .into_iter()
-        .zip(bind_collector.binds);
-    stmt.bind(binds)?;
-    Ok(stmt)
-}
-
-impl MysqlConnection {
-    fn set_config_options(&mut self) -> QueryResult<()> {
-        crate::sql_query("SET time_zone = '+00:00';").execute(self)?;
-        crate::sql_query("SET character_set_client = 'utf8mb4'").execute(self)?;
-        crate::sql_query("SET character_set_connection = 'utf8mb4'").execute(self)?;
-        crate::sql_query("SET character_set_results = 'utf8mb4'").execute(self)?;
-        Ok(())
-    }
-
-    fn establish_inner(database_url: &str) -> Result<MysqlConnection, ConnectionError> {
-        use crate::ConnectionError::CouldntSetupConfiguration;
-
-        let raw_connection = RawConnection::new();
-        let connection_options = ConnectionOptions::parse(database_url)?;
-        raw_connection.connect(&connection_options)?;
-        let mut conn = MysqlConnection {
-            raw_connection,
-            transaction_state: AnsiTransactionManager::default(),
-            statement_cache: StatementCache::new(),
-            instrumentation: DynInstrumentation::none(),
-        };
-        conn.set_config_options()
-            .map_err(CouldntSetupConfiguration)?;
-        Ok(conn)
-    }
-}
+//     let mut bind_collector = RawBytesBindCollector::new();
+//     source.collect_binds(&mut bind_collector, &mut (), &Mysql)?;
+//     let binds = bind_collector
+//         .metadata
+//         .into_iter()
+//         .zip(bind_collector.binds);
+//     stmt.bind(binds)?;
+//     Ok(stmt)
+// }
 
 #[cfg(any(
     feature = "deadpool",
@@ -606,9 +562,7 @@ impl crate::pooled_connection::PoolableConnection for MysqlConnection {}
 mod tests {
     extern crate dotenvy;
     use crate::RunQueryDsl;
-    mod horme_async {
-        pub use crate::*;
-    }
+    pub use crate::*;
     include!("../doctest_setup.rs");
 
     use super::*;

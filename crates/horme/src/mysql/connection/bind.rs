@@ -6,7 +6,6 @@ use std::ops::Index;
 use std::os::raw as libc;
 use std::ptr::NonNull;
 
-use super::statement::{MysqlFieldMetadata, StatementUse};
 use crate::mysql::connection::statement::StatementMetadata;
 use crate::mysql::types::date_and_time::MysqlTime;
 use crate::mysql::{MysqlType, MysqlValue};

@@ -278,7 +278,7 @@ impl SqliteConnection {
     /// # include!("../doctest_setup.rs");
     /// use horme::result::Error;
     /// use scoped_futures::ScopedFutureExt;
-    /// use horme_async::{RunQueryDsl, Connection};
+    /// use horme::{RunQueryDsl, Connection};
     /// #
     /// # #[tokio::main(flavor = "current_thread")]
     /// # async fn main() {
@@ -324,7 +324,7 @@ impl SqliteConnection {
     /// # include!("../doctest_setup.rs");
     /// use horme::result::Error;
     /// use scoped_futures::ScopedFutureExt;
-    /// use horme_async::{RunQueryDsl, Connection};
+    /// use horme::{RunQueryDsl, Connection};
     /// #
     /// # #[tokio::main(flavor = "current_thread")]
     /// # async fn main() {

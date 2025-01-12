@@ -78,7 +78,7 @@ const FAKE_OID: u32 = 0;
 ///
 /// ```rust
 /// # include!("../doctest_setup.rs");
-/// use horme_async::RunQueryDsl;
+/// use horme::RunQueryDsl;
 ///
 /// #
 /// # #[tokio::main(flavor = "current_thread")]
@@ -466,7 +466,7 @@ impl PgConnection {
                     replace_fake_oid(&mut bind_collector.binds, &real_oids, bind_index, byte_index)
                         .ok_or_else(|| {
                             Error::SerializationError(
-                                format!("horme_async failed to replace a type OID serialized in bind value {bind_index}").into(),
+                                format!("horme failed to replace a type OID serialized in bind value {bind_index}").into(),
                             )
                         })?;
                 }

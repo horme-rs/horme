@@ -1,5 +1,7 @@
-use horme::{result::DatabaseErrorKind, ConnectionError};
+
 use mysql_async::Error;
+
+use crate::{result::DatabaseErrorKind, ConnectionError};
 
 pub(super) struct ErrorHelper(pub(super) Error);
 

@@ -4,9 +4,9 @@
 //! # include!("../doctest_setup.rs");
 //! use horme::result::Error;
 //! use futures_util::FutureExt;
-//! use horme_async::pooled_connection::ConnectionManager;
-//! use horme_async::pooled_connection::bb8::Pool;
-//! use horme_async::{RunQueryDsl, Connection};
+//! use horme::pooled_connection::ConnectionManager;
+//! use horme::pooled_connection::bb8::Pool;
+//! use horme::{RunQueryDsl, Connection};
 //!
 //! # #[tokio::main(flavor = "current_thread")]
 //! # async fn main() {
@@ -14,23 +14,23 @@
 //! # }
 //! #
 //! # #[cfg(feature = "postgres")]
-//! # fn get_config() -> ConnectionManager<horme_async::PgConnection> {
+//! # fn get_config() -> ConnectionManager<horme::PgConnection> {
 //! #     let db_url = database_url_from_env("PG_DATABASE_URL");
-//! let config = ConnectionManager::<horme_async::PgConnection>::new(db_url);
+//! let config = ConnectionManager::<horme::PgConnection>::new(db_url);
 //! #     config
 //! #  }
 //! #
 //! # #[cfg(feature = "mysql")]
-//! # fn get_config() -> ConnectionManager<horme_async::AsyncMysqlConnection> {
+//! # fn get_config() -> ConnectionManager<horme::MysqlConnection> {
 //! #     let db_url = database_url_from_env("MYSQL_DATABASE_URL");
-//! #     let config = ConnectionManager::<horme_async::AsyncMysqlConnection>::new(db_url);
+//! #     let config = ConnectionManager::<horme::MysqlConnection>::new(db_url);
 //! #     config
 //! #  }
 //! #
 //! # #[cfg(feature = "sqlite")]
-//! # fn get_config() -> ConnectionManager<horme_async::sync_connection_wrapper::SyncConnectionWrapper<horme::SqliteConnection>> {
+//! # fn get_config() -> ConnectionManager<horme::sync_connection_wrapper::SyncConnectionWrapper<horme::SqliteConnection>> {
 //! #     let db_url = database_url_from_env("SQLITE_DATABASE_URL");
-//! #     let config = ConnectionManager::<horme_async::sync_connection_wrapper::SyncConnectionWrapper<horme::SqliteConnection>>::new(db_url);
+//! #     let config = ConnectionManager::<horme::sync_connection_wrapper::SyncConnectionWrapper<horme::SqliteConnection>>::new(db_url);
 //! #     config
 //! # }
 //! #

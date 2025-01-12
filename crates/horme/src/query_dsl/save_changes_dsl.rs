@@ -108,8 +108,8 @@ where
         MixedAggregates<is_aggregate::No, Output = is_aggregate::No>,
 {
     async fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output> {
-        crate::update(changeset).set(changeset).execute(self)?;
-        Changes::table().find(changeset.id()).get_result(self)
+        crate::update(changeset).set(changeset).execute(self).await?;
+        Changes::table().find(changeset.id()).get_result(self).await
     }
 }
 

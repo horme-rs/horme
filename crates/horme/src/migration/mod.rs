@@ -209,6 +209,7 @@ impl MigrationConnection for crate::pg::PgConnection {
 }
 
 #[cfg(feature = "mysql")]
+#[async_trait::async_trait]
 impl MigrationConnection for crate::mysql::MysqlConnection {
     async fn setup(&mut self) -> QueryResult<usize> {
         use crate::RunQueryDsl;
@@ -217,6 +218,7 @@ impl MigrationConnection for crate::mysql::MysqlConnection {
 }
 
 #[cfg(feature = "sqlite")]
+#[async_trait::async_trait]
 impl MigrationConnection for crate::sqlite::SqliteConnection {
     async fn setup(&mut self) -> QueryResult<usize> {
         use crate::RunQueryDsl;

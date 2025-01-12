@@ -8,14 +8,14 @@ pub(crate) mod instrumentation;
 pub(crate) mod statement_cache;
 mod transaction_manager;
 
-use futures_util::Stream;
-use scoped_futures::{ScopedBoxFuture, ScopedFutureExt};
 use std::fmt::Debug;
 use std::future::Future;
 
+use futures_util::Stream;
+use scoped_futures::{ScopedBoxFuture, ScopedFutureExt};
+
 use crate::backend::Backend;
 use crate::expression::QueryMetadata;
-use crate::pg::PgMetadataLookup;
 use crate::query_builder::AsQuery;
 use crate::query_builder::{Query, QueryFragment, QueryId};
 use crate::result::*;
@@ -279,7 +279,7 @@ pub trait Connection: SimpleConnection + Sized + Send {
     /// # include!("doctest_setup.rs");
     /// use horme::result::Error;
     /// use scoped_futures::ScopedFutureExt;
-    /// use horme_async::{RunQueryDsl, Connection};
+    /// use horme::{RunQueryDsl, Connection};
     ///
     /// # #[tokio::main(flavor = "current_thread")]
     /// # async fn main() {
@@ -359,7 +359,7 @@ pub trait Connection: SimpleConnection + Sized + Send {
     /// # include!("doctest_setup.rs");
     /// use horme::result::Error;
     /// use scoped_futures::ScopedFutureExt;
-    /// use horme_async::{RunQueryDsl, Connection};
+    /// use horme::{RunQueryDsl, Connection};
     ///
     /// # #[tokio::main(flavor = "current_thread")]
     /// # async fn main() {

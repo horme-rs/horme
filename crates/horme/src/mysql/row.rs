@@ -6,13 +6,12 @@ use std::rc::Rc;
 use mysql_async::consts::{ColumnFlags, ColumnType};
 use mysql_async::{Column, Row, Value};
 
-use super::{OutputBinds, Statement, StatementMetadata, StatementUse};
 use crate::backend::Backend;
 use crate::connection::statement_cache::MaybeCached;
-use crate::mysql::{Mysql, MysqlType};
+use crate::mysql::data_types::{MysqlTime, MysqlTimestampType};
+use crate::mysql::{Mysql, MysqlType, MysqlValue};
 use crate::result::QueryResult;
 use crate::row::*;
-
 
 pub struct MysqlRow(pub(super) Row);
 
@@ -43,7 +42,7 @@ impl<'a> RowIndex<&'a str> for MysqlRow {
 
 impl RowSealed for MysqlRow {}
 
-impl<'a> Row<'a, Mysql> for MysqlRow {
+impl<'a> crate::row::Row<'a, Mysql> for MysqlRow {
     type InnerPartialRow = Self;
     type Field<'b>
         = MysqlField<'b>
@@ -134,26 +133,6 @@ impl<'a> Row<'a, Mysql> for MysqlRow {
     }
 }
 
-impl RowIndex<usize> for MysqlRow {
-    fn idx(&self, idx: usize) -> Option<usize> {
-        if idx < self.field_count() {
-            Some(idx)
-        } else {
-            None
-        }
-    }
-}
-
-impl<'a> RowIndex<&'a str> for MysqlRow {
-    fn idx(&self, idx: &'a str) -> Option<usize> {
-        self.metadata
-            .fields()
-            .iter()
-            .enumerate()
-            .find(|(_, field_meta)| field_meta.field_name() == Some(idx))
-            .map(|(idx, _)| idx)
-    }
-}
 
 pub struct MysqlField<'a> {
     value: Option<Cow<'a, [u8]>>,
