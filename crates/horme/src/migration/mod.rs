@@ -1,5 +1,11 @@
 //! Representation of migrations
 
+use std::borrow::Cow;
+use std::error::Error;
+use std::fmt::Display;
+
+use async_trait::async_trait;
+
 use crate::backend::Backend;
 use crate::connection::{BoxableConnection, Connection};
 use crate::deserialize::{FromSql, FromSqlRow};
@@ -7,9 +13,6 @@ use crate::expression::AsExpression;
 use crate::result::QueryResult;
 use crate::serialize::ToSql;
 use crate::sql_types::Text;
-use std::borrow::Cow;
-use std::error::Error;
-use std::fmt::Display;
 
 /// A specialized result type representing the result of
 /// a migration operation
@@ -183,7 +186,7 @@ pub const CREATE_MIGRATIONS_TABLE: &str = include_str!("setup_migration_table.sq
 /// A trait indicating that a connection could be used to manage migrations
 ///
 /// Only custom backend implementations need to think about this trait
-#[async_trait::async_trait]
+#[async_trait]
 pub trait MigrationConnection: Connection {
     /// Setup the following table:
     ///
@@ -200,7 +203,7 @@ pub trait MigrationConnection: Connection {
 }
 
 #[cfg(feature = "postgres")]
-#[async_trait::async_trait]
+#[async_trait]
 impl MigrationConnection for crate::pg::PgConnection {
     async fn setup(&mut self) -> QueryResult<usize> {
         use crate::RunQueryDsl;
@@ -209,7 +212,7 @@ impl MigrationConnection for crate::pg::PgConnection {
 }
 
 #[cfg(feature = "mysql")]
-#[async_trait::async_trait]
+#[async_trait]
 impl MigrationConnection for crate::mysql::MysqlConnection {
     async fn setup(&mut self) -> QueryResult<usize> {
         use crate::RunQueryDsl;
@@ -218,7 +221,7 @@ impl MigrationConnection for crate::mysql::MysqlConnection {
 }
 
 #[cfg(feature = "sqlite")]
-#[async_trait::async_trait]
+#[async_trait]
 impl MigrationConnection for crate::sqlite::SqliteConnection {
     async fn setup(&mut self) -> QueryResult<usize> {
         use crate::RunQueryDsl;

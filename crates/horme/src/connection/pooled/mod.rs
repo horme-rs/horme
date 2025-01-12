@@ -164,7 +164,7 @@ where
     }
 }
 
-#[async_trait::async_trait]
+#[async_trait]
 impl<C> SimpleConnection for C
 where
     C: DerefMut + Send,
@@ -176,7 +176,7 @@ where
     }
 }
 
-#[async_trait::async_trait]
+#[async_trait]
 impl<C> Connection for C
 where
     C: DerefMut + Send,
@@ -247,7 +247,7 @@ where
 #[allow(missing_debug_implementations)]
 pub struct PoolTransactionManager<TM>(std::marker::PhantomData<TM>);
 
-#[async_trait::async_trait]
+#[async_trait]
 impl<C, TM> TransactionManager<C> for PoolTransactionManager<TM>
 where
     C: DerefMut + Send,
@@ -279,7 +279,7 @@ where
     }
 }
 
-#[async_trait::async_trait]
+#[async_trait]
 impl<Changes, Output, Conn> UpdateAndFetchResults<Changes, Output> for Conn
 where
     Conn: DerefMut + Send,
@@ -317,7 +317,7 @@ impl horme::query_builder::Query for CheckConnectionQuery {
 impl<C> horme::query_dsl::RunQueryDsl<C> for CheckConnectionQuery {}
 
 #[doc(hidden)]
-#[async_trait::async_trait]
+#[async_trait]
 pub trait PoolableConnection: Connection {
     /// Check if a connection is still valid
     ///

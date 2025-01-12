@@ -1,5 +1,6 @@
 mod url;
 
+use async_trait::async_trait;
 use futures_util::future::BoxFuture;
 use futures_util::stream::{self, BoxStream};
 use futures_util::{Future, FutureExt, StreamExt, TryStreamExt};
@@ -131,7 +132,7 @@ const CONNECTION_SETUP_QUERIES: &[&str] = &[
 #[allow(unsafe_code)]
 unsafe impl Send for MysqlConnection {}
 
-#[async_trait::async_trait]
+#[async_trait]
 impl SimpleConnection for MysqlConnection {
     async fn batch_execute(&mut self, query: &str) -> horme::QueryResult<()> {
         self.instrumentation()
@@ -153,7 +154,7 @@ impl SimpleConnection for MysqlConnection {
     }
 }
 
-#[async_trait::async_trait]
+#[async_trait]
 impl Connection for MysqlConnection {
     type ExecuteFuture<'conn, 'query> = BoxFuture<'conn, QueryResult<usize>>;
     type LoadFuture<'conn, 'query> = BoxFuture<'conn, QueryResult<Self::Stream<'conn, 'query>>>;
@@ -454,7 +455,7 @@ fn update_transaction_manager_status<T>(
     query_result
 }
 
-#[async_trait::async_trait]
+#[async_trait]
 impl PrepareCallback<Statement, MysqlType> for &'_ mut mysql_async::Conn {
     async fn prepare(
         self,

@@ -1,3 +1,5 @@
+use async_trait::async_trait;
+
 use crate::associations::HasTable;
 #[cfg(any(feature = "sqlite", feature = "mysql"))]
 use crate::associations::Identifiable;
@@ -9,6 +11,7 @@ use crate::dsl::Update;
 #[cfg(any(feature = "sqlite", feature = "postgres", feature = "mysql"))]
 use crate::expression::{is_aggregate, MixedAggregates, ValidGrouping};
 use crate::query_builder::{AsChangeset, IntoUpdateTarget};
+use crate::query_dsl::methods;
 #[cfg(any(feature = "sqlite", feature = "mysql"))]
 use crate::query_dsl::methods::{ExecuteDsl, FindDsl};
 #[cfg(any(feature = "sqlite", feature = "postgres", feature = "mysql"))]
@@ -16,8 +19,6 @@ use crate::query_dsl::{LoadQuery, RunQueryDsl};
 use crate::result::QueryResult;
 #[cfg(any(feature = "sqlite", feature = "postgres", feature = "mysql"))]
 use crate::Table;
-
-use crate::query_dsl::methods;
 
 /// A trait defining how to update a record and fetch the updated entry
 /// on a certain backend.
@@ -29,7 +30,7 @@ use crate::query_dsl::methods;
 /// For implementing this trait for a custom backend:
 /// * The `Changes` generic parameter represents the changeset that should be stored
 /// * The `Output` generic parameter represents the type of the response.
-#[async_trait::async_trait]
+#[async_trait]
 pub trait UpdateAndFetchResults<Changes, Output>: Connection {
     /// See the traits documentation.
     async fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output>
@@ -41,7 +42,7 @@ pub trait UpdateAndFetchResults<Changes, Output>: Connection {
 use crate::pg::PgConnection;
 
 #[cfg(feature = "postgres")]
-#[async_trait::async_trait]
+#[async_trait]
 impl<'b, Changes, Output, Tab, V> UpdateAndFetchResults<Changes, Output> for crate::PgConnection
 where
     Output: Send,
@@ -72,7 +73,7 @@ where
 use crate::sqlite::SqliteConnection;
 
 #[cfg(feature = "sqlite")]
-#[async_trait::async_trait]
+#[async_trait]
 impl<'b, Changes, Output> UpdateAndFetchResults<Changes, Output> for SqliteConnection
 where
     Changes: Copy + Identifiable,
@@ -94,7 +95,7 @@ where
 use crate::mysql::MysqlConnection;
 
 #[cfg(feature = "mysql")]
-#[async_trait::async_trait]
+#[async_trait]
 impl<'b, Changes, Output> UpdateAndFetchResults<Changes, Output> for MysqlConnection
 where
 Output: Send,
@@ -170,7 +171,7 @@ crate::expression::is_aggregate::No,
 /// #     Ok(())
 /// # }
 /// ```
-#[async_trait::async_trait]
+#[async_trait]
 pub trait SaveChangesDsl<Conn> {
     /// See the trait documentation.
     async fn save_changes<T>(self, connection: &mut Conn) -> QueryResult<T>

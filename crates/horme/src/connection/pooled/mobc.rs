@@ -66,7 +66,7 @@ pub type PooledConnection<C> = mobc::Connection<ConnectionManager<C>>;
 /// Type alias for using [`mobc::Builder`] with [`horme-async`]
 pub type Builder<C> = mobc::Builder<ConnectionManager<C>>;
 
-#[async_trait::async_trait]
+#[async_trait]
 impl<C> Manager for ConnectionManager<C>
 where
     C: PoolableConnection + 'static,

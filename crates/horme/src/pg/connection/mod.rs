@@ -11,6 +11,7 @@ use futures_util::future::{BoxFuture, Either};
 use futures_util::stream::{BoxStream, TryStreamExt};
 use futures_util::{Future, FutureExt, StreamExt, TryFutureExt};
 use tokio::sync::Mutex;
+use async_trait::async_trait;
 use tokio::sync::{broadcast, oneshot};
 use tokio_postgres::types::{ToSql, Type};
 use tokio_postgres::Statement;
@@ -128,7 +129,7 @@ pub struct PgConnection {
     instrumentation: Arc<std::sync::Mutex<Option<Box<dyn Instrumentation>>>>,
 }
 
-#[async_trait::async_trait]
+#[async_trait]
 impl SimpleConnection for PgConnection {
     async fn batch_execute(&mut self, query: &str) -> QueryResult<()> {
         self.record_instrumentation(InstrumentationEvent::start_query(&StrQueryHelper::new(
@@ -154,7 +155,7 @@ impl SimpleConnection for PgConnection {
 #[derive(Debug, Copy, Clone)]
 pub struct PgRowByRowLoadingMode;
 
-#[async_trait::async_trait]
+#[async_trait]
 impl Connection for PgConnection {
     type LoadFuture<'conn, 'query> = BoxFuture<'query, QueryResult<Self::Stream<'conn, 'query>>>;
     type ExecuteFuture<'conn, 'query> = BoxFuture<'query, QueryResult<usize>>;
@@ -612,7 +613,7 @@ impl crate::r2d2::R2D2Connection for PgConnection {
 //     }
 // }
 
-#[async_trait::async_trait]
+#[async_trait]
 impl PrepareCallback<Statement, PgTypeMetadata> for Arc<tokio_postgres::Client> {
     async fn prepare(
         self,
@@ -796,7 +797,7 @@ struct PgAsyncMetadataLookup<F: FnMut(&str, Option<&str>) -> (u32, u32) + 'stati
     oid_generator: F,
 }
 
-#[async_trait::async_trait]
+#[async_trait]
 impl<F> PgMetadataLookup for PgAsyncMetadataLookup<F>
 where
     F: FnMut(&str, Option<&str>) -> (u32, u32) + 'static,

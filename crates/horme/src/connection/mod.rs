@@ -11,6 +11,7 @@ mod transaction_manager;
 use std::fmt::Debug;
 use std::future::Future;
 
+use async_trait::async_trait;
 use futures_util::Stream;
 use scoped_futures::{ScopedBoxFuture, ScopedFutureExt};
 
@@ -63,7 +64,7 @@ pub enum CacheSize {
 /// Perform simple operations on a backend.
 ///
 /// You should likely use [`Connection`] instead.
-#[async_trait::async_trait]
+#[async_trait]
 pub trait SimpleConnection {
     /// Execute multiple SQL statements within the same string.
     ///
@@ -219,7 +220,7 @@ pub trait SimpleConnection {
 /// As these implementations will vary depending on the backend being used,
 /// we cannot give concrete examples here. We recommend looking at our existing
 /// implementations to see how you can implement your own connection.
-#[async_trait::async_trait]
+#[async_trait]
 pub trait Connection: SimpleConnection + Sized + Send {
     /// The future returned by `Connection::execute`
     type ExecuteFuture<'conn, 'query>: Future<Output = QueryResult<usize>> + Send;

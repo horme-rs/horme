@@ -169,7 +169,7 @@ where
 
 struct Dummy;
 
-#[async_trait::async_trait]
+#[async_trait]
 impl PgMetadataLookup for Dummy {
     fn lookup_type(&mut self, type_name: &str, schema: Option<&str>) -> crate::pg::PgTypeMetadata {
         let cache_key = PgMetadataCacheKey::new(

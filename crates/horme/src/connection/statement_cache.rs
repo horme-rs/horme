@@ -99,6 +99,7 @@ use std::hash::Hash;
 use std::ops::{Deref, DerefMut};
 
 use futures_util::{future, FutureExt};
+use async_trait::async_trait;
 
 use crate::backend::Backend;
 use crate::connection::{Instrumentation, InstrumentationEvent};
@@ -115,7 +116,7 @@ type PrepareFuture<'a, F, S> = future::Either<
     future::BoxFuture<'a, QueryResult<(MaybeCached<'a, S>, F)>>,
 >;
 
-#[async_trait::async_trait]
+#[async_trait]
 pub trait PrepareCallback<S, M>: Sized {
     async fn prepare(
         self,

@@ -17,6 +17,8 @@ pub use self::sqlite_value::SqliteValue;
 
 use std::os::raw as libc;
 
+use async_trait::async_trait;
+
 use self::raw::RawConnection;
 use self::statement_iterator::*;
 use self::stmt::{Statement, StatementUse};
@@ -154,6 +156,7 @@ impl SimpleConnection for SqliteConnection {
 
 impl ConnectionSealed for SqliteConnection {}
 
+#[async_trait]
 impl Connection for SqliteConnection {
     type Backend = Sqlite;
     type TransactionManager = AnsiTransactionManager;
@@ -367,17 +370,11 @@ impl SqliteConnection {
 
         match f(&mut *self).await {
             Ok(value) => {
-                SyncTransactionManagerWrapper::<AnsiTransactionManager>::commit_transaction(
-                    &mut *self,
-                )
-                .await?;
+                AnsiTransactionManager::commit_transaction(&mut *self).await?;
                 Ok(value)
             }
             Err(e) => {
-                SyncTransactionManagerWrapper::<AnsiTransactionManager>::rollback_transaction(
-                    &mut *self,
-                )
-                .await?;
+                AnsiTransactionManager::rollback_transaction(&mut *self).await?;
                 Err(e)
             }
         }

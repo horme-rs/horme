@@ -421,7 +421,7 @@ where
     }
 }
 
-#[async_trait::async_trait]
+#[async_trait]
 impl<Changes, Output, M> crate::query_dsl::UpdateAndFetchResults<Changes, Output>
     for PooledConnection<M>
 where
