@@ -12,6 +12,7 @@ rust-version.workspace = true
 serde = { workspace = true }
 toml = { workspace = true }
 horme-migrator-macros = { workspace = true }
+horme-migrator-internals = { workspace = true }
 horme = { workspace = true, default-features = false }
 
 [dev-dependencies]

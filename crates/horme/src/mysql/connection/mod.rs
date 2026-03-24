@@ -182,7 +182,7 @@ impl Connection for MysqlConnection {
                 &mut self.raw_connection,
                 &mut *self.instrumentation,
             )
-            .and_then(|stmt| {
+            .and_then(|stmt: MaybeCached<'_, Statement>| {
                 // we have not called result yet, so calling `execute` is
                 // fine
                 let stmt_use = unsafe { stmt.execute() }?;

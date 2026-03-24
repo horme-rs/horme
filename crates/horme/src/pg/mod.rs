@@ -7,6 +7,8 @@
 pub mod expression;
 mod types;
 
+#[cfg(feature = "async-postgres")]
+pub mod async_connection;
 pub(crate) mod backend;
 #[cfg(feature = "postgres")]
 pub(crate) mod connection;
@@ -57,6 +59,13 @@ pub mod data_types {
     pub use super::types::money::PgMoney;
     pub use super::types::money::PgMoney as Cents;
 }
+
+#[cfg(feature = "async-postgres")]
+#[doc(inline)]
+pub use self::async_connection::AsyncPgConnection;
+#[cfg(feature = "async-postgres")]
+#[doc(inline)]
+pub use self::async_connection::TransactionBuilder as AsyncTransactionBuilder;
 
 #[doc(inline)]
 pub use self::types::sql_types;

@@ -138,6 +138,7 @@ impl TransactionManagerStatus {
     #[cfg(any(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes",
         feature = "postgres",
+        feature = "postgres_backend",
         feature = "mysql",
         test
     ))]
@@ -177,7 +178,7 @@ impl TransactionManagerStatus {
     #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
-    pub(self) fn transaction_state(&mut self) -> QueryResult<&mut ValidTransactionManagerStatus> {
+    pub(crate) fn transaction_state(&mut self) -> QueryResult<&mut ValidTransactionManagerStatus> {
         match self {
             TransactionManagerStatus::Valid(valid_status) => Ok(valid_status),
             TransactionManagerStatus::InError => Err(Error::BrokenTransactionManager),
@@ -212,7 +213,7 @@ impl TransactionManagerStatus {
 )]
 pub struct ValidTransactionManagerStatus {
     /// Inner status, or `None` if no transaction is running
-    in_transaction: Option<InTransactionStatus>,
+    pub(crate) in_transaction: Option<InTransactionStatus>,
 }
 
 /// Various status fields to track the status of
@@ -229,12 +230,12 @@ pub struct ValidTransactionManagerStatus {
 )]
 pub struct InTransactionStatus {
     /// The current depth of nested transactions
-    transaction_depth: NonZeroU32,
+    pub(crate) transaction_depth: NonZeroU32,
     /// If that is registered, savepoints rollbacks will still be attempted, but failure to do so
     /// will not result in an error. (Some may succeed, some may not.)
-    requires_rollback_maybe_up_to_top_level: bool,
+    pub(crate) requires_rollback_maybe_up_to_top_level: bool,
     /// Is this transaction manager status marked as test-transaction?
-    test_transaction: bool,
+    pub(crate) test_transaction: bool,
 }
 
 impl ValidTransactionManagerStatus {

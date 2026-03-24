@@ -435,7 +435,7 @@ impl PgConnection {
                 Ok(rows)
             }
 
-            let rows = inner_copy_in(stmt, conn, binds, &mut source);
+            let rows: Result<usize, S::Error> = inner_copy_in(stmt, conn, binds, &mut source);
             if let Err(ref e) = rows {
                 let database_error = crate::result::Error::DatabaseError(
                     crate::result::DatabaseErrorKind::Unknown,
@@ -467,7 +467,7 @@ impl PgConnection {
         let res = self.with_prepared_query::<_, _, Error>(
             command,
             false,
-            |stmt, binds, conn, source| {
+            |stmt: MaybeCached<'_, Statement>, binds, conn, source| {
                 let res = stmt.execute(&mut conn.raw_connection, &binds, false);
                 conn.instrumentation
                     .on_connection_event(InstrumentationEvent::FinishQuery {

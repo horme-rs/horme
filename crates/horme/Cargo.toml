@@ -36,6 +36,16 @@ itoa = { workspace = true, optional = true }
 time = { workspace = true, optional = true, features = ["macros"] }
 horme-macros = { workspace = true }
 downcast-rs = { workspace = true }
+futures-core = { version = "0.3", optional = true }
+futures-util = { version = "0.3", default-features = false, features = ["alloc", "sink"], optional = true }
+scoped-futures = { version = "0.1", features = ["std"], optional = true }
+pin-project-lite = { version = "0.2", optional = true }
+tokio-postgres = { workspace = true, optional = true }
+tokio = { version = "1.26", optional = true }
+mysql_async = { version = "0.36", optional = true, default-features = false, features = ["minimal-rust"] }
+mysql_common = { workspace = true, optional = true }
+bb8 = { version = "0.9", optional = true }
+deadpool = { version = "0.13", optional = true, default-features = false, features = ["managed"] }
 
 [dev-dependencies]
 cfg-if = "1"
@@ -63,6 +73,12 @@ mysql_backend = ["horme-macros/mysql", "byteorder"]
 returning_clauses_for_sqlite_3_35 = []
 i-implement-a-third-party-backend-and-opt-into-breaking-changes = []
 nightly-error-messages = []
+async = ["futures-core", "futures-util", "scoped-futures", "pin-project-lite"]
+async-postgres = ["async", "tokio-postgres", "tokio", "tokio/rt", "postgres_backend"]
+async-mysql = ["async", "mysql_async", "mysql_common", "tokio", "mysql_backend"]
+pool = ["async"]
+bb8 = ["pool", "dep:bb8"]
+deadpool = ["pool", "dep:deadpool"]
 r2d2 = ["horme-macros/r2d2", "dep:r2d2"]
 chrono = ["horme-macros/chrono", "dep:chrono"]
 time = ["horme-macros/time", "dep:time"]

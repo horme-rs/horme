@@ -10,6 +10,7 @@
 use super::backend::{FailedToLookupTypeError, InnerPgTypeMetadata};
 use super::{Pg, PgTypeMetadata};
 use crate::connection::{DefaultLoadingMode, LoadConnection};
+use crate::expression::functions::define_sql_function;
 use crate::prelude::*;
 
 use std::borrow::Cow;
@@ -107,24 +108,28 @@ fn lookup_type<T: Connection<Backend = Pg> + LoadConnection<DefaultLoadingMode>>
     let metadata = if let Some(schema) = cache_key.schema.as_deref() {
         // We have an explicit type name and schema given here
         // that should resolve to an unique type
-        metadata_query
-            .inner_join(pg_namespace::table)
-            .filter(pg_type::typname.eq(&cache_key.type_name))
-            .filter(pg_namespace::nspname.eq(schema))
-            .first(conn)?
+        crate::RunQueryDsl::first(
+            metadata_query
+                .inner_join(pg_namespace::table)
+                .filter(pg_type::typname.eq(&cache_key.type_name))
+                .filter(pg_namespace::nspname.eq(schema)),
+            conn,
+        )?
     } else {
         // We don't have a schema here. A type with the same name could exists
         // in more than one schema at once, even in more than one schema that
         // is in the current search path. As we don't want to reimplement
         // postgres name resolution here we just cast the time name to a concrete type
         // and let postgres figure out the name resolution on it's own.
-        metadata_query
-            .filter(
-                pg_type::oid.eq(crate::dsl::sql("quote_ident(")
-                    .bind::<crate::sql_types::Text, _>(&cache_key.type_name)
-                    .sql(")::regtype::oid")),
-            )
-            .first(conn)?
+        crate::RunQueryDsl::first(
+            metadata_query
+                .filter(
+                    pg_type::oid.eq(crate::dsl::sql("quote_ident(")
+                        .bind::<crate::sql_types::Text, _>(&cache_key.type_name)
+                        .sql(")::regtype::oid")),
+                ),
+            conn,
+        )?
     };
 
     Ok(metadata)

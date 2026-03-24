@@ -1,5 +1,5 @@
-use crate::migrator::migration_directory_from_given_path;
-use migrations_internals::{migrations_directories, version_from_string, TomlMetadata};
+use crate::migrations::migration_directory_from_given_path;
+use horme_migrator_internals::{migrations_directories, version_from_string, TomlMetadata};
 use quote::quote;
 use std::error::Error;
 use std::fs::DirEntry;

@@ -69,7 +69,7 @@ pub trait MigrationHarness<DB: Backend> {
     ) -> Result<Vec<MigrationVersion>> {
         let applied_versions = self.applied_migrations()?;
         let mut migrator = source
-            .migrator()?
+            .migrations()?
             .into_iter()
             .map(|m| (m.name().version().as_owned(), m))
             .collect::<HashMap<_, _>>();
@@ -94,7 +94,7 @@ pub trait MigrationHarness<DB: Backend> {
         source: S,
     ) -> Result<MigrationVersion<'static>> {
         let applied_versions = self.applied_migrations()?;
-        let migrator = source.migrator()?;
+        let migrator = source.migrations()?;
         let last_migration_version = applied_versions
             .first()
             .ok_or(MigrationError::NoMigrationRun)?;
@@ -117,7 +117,7 @@ pub trait MigrationHarness<DB: Backend> {
     ) -> Result<Vec<Box<dyn Migration<DB>>>> {
         let applied_versions = self.applied_migrations()?;
         let mut migrator = source
-            .migrator()?
+            .migrations()?
             .into_iter()
             .map(|m| (m.name().version().as_owned(), m))
             .collect::<HashMap<_, _>>();

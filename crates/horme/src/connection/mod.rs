@@ -1,9 +1,14 @@
 //! Types related to database connections
 
+#[cfg(feature = "async")]
+pub mod async_connection;
+#[cfg(feature = "async")]
+pub mod async_transaction_manager;
+
 pub(crate) mod instrumentation;
 #[cfg(all(
     not(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"),
-    any(feature = "sqlite", feature = "postgres", feature = "mysql")
+    any(feature = "sqlite", feature = "postgres", feature = "mysql", feature = "postgres_backend")
 ))]
 pub(crate) mod statement_cache;
 #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
@@ -27,6 +32,15 @@ pub use self::transaction_manager::{
     AnsiTransactionManager, InTransactionStatus, TransactionDepthChange, TransactionManager,
     TransactionManagerStatus, ValidTransactionManagerStatus,
 };
+
+#[cfg(feature = "async")]
+#[doc(inline)]
+pub use self::async_connection::{
+    AsyncConnection, AsyncConnectionCore, AsyncTransactionManager, SimpleAsyncConnection,
+};
+#[cfg(feature = "async")]
+#[doc(inline)]
+pub use self::async_transaction_manager::AsyncAnsiTransactionManager;
 
 #[horme_macros::__horme_public_if(
     feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"

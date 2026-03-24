@@ -1,4 +1,4 @@
-use migrations_internals::search_for_migrations_directory;
+use horme_migrator_internals::search_for_migrations_directory;
 
 use std::env;
 use std::error::Error;

@@ -308,10 +308,32 @@ pub mod pg;
 #[cfg(feature = "sqlite")]
 pub mod sqlite;
 
+#[cfg(feature = "pool")]
+pub mod pooled_connection;
+#[cfg(feature = "pool")]
+pub mod db;
+
 mod type_impls;
 mod util;
 
 pub use horme_macros::MultiConnection;
+
+/// Async query execution traits.
+///
+/// Import `horme::async_dsl::RunQueryDsl` to use `.execute()`, `.load()`, etc.
+/// on async connections. This is kept separate from the sync `RunQueryDsl` to
+/// avoid method ambiguity.
+///
+/// For the simplest experience, use [`Db`](crate::db::Db) which provides
+/// auto-acquire/release pool semantics without needing these traits directly.
+#[cfg(feature = "async")]
+pub mod async_dsl {
+    #[doc(inline)]
+    pub use crate::query_dsl::async_run_query_dsl::{
+        RunQueryDsl, SaveChangesDsl, UpdateAndFetchResults,
+        methods, return_futures,
+    };
+}
 
 #[allow(unknown_lints, ambiguous_glob_reexports)]
 pub mod dsl {
@@ -749,6 +771,24 @@ pub mod prelude {
     #[cfg(feature = "sqlite")]
     #[doc(inline)]
     pub use crate::sqlite::SqliteConnection;
+
+    #[cfg(feature = "async")]
+    #[doc(inline)]
+    pub use crate::connection::{
+        AsyncConnection, AsyncConnectionCore, SimpleAsyncConnection,
+        AsyncAnsiTransactionManager, AsyncTransactionManager,
+    };
+    #[cfg(feature = "async")]
+    #[doc(inline)]
+    pub use crate::connection::async_connection::scoped_futures;
+
+    #[cfg(feature = "async-postgres")]
+    #[doc(inline)]
+    pub use crate::pg::AsyncPgConnection;
+
+    #[cfg(feature = "deadpool")]
+    #[doc(inline)]
+    pub use crate::db::{Db, DbRunQueryDsl};
 }
 
 #[doc(inline)]

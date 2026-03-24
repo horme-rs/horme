@@ -23,7 +23,7 @@ impl EmbeddedMigrations {
 }
 
 impl<DB: Backend> MigrationSource<DB> for EmbeddedMigrations {
-    fn migrator(&self) -> Result<Vec<Box<dyn Migration<DB>>>> {
+    fn migrations(&self) -> Result<Vec<Box<dyn Migration<DB>>>> {
         Ok(self
             .migrator
             .iter()
@@ -72,7 +72,7 @@ impl EmbeddedName {
 
 impl MigrationName for EmbeddedName {
     fn version(&self) -> MigrationVersion {
-        migrations_internals::version_from_string(self.name)
+        horme_migrator_internals::version_from_string(self.name)
             .expect(
                 "This name contains a valid version. We checked this at compile time by our macro",
             )

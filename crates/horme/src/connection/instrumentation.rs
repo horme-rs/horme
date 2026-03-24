@@ -27,13 +27,14 @@ pub(crate) struct StrQueryHelper<'query> {
     s: &'query str,
 }
 
-impl StrQueryHelper<'_> {
+impl<'query> StrQueryHelper<'query> {
     /// Construct a new `StrQueryHelper`
     #[horme_macros::__horme_public_if(
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
     )]
     #[cfg(any(
         feature = "postgres",
+        feature = "postgres_backend",
         feature = "sqlite",
         feature = "mysql",
         feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes"
@@ -225,6 +226,24 @@ impl<'a> InstrumentationEvent<'a> {
 
     /// Create a new `InstrumentationEvent::CommitTransaction` event
     #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
+    pub fn commit_transaction(depth: NonZeroU32) -> Self {
+        Self::CommitTransaction { depth }
+    }
+}
+
+#[cfg(feature = "async")]
+impl<'a> InstrumentationEvent<'a> {
+    /// Create a new `InstrumentationEvent::BeginTransaction` event
+    pub fn begin_transaction(depth: NonZeroU32) -> Self {
+        Self::BeginTransaction { depth }
+    }
+
+    /// Create a new `InstrumentationEvent::RollbackTransaction` event
+    pub fn rollback_transaction(depth: NonZeroU32) -> Self {
+        Self::RollbackTransaction { depth }
+    }
+
+    /// Create a new `InstrumentationEvent::CommitTransaction` event
     pub fn commit_transaction(depth: NonZeroU32) -> Self {
         Self::CommitTransaction { depth }
     }

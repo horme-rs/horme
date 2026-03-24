@@ -45,6 +45,9 @@ mod save_changes_dsl;
 pub mod select_dsl;
 mod single_value_dsl;
 
+#[cfg(feature = "async")]
+pub mod async_run_query_dsl;
+
 pub use self::belonging_to_dsl::BelongingToDsl;
 pub use self::combine_dsl::CombineDsl;
 pub use self::join_dsl::{InternalJoinDsl, JoinOnDsl, JoinWithImplicitOnClause};

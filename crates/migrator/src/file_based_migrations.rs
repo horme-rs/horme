@@ -8,7 +8,7 @@ use horme::connection::BoxableConnection;
 use horme::migration::{
     self, Migration, MigrationMetadata, MigrationName, MigrationSource, MigrationVersion,
 };
-use migrations_internals::TomlMetadata;
+use horme_migrator_internals::TomlMetadata;
 
 use crate::errors::{MigrationError, RunMigrationsError};
 
@@ -89,7 +89,7 @@ impl FileBasedMigrations {
     pub fn from_path(path: impl AsRef<Path>) -> Result<Self, MigrationError> {
         for dir in migrations_directories(path.as_ref())? {
             let path = dir?.path();
-            if !migrations_internals::valid_sql_migration_directory(&path) {
+            if !horme_migrator_internals::valid_sql_migration_directory(&path) {
                 return Err(MigrationError::UnknownMigrationFormat(path));
             }
         }
@@ -129,14 +129,14 @@ impl FileBasedMigrations {
 }
 
 fn search_for_migrations_directory(path: &Path) -> Result<PathBuf, MigrationError> {
-    migrations_internals::search_for_migrations_directory(path)
+    horme_migrator_internals::search_for_migrations_directory(path)
         .ok_or_else(|| MigrationError::MigrationDirectoryNotFound(path.to_path_buf()))
 }
 
 fn migrations_directories(
     path: &'_ Path,
 ) -> Result<impl Iterator<Item = Result<DirEntry, MigrationError>> + '_, MigrationError> {
-    Ok(migrations_internals::migrations_directories(path)?.map(move |e| e.map_err(Into::into)))
+    Ok(horme_migrator_internals::migrations_directories(path)?.map(move |e| e.map_err(Into::into)))
 }
 
 fn migrations_in_directory(
@@ -146,7 +146,7 @@ fn migrations_in_directory(
 }
 
 impl<DB: Backend> MigrationSource<DB> for FileBasedMigrations {
-    fn migrator(&self) -> migration::Result<Vec<Box<dyn Migration<DB>>>> {
+    fn migrations(&self) -> migration::Result<Vec<Box<dyn Migration<DB>>>> {
         migrations_in_directory(&self.base_path)?
             .map(|r| Ok(Box::new(r?) as Box<dyn Migration<DB>>))
             .collect()
@@ -161,7 +161,7 @@ struct SqlFileMigration {
 
 impl SqlFileMigration {
     fn from_path(path: &Path) -> Result<Self, MigrationError> {
-        if migrations_internals::valid_sql_migration_directory(path) {
+        if horme_migrator_internals::valid_sql_migration_directory(path) {
             let metadata = TomlMetadataWrapper(
                 TomlMetadata::read_from_file(&path.join("metadata.toml")).unwrap_or_default(),
             );
@@ -228,7 +228,7 @@ impl HormeMigrationName {
     }
 
     pub(crate) fn from_name(name: &str) -> Result<Self, MigrationError> {
-        let version = migrations_internals::version_from_string(name)
+        let version = horme_migrator_internals::version_from_string(name)
             .ok_or_else(|| MigrationError::UnknownMigrationFormat(PathBuf::from(name)))?;
         Ok(Self {
             name: name.to_owned(),
