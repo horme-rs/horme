@@ -512,11 +512,7 @@ impl PgConnection {
             &Pg,
             &metadata,
             |sql, is_cached| {
-                let query_name = match is_cached {
-                    PrepareForCache::Yes { counter } => Some(format!("__horme_stmt_{counter}")),
-                    PrepareForCache::No => None,
-                };
-                Statement::prepare(conn, sql, query_name.as_deref(), &metadata)
+                Statement::prepare(conn, sql, is_cached, &metadata)
             },
             &mut *self.connection_and_transaction_manager.instrumentation,
         );

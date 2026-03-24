@@ -108,7 +108,11 @@ macro_rules! impl_Sql {
                         let af = PGSQL_AF_INET;
                         let prefix = net.prefix_len();
                         let len: u8 = 4;
-                        let addr = net.network().octets();
+                        let addr = if net_type == 0 {
+                            net.addr().octets()
+                        } else {
+                            net.network().octets()
+                        };
                         data[0] = af;
                         data[1] = prefix;
                         data[2] = net_type;
@@ -121,7 +125,11 @@ macro_rules! impl_Sql {
                         let af = PGSQL_AF_INET6;
                         let prefix = net.prefix_len();
                         let len: u8 = 16;
-                        let addr = net.network().octets();
+                        let addr = if net_type == 0 {
+                            net.addr().octets()
+                        } else {
+                            net.network().octets()
+                        };
                         data[0] = af;
                         data[1] = prefix;
                         data[2] = net_type;

@@ -104,6 +104,46 @@ pub trait BelongsTo<Parent> {
 pub trait GroupedBy<'a, Parent>: IntoIterator + Sized {
     /// See the trait documentation.
     fn grouped_by(self, parents: &'a [Parent]) -> Vec<Vec<Self::Item>>;
+
+    /// A fallible alternative to [`GroupedBy::grouped_by`].
+    ///
+    /// If any child record could not be grouped,
+    /// either because of a `NULL` foreign key,
+    /// or a parent record with a matching key could not be found,
+    /// this function returns `Err` with all successfully grouped records
+    /// and any ungrouped records.
+    fn try_grouped_by(
+        self,
+        parents: &'a [Parent],
+    ) -> Result<Vec<Vec<Self::Item>>, TryGroupedByError<Self::Item>> {
+        Ok(self.grouped_by(parents))
+    }
+}
+
+/// A type of error which can be returned when attempting to group
+/// a list of records.
+///
+/// When encountering missing relationships,
+/// it may still be possible to group remaining records.
+/// By extracting the contents of this struct, it is still possible
+/// to use these resulting groups, as well as any records
+/// that could not be grouped.
+#[derive(Debug, Clone, PartialEq, PartialOrd, Eq, Ord, Hash)]
+#[non_exhaustive]
+pub struct TryGroupedByError<Child> {
+    /// The collection of records which were successfully indexed
+    /// against a parent record.
+    pub grouped: Vec<Vec<Child>>,
+    /// The collection of records that could not be indexed
+    /// against a parent record.
+    pub ungrouped: Vec<Child>,
+}
+
+impl<Child> TryGroupedByError<Child> {
+    /// Creates a `TryGroupedByError`.
+    pub fn new(grouped: Vec<Vec<Child>>, ungrouped: Vec<Child>) -> Self {
+        Self { grouped, ungrouped }
+    }
 }
 
 type Id<T> = <T as Identifiable>::Id;
@@ -130,6 +170,37 @@ where
             }
         }
         result
+    }
+
+    fn try_grouped_by(
+        self,
+        parents: &'a [Parent],
+    ) -> Result<Vec<Vec<Child>>, TryGroupedByError<Child>> {
+        use std::collections::HashMap;
+        use std::iter;
+
+        let mut grouped: Vec<_> = iter::repeat_with(Vec::new).take(parents.len()).collect();
+        let mut ungrouped: Vec<_> = Vec::new();
+
+        let id_indices: HashMap<_, _> = parents
+            .iter()
+            .enumerate()
+            .map(|(i, u)| (u.id(), i))
+            .collect();
+
+        for child in self {
+            child
+                .foreign_key()
+                .and_then(|i| id_indices.get(i))
+                .map_or(&mut ungrouped, |i| &mut grouped[*i])
+                .push(child);
+        }
+
+        if ungrouped.is_empty() {
+            Ok(grouped)
+        } else {
+            Err(TryGroupedByError::new(grouped, ungrouped))
+        }
     }
 }
 
