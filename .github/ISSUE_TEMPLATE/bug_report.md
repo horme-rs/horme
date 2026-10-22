@@ -17,7 +17,9 @@ If you want to report a bug, we added some points below which help us track down
 
 - **Rust:**
 - **Horme:**
+- **Diesel / Diesel-async:**
 - **Database:**
+- **Pool implementation / maximum size:**
 - **Operating System**
 
 ### Feature Flags
@@ -57,7 +59,7 @@ If you are unsure if your issue is a duplicate of an existing issue please link 
 --> 
 - [ ] This issue can be reproduced on Rust's stable channel. (Your issue will be
   closed if this is not the case)
-- [ ] This issue can be reproduced without requiring a third party crate
+- [ ] I included the pool configuration and whether the failing operation runs inside a transaction
 
 <!--
 Thank you for your submission!  You're helping make Horme more robust 🎉

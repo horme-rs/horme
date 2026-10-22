@@ -1,1 +1,136 @@
-../README.md
+# Horme
+
+Horme provides a thin execution layer over [Diesel](https://diesel.rs/) and
+[Diesel-async](https://docs.rs/diesel-async). Pass a pool handle through your
+business functions; acquire a connection only while a query is running.
+
+## Usage
+
+```toml
+[dependencies]
+diesel = { version = "2.3", default-features = false }
+horme = { version = "0.4", features = ["postgres"] }
+```
+
+Use Diesel's normal query builder, schema, and `#[diesel(...)]` derives.
+Import `horme::prelude::*` for execution. Do not also import another
+`RunQueryDsl` or `SaveChangesDsl` trait.
+
+The following complete SQLite example uses `features = ["sqlite-bundled"]`
+instead of `postgres`:
+
+```rust
+# #[cfg(all(feature = "sqlite", feature = "deadpool"))]
+# async fn example() -> Result<(), Box<dyn std::error::Error>> {
+use diesel::{self, sql_query};
+use horme::{prelude::*, pool::{deadpool::Pool, AsyncDieselConnectionManager}};
+use horme::diesel_async::sync_connection_wrapper::SyncConnectionWrapper;
+
+diesel::table! {
+    users (id) {
+        id -> Integer,
+        name -> Text,
+    }
+}
+
+type Connection = SyncConnectionWrapper<diesel::SqliteConnection>;
+let manager = AsyncDieselConnectionManager::<Connection>::new(":memory:");
+let pool = Pool::builder(manager).max_size(1).build()?;
+let mut db = Db::new(pool); // No connection is acquired here.
+
+sql_query("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL)")
+    .execute(&mut db).await?;
+
+let name = String::from("Sean");
+diesel::insert_into(users::table)
+    .values(users::name.eq(&name))
+    .execute(&mut db).await?;
+
+let user = users::table.first::<(i32, String)>(&mut db).await?;
+// The checkout has already been returned, even though db remains in scope.
+std::future::ready(()).await; // Other async business work can go here.
+
+db.transaction(async |tx| {
+    diesel::update(users::table.find(user.0))
+        .set(users::name.eq("Tess"))
+        .execute(tx).await?;
+    let updated = users::table.find(user.0).first::<(i32, String)>(tx).await?;
+    Ok::<_, horme::Error>(updated)
+}).await?;
+# Ok(())
+# }
+```
+
+Run the executable example with
+`cargo run -p horme --example sqlite --features sqlite-bundled`.
+
+## Connection lifetime
+
+- `Db::new(pool)` stores only the pool. Cloning `Db` clones its pool handle.
+- `execute`, `load`, `get_result`, `get`, `get_results`, `first`, and
+  `save_changes` acquire exactly one lease inside their future. An unpolled
+  future acquires nothing. The lease is dropped before the result is returned,
+  on errors, or when that future is dropped.
+- `GetConnection` returns a lease implementing `DerefMut`, not a connection
+  cached in a request context. Custom providers should follow the same rule.
+- Passing `&mut conn` is supported for upstream async connections and existing
+  pool checkouts. This borrows the caller's connection; the caller still controls
+  its lifetime and pool return.
+- Clone `Db` for concurrent tasks. Passing one mutable handle through sequential
+  business functions does not hold a connection between their queries.
+
+Business functions can accept `&mut P` with
+`P: GetConnection<Connection = YourAsyncConnection>`. The same function then
+works with a pool-backed `Db` and a transaction's real connection.
+
+## Transactions and streaming
+
+`db.transaction(async |tx| { ... })` checks out one connection and delegates the
+transaction to Diesel-async. Pass `tx` through all nested business calls.
+`horme::transaction(&mut provider, callback)` also accepts custom providers or a
+direct connection. Nested transactions use upstream savepoints.
+
+Transactions keep their connection throughout the callback, including any
+unrelated awaits. A function that reaches for the global pool instead of using
+`tx` can still exhaust a small pool. There is no implicit task-local transaction.
+
+Streaming needs a deliberately longer lease. Acquire it explicitly with
+`db.get_mut_conn().await?`, then call
+`horme::diesel_async::RunQueryDsl::load_stream(query, &mut *lease)`.
+Drop the stream before the lease. Streaming is not exposed as an automatically
+released buffered query.
+
+Dropping a query future releases Horme's lease; it does not promise that the
+database has canceled its SQL. Recycling, broken-connection detection, and
+transaction cleanup follow the upstream driver and pool behavior.
+
+## Errors and features
+
+`horme::Result<T>` uses `Error::Acquire` for pool errors and `Error::Query` for
+Diesel errors. Both retain their original error as the source.
+`.await.optional()` converts only `Query(NotFound)` to `None`; it preserves
+acquisition and other query failures.
+
+The default feature is `deadpool`. Enable `postgres`, `mysql`, or `sqlite`
+for your backend; `sqlite-bundled` also builds SQLite from source.
+Enable `bb8` to use its upstream pool instead. Pool configuration, sizes,
+timeouts, and metrics remain available through the upstream builders and
+`db.pool()`. No backend is required to implement a custom provider.
+
+## Migration from 0.2
+
+Version 0.4 is a breaking replacement of the former Diesel fork.
+
+- Depend on upstream `diesel` and use its schema and derives, including
+  `#[diesel(...)]` attributes.
+- Replace `use horme::prelude::*` call sites with the new prelude's async
+  operations and `horme::Result`.
+- Pass `Db` through ordinary business code; pass the supplied connection through
+  transactional business code. Remove eager request-scoped checkouts.
+- Use upstream `diesel_cli`, `diesel_migrations`, and `diesel_dynamic_schema`
+  when needed. Horme no longer maintains copies of them.
+- Synchronous calls are replaced by Diesel-async. SQLite uses its upstream
+  `SyncConnectionWrapper` to run blocking work off the async executor.
+
+Horme maintains no SQL AST, backend driver, statement cache, schema macro,
+migration engine, or connection-pool implementation.

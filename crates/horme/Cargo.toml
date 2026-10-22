@@ -1,74 +1,48 @@
 [package]
 name = "horme"
 version.workspace = true
-license.workspace = true
-description.workspace = true
-readme.workspace = true
-documentation.workspace = true
-homepage.workspace = true
-repository.workspace = true
-keywords.workspace = true
-categories.workspace = true
+authors.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+description.workspace = true
+repository.workspace = true
+license.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "README.md"
 
 [dependencies]
-byteorder = { workspace = true, optional = true }
-chrono = { workspace = true, optional = true, default-features = false, features = ["clock", "std"] }
-libc = { workspace = true, optional = true }
-libsqlite3-sys = { workspace = true, optional = true, features = ["bundled_bindings"] }
-mysqlclient-sys = { workspace = true, optional = true }
-pq-sys = { workspace = true, optional = true }
-quickcheck = { workspace = true, optional = true }
-serde_json = { workspace = true, optional = true }
-url = { workspace = true, optional = true }
-percent-encoding = { workspace = true, optional = true }
-uuid = { workspace = true, optional = true }
-ipnetwork = { workspace = true, optional = true }
-ipnet = { workspace = true, optional = true }
-num-bigint = { workspace = true, optional = true }
-num-traits = { workspace = true, optional = true }
-num-integer = { workspace = true, optional = true }
-bigdecimal = { workspace = true, optional = true }
-bitflags = { workspace = true, optional = true }
-r2d2 = { workspace = true, optional = true }
-itoa = { workspace = true, optional = true }
-time = { workspace = true, optional = true, features = ["macros"] }
-horme-macros = { workspace = true }
-downcast-rs = { workspace = true }
-
-[dev-dependencies]
-cfg-if = "1"
-dotenvy = "0.15"
-ipnetwork = ">=0.12.2, <0.21.0"
-quickcheck = "1.0.3"
+diesel.workspace = true
+diesel-async.workspace = true
+deadpool = { version = "0.13", default-features = false, features = ["managed", "rt_tokio_1"], optional = true }
+bb8 = { version = "0.9", optional = true }
+libsqlite3-sys = { version = ">=0.17.2, <0.39.0", features = ["bundled"], optional = true }
 
 [features]
-default = ["32-column-tables"]
-extras = ["chrono", "time", "serde_json", "uuid", "network-address", "numeric", "r2d2"]
-unstable = ["horme-macros/nightly"]
-large-tables = ["32-column-tables"]
-huge-tables = ["64-column-tables"]
-32-column-tables = ["horme-macros/32-column-tables"]
-64-column-tables = ["32-column-tables", "horme-macros/64-column-tables"]
-128-column-tables = ["64-column-tables", "horme-macros/128-column-tables"]
-postgres = ["pq-sys", "postgres_backend"]
-sqlite = ["libsqlite3-sys", "horme-macros/sqlite", "time?/formatting", "time?/parsing"]
-mysql = ["mysqlclient-sys", "url", "percent-encoding", "bitflags", "mysql_backend"]
-network-address = ["ipnetwork", "libc"]
-ipnet-address = ["ipnet", "libc"]
-numeric = ["num-bigint", "bigdecimal", "num-traits", "num-integer"]
-postgres_backend = ["horme-macros/postgres", "bitflags", "byteorder", "itoa"]
-mysql_backend = ["horme-macros/mysql", "byteorder"]
-returning_clauses_for_sqlite_3_35 = []
-i-implement-a-third-party-backend-and-opt-into-breaking-changes = []
-nightly-error-messages = []
-r2d2 = ["horme-macros/r2d2", "dep:r2d2"]
-chrono = ["horme-macros/chrono", "dep:chrono"]
-time = ["horme-macros/time", "dep:time"]
+default = ["deadpool"]
+postgres = ["diesel-async/postgres"]
+mysql = ["diesel-async/mysql"]
+sqlite = ["diesel-async/sqlite"]
+sqlite-bundled = ["sqlite", "dep:libsqlite3-sys"]
+deadpool = ["diesel-async/deadpool", "dep:deadpool"]
+bb8 = ["diesel-async/bb8", "dep:bb8"]
+chrono = ["diesel/chrono"]
+time = ["diesel/time"]
+serde_json = ["diesel/serde_json"]
+uuid = ["diesel/uuid"]
+numeric = ["diesel/numeric"]
+32-column-tables = ["diesel/32-column-tables"]
+64-column-tables = ["32-column-tables", "diesel/64-column-tables"]
+128-column-tables = ["64-column-tables", "diesel/128-column-tables"]
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "sync"] }
+tempfile = "3"
+futures-util = "0.3"
+
+[[example]]
+name = "sqlite"
+required-features = ["sqlite", "deadpool"]
 
 [package.metadata.docs.rs]
-features = ["postgres", "mysql", "sqlite", "extras"]
-no-default-features = true
-rustc-args = ["--cfg", "doc_cfg"]
-rustdoc-args = ["--cfg", "doc_cfg"]
+features = ["postgres", "mysql", "sqlite-bundled", "deadpool", "bb8"]

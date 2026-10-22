@@ -1,5 +1,0 @@
-error: `#[horme(embed)]` cannot be combined with `#[horme(serialize_as)]`
-  --> tests/fail/derive/embed_and_serialize_as_cannot_be_mixed.rs:22:7
-   |
-22 |     #[horme(embed, serialize_as = SomeType)]
-   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

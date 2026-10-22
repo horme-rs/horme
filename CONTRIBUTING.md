@@ -1,181 +1,90 @@
 # Contributing
 
-Thanks for your interest in contributing to Horme! We very much look forward to
-your suggestions, bug reports, and pull requests.
+Horme owns connection lifetime and execution ergonomics. Prefer upstream Diesel
+and Diesel-async functionality over copying query builders, macros, drivers,
+transaction managers, or pool implementations into this repository.
 
-We run an active [Gitter
-channel](https://gitter.im/horme-rs/horme) where you can ask Horme-related questions and
-get help. Feel free to ask there before opening a GitHub issue or
-pull request.
+Run the focused checks:
 
-*Note:* Anyone who interacts with Horme in any space, including but not
-limited to this GitHub repository, must follow our [code of
-conduct](https://github.com/horme-rs/horme/blob/master/code_of_conduct.md).
+```text
+cargo +nightly fmt --all -- --check
+typos --config typos.toml
+actionlint
+cargo test --workspace --features sqlite-bundled,bb8 --locked
+cargo check --workspace --no-default-features --locked
+cargo check --workspace --all-targets --features postgres,mysql,sqlite-bundled,bb8 --locked
+cargo clippy --workspace --all-targets --features postgres,mysql,sqlite-bundled,bb8,chrono,time,serde_json,uuid,numeric --locked -- -D warnings
+```
 
+On Windows, set `CARGO_TARGET_DIR=D:/BuildCache/horme/target` and point
+`TEMP`, `TMP`, and any new Cargo/compiler caches to D: before building.
+Verify `cargo metadata --no-deps --format-version 1` reports that target.
+For local WSL builds use a verified D: mount at
+`/mnt/d/BuildCache/horme/target`. Do not create a target directory in this
+checkout, the user profile, or the C: drive.
 
-## Submitting bug reports
+SQLite tests use real databases and pools of size one. Regression coverage should
+assert observable connection lifetime, transaction isolation, and cancellation
+behavior rather than duplicate the wrapper's implementation.
 
-Have a look at our [issue tracker]. If you can't find an issue (open or closed)
-describing your problem (or a very similar one) there, please open a new issue with
-the following details:
+## Continuous integration
 
-- Which versions of Rust and Horme are you using?
-- Which feature flags are you using?
-- What are you trying to accomplish?
-- What is the full error you are seeing?
-- How can we reproduce this?
-  - Please quote as much of your code as needed to reproduce (best link to a
-    public repository or [Gist])
-  - Please post as much of your database schema as is relevant to your error
+The CI workflow runs on branch pushes, pull requests, and manual dispatches. It
+also exposes `workflow_call` so the release workflow runs the same checks on the
+tagged commit before publishing.
 
-[issue tracker]: https://github.com/horme-rs/horme/issues
-[Gist]: https://gist.github.com
+- Rustfmt uses nightly because `rustfmt.toml` enables unstable formatting options.
+- Clippy treats warnings as errors and checks all targets with the backend and
+  data-type features enabled.
+- Typos uses the repository's `typos.toml`; actionlint validates both workflows.
+- Tests run on Linux with stable and Rust 1.96.0 (the declared MSRV), and on
+  Windows with stable. Both pool adapters and the executable example are covered.
+- Documentation builds with warnings denied, and Cargo verifies the package.
 
-Thank you! We'll try to respond as quickly as possible.
+The Windows job sets its target, Cargo cache, Rust toolchains, and temporary directories to D:
+before installing tools or running Cargo. Its metadata check confirms the target.
 
+## Releases
 
-## Submitting feature requests
+The `Release` workflow publishes on tags such as `v0.4.0` or `v0.5.0-rc.1`.
+The tag must exactly equal `v` followed by `[workspace.package].version`.
+A mismatch fails before the CI or publication jobs start.
 
-Horme's issue tracker is meant to represent our current roadmap. An open issue represents either a bug, or a new feature that a member of the Horme team is actively working on.
+Configure this once before the first automated release:
 
-This means that you should not submit a feature request to our issue tracker, unless you were asked to do so by a member of the Horme team. Feature requests should instead be posted in
-our [discussion forum](https://github.com/horme-rs/horme/discussions/categories/ideas).
+1. Create the GitHub Actions environment `crates-io`. If it restricts deployments,
+   allow version tags matching `v*`.
+2. In the `horme` crate's crates.io settings, add a GitHub
+   [Trusted Publisher](https://crates.io/docs/trusted-publishing): owner
+   `horme-rs`, repository `horme`, workflow `release.yml`, environment `crates-io`.
+   Publishing requires ownership of the crate. If the crate is not yet registered,
+   follow crates.io's current setup instructions for its first publication.
 
-If you can't find thread describing your idea on our forum, create a new one. Adding answers to the following questions in your description is +1:
+Authentication uses a temporary OIDC token from
+`rust-lang/crates-io-auth-action`; no long-lived registry secret is needed.
+GitHub Releases use the workflow's automatic `GITHUB_TOKEN`.
 
--   What do you want to do, and how do you expect Horme to support you with that?
--   How might this be added to Horme?
--   What are possible alternatives?
--   Are there any disadvantages?
+For each release:
 
-Thank you! We'll try to respond as quickly as possible.
+1. Update the workspace version and any versioned documentation. Run Cargo without
+   `--locked` once to refresh `Cargo.lock`, then run the checks above.
+2. Commit and push the version change together with `Cargo.lock`.
+3. Create and push the matching annotated tag, for example:
 
-## Contribute code to Horme
-
-### Setting up Horme locally
-
-1. Install Rust using [rustup], which allows you to easily switch between Rust
-   versions. Horme currently supports Rust Stable, Nightly, Rust Beta.
-
-2. Install the system libraries needed to interface with the database systems
-   you wish to use.
-
-   These are the same as when compiling Horme. It's generally a good idea
-   to install _all_ drivers so you can run all tests locally.
-
-   *Shortcut:* On macOS, you don't need to install anything to work with SQLite.
-   For PostgreSQL, you'll only need the server (`libpq` is installed by
-   default). To get started, `brew install postgresql@15 mysql` and follow the
-   instructions shown to set up the database servers. Other versions of
-   PostgreSQL should work as well.
-3. Clone this repository and open it in your favorite editor.
-4. Create a `.env` file in this directory, and add the connection details for
-   your databases.
-
-   *Additional note:* The MySQL tests currently fail when running on MySQL 5.6
-   or lower. If you have 5.6 or lower installed locally and cannot upgrade for
-   some reason, you may want to consider setting up Docker as mentioned below.
-
-   See [.env.sample](.env.sample) for an example that works with a trivial
-   local setup.
-
-   *Note:* If you didn't specify the MySQL user to be one with elevated
-   permissions, you'll want to run a command like ```mysql -c "GRANT ALL ON
-   `horme_%`.* TO ''@'localhost';" -uroot```, or something similar for the
-   user that you've specified.
-
-   If you have [Docker](https://www.docker.com/), the following snippet might help you
-   to get Postgres and MySQL running (with the above `.env` file):
-
-   ```bash
-   #!/usr/bin/env sh
-   set -e
-   docker run -d --name horme.mysql -p 3306:3306 -e MYSQL_ALLOW_EMPTY_PASSWORD=true mysql
-   while
-     sleep 1;
-     ! echo 'CREATE DATABASE horme_test; CREATE DATABASE horme_unit_test;' | docker exec -i horme.mysql mysql
-   do sleep 1; done
-
-   docker run -d --name horme.postgres -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres
-   while
-     sleep 1;
-     ! echo 'CREATE DATABASE horme_test;' | docker exec -i horme.postgres psql -U postgres
-   do :; done
+   ```text
+   git tag -a v0.4.0 -m "horme 0.4.0"
+   git push origin v0.4.0
    ```
 
-   If you want to use docker-compose, you can execute docker-compose command like this.
+The workflow validates the version, runs the full CI, verifies `cargo publish
+--dry-run`, publishes to crates.io, and then creates a GitHub Release with
+generated notes. Versions with a SemVer prerelease suffix become GitHub
+prereleases and do not replace the latest stable release.
 
-    ```bash
-    $ docker-compose up
-    ```
-
-5. Now, try running the test suite to confirm everything works for you locally
-   by executing `bin/test`. (Initially, this will take a while to compile
-   everything.) In addition, if you want to compile and test a crate separately, 
-   you can refer to the commands in `bin/test`.
-
-[rustup]: https://rustup.rs/
-
-### Coding Style
-
-We follow the [Rust Style Guide](https://github.com/rust-dev-tools/fmt-rfcs/blob/master/guide/guide.md), enforced using [rustfmt](https://github.com/rust-lang/rustfmt).
-To run rustfmt tests locally:
-
-1. Use rustup to set rust toolchain to the version specified in the
-   [rust-toolchain file](./rust-toolchain).
-
-2. Install the rustfmt and clippy by running
-   ```
-   rustup component add rustfmt-preview
-   rustup component add clippy-preview
-   ```
-
-3. Run clippy using cargo from the root of your horme repo.
-   ```
-   cargo clippy --all
-   ```
-   Each PR needs to compile without warning.
-
-4. Run rustfmt using cargo from the root of your horme repo.
-
-   To see changes that need to be made, run
-
-   ```
-   cargo fmt --all -- --check
-   ```
-
-   If all code is properly formatted (e.g. if you have not made any changes),
-   this should run without error or output.
-   If your code needs to be reformatted,
-   you will see a diff between your code and properly formatted code.
-   If you see code here that you didn't make any changes to
-   then you are probably running the wrong version of rustfmt.
-   Once you are ready to apply the formatting changes, run
-
-   ```
-   cargo fmt --all
-   ```
-
-   You won't see any output, but all your files will be corrected.
-
-You can also use rustfmt to make corrections or highlight issues in your editor.
-Check out [their README](https://github.com/rust-lang/rustfmt) for details.
-
-
-### Common Abbreviations
-
-`ST`: Sql Type. Basically always has the `NativeSqlType` constraint
-
-`DB`: Database. Basically always has the `Backend` constraint.
-
-`QS`: Query Source. Usually doesn't have a constraint, but sometimes will have `QuerySource` attached
-
-`PK`: Primary Key
-
-`Lhs`: Left Hand Side
-
-`Rhs`: Right Hand Side
-
-`Conn`: Connection
-
-Generally, we prefer to give our types meaningful names. `Lhs` and `Rhs` vs `T` and `U` for a binary expression, for example.
+If the GitHub Release job fails after crates.io publication, use **Re-run failed
+jobs**. A full rerun also accepts an existing publication after checking the
+archive checksum and verifying Cargo's VCS metadata matches the tagged commit.
+An existing version published from a different or dirty commit fails the release.
+This also supports bootstrapping the initial publication with an existing Cargo
+credential before Trusted Publishing can be configured. Published versions and
+release tags should not be overwritten; use a new version for subsequent changes.

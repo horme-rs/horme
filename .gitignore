@@ -1,5 +1,2 @@
-target
-Cargo.lock
-!horme_cli/Cargo.lock
+/target/
 .env
-*.snap.new
