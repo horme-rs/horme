@@ -82,6 +82,10 @@ impl<T, P: GetConnection> RunQueryDsl<P> for T where T: diesel::query_dsl::RunQu
 /// Save a changeset using one lease for the whole upstream operation.
 pub trait SaveChangesDsl<P: GetConnection>: Sized {
     /// Reuse one connection even when the backend needs more than one statement.
+    ///
+    /// SQLite requires `sqlite-returning` (included in `sqlite-bundled`) and
+    /// SQLite 3.35 or later. On MySQL, wrap this call in a transaction to
+    /// protect the read after the update from concurrent writers.
     fn save_changes<U: Send>(self, source: &mut P) -> impl Future<Output = Result<U>> + Send
     where
         Self: diesel::associations::Identifiable + Send,
