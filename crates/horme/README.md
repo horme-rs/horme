@@ -116,7 +116,17 @@ Diesel errors. Both retain their original error as the source.
 acquisition and other query failures.
 
 The default feature is `deadpool`. Enable `postgres`, `mysql`, or `sqlite`
-for your backend; `sqlite-bundled` also builds SQLite from source.
+for your backend.
+
+For SQLite, `save_changes` and writes that return rows need SQLite 3.35 or
+later with Diesel's `RETURNING` support. Choose the feature that matches
+your SQLite library.
+
+- `sqlite-bundled` builds SQLite from source and enables `sqlite-returning`.
+- `sqlite-returning` enables `RETURNING` with your system SQLite 3.35 or later.
+- `sqlite` keeps compatibility with older system libraries. Use `execute` for
+  writes and query the row separately inside a transaction if needed.
+
 Enable `bb8` to use its upstream pool instead. Pool configuration, sizes,
 timeouts, and metrics remain available through the upstream builders and
 `db.pool()`. No backend is required to implement a custom provider.
