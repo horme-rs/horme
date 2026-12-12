@@ -129,8 +129,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Exercise both database drivers
         env:
-          HORME_PG_URL: postgres://postgres:postgres@127.0.0.1:${{ job.services.postgres.ports[5432] }}/horme
-          HORME_MYSQL_URL: mysql://horme:horme@127.0.0.1:${{ job.services.mysql.ports[3306] }}/horme
+          HORME_PG_URL: postgres://postgres:postgres@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/horme
+          HORME_MYSQL_URL: mysql://horme:horme@127.0.0.1:${{ job.services.mysql.ports['3306'] }}/horme
         run: cargo test -p horme --locked --features postgres,mysql --test databases -- --ignored
 
   documentation:
