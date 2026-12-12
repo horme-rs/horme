@@ -32,5 +32,5 @@ Run the [SQLite example](crates/horme/examples/sqlite.rs):
 cargo run -p horme --example sqlite --features sqlite-bundled
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for checks, build-cache requirements, and
+See [CONTRIBUTING.md](CONTRIBUTING.md) for checks, integration tests, and
 the tag-based crates.io / GitHub Release process.

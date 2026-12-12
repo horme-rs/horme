@@ -16,7 +16,6 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  CARGO_TARGET_DIR: /tmp/horme-target
   HORME_FEATURES: postgres,mysql,sqlite-bundled,bb8,chrono,time,serde_json,uuid,numeric
 
 jobs:
@@ -80,31 +79,12 @@ jobs:
           - os: windows-latest
             rust: stable
     steps:
-      - name: Put Windows caches and temporary files on D
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path D:/BuildCache/horme/target,D:/BuildCache/horme/cargo-home,D:/BuildCache/horme/rustup,D:/BuildCache/horme/tmp | Out-Null
-          Add-Content -LiteralPath $env:GITHUB_ENV -Value 'CARGO_TARGET_DIR=D:/BuildCache/horme/target'
-          Add-Content -LiteralPath $env:GITHUB_ENV -Value 'CARGO_HOME=D:/BuildCache/horme/cargo-home'
-          Add-Content -LiteralPath $env:GITHUB_ENV -Value 'RUSTUP_HOME=D:/BuildCache/horme/rustup'
-          Add-Content -LiteralPath $env:GITHUB_ENV -Value 'TEMP=D:/BuildCache/horme/tmp'
-          Add-Content -LiteralPath $env:GITHUB_ENV -Value 'TMP=D:/BuildCache/horme/tmp'
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: ${{ matrix.rust }}
-      - name: Verify the Windows build directory
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $metadata = cargo metadata --no-deps --format-version 1 --locked | ConvertFrom-Json
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          if ($metadata.target_directory.Replace([char]92, [char]47) -ne 'D:/BuildCache/horme/target') {
-            throw "Unexpected build directory: $($metadata.target_directory)"
-          }
       - name: Check without default features
         run: cargo check --workspace --no-default-features --locked
       - name: Test both connection pools
@@ -114,6 +94,44 @@ jobs:
         run: cargo test --workspace --no-default-features --features sqlite-bundled,bb8 --locked
       - name: Run the SQLite example
         run: cargo run -p horme --example sqlite --features sqlite-bundled --locked
+
+  databases:
+    name: PostgreSQL and MySQL integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: horme
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -d horme"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: horme
+          MYSQL_USER: horme
+          MYSQL_PASSWORD: horme
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Exercise both database drivers
+        env:
+          HORME_PG_URL: postgres://postgres:postgres@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/horme
+          HORME_MYSQL_URL: mysql://horme:horme@127.0.0.1:${{ job.services.mysql.ports['3306'] }}/horme
+        run: cargo test -p horme --locked --features postgres,mysql --test databases -- --ignored
 
   documentation:
     name: Docs and package
