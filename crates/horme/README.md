@@ -100,9 +100,21 @@ Streaming needs a deliberately longer lease. Acquire it explicitly with
 Drop the stream before the lease. Streaming is not exposed as an automatically
 released buffered query.
 
-Dropping a query future releases Horme's lease; it does not promise that the
-database has canceled its SQL. Recycling, broken-connection detection, and
-transaction cleanup follow the upstream driver and pool behavior.
+Dropping a query future releases Horme's lease. The database may still finish
+its SQL. On SQLite, the upstream sync wrapper buffers rows even for a stream.
+Use pagination to bound memory. Dropping a running blocking operation can
+wait for completion and can panic on Tokio's current-thread runtime.
+
+Return a timeout as an error from the transaction callback and await rollback
+where possible. Dropping a nested transaction can leave a savepoint open.
+If the enclosing Horme transaction finishes with extra transaction levels,
+Horme rolls them back to the entry depth and returns an error.
+
+If a transaction future is dropped after checkout, Horme detaches its owned
+deadpool connection immediately. This releases idle locks without waiting for
+another checkout. The bb8 adapter uses its check on return. For a borrowed
+connection or caller-owned checkout, the caller must arrange cleanup before
+reuse. Cancellation during commit can leave the outcome unknown.
 
 On MySQL, `save_changes` runs an update followed by a read on the same
 connection. Use it inside a transaction on a transactional table when a

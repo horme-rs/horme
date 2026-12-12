@@ -20,6 +20,15 @@ pub trait GetConnection: Send {
 
     /// Acquire a lease. Queries call this inside their future, once per operation.
     fn get_mut_conn(&mut self) -> impl Future<Output = Result<Self::Lease<'_>>> + Send;
+
+    /// Release a transaction lease after cancellation, unwinding or failed cleanup.
+    ///
+    /// Pools that defer validation until the next checkout should detach the
+    /// connection here so an idle transaction cannot keep database locks.
+    /// The default drops the lease, preserving ownership of borrowed connections.
+    fn discard_transaction_lease(lease: Self::Lease<'_>) {
+        drop(lease);
+    }
 }
 
 impl<C: AsyncConnectionCore> GetConnection for C {
@@ -64,6 +73,7 @@ impl<P> Db<P> {
     ///
     /// Use the supplied connection for every operation in the transaction.
     /// Starting another transaction on that connection uses upstream savepoints.
+    /// See [`crate::transaction`] for cancellation and rollback behavior.
     pub fn transaction<'a, 'conn, F, T, E>(
         &'conn mut self,
         callback: F,
@@ -97,6 +107,10 @@ where
         = diesel_async::pooled_connection::deadpool::Object<C>
     where
         Self: 'a;
+
+    fn discard_transaction_lease(lease: Self::Lease<'_>) {
+        drop(deadpool::managed::Object::take(lease));
+    }
 
     async fn get_mut_conn(&mut self) -> Result<Self::Lease<'_>> {
         self.pool

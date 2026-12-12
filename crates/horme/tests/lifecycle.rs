@@ -306,7 +306,71 @@ async fn canceled_transaction_is_not_reused_with_uncommitted_data() {
     task.abort();
     assert!(task.await.unwrap_err().is_cancelled());
 
-    assert!(names(&mut db).await.unwrap().is_empty());
-    insert(&mut db, "clean connection").await.unwrap();
+    // A checkout from db would trigger deadpool recycling and hide an idle
+    // transaction still holding SQLite's write lock.
+    let mut other = Connection::establish(filename.to_str().unwrap())
+        .await
+        .unwrap();
+    sql_query("PRAGMA busy_timeout = 0")
+        .execute(&mut other)
+        .await
+        .unwrap();
+    insert(&mut other, "clean connection").await.unwrap();
     assert_eq!(names(&mut db).await.unwrap(), vec!["clean connection"]);
+}
+
+#[tokio::test]
+async fn canceled_savepoint_cannot_turn_a_rollback_into_a_successful_commit() {
+    let mut db = database(":memory:");
+    schema(&mut db).await;
+    let result = db
+        .transaction(async |tx| {
+            insert(tx, "outer").await?;
+            let (ready, started) = tokio::sync::oneshot::channel();
+            let mut inner = Box::pin(horme::transaction(tx, async |nested| {
+                insert(nested, "inner").await?;
+                ready.send(()).unwrap();
+                std::future::pending::<Result<()>>().await
+            }));
+            tokio::select! {
+                signal = started => signal.unwrap(),
+                unexpected = &mut inner => panic!("nested transaction returned {unexpected:?}"),
+            }
+            drop(inner);
+            Ok::<_, Error>(())
+        })
+        .await;
+    assert!(matches!(
+        result,
+        Err(Error::Query(diesel::result::Error::RollbackTransaction))
+    ));
+    // The in-memory schema also proves the original connection was reusable.
+    assert!(names(&mut db).await.unwrap().is_empty());
+    insert(&mut db, "next").await.unwrap();
+}
+
+#[tokio::test]
+async fn cleanup_stops_at_the_callers_transaction_depth() {
+    let mut db = database(":memory:");
+    schema(&mut db).await;
+    db.transaction(async |outer| {
+        insert(outer, "kept").await?;
+        let result = horme::transaction(outer, async |tx| {
+            insert(tx, "discarded").await?;
+            // Leave an extra savepoint, just as a cancelled nested callback would.
+            use horme::diesel_async::TransactionManager;
+            <Connection as AsyncConnection>::TransactionManager::begin_transaction(tx).await?;
+            Err::<(), _>(Error::Query(diesel::result::Error::NotFound))
+        })
+        .await;
+        assert!(matches!(
+            result,
+            Err(Error::Query(diesel::result::Error::NotFound))
+        ));
+        assert_eq!(names(outer).await?, vec!["kept"]);
+        Ok::<_, Error>(())
+    })
+    .await
+    .unwrap();
+    assert_eq!(names(&mut db).await.unwrap(), vec!["kept"]);
 }

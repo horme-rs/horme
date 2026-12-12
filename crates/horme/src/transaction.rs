@@ -1,6 +1,7 @@
 use std::future::Future;
 
-use diesel_async::AsyncConnection;
+use diesel::result::Error as QueryError;
+use diesel_async::{AsyncConnection, TransactionManager};
 
 use crate::{Error, GetConnection};
 
@@ -25,11 +26,36 @@ where
     type Future = Fut;
 }
 
+// Armed until the upstream transaction has returned and its depth is balanced.
+// Dropping a future cannot await a rollback. Give the provider its lease back
+// through the discard path in that case, including during unwinding.
+struct TransactionLease<'a, P: GetConnection + 'a>(Option<P::Lease<'a>>);
+
+impl<P: GetConnection> Drop for TransactionLease<'_, P> {
+    fn drop(&mut self) {
+        if let Some(lease) = self.0.take() {
+            P::discard_transaction_lease(lease);
+        }
+    }
+}
+
+fn depth<C: AsyncConnection>(conn: &mut C) -> diesel::QueryResult<u32> {
+    Ok(C::TransactionManager::transaction_manager_status_mut(conn)
+        .transaction_depth()?
+        .map_or(0, std::num::NonZeroU32::get))
+}
+
 /// Run a transaction on one lease from any provider.
 ///
 /// Acquisition, commit, rollback, and savepoints use the upstream pool and
 /// Diesel-async implementations. Pass the callback's connection to nested
 /// business functions; acquiring from the pool creates another lease.
+///
+/// A dropped nested transaction can leave a savepoint open. If the upstream
+/// operation leaves extra levels, Horme rolls them back to the entry depth and
+/// reports an error. Prefer returning a timeout error from the callback so the
+/// transaction can complete its normal rollback. If you cancel the transaction
+/// future on a direct connection, the caller remains responsible for cleanup.
 // Using `async fn` loses the explicit future bound and makes nested borrowed
 // callbacks fail with "implementation of Send is not general enough".
 #[allow(
@@ -52,7 +78,38 @@ where
     'a: 'conn,
 {
     async move {
-        let mut lease = source.get_mut_conn().await.map_err(E::from)?;
-        AsyncConnection::transaction(&mut *lease, callback).await
+        let lease = source.get_mut_conn().await.map_err(E::from)?;
+        let mut guard = TransactionLease::<P>(Some(lease));
+        let conn = guard.0.as_deref_mut().expect("just acquired a lease");
+        let entry = depth(conn)?;
+        let result = AsyncConnection::transaction(conn, callback).await;
+        let Ok(mut remaining) = depth(conn) else {
+            return Err(result
+                .err()
+                .unwrap_or_else(|| QueryError::BrokenTransactionManager.into()));
+        };
+        if remaining == entry {
+            drop(guard.0.take());
+            return result;
+        }
+
+        // A commit may have released only a leaked savepoint. Never commit
+        // another level here, and never roll back a caller's outer transaction.
+        while remaining > entry {
+            <P::Connection as AsyncConnection>::TransactionManager::rollback_transaction(conn)
+                .await?;
+            let next = depth(conn)?;
+            if next >= remaining {
+                return Err(QueryError::BrokenTransactionManager.into());
+            }
+            remaining = next;
+        }
+        if remaining < entry {
+            return Err(QueryError::BrokenTransactionManager.into());
+        }
+        drop(guard.0.take());
+        Err(result
+            .err()
+            .unwrap_or_else(|| QueryError::RollbackTransaction.into()))
     }
 }
