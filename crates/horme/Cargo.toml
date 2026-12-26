@@ -16,7 +16,8 @@ diesel.workspace = true
 diesel-async.workspace = true
 deadpool = { version = "0.13", default-features = false, features = ["managed", "rt_tokio_1"], optional = true }
 bb8 = { version = "0.9", optional = true }
-libsqlite3-sys = { version = ">=0.17.2, <0.39.0", features = ["bundled"], optional = true }
+# 0.22.0 is the first release bundling SQLite 3.35+ for RETURNING.
+libsqlite3-sys = { version = ">=0.22.0, <0.39.0", features = ["bundled"], optional = true }
 
 [features]
 default = ["deadpool"]
