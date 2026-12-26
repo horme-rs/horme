@@ -18,7 +18,7 @@ diesel::table! {
     }
 }
 
-#[derive(Debug, Queryable, Identifiable, AsChangeset, PartialEq)]
+#[derive(Debug, Queryable, Identifiable, Insertable, AsChangeset, PartialEq)]
 #[diesel(table_name = horme_users)]
 struct User {
     id: i32,
@@ -125,6 +125,45 @@ macro_rules! server_checks {
             .execute(&mut $db)
             .await?;
         assert_eq!(inserted, 1);
+        let mut rows: Vec<_> = (10..15)
+            .map(|id| User {
+                id,
+                name: format!("user {id}"),
+            })
+            .collect();
+        assert_eq!(
+            $db.insert_many(horme_users::table, &rows)
+                .chunk_size(2)
+                .execute()
+                .await?,
+            5
+        );
+        $db.with_connection(async |conn| {
+            assert_eq!(session().get_result::<i64>(conn).await?, before);
+            let extras = horme_users::table.filter(horme_users::id.ge(10));
+            assert_eq!(
+                extras.order(horme_users::id).load::<User>(conn).await?,
+                rows
+            );
+            assert_eq!(diesel::delete(extras).execute(conn).await?, 5);
+            Ok(())
+        })
+        .await?;
+        rows[4].id = 1;
+        assert!(
+            $db.insert_many(horme_users::table, &rows)
+                .chunk_size(2)
+                .execute()
+                .await
+                .is_err()
+        );
+        assert_eq!(
+            horme_users::table
+                .count()
+                .get_result::<i64>(&mut $db)
+                .await?,
+            1
+        );
         let duplicate = "INSERT INTO horme_users VALUES (1, 'duplicate')";
         let failed = $db
             .transaction(async |tx| {

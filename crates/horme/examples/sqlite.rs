@@ -44,36 +44,27 @@ async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         Ok::<_, Error>(())
     })
     .await?;
-    // Bind user data separately from the generated placeholders.
-    let additions = ["Jo", "Sam", "Kim"];
-    db.transaction(async |tx| {
-        for chunk in additions.chunks(100) {
-            let placeholders = vec!["(?)"; chunk.len()].join(",");
-            let sql = format!("INSERT INTO users (name) VALUES {placeholders}");
-            let mut batch = sql_query(sql).into_boxed::<diesel::sqlite::Sqlite>();
-            for name in chunk {
-                batch = batch.bind::<diesel::sql_types::Text, _>(*name);
-            }
-            assert_eq!(batch.execute(tx).await?, chunk.len());
-        }
-        diesel::update(users::table.filter(users::name.eq_any(additions)))
-            .set(users::name.eq("new"))
-            .execute(tx)
-            .await?;
-        Ok::<_, Error>(())
-    })
-    .await?;
-
-    // Keep related reads together and release before unrelated awaits.
-    {
-        let mut conn = db.get_mut_conn().await?;
-        let newest: (i32, String) = users::table
-            .order(users::id.desc())
-            .first(&mut *conn)
-            .await?;
-        let count = users::table.count().get_result::<i64>(&mut *conn).await?;
-        assert_eq!(newest.1, "new");
-        assert_eq!(count, 4);
+    #[derive(Insertable)]
+    #[diesel(table_name = users)]
+    struct NewUser<'a> {
+        name: &'a str,
     }
+    let additions = ["Jo", "Sam", "Kim"].map(|name| NewUser { name });
+    let inserted = db
+        .insert_many(users::table, &additions)
+        .chunk_size(2)
+        .execute()
+        .await?;
+    assert_eq!(inserted, additions.len());
+
+    let (newest, count) = db
+        .with_connection(async |conn| {
+            let newest: (i32, String) = users::table.order(users::id.desc()).first(conn).await?;
+            let count = users::table.count().get_result::<i64>(conn).await?;
+            Ok((newest, count))
+        })
+        .await?;
+    assert_eq!(newest.1, "Kim");
+    assert_eq!(count, 4);
     Ok(())
 }
