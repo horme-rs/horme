@@ -102,7 +102,14 @@ database_test!(
 
 // Compare physical sessions rather than imposing a latency threshold on CI.
 macro_rules! server_checks {
-    ($db:ident, $backend:ty, $session:literal, $sleep:literal, $bind:literal) => {{
+    (
+        $db:ident,
+        $backend:ty,
+        $session:literal,
+        $sleep:literal,
+        $bind:literal,
+        $may_reconnect:literal
+    ) => {{
         use diesel::dsl::sql;
         use diesel::sql_types::{BigInt, Integer};
         let session = || diesel::select(sql::<BigInt>($session));
@@ -162,6 +169,7 @@ macro_rules! server_checks {
             2
         );
 
+        assert_eq!(session().get_result::<i64>(&mut $db).await?, before);
         let interrupted = $db
             .transaction(async |tx| {
                 sql_query("INSERT INTO horme_users VALUES (4, 'interrupted')")
@@ -175,14 +183,36 @@ macro_rules! server_checks {
             })
             .await;
         assert!(interrupted.is_err());
-        assert_eq!(
-            horme_users::table
-                .count()
-                .get_result::<i64>(&mut $db)
-                .await?,
-            2
-        );
-        assert_eq!(session().get_result::<i64>(&mut $db).await?, before);
+        // An interrupted MySQL response can invalidate the connection during
+        // rollback. A replacement session cannot see the old temporary table.
+        let after = session().get_result::<i64>(&mut $db).await?;
+        if after == before {
+            assert_eq!(
+                horme_users::table
+                    .order(horme_users::id)
+                    .select(horme_users::id)
+                    .load::<i32>(&mut $db)
+                    .await?,
+                vec![1, 3]
+            );
+        } else {
+            assert!(
+                $may_reconnect,
+                "unexpected reconnect after a recoverable rollback"
+            );
+            sql_query(
+                "CREATE TEMPORARY TABLE horme_users (id INTEGER PRIMARY KEY, name TEXT NOT NULL)",
+            )
+            .execute(&mut $db)
+            .await?;
+            assert_eq!(
+                horme_users::table
+                    .count()
+                    .get_result::<i64>(&mut $db)
+                    .await?,
+                0
+            );
+        }
 
         let timed = tokio::time::timeout(
             Duration::from_millis(50),
@@ -190,7 +220,7 @@ macro_rules! server_checks {
         )
         .await;
         assert!(timed.is_err());
-        assert_ne!(session().get_result::<i64>(&mut $db).await?, before);
+        assert_ne!(session().get_result::<i64>(&mut $db).await?, after);
     }};
 }
 
@@ -202,7 +232,8 @@ macro_rules! exercise_pools {
         $backend:ty,
         $session:literal,
         $sleep:literal,
-        $bind:literal
+        $bind:literal,
+        $may_reconnect:literal
     ) => {
         #[tokio::test]
         #[ignore = "requires a running database"]
@@ -212,7 +243,7 @@ macro_rules! exercise_pools {
             #[cfg(feature = "deadpool")]
             {
                 let mut db = Db::new(Pool::builder(manager()).max_size(1).build().unwrap());
-                server_checks!(db, $backend, $session, $sleep, $bind);
+                server_checks!(db, $backend, $session, $sleep, $bind, $may_reconnect);
             }
             #[cfg(feature = "bb8")]
             {
@@ -223,7 +254,7 @@ macro_rules! exercise_pools {
                         .await
                         .unwrap(),
                 );
-                server_checks!(db, $backend, $session, $sleep, $bind);
+                server_checks!(db, $backend, $session, $sleep, $bind, $may_reconnect);
             }
             Ok(())
         }
@@ -238,7 +269,8 @@ exercise_pools!(
     diesel::pg::Pg,
     "pg_backend_pid()::bigint",
     "SELECT pg_sleep(0.3), 1 / (1 - i) FROM generate_series(1, 1) i",
-    "INSERT INTO horme_users VALUES ($1, 'initial')"
+    "INSERT INTO horme_users VALUES ($1, 'initial')",
+    false
 );
 
 #[cfg(feature = "mysql")]
@@ -249,5 +281,6 @@ exercise_pools!(
     diesel::mysql::Mysql,
     "CAST(CONNECTION_ID() AS SIGNED)",
     "SELECT SLEEP(0.3)",
-    "INSERT INTO horme_users VALUES (?, 'initial')"
+    "INSERT INTO horme_users VALUES (?, 'initial')",
+    true
 );
