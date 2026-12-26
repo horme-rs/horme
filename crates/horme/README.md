@@ -113,8 +113,9 @@ works with a pool-backed `Db` and a transaction's real connection.
   An empty slice returns zero without checking out a connection.
   All chunks run on one connection in one transaction. A failed chunk rolls
   back the batch on transactional tables. Inside a transaction, use
-  `tx.insert_many(...)` to run the batch under a savepoint. SQLite inserts
-  rows with dynamic column lists individually to preserve database defaults.
+  `tx.insert_many(...)` to run the batch under a savepoint. SQLite groups
+  adjacent rows with matching column lists and expressions. Rows containing
+  only database defaults are inserted individually.
 - For a shared change, use a filtered UPDATE.
   Boxed SQL accepts dynamic binds. Custom commands without `AsQuery` can
   use `horme::execute(command, &mut db)`.

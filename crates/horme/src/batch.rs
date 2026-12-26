@@ -99,30 +99,39 @@ native_batch!(diesel::mysql::Mysql);
 
 #[cfg(feature = "sqlite")]
 mod sqlite {
-    use diesel::query_builder::{AstPass, InsertStatement, QueryFragment, QueryId, ValuesClause};
-    use diesel::sqlite::Sqlite;
+    use diesel::query_builder::{AstPass, QueryBuilder, QueryFragment, QueryId, ValuesClause};
+    use diesel::sqlite::{Sqlite, SqliteQueryBuilder};
     use diesel::{Insertable, QueryResult, Table};
     use diesel_async::AsyncConnection;
+    use diesel_async::methods::ExecuteDsl;
 
     use super::InsertChunk;
     use crate::Result;
 
     // Diesel's SQLite slice insert specializes synchronous ExecuteDsl only.
-    // Delegate the first INSERT, all quoting and all binds to Diesel. Only
-    // append value tuples that have the same statically known column list.
-    struct Rows<Q, V> {
-        first: Q,
+    // Delegate the target, column names, expressions and binds to Diesel.
+    struct Rows<F, T, V> {
+        target: F,
+        first: ValuesClause<V, T>,
         rest: Vec<V>,
     }
 
-    impl<Q, V> QueryId for Rows<Q, V> {
+    impl<F, T, V> QueryId for Rows<F, T, V> {
         type QueryId = ();
         const HAS_STATIC_QUERY_ID: bool = false;
     }
 
-    impl<Q: QueryFragment<Sqlite>, V: QueryFragment<Sqlite>> QueryFragment<Sqlite> for Rows<Q, V> {
+    impl<F, T, V> QueryFragment<Sqlite> for Rows<F, T, V>
+    where
+        F: QueryFragment<Sqlite>,
+        ValuesClause<V, T>: QueryFragment<Sqlite>,
+        V: QueryFragment<Sqlite>,
+    {
         fn walk_ast<'b>(&'b self, mut out: AstPass<'_, 'b, Sqlite>) -> QueryResult<()> {
             out.unsafe_to_cache_prepared();
+            out.push_sql("INSERT INTO ");
+            self.target.walk_ast(out.reborrow())?;
+            out.push_sql(" ");
             self.first.walk_ast(out.reborrow())?;
             for row in &self.rest {
                 out.push_sql(", (");
@@ -133,32 +142,62 @@ mod sqlite {
         }
     }
 
+    // Derived Insertable records can have dynamic query IDs even for required
+    // fields. Compare the generated VALUES clauses without serializing binds.
+    // DEFAULT VALUES has no tuple and must always be emitted on its own.
+    fn shape<V, T>(row: &ValuesClause<V, T>) -> QueryResult<Option<String>>
+    where
+        ValuesClause<V, T>: QueryFragment<Sqlite>,
+        V: QueryFragment<Sqlite> + QueryId,
+    {
+        if row.values.is_noop(&Sqlite)? {
+            return Ok(None);
+        }
+        if V::HAS_STATIC_QUERY_ID {
+            return Ok(Some(String::new()));
+        }
+        let mut sql = SqliteQueryBuilder::new();
+        row.to_sql(&mut sql, &Sqlite)?;
+        Ok(Some(sql.finish()))
+    }
+
     impl<'a, C, T, R, V> InsertChunk<'a, C, T, R> for Sqlite
     where
         C: AsyncConnection<Backend = Sqlite>,
         T: Table + Copy + Send,
+        T::FromClause: QueryFragment<Sqlite> + Send,
         R: Sync + 'a,
         &'a R: Insertable<T, Values = ValuesClause<V, T>>,
         V: QueryFragment<Sqlite> + QueryId + Send,
-        InsertStatement<T, ValuesClause<V, T>>: QueryFragment<Sqlite> + Send,
+        ValuesClause<V, T>: QueryFragment<Sqlite>,
     {
         async fn insert_chunk(conn: &mut C, table: T, rows: &'a [R]) -> Result<usize> {
-            // SQLite omits DEFAULT columns per row. Preserve their meaning
-            // and order even when different rows omit different columns.
-            let width = if V::HAS_STATIC_QUERY_ID {
-                rows.len()
-            } else {
-                1
+            let mut values = rows.iter().map(|row| row.values());
+            let Some(first) = values.next() else {
+                return Ok(0);
+            };
+            let mut current = shape(&first)?;
+            let mut batch = Rows {
+                target: table.from_clause(),
+                first,
+                rest: Vec::with_capacity(rows.len() - 1),
             };
             let mut affected = 0;
-            for group in rows.chunks(width) {
-                let first = diesel::insert_into(table).values(&group[0]);
-                let rest = group[1..].iter().map(|row| row.values().values).collect();
-                affected +=
-                    diesel_async::methods::ExecuteDsl::execute(Rows { first, rest }, &mut *conn)
-                        .await?;
+            for row in values {
+                let next = shape(&row)?;
+                if next.is_some() && next == current {
+                    batch.rest.push(row.values);
+                } else {
+                    affected += ExecuteDsl::execute(batch, &mut *conn).await?;
+                    current = next;
+                    batch = Rows {
+                        target: table.from_clause(),
+                        first: row,
+                        rest: Vec::new(),
+                    };
+                }
             }
-            Ok(affected)
+            Ok(affected + ExecuteDsl::execute(batch, conn).await?)
         }
     }
 }
