@@ -9,7 +9,7 @@ business functions; acquire a connection only while a query is running.
 ```toml
 [dependencies]
 diesel = { version = "2.3", default-features = false }
-horme = { version = "0.4", features = ["postgres"] }
+horme = { version = "0.5", features = ["postgres"] }
 ```
 
 Use Diesel's normal query builder, schema, and `#[diesel(...)]` derives.
@@ -217,6 +217,18 @@ your SQLite library.
 Enable `bb8` to use its upstream pool instead. Pool configuration, sizes,
 timeouts, and metrics remain available through the upstream builders and
 `db.pool()`. No backend is required to implement a custom provider.
+
+## Upgrading from 0.4
+
+- A database error or cancelled query on a Horme transaction connection
+  marks that scope for rollback even if the callback returns success.
+  Use a nested transaction for a recoverable error and handle it after
+  the savepoint rolls back.
+- Horme's `RunQueryDsl` now applies to Diesel `AsQuery` types. For a custom
+  command that implements `ExecuteDsl` without `AsQuery`, call
+  `horme::execute(command, &mut db).await?`.
+- `sqlite-bundled` now enables SQLite `RETURNING`. Use `sqlite-returning`
+  with system SQLite 3.35 or newer, or keep `sqlite` for older libraries.
 
 ## Migration from 0.2
 
