@@ -16,12 +16,8 @@ cargo check --workspace --all-targets --features postgres,mysql,sqlite-bundled,b
 cargo clippy --workspace --all-targets --features postgres,mysql,sqlite-bundled,bb8,chrono,time,serde_json,uuid,numeric --locked -- -D warnings
 ```
 
-On Windows, set `CARGO_TARGET_DIR=D:/BuildCache/horme/target` and point
-`TEMP`, `TMP`, and any new Cargo/compiler caches to D: before building.
-Verify `cargo metadata --no-deps --format-version 1` reports that target.
-For local WSL builds use a verified D: mount at
-`/mnt/d/BuildCache/horme/target`. Do not create a target directory in this
-checkout, the user profile, or the C: drive.
+Use your usual Cargo and temporary directory settings. To locate build
+artifacts, read `target_directory` from `cargo metadata --no-deps --format-version 1`.
 
 SQLite tests use real databases and pools of size one. Regression coverage should
 assert observable connection lifetime, transaction isolation, and cancellation
@@ -41,8 +37,11 @@ tagged commit before publishing.
   Windows with stable. Both pool adapters and the executable example are covered.
 - Documentation builds with warnings denied, and Cargo verifies the package.
 
-The Windows job sets its target, Cargo cache, Rust toolchains, and temporary directories to D:
-before installing tools or running Cargo. Its metadata check confirms the target.
+The database job runs against disposable PostgreSQL and MySQL services.
+To run it locally, set `HORME_PG_URL` and `HORME_MYSQL_URL` to test databases
+where your account can create temporary tables. Then run
+`cargo test -p horme --locked --features postgres,mysql --test databases -- --ignored`.
+You can also enable just one backend and supply its URL.
 
 ## Releases
 

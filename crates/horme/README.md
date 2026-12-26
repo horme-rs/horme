@@ -104,6 +104,10 @@ Dropping a query future releases Horme's lease; it does not promise that the
 database has canceled its SQL. Recycling, broken-connection detection, and
 transaction cleanup follow the upstream driver and pool behavior.
 
+On MySQL, `save_changes` runs an update followed by a read on the same
+connection. Use it inside a transaction on a transactional table when a
+concurrent writer must not change the row between those statements.
+
 ## Errors and features
 
 `horme::Result<T>` uses `Error::Acquire` for pool errors and `Error::Query` for
