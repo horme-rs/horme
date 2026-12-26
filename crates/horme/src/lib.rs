@@ -2,12 +2,14 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+mod batch;
 mod connection;
 mod error;
 mod run_query_dsl;
 mod scope;
 mod transaction;
 
+pub use batch::InsertMany;
 pub use connection::{Db, GetConnection};
 /// The upstream Diesel query builder, types, and derive macros.
 pub use diesel;

@@ -5,7 +5,7 @@ use diesel_async::methods::{ExecuteDsl, LoadQuery};
 
 use crate::{GetConnection, Result};
 
-struct QueryLease<'a, P: GetConnection + 'a>(Option<P::Lease<'a>>);
+pub(crate) struct QueryLease<'a, P: GetConnection + 'a>(pub(crate) Option<P::Lease<'a>>);
 
 impl<P: GetConnection> Drop for QueryLease<'_, P> {
     fn drop(&mut self) {

@@ -21,6 +21,24 @@ pub trait GetConnection: Send {
     /// Acquire a lease. Queries call this inside their future, once per operation.
     fn get_mut_conn(&mut self) -> impl Future<Output = Result<Self::Lease<'_>>> + Send;
 
+    /// Insert borrowed rows on one lease, in chunks of up to 100 by default.
+    /// Call [`crate::InsertMany::execute`] to run the atomic batch.
+    fn insert_many<'a, T, R>(
+        &'a mut self,
+        table: T,
+        rows: &'a [R],
+    ) -> crate::InsertMany<'a, Self, T, R>
+    where
+        Self: Sized,
+    {
+        crate::InsertMany {
+            source: self,
+            table,
+            rows,
+            size: 100,
+        }
+    }
+
     /// Discard a checkout when an in-flight buffered query is dropped.
     /// Borrowed connections stay with their owner by default.
     fn discard_query_lease(lease: Self::Lease<'_>) {
@@ -73,6 +91,23 @@ impl<P> Db<P> {
     /// Consume the handle and return its upstream pool.
     pub fn into_pool(self) -> P {
         self.pool
+    }
+
+    /// Borrow one connection for the callback, without starting a transaction.
+    /// The checkout is released before returning and discarded on cancellation.
+    pub async fn with_connection<F, T>(&mut self, callback: F) -> Result<T>
+    where
+        Self: GetConnection,
+        for<'r> F: AsyncFnOnce(&'r mut <Self as GetConnection>::Connection) -> Result<T>
+            + TransactionCallback<&'r mut <Self as GetConnection>::Connection, Result<T>>
+            + Send,
+        T: Send,
+    {
+        let lease = self.get_mut_conn().await?;
+        let mut guard = crate::run_query_dsl::QueryLease::<Self>(Some(lease));
+        let result = callback(guard.0.as_deref_mut().expect("acquired a lease")).await;
+        drop(guard.0.take());
+        result
     }
 
     /// Hold one lease for a complete upstream transaction.

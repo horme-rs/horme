@@ -15,6 +15,12 @@ diesel::table! {
     bench_rows (id) { id -> Integer, }
 }
 
+#[derive(Insertable)]
+#[diesel(table_name = bench_rows)]
+struct NewRow {
+    id: i32,
+}
+
 fn report(backend: &str, case: &str, mut samples: Vec<Duration>, elapsed: Duration) {
     samples.sort_unstable();
     let n = samples.len();
@@ -136,10 +142,14 @@ macro_rules! pool_cases {
                 },
                 &format!("{mode}_8_held"),
                 {
-                    let mut conn = db.get_mut_conn().await.unwrap();
-                    for _ in 0..8 {
-                        select_one!(&mut *conn);
-                    }
+                    db.with_connection(async |conn| {
+                        for _ in 0..8 {
+                            select_one!(conn);
+                        }
+                        Ok(())
+                    })
+                    .await
+                    .unwrap();
                 }
             );
             for size in [1_usize, 4] {
@@ -159,12 +169,10 @@ macro_rules! pool_cases {
     }};
 }
 
-// Keep both write paths inside an explicit transaction. Bind values in
-// both cases. Only placeholder syntax differs across backends.
+// Both paths bind 32 IDs and commit one transaction.
 macro_rules! writes {
-    ($backend:expr, $conn:ident, $dialect:ty, $parameter:expr) => {{
-        let placeholders = (1..=32).map($parameter).collect::<Vec<_>>().join(",");
-        let sql = format!("INSERT INTO bench_rows (id) VALUES {placeholders}");
+    ($backend:expr, $conn:ident) => {{
+        let rows: Vec<_> = (1..=32).map(|id| NewRow { id }).collect();
         let mut results = [Vec::new(), Vec::new()];
         for i in 0..55 {
             for side in [i % 2, 1 - i % 2] {
@@ -173,25 +181,25 @@ macro_rules! writes {
                     .await
                     .unwrap();
                 let start = Instant::now();
-                horme::transaction(&mut $conn, async |tx| {
-                    if side == 0 {
+                if side == 0 {
+                    horme::transaction(&mut $conn, async |tx| {
                         for id in 1..=32 {
                             diesel::insert_into(bench_rows::table)
                                 .values(bench_rows::id.eq(id))
                                 .execute(tx)
                                 .await?;
                         }
-                    } else {
-                        let mut query = sql_query(&sql).into_boxed::<$dialect>();
-                        for id in 1..=32 {
-                            query = query.bind::<Integer, _>(id);
-                        }
-                        query.execute(tx).await?;
-                    }
-                    Ok::<_, Error>(())
-                })
-                .await
-                .unwrap();
+                        Ok::<_, Error>(())
+                    })
+                    .await
+                    .unwrap();
+                } else {
+                    $conn
+                        .insert_many(bench_rows::table, &rows)
+                        .execute()
+                        .await
+                        .unwrap();
+                }
                 if i >= 5 {
                     results[side].push(start.elapsed());
                 }
@@ -213,7 +221,7 @@ macro_rules! writes {
 }
 
 macro_rules! benchmark {
-    ($backend:expr, $connection:ty, $dialect:ty, $url:expr, $parameter:expr) => {{
+    ($backend:expr, $connection:ty, $url:expr) => {{
         let url: &str = $url;
         let mut conn = <$connection>::establish(url).await.unwrap();
         compare!(
@@ -302,7 +310,7 @@ macro_rules! benchmark {
                 report($backend, &format!("{method}_{n}"), samples, elapsed);
             }
         }
-        writes!($backend, conn, $dialect, $parameter);
+        writes!($backend, conn);
         pool_cases!($backend, $connection, url);
     }};
 }
@@ -313,28 +321,14 @@ async fn main() {
     benchmark!(
         "sqlite",
         da::sync_connection_wrapper::SyncConnectionWrapper<diesel::SqliteConnection>,
-        diesel::sqlite::Sqlite,
-        ":memory:",
-        |_| "(?)".to_owned()
+        ":memory:"
     );
     #[cfg(feature = "postgres")]
     if let Ok(url) = std::env::var("HORME_PG_URL") {
-        benchmark!(
-            "postgres",
-            da::AsyncPgConnection,
-            diesel::pg::Pg,
-            &url,
-            |i| format!("(${i})")
-        );
+        benchmark!("postgres", da::AsyncPgConnection, &url);
     }
     #[cfg(feature = "mysql")]
     if let Ok(url) = std::env::var("HORME_MYSQL_URL") {
-        benchmark!(
-            "mysql",
-            da::AsyncMysqlConnection,
-            diesel::mysql::Mysql,
-            &url,
-            |_| "(?)".to_owned()
-        );
+        benchmark!("mysql", da::AsyncMysqlConnection, &url);
     }
 }

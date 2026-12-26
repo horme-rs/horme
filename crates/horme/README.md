@@ -57,6 +57,19 @@ db.transaction(async |tx| {
     let updated = users::table.find(user.0).first::<(i32, String)>(tx).await?;
     Ok::<_, horme::Error>(updated)
 }).await?;
+#[derive(Insertable)]
+#[diesel(table_name = users)]
+struct NewUser<'a> { name: &'a str }
+
+let rows = ["Jo", "Sam", "Kim"].map(|name| NewUser { name });
+let inserted = db.insert_many(users::table, &rows).chunk_size(2).execute().await?;
+assert_eq!(inserted, 3);
+
+let (latest, count) = db.with_connection(async |conn| {
+    let latest = users::table.order(users::id.desc()).first::<(i32, String)>(conn).await?;
+    let count = users::table.count().get_result::<i64>(conn).await?;
+    Ok((latest, count))
+}).await?;
 # Ok(())
 # }
 ```
@@ -88,12 +101,21 @@ works with a pool-backed `Db` and a transaction's real connection.
 - Use `.order(...).first(...)` when a SELECT can match many rows and you
   need only one. It sets LIMIT 1. `get` and `get_result` preserve the SQL,
   including existing limits, aggregates and writes with RETURNING.
-- For consecutive reads, acquire `let mut conn = db.get_mut_conn().await?;`
-  in a short block and pass `&mut *conn` to each query. End the block before
-  external I/O. Use a transaction if the group must be atomic.
-- For many rows, prefer a single parameterized INSERT per chunk and a
-  filtered UPDATE for a shared change. Bound the batch by the backend's
-  parameter and payload limits. Keep all chunks in a transaction if needed.
+- Use `db.with_connection(async |conn| { ... })` for consecutive queries.
+  Pass `conn` to each query to reuse one checkout. The pool gets it back
+  when the callback returns, including on errors. Cancelling the callback
+  discards the checkout. Keep external I/O outside the callback.
+  No transaction is started, so earlier writes can persist after an error.
+- `db.insert_many(table, &rows).execute().await?` borrows a slice of
+  `Insertable` records and returns the total affected row count. It inserts
+  up to 100 rows per statement. Set `.chunk_size(n)` before `.execute()`
+  to fit your backend's parameter and payload limits. Zero is invalid.
+  An empty slice returns zero without checking out a connection.
+  All chunks run on one connection in one transaction. A failed chunk rolls
+  back the batch on transactional tables. Inside a transaction, use
+  `tx.insert_many(...)` to run the batch under a savepoint. SQLite inserts
+  rows with dynamic column lists individually to preserve database defaults.
+- For a shared change, use a filtered UPDATE.
   Boxed SQL accepts dynamic binds. Custom commands without `AsQuery` can
   use `horme::execute(command, &mut db)`.
 
