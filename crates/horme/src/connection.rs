@@ -21,6 +21,12 @@ pub trait GetConnection: Send {
     /// Acquire a lease. Queries call this inside their future, once per operation.
     fn get_mut_conn(&mut self) -> impl Future<Output = Result<Self::Lease<'_>>> + Send;
 
+    /// Discard a checkout when an in-flight buffered query is dropped.
+    /// Borrowed connections stay with their owner by default.
+    fn discard_query_lease(lease: Self::Lease<'_>) {
+        drop(lease);
+    }
+
     /// Release a transaction lease after cancellation, unwinding or failed cleanup.
     ///
     /// Pools that defer validation until the next checkout should detach the
@@ -108,6 +114,10 @@ where
     where
         Self: 'a;
 
+    fn discard_query_lease(lease: Self::Lease<'_>) {
+        drop(deadpool::managed::Object::take(lease));
+    }
+
     fn discard_transaction_lease(lease: Self::Lease<'_>) {
         drop(deadpool::managed::Object::take(lease));
     }
@@ -132,6 +142,15 @@ where
         = diesel_async::pooled_connection::bb8::PooledConnection<'a, C>
     where
         Self: 'a;
+
+    fn discard_query_lease(mut lease: Self::Lease<'_>) {
+        // bb8 checks has_broken on return. During unwinding the upstream
+        // manager already rejects the connection without touching its state.
+        if !std::thread::panicking() {
+            use diesel_async::TransactionManager;
+            C::TransactionManager::transaction_manager_status_mut(&mut *lease).set_in_error();
+        }
+    }
 
     async fn get_mut_conn(&mut self) -> Result<Self::Lease<'_>> {
         self.pool

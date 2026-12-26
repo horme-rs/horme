@@ -92,6 +92,12 @@ jobs:
       - name: Test bb8 without deadpool
         if: matrix.os == 'ubuntu-latest' && matrix.rust == 'stable'
         run: cargo test --workspace --no-default-features --features sqlite-bundled,bb8 --locked
+      - name: Check system SQLite with and without RETURNING
+        if: matrix.os == 'ubuntu-latest' && matrix.rust == 'stable'
+        run: |
+          cargo check --workspace --no-default-features --features sqlite --all-targets --locked
+          cargo test --workspace --features sqlite --locked
+          cargo test --workspace --features sqlite-returning --locked
       - name: Run the SQLite example
         run: cargo run -p horme --example sqlite --features sqlite-bundled --locked
 
@@ -127,11 +133,19 @@ jobs:
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
-      - name: Exercise both database drivers
+      - name: Exercise both pools and database drivers
         env:
           HORME_PG_URL: postgres://postgres:postgres@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/horme
           HORME_MYSQL_URL: mysql://horme:horme@127.0.0.1:${{ job.services.mysql.ports['3306'] }}/horme
-        run: cargo test -p horme --locked --features postgres,mysql --test databases -- --ignored
+        run: |
+          cargo test -p horme --locked --features postgres,mysql,bb8 --test databases -- --ignored
+          cargo bench -p horme --locked --features postgres,mysql,sqlite-bundled,bb8 --bench execution > execution.csv
+          cat execution.csv
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: execution-${{ github.sha }}
+          path: execution.csv
+          if-no-files-found: error
 
   documentation:
     name: Docs and package

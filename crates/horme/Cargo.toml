@@ -46,5 +46,10 @@ futures-util = "0.3"
 name = "sqlite"
 required-features = ["sqlite", "deadpool"]
 
+[[bench]]
+name = "execution"
+harness = false
+required-features = ["sqlite-bundled", "deadpool", "bb8"]
+
 [package.metadata.docs.rs]
 features = ["postgres", "mysql", "sqlite-bundled", "deadpool", "bb8"]

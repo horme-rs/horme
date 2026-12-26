@@ -32,5 +32,10 @@ Run the [SQLite example](crates/horme/examples/sqlite.rs):
 cargo run -p horme --example sqlite --features sqlite-bundled
 ```
 
+See the [query and pool guide](crates/horme/README.md#choosing-a-query-and-a-lease)
+for bounded reads, batching and recycling options. Run the
+[execution benchmarks](CONTRIBUTING.md#execution-benchmarks) to compare
+throughput and tail latency on your database.
+
 See [CONTRIBUTING.md](CONTRIBUTING.md) for checks, integration tests, and
 the tag-based crates.io / GitHub Release process.

@@ -40,8 +40,30 @@ tagged commit before publishing.
 The database job runs against disposable PostgreSQL and MySQL services.
 To run it locally, set `HORME_PG_URL` and `HORME_MYSQL_URL` to test databases
 where your account can create temporary tables. Then run
-`cargo test -p horme --locked --features postgres,mysql --test databases -- --ignored`.
+`cargo test -p horme --locked --features postgres,mysql,bb8 --test databases -- --ignored`.
 You can also enable just one backend and supply its URL.
+
+## Execution benchmarks
+
+Run `cargo bench -p horme --locked --features sqlite-bundled,bb8 --bench execution`.
+Add `postgres,mysql` to the feature list and set the URLs above to include
+each server. The benchmark uses temporary tables and a four-worker Tokio runtime.
+The database CI job saves execution.csv for each commit. Compare multiple
+runs with the same machine, features, database settings and network latency.
+
+- Direct calls and transactions alternate with the upstream control.
+- Read tests match 1, 1,000 or 10,000 rows and warm up each method separately.
+- Write samples insert 32 rows in a transaction. Both modes bind parameters.
+  Setup and row count verification are outside the timed interval.
+- The pool tests compare Verified and Fast. One group measures eight reads
+  per sample, either borrowing once or checking out eight times. The contention
+  group runs 16 tasks with 125 requests each against pools of size one and four.
+  Checkout includes recycling. Held time includes the query and lease return.
+- Each CSV row gives sample count, latency percentiles and maximum in
+  microseconds, then operations per second. Concurrent rows share end-to-end
+  throughput. Serial rates use summed sample durations. Look at both P99.9
+  and maximum wait when sizing pools. Treat small sample tails as observations.
+  CI verifies correctness and saves trends without hard timing thresholds.
 
 ## Releases
 

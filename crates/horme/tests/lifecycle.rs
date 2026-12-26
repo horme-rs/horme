@@ -392,3 +392,138 @@ async fn cleanup_stops_at_the_callers_transaction_depth() {
     .unwrap();
     assert_eq!(names(&mut db).await.unwrap(), vec!["kept"]);
 }
+
+#[tokio::test]
+async fn boxed_sql_accepts_dynamic_parameters_and_releases_the_lease() {
+    let mut db = database(":memory:");
+    schema(&mut db).await;
+    let mut query = sql_query("INSERT INTO users (name) VALUES (?), (?)")
+        .into_boxed::<diesel::sqlite::Sqlite>();
+    for value in ["first", "second"] {
+        query = query.bind::<diesel::sql_types::Text, _>(value);
+    }
+    assert_eq!(query.execute(&mut db).await.unwrap(), 2);
+    assert_eq!(db.pool().status().available, 1);
+    assert_eq!(names(&mut db).await.unwrap(), vec!["first", "second"]);
+}
+
+#[tokio::test]
+async fn implicit_sqlite_rollback_cannot_leak_follow_up_writes() {
+    let mut db = database(":memory:");
+    schema(&mut db).await;
+    let result = db
+        .transaction(async |tx| {
+            insert(tx, "first").await?;
+            let failed = sql_query("INSERT OR ROLLBACK INTO users (name) VALUES ('first')")
+                .execute(tx)
+                .await;
+            assert!(matches!(
+                failed,
+                Err(Error::Query(diesel::result::Error::DatabaseError(..)))
+            ));
+            assert!(matches!(
+                insert(tx, "must not escape").await,
+                Err(Error::Query(diesel::result::Error::RollbackTransaction))
+            ));
+            assert!(
+                horme::transaction(tx, async |_| Ok::<_, Error>(()))
+                    .await
+                    .is_err()
+            );
+            Ok::<_, Error>(())
+        })
+        .await;
+    assert!(result.is_err());
+    assert!(names(&mut db).await.unwrap().is_empty());
+    insert(&mut db, "recovered").await.unwrap();
+}
+
+#[tokio::test]
+async fn failed_savepoint_cleanup_blocks_outer_writes() {
+    let mut db = database(":memory:");
+    schema(&mut db).await;
+    let result = db
+        .transaction(async |tx| {
+            insert(tx, "outer").await?;
+            let err = horme::transaction(tx, async |nested| {
+                sql_query("INSERT OR ROLLBACK INTO users (name) VALUES ('outer')")
+                    .execute(nested)
+                    .await?;
+                Ok::<_, Error>(())
+            })
+            .await;
+            assert!(err.is_err());
+            assert!(insert(tx, "escaped").await.is_err());
+            Ok::<_, Error>(())
+        })
+        .await;
+    assert!(result.is_err());
+    assert!(names(&mut db).await.unwrap().is_empty());
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn failed_statement_is_scoped_to_its_connection_and_savepoint() {
+    let mut db = database(":memory:");
+    let mut independent = database(":memory:");
+    schema(&mut db).await;
+    schema(&mut independent).await;
+    db.transaction(async |tx| {
+        assert!(users::table.first::<User>(tx).await.optional()?.is_none());
+        insert(tx, "keep").await?;
+        let err = horme::transaction(tx, async |nested| {
+            assert!(insert(nested, "keep").await.is_err());
+            tokio::task::yield_now().await;
+            insert(&mut independent, "unrelated").await?;
+            Ok::<_, Error>(())
+        })
+        .await;
+        assert!(matches!(
+            err,
+            Err(Error::Query(diesel::result::Error::RollbackTransaction))
+        ));
+        insert(tx, "after").await?;
+        Ok::<_, Error>(())
+    })
+    .await
+    .unwrap();
+    assert_eq!(names(&mut db).await.unwrap(), vec!["keep", "after"]);
+    assert_eq!(names(&mut independent).await.unwrap(), vec!["unrelated"]);
+}
+
+#[tokio::test]
+async fn verified_and_fast_recycling_have_distinct_query_counts() {
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    use diesel::connection::InstrumentationEvent;
+    use horme::pool::{ManagerConfig, RecyclingMethod};
+    for (method, expected) in [(RecyclingMethod::Verified, 4), (RecyclingMethod::Fast, 2)] {
+        let mut config = ManagerConfig::<Connection>::default();
+        config.recycling_method = method;
+        let manager = AsyncDieselConnectionManager::new_with_config(":memory:", config);
+        let mut db = Db::new(Pool::builder(manager).max_size(1).build().unwrap());
+        schema(&mut db).await;
+        let events = Arc::new(AtomicUsize::new(0));
+        let counter = events.clone();
+        db.get_mut_conn().await.unwrap().set_instrumentation(
+            move |event: InstrumentationEvent<'_>| {
+                if matches!(event, InstrumentationEvent::StartQuery { .. }) {
+                    counter.fetch_add(1, Ordering::Relaxed);
+                }
+            },
+        );
+        insert(&mut db, "one").await.unwrap();
+        insert(&mut db, "two").await.unwrap();
+        assert_eq!(events.load(Ordering::Relaxed), expected);
+        let mut lease = db.get_mut_conn().await.unwrap();
+        events.store(0, Ordering::Relaxed);
+        let first: User = users::table
+            .order(users::id)
+            .first(&mut *lease)
+            .await
+            .unwrap();
+        assert_eq!(first.name, "one");
+        assert_eq!(names(&mut *lease).await.unwrap(), vec!["one", "two"]);
+        assert_eq!(events.load(Ordering::Relaxed), 2);
+    }
+}

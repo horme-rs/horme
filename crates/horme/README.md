@@ -83,6 +83,38 @@ Business functions can accept `&mut P` with
 `P: GetConnection<Connection = YourAsyncConnection>`. The same function then
 works with a pool-backed `Db` and a transaction's real connection.
 
+## Choosing a query and a lease
+
+- Use `.order(...).first(...)` when a SELECT can match many rows and you
+  need only one. It sets LIMIT 1. `get` and `get_result` preserve the SQL,
+  including existing limits, aggregates and writes with RETURNING.
+- For consecutive reads, acquire `let mut conn = db.get_mut_conn().await?;`
+  in a short block and pass `&mut *conn` to each query. End the block before
+  external I/O. Use a transaction if the group must be atomic.
+- For many rows, prefer a single parameterized INSERT per chunk and a
+  filtered UPDATE for a shared change. Bound the batch by the backend's
+  parameter and payload limits. Keep all chunks in a transaction if needed.
+  Boxed SQL accepts dynamic binds. Custom commands without `AsQuery` can
+  use `horme::execute(command, &mut db)`.
+
+The pool manager defaults to Verified, which checks a reused connection with
+an extra query. Keep it for early detection of stale connections. Fast skips
+the test query and can surface disconnections on the first business query.
+To opt in, configure the manager before constructing either pool.
+
+```rust
+# #[cfg(all(feature = "sqlite", any(feature = "deadpool", feature = "bb8")))]
+# {
+use horme::pool::{AsyncDieselConnectionManager, ManagerConfig, RecyclingMethod};
+# type Connection = horme::diesel_async::sync_connection_wrapper::SyncConnectionWrapper<diesel::SqliteConnection>;
+# let url = ":memory:";
+let mut config = ManagerConfig::<Connection>::default();
+config.recycling_method = RecyclingMethod::Fast;
+let manager = AsyncDieselConnectionManager::new_with_config(url, config);
+# let _ = manager;
+# }
+```
+
 ## Transactions and streaming
 
 `db.transaction(async |tx| { ... })` checks out one connection and delegates the
@@ -100,10 +132,30 @@ Streaming needs a deliberately longer lease. Acquire it explicitly with
 Drop the stream before the lease. Streaming is not exposed as an automatically
 released buffered query.
 
-Dropping a query future releases Horme's lease. The database may still finish
-its SQL. On SQLite, the upstream sync wrapper buffers rows even for a stream.
-Use pagination to bound memory. Dropping a running blocking operation can
+Dropping an in-flight buffered query on a pool-backed Db discards its owned
+connection. The next checkout can open a new session. This loses session-local
+state, including temporary tables and private in-memory SQLite databases.
+The server may still finish the SQL. Set both an end-to-end request deadline
+and appropriate server timeouts. A pool wait timeout only bounds queueing.
+Do not retry writes blindly after a timeout.
+
+On SQLite, the upstream sync wrapper buffers rows even for a stream.
+Use a stable unique ordering and keyset pagination to bound memory. Dropping a running blocking operation can
 wait for completion and can panic on Tokio's current-thread runtime.
+
+A database error or a dropped in-flight Horme query on the transaction's
+connection blocks further Horme SQL on that scope. Returning success then
+requests rollback. This protects against PostgreSQL ending an aborted
+transaction without committing and against SQLite restarting in autocommit
+after a conflict. A rollback failure can supersede the callback error.
+`NotFound` still works with `.optional()`. Use `?` to propagate failures.
+For an expected conflict, use a backend conflict clause or handle the error
+**outside** a nested `horme::transaction` after savepoint rollback.
+
+These checks track calls made through Horme on the supplied connection while
+the callback is polled. They cannot intercept direct driver calls, manual
+transaction SQL or a new wrapper around that connection. Avoid SQLite
+`OR ROLLBACK` and statements that implicitly commit inside managed transactions.
 
 Return a timeout as an error from the transaction callback and await rollback
 where possible. Dropping a nested transaction can leave a savepoint open.

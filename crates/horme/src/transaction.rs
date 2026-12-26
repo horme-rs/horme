@@ -39,6 +39,19 @@ impl<P: GetConnection> Drop for TransactionLease<'_, P> {
     }
 }
 
+// Distinguish an error returned by the callback after a successful rollback
+// from a failed BEGIN, RELEASE or ROLLBACK that may invalidate the parent.
+enum Failure<E> {
+    Callback(E),
+    Driver(QueryError),
+}
+
+impl<E> From<QueryError> for Failure<E> {
+    fn from(error: QueryError) -> Self {
+        Self::Driver(error)
+    }
+}
+
 fn depth<C: AsyncConnection>(conn: &mut C) -> diesel::QueryResult<u32> {
     Ok(C::TransactionManager::transaction_manager_status_mut(conn)
         .transaction_depth()?
@@ -50,6 +63,10 @@ fn depth<C: AsyncConnection>(conn: &mut C) -> diesel::QueryResult<u32> {
 /// Acquisition, commit, rollback, and savepoints use the upstream pool and
 /// Diesel-async implementations. Pass the callback's connection to nested
 /// business functions; acquiring from the pool creates another lease.
+///
+/// A database error or cancellation of a Horme query on the supplied
+/// connection makes the current scope rollback-only. Use a nested transaction
+/// for a recoverable failure. Direct driver calls bypass this guard.
 ///
 /// A dropped nested transaction can leave a savepoint open. If the upstream
 /// operation leaves extra levels, Horme rolls them back to the entry depth and
@@ -82,13 +99,28 @@ where
         let mut guard = TransactionLease::<P>(Some(lease));
         let conn = guard.0.as_deref_mut().expect("just acquired a lease");
         let entry = depth(conn)?;
-        let result = AsyncConnection::transaction(conn, callback).await;
+        crate::scope::begin(conn)?;
+        let outcome = AsyncConnection::transaction(conn, async move |tx| {
+            let key = std::ptr::from_ref(&*tx).addr();
+            crate::scope::run(key, callback(tx))
+                .await
+                .map_err(Failure::Callback)
+        })
+        .await;
+        let clean = !matches!(outcome, Err(Failure::Driver(_)));
+        let result = outcome.map_err(|failure| match failure {
+            Failure::Callback(error) => error,
+            Failure::Driver(error) => error.into(),
+        });
         let Ok(mut remaining) = depth(conn) else {
             return Err(result
                 .err()
                 .unwrap_or_else(|| QueryError::BrokenTransactionManager.into()));
         };
         if remaining == entry {
+            if clean {
+                crate::scope::finish(conn);
+            }
             drop(guard.0.take());
             return result;
         }
@@ -106,6 +138,9 @@ where
         }
         if remaining < entry {
             return Err(QueryError::BrokenTransactionManager.into());
+        }
+        if clean {
+            crate::scope::finish(conn);
         }
         drop(guard.0.take());
         Err(result
