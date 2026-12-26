@@ -17,6 +17,7 @@ diesel::table! {
 }
 
 #[derive(Debug, Queryable, Selectable, PartialEq, Eq)]
+#[cfg_attr(feature = "sqlite-returning", derive(Identifiable, AsChangeset))]
 #[diesel(table_name = users)]
 struct User {
     id: i32,
@@ -110,6 +111,23 @@ async fn buffered_operations_release_the_connection_before_the_next_await() {
     .unwrap();
     assert_eq!(result, vec!["Sean"]);
     assert_eq!(user.id, 1);
+}
+
+#[cfg(feature = "sqlite-returning")]
+#[tokio::test]
+async fn sqlite_save_changes_returns_the_updated_row_and_releases_the_lease() {
+    let mut db = database(":memory:");
+    schema(&mut db).await;
+    let mut user: User = diesel::insert_into(users::table)
+        .values(users::name.eq("before"))
+        .get_result(&mut db)
+        .await
+        .unwrap();
+    user.name = "after".into();
+    let updated: User = (&user).save_changes(&mut db).await.unwrap();
+    assert_eq!(updated, user);
+    assert_eq!(db.pool().status().available, 1);
+    assert_eq!(names(&mut db).await.unwrap(), vec!["after"]);
 }
 
 #[tokio::test]
