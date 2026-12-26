@@ -1,9 +1,13 @@
-#![cfg(all(feature = "deadpool", any(feature = "postgres", feature = "mysql")))]
+#![cfg(all(
+    any(feature = "deadpool", feature = "bb8"),
+    any(feature = "postgres", feature = "mysql")
+))]
 
 use std::time::Duration;
 
 use diesel::sql_query;
 use horme::pool::AsyncDieselConnectionManager;
+#[cfg(feature = "deadpool")]
 use horme::pool::deadpool::Pool;
 use horme::prelude::*;
 
@@ -23,6 +27,7 @@ struct User {
 
 // Each temporary table lives on one physical connection. A leaked lease or
 // unexpected reconnect breaks the next operation, even across a rollback.
+#[cfg(feature = "deadpool")]
 macro_rules! database_test {
     ($test:ident, $connection:ty, $url:literal, $db:ident, $insert:block) => {
         #[tokio::test]
@@ -65,7 +70,7 @@ macro_rules! database_test {
     };
 }
 
-#[cfg(feature = "postgres")]
+#[cfg(all(feature = "deadpool", feature = "postgres"))]
 database_test!(
     postgres,
     horme::diesel_async::AsyncPgConnection,
@@ -80,7 +85,7 @@ database_test!(
     }
 );
 
-#[cfg(feature = "mysql")]
+#[cfg(all(feature = "deadpool", feature = "mysql"))]
 database_test!(
     mysql,
     horme::diesel_async::AsyncMysqlConnection,
@@ -93,4 +98,156 @@ database_test!(
             .await?;
         assert_eq!(inserted, 1);
     }
+);
+
+// Compare physical sessions rather than imposing a latency threshold on CI.
+macro_rules! server_checks {
+    ($db:ident, $backend:ty, $session:literal, $sleep:literal, $bind:literal) => {{
+        use diesel::dsl::sql;
+        use diesel::sql_types::{BigInt, Integer};
+        let session = || diesel::select(sql::<BigInt>($session));
+        let before = session().get_result::<i64>(&mut $db).await?;
+        sql_query(
+            "CREATE TEMPORARY TABLE horme_users (id INTEGER PRIMARY KEY, name TEXT NOT NULL)",
+        )
+        .execute(&mut $db)
+        .await?;
+        let inserted = sql_query($bind)
+            .into_boxed::<$backend>()
+            .bind::<Integer, _>(1)
+            .execute(&mut $db)
+            .await?;
+        assert_eq!(inserted, 1);
+        let duplicate = "INSERT INTO horme_users VALUES (1, 'duplicate')";
+        let failed = $db
+            .transaction(async |tx| {
+                sql_query("INSERT INTO horme_users VALUES (2, 'must roll back')")
+                    .execute(tx)
+                    .await?;
+                assert!(sql_query(duplicate).execute(tx).await.is_err());
+                Ok::<_, Error>(())
+            })
+            .await;
+        assert!(matches!(
+            failed,
+            Err(Error::Query(diesel::result::Error::RollbackTransaction))
+        ));
+        assert_eq!(
+            horme_users::table
+                .count()
+                .get_result::<i64>(&mut $db)
+                .await?,
+            1
+        );
+
+        $db.transaction(async |tx| {
+            sql_query("INSERT INTO horme_users VALUES (3, 'kept')")
+                .execute(tx)
+                .await?;
+            let nested = horme::transaction(tx, async |inner| {
+                sql_query(duplicate).execute(inner).await?;
+                Ok::<_, Error>(())
+            })
+            .await;
+            assert!(nested.is_err());
+            assert_eq!(horme_users::table.count().get_result::<i64>(tx).await?, 2);
+            Ok::<_, Error>(())
+        })
+        .await?;
+        assert_eq!(
+            horme_users::table
+                .count()
+                .get_result::<i64>(&mut $db)
+                .await?,
+            2
+        );
+
+        let interrupted = $db
+            .transaction(async |tx| {
+                sql_query("INSERT INTO horme_users VALUES (4, 'interrupted')")
+                    .execute(tx)
+                    .await?;
+                let timed =
+                    tokio::time::timeout(Duration::from_millis(50), sql_query($sleep).execute(tx))
+                        .await;
+                assert!(timed.is_err());
+                Ok::<_, Error>(())
+            })
+            .await;
+        assert!(interrupted.is_err());
+        assert_eq!(
+            horme_users::table
+                .count()
+                .get_result::<i64>(&mut $db)
+                .await?,
+            2
+        );
+        assert_eq!(session().get_result::<i64>(&mut $db).await?, before);
+
+        let timed = tokio::time::timeout(
+            Duration::from_millis(50),
+            sql_query($sleep).execute(&mut $db),
+        )
+        .await;
+        assert!(timed.is_err());
+        assert_ne!(session().get_result::<i64>(&mut $db).await?, before);
+    }};
+}
+
+macro_rules! exercise_pools {
+    (
+        $test:ident,
+        $connection:ty,
+        $url:literal,
+        $backend:ty,
+        $session:literal,
+        $sleep:literal,
+        $bind:literal
+    ) => {
+        #[tokio::test]
+        #[ignore = "requires a running database"]
+        async fn $test() -> Result<()> {
+            let url = std::env::var($url).expect(concat!("set ", $url));
+            let manager = || AsyncDieselConnectionManager::<$connection>::new(&url);
+            #[cfg(feature = "deadpool")]
+            {
+                let mut db = Db::new(Pool::builder(manager()).max_size(1).build().unwrap());
+                server_checks!(db, $backend, $session, $sleep, $bind);
+            }
+            #[cfg(feature = "bb8")]
+            {
+                let mut db = Db::new(
+                    horme::pool::bb8::Pool::builder()
+                        .max_size(1)
+                        .build(manager())
+                        .await
+                        .unwrap(),
+                );
+                server_checks!(db, $backend, $session, $sleep, $bind);
+            }
+            Ok(())
+        }
+    };
+}
+
+#[cfg(feature = "postgres")]
+exercise_pools!(
+    postgres_errors_and_cancellation,
+    horme::diesel_async::AsyncPgConnection,
+    "HORME_PG_URL",
+    diesel::pg::Pg,
+    "pg_backend_pid()::bigint",
+    "SELECT pg_sleep(0.3), 1 / (1 - i) FROM generate_series(1, 1) i",
+    "INSERT INTO horme_users VALUES ($1, 'initial')"
+);
+
+#[cfg(feature = "mysql")]
+exercise_pools!(
+    mysql_errors_and_cancellation,
+    horme::diesel_async::AsyncMysqlConnection,
+    "HORME_MYSQL_URL",
+    diesel::mysql::Mysql,
+    "CAST(CONNECTION_ID() AS SIGNED)",
+    "SELECT SLEEP(0.3)",
+    "INSERT INTO horme_users VALUES (?, 'initial')"
 );

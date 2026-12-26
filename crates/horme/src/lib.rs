@@ -5,6 +5,7 @@
 mod connection;
 mod error;
 mod run_query_dsl;
+mod scope;
 mod transaction;
 
 pub use connection::{Db, GetConnection};
@@ -13,17 +14,19 @@ pub use diesel;
 /// The upstream async connections and explicit streaming API.
 pub use diesel_async;
 pub use error::{Error, OptionalExtension, Result};
-pub use run_query_dsl::{RunQueryDsl, SaveChangesDsl};
+pub use run_query_dsl::{RunQueryDsl, SaveChangesDsl, execute};
 pub use transaction::{TransactionCallback, transaction};
 
 /// Upstream connection pool builders and manager types.
 pub mod pool {
-    #[cfg(any(feature = "deadpool", feature = "bb8"))]
-    pub use diesel_async::pooled_connection::AsyncDieselConnectionManager;
     #[cfg(feature = "bb8")]
     pub use diesel_async::pooled_connection::bb8;
     #[cfg(feature = "deadpool")]
     pub use diesel_async::pooled_connection::deadpool;
+    #[cfg(any(feature = "deadpool", feature = "bb8"))]
+    pub use diesel_async::pooled_connection::{
+        AsyncDieselConnectionManager, ManagerConfig, RecyclingMethod,
+    };
 }
 
 /// Diesel's query-building traits with Horme's async execution traits.

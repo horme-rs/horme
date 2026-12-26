@@ -5,6 +5,46 @@ use diesel_async::methods::{ExecuteDsl, LoadQuery};
 
 use crate::{GetConnection, Result};
 
+struct QueryLease<'a, P: GetConnection + 'a>(Option<P::Lease<'a>>);
+
+impl<P: GetConnection> Drop for QueryLease<'_, P> {
+    fn drop(&mut self) {
+        if let Some(lease) = self.0.take() {
+            P::discard_query_lease(lease);
+        }
+    }
+}
+
+// Keep the concrete upstream future and its borrowing lifetimes. Disarm
+// the lease on all completed queries, including ordinary database errors.
+macro_rules! query {
+    ($source:ident, $conn:ident, $operation:expr) => {{
+        let lease = $source.get_mut_conn().await?;
+        crate::scope::begin(&*lease)?;
+        let mut guard = QueryLease::<P>(Some(lease));
+        let $conn = guard.0.as_deref_mut().expect("acquired a lease");
+        let result = $operation.await;
+        if !matches!(
+            result,
+            Err(diesel::result::Error::DatabaseError(..)
+                | diesel::result::Error::BrokenTransactionManager)
+        ) {
+            crate::scope::finish(&*$conn);
+        }
+        drop(guard.0.take());
+        result.map_err(crate::Error::from)
+    }};
+}
+
+/// Execute a custom command that implements Diesel-async's `ExecuteDsl`
+/// without requiring it to represent a selectable Diesel query.
+pub async fn execute<P: GetConnection, Q: ExecuteDsl<P::Connection> + Send>(
+    command: Q,
+    source: &mut P,
+) -> Result<usize> {
+    query!(source, conn, ExecuteDsl::execute(command, &mut *conn))
+}
+
 /// Execute Diesel queries with a lease acquired inside each operation's future.
 ///
 /// Buffered results are materialized before releasing the lease. For streaming,
@@ -15,10 +55,7 @@ pub trait RunQueryDsl<P: GetConnection>: Sized {
     where
         Self: ExecuteDsl<P::Connection> + Send,
     {
-        async move {
-            let mut lease = source.get_mut_conn().await?;
-            Ok(ExecuteDsl::execute(self, &mut *lease).await?)
-        }
+        execute(self, source)
     }
 
     /// Load all rows and release the lease before returning the owned vector.
@@ -27,19 +64,27 @@ pub trait RunQueryDsl<P: GetConnection>: Sized {
         Self: LoadQuery<'query, P::Connection, U> + Send + 'query,
     {
         async move {
-            let mut lease = source.get_mut_conn().await?;
-            Ok(diesel_async::RunQueryDsl::load(self, &mut *lease).await?)
+            query!(
+                source,
+                conn,
+                diesel_async::RunQueryDsl::load(self, &mut *conn)
+            )
         }
     }
 
     /// Return the first affected row, or `Error::Query(NotFound)`.
+    /// This preserves the SQL, including multi-row RETURNING. Use `first`
+    /// to bound a SELECT that could match many rows.
     fn get_result<'query, U: Send>(self, source: &mut P) -> impl Future<Output = Result<U>> + Send
     where
         Self: LoadQuery<'query, P::Connection, U> + Send + 'query,
     {
         async move {
-            let mut lease = source.get_mut_conn().await?;
-            Ok(diesel_async::RunQueryDsl::get_result(self, &mut *lease).await?)
+            query!(
+                source,
+                conn,
+                diesel_async::RunQueryDsl::get_result(self, &mut *conn)
+            )
         }
     }
 
@@ -70,14 +115,18 @@ pub trait RunQueryDsl<P: GetConnection>: Sized {
     {
         let query = LimitDsl::limit(self, 1);
         async move {
-            let mut lease = source.get_mut_conn().await?;
-            Ok(diesel_async::RunQueryDsl::get_result(query, &mut *lease).await?)
+            query!(
+                source,
+                conn,
+                diesel_async::RunQueryDsl::get_result(query, &mut *conn)
+            )
         }
     }
 }
 
-impl<T, P: GetConnection> RunQueryDsl<P> for T where T: diesel::query_dsl::RunQueryDsl<P::Connection>
-{}
+// The synchronous RunQueryDsl requires a synchronous connection for boxed SQL.
+// Keep AsQuery so method lookup still ignores unrelated types like Arc<AtomicUsize>.
+impl<T: diesel::query_builder::AsQuery, P: GetConnection> RunQueryDsl<P> for T {}
 
 /// Save a changeset using one lease for the whole upstream operation.
 pub trait SaveChangesDsl<P: GetConnection>: Sized {
@@ -92,8 +141,11 @@ pub trait SaveChangesDsl<P: GetConnection>: Sized {
         P::Connection: diesel_async::UpdateAndFetchResults<Self, U>,
     {
         async move {
-            let mut lease = source.get_mut_conn().await?;
-            Ok(diesel_async::UpdateAndFetchResults::update_and_fetch(&mut *lease, self).await?)
+            query!(
+                source,
+                conn,
+                diesel_async::UpdateAndFetchResults::update_and_fetch(&mut *conn, self)
+            )
         }
     }
 }
